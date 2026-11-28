@@ -808,7 +808,8 @@ python3 build-skill/jduel.py sp-tf.html sp-jd.html
 python3 build-skill/cmpjudge.py sp-jd.html sp-cj.html
 python3 build-skill/winback.py sp-cj.html sp-wb.html
 python3 build-skill/steal2.py sp-wb.html sp-s2.html
-python3 build-skill/awaypop.py sp-s2.html skill-preview.html
+python3 build-skill/awaypop.py sp-s2.html sp-ap.html
+python3 build-skill/missscore.py sp-ap.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1010,3 +1011,5 @@ The Gallery next-collection tile shows the reward for filling the current collec
 `awaypop.py`: coming back after a card was stolen shows the stolen photo with a 🦝 badge, "Leo stole Milo!", "While you were away, Leo won Milo 5–4. You keep the coins it already earned." and how to protect ("🛡 You have 1 shield: put one on Cleo so it can't happen again", or "Win shields from ✨ special tiles while you vote to stop steals"). Two actions: green "Win Milo back · $1" and "🛡 Shield Cleo" (or "Back to voting" with no shield).
 
 Steal locks are now a surprise, styled like the shield reveal (user request): the wall shows no locks; picking a card from a collection you have not started shakes it, a 🔒 slams on ("🔒 Home collection", "Add a home photo to steal this"), then a sheet: "Palm garden is in Home" · "You can only steal from collections you have started…" · "📷 Add a home photo" · "Back to voting" (`steal2.py`).
+
+`missscore.py` (user decision): on a missed vote, only the photo you picked (the one that lost) reveals its score, popping in on its level medal in the top corner (🥇 Gold, 💎 Diamond, 🏆 Platinum tint and icon behind the number; a plain cream medal under 70).
