@@ -811,7 +811,8 @@ python3 build-skill/steal2.py sp-wb.html sp-s2.html
 python3 build-skill/awaypop.py sp-s2.html sp-ap.html
 python3 build-skill/polish2.py sp-ap.html sp-p2.html
 python3 build-skill/rules.py sp-p2.html sp-ru.html
-python3 build-skill/sdrace.py sp-ru.html skill-preview.html
+python3 build-skill/sdrace.py sp-ru.html sp-sr.html
+python3 build-skill/holdpop.py sp-sr.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1023,3 +1024,5 @@ The missed-vote score reveal (`missscore.py`) was reversed (user decision) and i
 `rules.py`: every game's first screen has a "How to win" box with three short numbered steps (Jackpot Duel, Photo Duel, Judge Duel, Photo Knockout, Showdown, Win it back), replacing the one-line description so the screen stays the same length. Compete's jackpot section is called "💰 Jackpot Duels" and its rules sheet "How Jackpot Duels work".
 
 `sdrace.py`: Showdown is shown as a photo race (taken from the PhotoPicks race track). While voting: five lanes on a navy track with a chequered finish line, each photo a round runner moving forward with its vote share, places (1st–5th) on the runners, the leader bobbing, your lane gold, "LIVE · The race is on". At the end the runners sprint to the line, "📸 PHOTO FINISH" flashes, then the result list shows. The prize box's first label reads "All entries" (it was showing "PRIZE PRIZE"). The "How to win" box only shows on game screens, not on results (`rules.py`).
+
+`holdpop.py`: after a touch-up the score counts up on Improve (about 1.4 s, easing, with a glow) and any pop-up (level-up such as "Milo is Gold!", collection complete, coin milestones) waits until the count-up has finished (user report: the pop flashed up before the score moved).
