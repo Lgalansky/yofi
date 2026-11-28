@@ -87,6 +87,7 @@ Think like a world-class graphic designer: clear hierarchy, strong contrast, gen
 - **Cards:** one bold title, at most one short line, then one button. No extra labels or badges on photos unless they carry information the title doesn't. Never repeat a number that's already in the title (e.g. "Milo earned you 16 coins" → button just "Collect").
 - **Buttons:** same height, corner radius and font in the same spot on every card; cash prices sit inside the button ("Play · $2"), never as loose text. Top-of-Vote cards show no coin price on their button ("Improve", "Collect"); the cost shows on the next screen.
 - **Game names (name by what competes):** 📷 Photo games: **Photo Duel** (1 v 1, voters pick), **Photo Knockout** (16-photo knockout, pyramid icon), **Showdown** (race icon). 🎯 Judge games: **Judge Duel** (judge vs judge, red/blue avatars), **Crowd Championship**. Never use "Head-to-head", "Sprint" or "Quick Sprint" in player-facing text.
+- **Colours:** buttons for free actions use the app navy **#2D4E86** (never the near-black #14213D); medals and icons on sheets use the app gold; text navy can be darker.
 - **Plain words:** say whose photo and what the player gets ("Milo earned you 16 coins", "Milo can reach Diamond"), not system words ("voter", "jar", "upgrade is ready").
 - **Text must fit:** nothing truncated with "…" on a 393px-wide phone; shorten the copy rather than shrink the font.
 - **Empty states:** every screen must lay out correctly with no photos, one photo and many photos.
