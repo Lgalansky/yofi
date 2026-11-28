@@ -24,7 +24,7 @@ JS = r'''
     [/Photo Knockout/, ['16 photos, 4 rounds of 1 v 1', 'Voters pick each round’s winner', 'Win all 4 rounds to take <b>$25</b>']],
     [/Showdown/, ['5 photos in one vote', 'Voters pick their favourite', 'Most votes takes the prize']],
     [/Photo Duel/, ['Your photo vs a rival’s photo', 'Voters pick the better one', 'Most votes takes the prize']]];
-  function hw() { const w = document.querySelector('#sheetBody .pj'); if (!w || w.dataset.hw) return; const t = (w.querySelector('.pj-t') || {}).textContent || ''; const r = RULES.find(x => x[0].test(t)); if (!r) return; w.dataset.hw = 1;
+  function hw() { const w = document.querySelector('#sheetBody .pj'); if (!w || w.dataset.hw || w.classList.contains('gr')) return; const t = (w.querySelector('.pj-t') || {}).textContent || ''; const r = RULES.find(x => x[0].test(t)); if (!r) return; w.dataset.hw = 1;
     const box = `<div class="hw"><b>How to win</b><ol>${r[1].map(x => `<li>${x}</li>`).join('')}</ol></div>`;
     const what = w.querySelector('.gs-what'); if (what) { what.insertAdjacentHTML('afterend', box); what.style.display = 'none'; } else { const top = w.querySelector('.pj-top'); if (top) top.insertAdjacentHTML('afterend', box); } }
   new MutationObserver(() => { try { hw(); } catch (e) {} }).observe($('#sheetBody'), { childList: true, subtree: true });
