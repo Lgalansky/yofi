@@ -2206,6 +2206,20 @@ html body .c3-jp .c3-st{right:7px!important;padding:3px 6px!important;font-size:
 html body .pj-hs{position:absolute;right:6px;top:6px;font:900 .82rem/1.3 'Nunito Sans',sans-serif;font-style:normal;color:#3A2600;background:linear-gradient(180deg,#F3D27A,#E0A82E);padding:3px 8px;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 html body .js-jps .c3-jp{height:auto!important}
 html body .js-jps .c3-jp .c3-ph{height:116px}
+
+html body #flowBody .ba-sc .en-sc .medal{display:none!important}
+html body #flowBody .goal70 .g-ic{display:inline-block;font-size:1.75em;line-height:1;vertical-align:-.22em;margin-left:2px}
+html body #vgGoal.jt-rel .vg-cta,html body #vgGoal .vg-cta.jt-one,html body #vgGoal .vg-cta.jt-two,html body #vgGoal .vg-cta{flex:0 0 auto!important;width:auto!important;max-width:none!important;min-width:88px!important;padding:12px 14px!important;white-space:nowrap!important;font:800 1rem/1.1 'Nunito Sans',sans-serif!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:center!important}
+html body #vgGoal .vg-tx small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+html body #vgGoal .vg-cta .jt-cl{font:800 1rem/1.1 'Nunito Sans',sans-serif!important;white-space:nowrap!important;margin:0!important}
+
+html body #sheetBody .lkf,html body .lkf{text-align:center!important;padding-top:6px}
+html body .lkf-ph{position:relative;display:block;width:132px;height:170px;margin:4px auto 16px;border-radius:18px;overflow:visible}
+html body #sheetBody .lkf-ph img,html body .lkf-ph img{width:100%!important;height:100%!important;object-fit:cover;border-radius:18px;filter:grayscale(.55) brightness(.92)!important;box-shadow:0 0 0 3px #FFFDF9,0 10px 22px -10px rgba(40,30,20,.55)}
+html body .lkf-b{position:absolute;right:-12px;bottom:-12px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;font-style:normal;background:linear-gradient(180deg,#F6DE93,#E0A82E);box-shadow:0 0 0 3px #FFFDF9,0 6px 14px -6px rgba(0,0,0,.4)}
+html body #sheetBody .lkf-h,html body .lkf-h{text-align:center!important;margin:6px 0 6px;font:800 1.7rem/1.15 Fraunces,serif;color:#1F2A44}
+html body #sheetBody .lkf-p,html body .lkf-p{text-align:center!important;margin:0 auto 18px;max-width:300px;font:700 .98rem/1.4 'Nunito Sans',sans-serif;color:#5A4B3D}
+html body .lkf-p b{color:#2B2420;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -10335,8 +10349,8 @@ setInterval(() => { try { const t = document.getElementById('vfTile'); if (t) t.
     setTimeout(() => { if (hn) { const b = hn.querySelector('.rd-shn'); if (b) b.textContent = '🦝 Almost…'; } }, 900);
     setTimeout(() => { c.classList.remove('rd-try'); const fx = document.createElement('i'); fx.className = 'rd-flash2'; el.appendChild(fx); setTimeout(() => fx.remove(), 600); then(); }, 1700); }
   function lkOffer(w, cn) {
-    openSheet(`<div class="shs shp"><div class="shp-ic">🔒</div><h2 class="shs-h">${esc(w.nm)} is in ${esc(cn)}</h2><p class="shs-p">You can only steal from collections you’ve started. Add your own ${esc(cn.toLowerCase())} photo, then ${esc(cn)} cards like this one are yours to steal, and they earn coins on every vote.</p>
-      <div class="shp-card"><img src="${w.src}" alt=""><span><b>${esc(w.nm)}</b><small>${esc(cn)} · about ${GAL.BASE * galMult(w.sc || 70)} coins a vote</small></span></div>
+    openSheet(`<div class="shs lkf"><span class="lkf-ph"><img src="${w.src}" alt=""><i class="lkf-b" aria-hidden="true">🔒</i></span><h2 class="lkf-h">${esc(cn)} is locked</h2>
+      <p class="lkf-p">Add a ${esc(cn.toLowerCase())} photo to steal cards like ${esc(w.nm)} · <b>${GAL.BASE * galMult(w.sc || 70)} coins a vote</b></p>
       <button class="btn block shs-go" id="lkGo">📷 Add a ${esc(cn.toLowerCase())} photo</button><div style="text-align:center"><button class="link" data-shclose>Back to voting</button></div></div>`);
     document.querySelectorAll('#sheetBody [data-shclose]').forEach(b => b.onclick = () => closeSheet());
     $('#lkGo').onclick = () => { closeSheet(); setTimeout(() => addCatPhoto(w.cat), 250); }; }
