@@ -834,7 +834,8 @@ python3 build-skill/rename.py sp-tu.html sp-rn.html
 python3 build-skill/catfix.py sp-rn.html sp-cf.html
 python3 build-skill/catcheck.py sp-cf.html sp-cc2.html
 python3 build-skill/dupseed.py sp-cc2.html sp-ds.html
-python3 build-skill/heldslot.py sp-ds.html skill-preview.html
+python3 build-skill/heldslot.py sp-ds.html sp-hs.html
+python3 build-skill/shieldtip.py sp-hs.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1098,3 +1099,5 @@ Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2
 `heldslot.py` (user request): a captured photo keeps its gallery slot until you win it back. The first empty slot in its collection shows the photo greyed with a red "Captured" ribbon, its name, "@leo_snaps has it" and a green "Win it back · $1" button (the $1 Photo Duel from winback.py; tapping the slot opens it too). With no other photo to duel with, the button is a navy "Add a pet photo to win it back" that opens upload in that category. The old banner above the collection is removed.
 
 `awaypop.py` update (user check: "while you were gone" pop): the come-back pop ("Leo captured *Milo*! While you were away, Leo won Milo 5–3…", coins earned, shield tip) now handles a player whose only photo was taken: the main button is navy "Add a pet photo to win it back" (opens upload in that category) instead of a Win it back duel they can't play.
+
+`shieldtip.py` (user feedback: "you win shields by voting"): every "Win shields from ✨ special tiles while you vote" line now reads "Win shields by voting" (the come-back pop adds "· each one stops a capture"), with the gold Shield art as its icon instead of the 🛡 emoji.
