@@ -4,7 +4,7 @@
 #   2 Votes earn you coins: voters pick your photo, coins fly up "+4"
 #   3 Judging earns coins too: a tap on the crowd's pick, "Right pick! +5"
 #   4 Coins make your photo better: score counts 64 → 71 🥇 → 82 💎 → 91 🏆
-#   5 Capture photos: your 82 beats their 75, their photo slides into your gallery
+#   5 Capture other players' photos: your 82 beats their 75, their photo slides into your gallery and pops "+4 coins"
 #   6 Play for real money: a Photo Duel, real people's votes fill the bars, "$1 → $1.70"
 #  Look (user feedback): a warm gold panel with slowly turning rays, a glow and falling confetti, sitting between the
 #  balances and the bottom menu so both stay in view; each card lights up what it talks about (Gallery tab, coin
@@ -40,11 +40,11 @@ function tutOpen(onDone) {
     { t: 'Votes earn you coins', s: `Every time voters pick ${nm}, it earns coins for you`, sc: `<div class="tu2"><span class="tu-ph tu2-a"><img src="${me}" alt=""><i class="tu2-tk">✓</i></span><span class="tu-vs">VS</span><span class="tu-ph tu2-b"><img src="${pick(3)}" alt=""></span><b class="tu2-c">+4 ${C}</b><i class="tu2-f f1">${C}</i><i class="tu2-f f2">${C}</i><i class="tu2-f f3">${C}</i></div>` },
     { t: 'Judging earns coins too', s: 'Pick the photo most people pick', sc: `<div class="tu3"><span class="tu-ph tu3-a"><img src="${pick(4)}" alt=""><i class="tu3-pc">72% picked this</i></span><span class="tu-vs">VS</span><span class="tu-ph tu3-b"><img src="${pick(5)}" alt=""></span><i class="tu3-h">👆</i><b class="tu3-ok">Right pick! +5 ${C}</b></div>` },
     { t: 'Coins make your photo better', s: 'Touch ups lift its score to Gold, Diamond and Platinum: higher levels earn more', sc: `<div class="tu4"><span class="tu-ph tu4-p"><img src="${me}" alt=""><i class="tu4-m"><em class="m1">🥇</em><em class="m2">💎</em><em class="m3">🏆</em></i></span><div class="tu4-r"><b class="tu4-n"><em class="n0">64</em><em class="n1">71</em><em class="n2">82</em><em class="n3">91</em></b><span class="tu4-l"><em class="l1">Gold</em><em class="l2">Diamond</em><em class="l3">Platinum</em></span><i class="tu4-bar"><i></i></i></div></div>` },
-    { t: 'Capture photos', s: 'Beat a rival’s score to capture their photo for your gallery', sc: `<div class="tu5"><span class="tu-ph tu5-a"><img src="${me}" alt=""><i class="tu5-s">82</i></span><span class="tu-vs">VS</span><span class="tu-ph tu5-b"><img src="${pick(6)}" alt=""><i class="tu5-s">75</i></span><div class="tu5-g"><span>Your gallery</span><i><img src="${me}" alt=""></i><i class="tu5-new"><img src="${pick(6)}" alt=""></i></div></div>` },
+    { t: 'Capture other players’ photos', s: 'Beat their score and the photo earns coins for you', sc: `<div class="tu5"><span class="tu-ph tu5-a"><img src="${me}" alt=""><i class="tu5-s">82</i></span><span class="tu-vs">VS</span><span class="tu-ph tu5-b"><img src="${pick(6)}" alt=""><i class="tu5-s">75</i></span><div class="tu5-g"><span>Your gallery</span><i><img src="${me}" alt=""></i><i class="tu5-new"><img src="${pick(6)}" alt=""><b class="tu5-c">+4 ${C}</b></i></div></div>` },
     { t: 'Play for real money', s: 'Challenge other photos for cash · real people vote', sc: `<div class="tu6"><span class="tu-ph tu6-a"><img src="${me}" alt=""></span><span class="tu-vs">VS</span><span class="tu-ph tu6-b"><img src="${pick(7)}" alt=""></span><div class="tu6-bars"><i class="b1"><i></i></i><i class="b2"><i></i></i></div><p class="tu6-v">👥 Votes from real people</p><b class="tu6-w">$1 → $1.70</b></div>` }
   ];
   const el = document.createElement('div'); el.id = 'tut'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'How Yofi works');
-  const HL = [['#segStudio'], ['#gemPill'], ['#gemPill'], ['#segStudio'], ['#segStudio'], ['#wCash', '#segGallery']];
+  const HL = [['#segStudio'], ['#gemPill'], ['#gemPill'], ['#segStudio'], ['#segStudio', '#gemPill'], ['#wCash', '#segGallery']];
   const conf = [...Array(16)].map((_, k) => `<i class="tu-cf" style="left:${(k * 37 + 11) % 100}%;background:${['#F3C94B', '#E86A8E', '#5B8DEF', '#3CB57A', '#F59E0B'][k % 5]};animation-delay:${(k * .55).toFixed(2)}s;animation-duration:${(6 + k % 5).toFixed(1)}s"></i>`).join('');
   el.innerHTML = `<div class="tu-in"><i class="tu-rays" aria-hidden="true"></i><i class="tu-glow" aria-hidden="true"></i><div class="tu-conf" aria-hidden="true">${conf}</div><div class="tu-top"><span class="tu-k">How Yofi works</span><button class="tu-skip" id="tuSkip">Skip</button></div>
     <div class="tu-stage">${slides.map((x, i) => `<section class="tu-sl" data-i="${i}"><div class="tu-sc">${x.sc}</div><h2>${x.t}</h2><p>${x.s}</p></section>`).join('')}</div>
@@ -194,8 +194,12 @@ html body .tu-hl{outline:3px solid #E9B52E!important;outline-offset:3px!importan
 #tut .tu5-g{display:flex;align-items:center;gap:8px;width:100%;justify-content:center;padding:10px;border-radius:16px;background:#FFFDF9;box-shadow:inset 0 0 0 2px #E2D5BE}
 #tut .tu5-g span{font:800 .8rem 'Nunito Sans',sans-serif;color:#8A6410;margin-right:4px}
 #tut .tu5-g i{display:block;width:46px;height:58px;border-radius:9px;overflow:hidden}
-#tut .tu5-g img{width:100%;height:100%;object-fit:cover}
-#tut .tu5-new{opacity:0}
+#tut .tu5-g img{width:100%;height:100%;object-fit:cover;border-radius:9px}
+#tut .tu5-new{opacity:0;position:relative;overflow:visible!important}
+#tut .tu5-c{position:absolute;left:50%;top:-6px;transform:translate(-50%,0);white-space:nowrap;font:900 1.35rem Fraunces,serif;color:#8A6410;text-shadow:0 1px 0 #FFF6DE,0 0 6px #FFF6DE;opacity:0}
+#tut .tu5-c svg{width:18px;height:18px;vertical-align:-3px}
+#tut .play .tu5-c{animation:tuCoin 1.1s 2.4s ease-out both}
+@keyframes tuCoin{0%{opacity:0;transform:translate(-50%,6px) scale(.5)}35%{opacity:1;transform:translate(-50%,-22px) scale(1.15)}100%{opacity:1;transform:translate(-50%,-26px) scale(1)}}
 #tut .play .tu5-new{animation:tuIn .6s 1.7s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes tuLose{0%{opacity:1}100%{opacity:.35;transform:scale(.9) rotate(4deg);filter:grayscale(1)}}
 @keyframes tuIn{0%{opacity:0;transform:translateY(-90px) scale(1.6)}100%{opacity:1;transform:none;box-shadow:0 0 0 3px #E0A82E}}
