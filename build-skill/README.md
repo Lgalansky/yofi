@@ -827,7 +827,8 @@ python3 build-skill/payfit.py sp-ps.html sp-pf.html
 python3 build-skill/jpstars.py sp-pf.html sp-js.html
 python3 build-skill/cardcta.py sp-js.html sp-cc.html
 python3 build-skill/iconfit.py sp-cc.html sp-if.html
-python3 build-skill/lockfmt.py sp-if.html skill-preview.html
+python3 build-skill/lockfmt.py sp-if.html sp-lf.html
+python3 build-skill/newbjd.py sp-lf.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1075,3 +1076,5 @@ Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2
 `iconfit.py` (user feedback): photo status icons are consistent. Before and after shows the score as just the number (no medal beside it; the line under it already says "Sterling is 🥇 Gold"), like the Improve screen, and the goal's next-level icon is the same large size as on Improve. The Vote card's "Improve" / "Collect" button grows to fit its text (it was capped at 92px, too narrow for "Improve") with one text size, and the line under the card title wraps instead of being cut with "…".
 
 `lockfmt.py` (user feedback: formatting): the "locked collection" steal pop-up follows the style guide. The card you tried to steal, greyed with a gold 🔒 badge; one title "Nature is locked"; one line "Add a nature photo to steal cards like *Hilltop village* · 8 coins a vote"; navy "📷 Add a nature photo" (free) and "Back to voting". Replaces the gold lock circle, the long mixed title, the 4-line paragraph and the repeat card.
+
+`newbjd.py` (user feedback: Judge Duel came too early for a newbie): Judge Duel waits until the player has a judge score (20 votes, `JG_MIN`). Until then the Judge Duel special tile isn't rolled while voting and the Live games row on Vote leaves it out; Compete's Quick games still list it.
