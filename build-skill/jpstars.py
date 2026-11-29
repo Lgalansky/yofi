@@ -1,0 +1,61 @@
+# Skill preview: a ⭐ stars pill on top of the Vote screen (user request).
+#  - Shows today's Jackpot Duel stars (all jackpots added up), next to the 🔥 and 🛡 pills. It bumps when a star is won.
+#  - Tap it: the Jackpot Duels sheet. Your stars today and when the jackpots pay, "How to win" in 3 steps, then the
+#    same jackpot cards as Compete (user decision): the prize over the top photo (the ribbon holder's, or yours when
+#    you hold it), your stars today, and the entry button (green "From $1", or "Add photo"). Jackpots where you have
+#    stars come first. A card opens that Jackpot Duel (or adding a photo); the link goes to Compete.
+# Usage: python3 build-skill/jpstars.py in.html out.html  (run after payfit.py)
+import sys
+src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
+s = open(src).read()
+def R(a, b):
+    global s
+    assert s.count(a) == 1, (a[:70], s.count(a)); s = s.replace(a, b)
+
+JS = r'''
+// ---- ⭐ Jackpot Duel stars pill + sheet ----
+const jsTotal = () => { try { const L = lgS(); return CATS8.reduce((a, k) => a + Math.max(0, L.you[k] || 0), 0); } catch (e) { return 0; } };
+let JS_LAST = null;
+function jsPaint() { if (!S.user) return; const anchor = $('#vfSh') || $('#sFlame'); if (!anchor) return; let b = $('#jsStar'); const n = jsTotal();
+  if (!b) { b = document.createElement('button'); b.id = 'jsStar'; b.className = 'js-pill'; b.onclick = () => jsSheet(); }
+  if (b.previousElementSibling !== anchor) anchor.after(b);
+  const h = `<span class="js-i">⭐</span><b>${n}</b>`; if (b.innerHTML !== h) b.innerHTML = h; b.setAttribute('aria-label', `${n} Jackpot Duel star${n === 1 ? '' : 's'} today`);
+  if (JS_LAST != null && n > JS_LAST) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } JS_LAST = n; }
+setInterval(() => { try { jsPaint(); } catch (e) {} }, 700);
+function jsSheet() { const L = lgS(), n = jsTotal();
+  const ks = CATS8.filter(k => k !== 'any').sort((a, b) => ((L.you[b] || 0) - (L.you[a] || 0)) || (!!lgMine(b) - !!lgMine(a)) || (L.jp[b] - L.jp[a]));
+  const card = k => { const y = L.you[k] || 0, m = lgMine(k), any = S.photos.some(p => fitsTheme(p, k)), H = lgHold(k), top = H.h === 'you' && m ? m.src : lgPhoto(H.h, k);
+    return `<button class="c3-jp ${m ? 'on' : 'off'}" data-jsk="${k}"><img src="${top}" alt=""><span class="c3-cat">${LG_IC[k] || '⭐'} ${esc(crownName(k).split(' ')[0])}</span>${y ? `<span class="c3-st">★ ${y}<small>today</small></span>` : ''}
+      <span class="c3-pot"><b>$${Math.round(L.jp[k]).toLocaleString()}</b><em class="${m ? '' : 'nav'}">${m ? 'From $1' : any ? 'Needs 70' : 'Add photo'}</em></span></button>`; };
+  openSheet(`<div class="js"><div class="js-hd"><span class="js-big">⭐<b>${n}</b></span><div><h2>Jackpot Duels</h2><p>${n ? 'Your stars today' : 'Win stars today'} · pays in <span class="js-nw" data-wk>${dayLeft()}</span></p></div></div>
+    <ol class="js-how"><li><span>1</span><p>Your photo vs the ribbon holder’s</p></li><li><span>2</span><p>Voters pick the better one</p></li><li><span>3</span><p>Win ⭐ stars · they share the jackpot</p></li></ol>
+    <p class="js-note">🏆 Most stars wins <b>30%</b> · every ⭐ shares <b>70%</b></p>
+    <div class="c3-jps js-jps">${ks.map(card).join('')}</div>
+    <div style="text-align:center"><button class="link" id="jsAll">See all in Compete</button></div></div>`);
+  document.querySelectorAll('#sheetBody [data-jsk]').forEach(b => b.onclick = () => { const k = b.dataset.jsk; closeSheet();
+    setTimeout(() => { if (!lgMine(k) && !S.photos.some(p => fitsTheme(p, k))) { addCatPhoto(k); return; } goCash(); lgCat(k); }, 250); });
+  $('#jsAll').onclick = () => { closeSheet(); setTimeout(() => { const c = [...document.querySelectorAll('button')].find(x => /Compete$/.test(x.innerText.trim()) && x.getBoundingClientRect().top > innerHeight * .7); if (c) c.click(); }, 250); }; }
+window.__jsSheet = jsSheet;
+'''
+a = "  shownGems = S.gems;\n})();\n})();"
+R(a, JS + a)
+CSS = r'''
+html body .js-pill{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:4px 10px;border:0;border-radius:99px;background:linear-gradient(180deg,#FFF6D6,#F3D27A);box-shadow:inset 0 0 0 1.5px #D9A21E;font:900 .9rem 'Nunito Sans',sans-serif;color:#5A3A00;cursor:pointer}
+html body .js-pill .js-i{font-size:.95rem;line-height:1}
+html body .js-pill.bump{animation:jpPop .5s ease-out}
+html body .js-hd{display:flex;align-items:center;gap:12px;margin:2px 0 10px}
+html body .js-big{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;width:64px;height:64px;border-radius:18px;background:linear-gradient(180deg,#FFF3C4,#F3D27A);box-shadow:inset 0 0 0 2px #D9A21E;font-size:1.1rem;line-height:1}
+html body .js-big b{font:800 1.5rem/1 Fraunces,serif;color:#5A3A00;margin-top:2px}
+html body .js-hd h2{margin:0;font-family:Fraunces,serif}
+html body .js-hd p{margin:2px 0 0;font:700 .86rem 'Nunito Sans',sans-serif;color:#6B5B4B}
+html body .js-nw{white-space:nowrap}
+html body .js-how{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:6px}
+html body .js-how li{display:flex;align-items:center;gap:10px}
+html body .js-how li span{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#2D4E86;color:#fff;font:900 .8rem 'Nunito Sans',sans-serif}
+html body .js-how li p{margin:0;font:700 .9rem 'Nunito Sans',sans-serif;color:#2B2420}
+html body .js-note{margin:4px 0 10px;font:700 .82rem 'Nunito Sans',sans-serif;color:#6B5B4B}
+html body #sheetBody .js-jps,html body .js-jps{margin:4px 0 6px!important;padding:2px 0 10px!important;scroll-padding-left:0}
+html body .js-jps .c3-pot em{font-size:.86rem;padding:5px 14px}
+'''
+i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
+open(p, 'w').write(s); print('jpstars ok')

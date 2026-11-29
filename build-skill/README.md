@@ -823,7 +823,8 @@ python3 build-skill/chestfix.py sp-cl.html sp-cf.html
 python3 build-skill/tileart.py sp-cf.html sp-ta.html
 python3 build-skill/goalicon.py sp-ta.html sp-gi.html
 python3 build-skill/platsafe.py sp-gi.html sp-ps.html
-python3 build-skill/payfit.py sp-ps.html skill-preview.html
+python3 build-skill/payfit.py sp-ps.html sp-pf.html
+python3 build-skill/jpstars.py sp-pf.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1063,3 +1064,5 @@ Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2
 `platsafe.py` (user decision: at 90 a photo is permanently shielded): the rule already existed (`isSafe`: 90+ cards are never stolen, and rivals' 90+ cards can't be stolen either); this makes it visible. The Coins per level sheet's Platinum row adds "🛡 Never stolen"; the Improve line reads "… could make Sterling 🏆 Platinum · never stolen" / "Sterling is 🏆 Platinum · 🛡 never stolen"; the gallery's "🛡 Safe" label on Platinum photos turns gold; a shield already on a photo that reaches 90 goes back to the player with a toast.
 
 `payfit.py` (user feedback: stolen cards not fitting): the Payday pop-up fits on a phone however many cards you own. Each section shows its top earners by coins (2 stolen cards; 2 of your photos, or 3 with no stolen cards); the rest fold into one slim "+ N more cards   +12" line. Rows are more compact and the "Stealing earned you +N extra" line is dropped (each card shows its coins).
+
+`jpstars.py` (user request): a gold ⭐ pill on the top bar shows today's Jackpot Duel stars (all jackpots added up) and bumps when you win one. Tap it for the Jackpot Duels sheet: your stars and when jackpots pay, "How to win" in 3 steps, "Most stars wins 30% · every ⭐ shares 70%", then the same jackpot cards as Compete (user decision): the prize over the top photo (the ribbon holder's, or yours when you hold it), your stars today, and the entry button (green "From $1", or "Add photo"). Jackpots where you have stars come first; a card opens that Jackpot Duel. "See all in Compete" is the link.
