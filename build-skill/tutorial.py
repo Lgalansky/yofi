@@ -7,7 +7,8 @@
 #   5 Capture photos: your 82 beats their 75, their photo slides into your gallery
 #   6 Play for real money: a Photo Duel, real people's votes fill the bars, "$1 → $1.70"
 #  Opens once, the first time a signed-in player reaches Vote (after their first photo), and from a
-#  "How it works" link on the landing screen. Uses the player's own photo where there is one.
+#  "How it works" link on the landing screen. Uses the player's own photo where there is one; every photo appears once
+#  (your category for the shelf, vote, capture and duel; another category's pair for the judging card).
 # Usage: python3 build-skill/tutorial.py in.html out.html  (run after newbjd.py)
 import sys
 src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
@@ -22,8 +23,14 @@ function tutOpen(onDone) {
   if (document.getElementById('tut')) return;
   const mine = (S && S.photos && S.photos.find(p => p.s && !p.card)) || null, own = new Set(S && S.photos ? S.photos.flatMap(p => [p.src, p.orig]) : []);
   const all = (typeof SEED !== 'undefined' ? SEED : []), want = (typeof BATTLE_POOL !== 'undefined' && BATTLE_POOL[(mine && mine.cat) || 'pets']) || 'Pets';
-  const pool = all.filter(x => x.cat === want && !own.has(x.src)), rest = all.filter(x => !own.has(x.src)), seeds = (pool.length >= 4 ? pool : pool.concat(rest)).map(x => x.src);
-  const pick = i => seeds.length ? seeds[i % seeds.length] : '', me = mine ? mine.src : pick(0), nm = mine ? esc(alName(mine)) : 'Your photo';
+  // every photo appears once: your category for the shelf, the vote, the capture and the duel; another category's pair for judging
+  const free = all.filter(x => x.src && !own.has(x.src)), used = new Set(), take = list => { const x = list.find(z => !used.has(z.src)); if (x) used.add(x.src); return x ? x.src : ''; };
+  const same = free.filter(x => x.cat === want), other = free.filter(x => x.cat !== want);
+  const me = mine ? mine.src : take(same.length ? same : free), nm = mine ? esc(alName(mine)) : 'Your photo';
+  const fromSame = () => take(same) || take(other), byCat = {}; other.forEach(x => { (byCat[x.cat] = byCat[x.cat] || []).push(x); });
+  const jc = Object.values(byCat).sort((p, q) => q.length - p.length)[0] || other;
+  const P = { 1: fromSame(), 2: fromSame(), 3: fromSame(), 6: fromSame(), 7: fromSame() }; P[4] = take(jc) || take(free); P[5] = take(jc) || take(free);
+  const pick = i => P[i] || '';
   const C = typeof gemIcon === 'function' ? gemIcon('tu-ci') : '🪙';
   const slides = [
     { t: 'Fill a collection', s: 'Add 3 photos in a category to finish its collection', sc: `<div class="tu1"><div class="tu1-sh"><span class="tu1-lb">🐾 Pets</span><i class="tu1-sl"><img src="${me}" alt=""></i><i class="tu1-sl"><img src="${pick(1)}" alt=""></i><i class="tu1-sl"><img src="${pick(2)}" alt=""></i></div><b class="tu1-ok">3 / 3 ✓</b></div>` },
