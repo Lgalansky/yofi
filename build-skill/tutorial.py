@@ -1,5 +1,6 @@
 # Skill preview: an animated "How Yofi works" tutorial for new players (user request; 4-card layout from the user's design).
-#  Each card: a step chip (1/4), one title, one line, an animated scene, then the button. Skip is always there; swipe works.
+#  6 cards (user's design): 1 Build your Pets collection, 2 Milo got a vote!, then the 4 below.
+#  Each card: a step chip (1/6), one title, one line, an animated scene, then the button. Skip is always there; swipe works.
 #   1 Pick the crowd favourite: "Tap the photo you think will get more votes." A finger taps one, "64% picked this",
 #     coins fly towards the coin balance. Footer: "Match the crowd to earn coins."
 #   2 Give your photo a touch-up: your photo brightens as a sparkle sweeps across, the score counts 68 → 71 and a
@@ -32,9 +33,14 @@ function tutOpen(onDone) {
   // every photo appears once, from the player's category first
   const free = all.filter(x => x.src && !own.has(x.src)), used = new Set(), take = list => { const x = list.find(z => !used.has(z.src)); if (x) used.add(x.src); return x ? x.src : ''; };
   const same = free.filter(x => x.cat === want), other = free.filter(x => x.cat !== want), one = () => take(same) || take(other);
-  const me = mine ? mine.src : one(), pA = one(), pB = one(), rv = one(), du = one();
+  const me = mine ? mine.src : one(), s1 = one(), s2 = one(), vr = one(), pA = one(), pB = one(), rv = one(), du = one();
+  const nm = mine ? esc(alName(mine)) : 'Your photo', cat = (mine && mine.cat && typeof galNm === 'function') ? esc(galNm(mine.cat)) : 'Pets';
   const C = typeof gemIcon === 'function' ? gemIcon('tu-ci') : '🪙';
   const slides = [
+    { t: `Build your ${cat} collection`, s: 'Three photos complete a category.',
+      sc: `<div class="tq0"><div class="tq0-sh"><i class="tq0-s"><img src="${s1}" alt=""></i><i class="tq0-s"><img src="${s2}" alt=""></i><i class="tq0-s tq0-e"><b>+</b><img src="${me}" alt=""></i></div><span class="tq0-me"><img src="${me}" alt=""><b>${nm}</b></span><b class="tq0-ok">3 / 3 ✓ ${cat} complete</b></div>` },
+    { t: `${nm} got a vote!`, s: 'Each vote for your photo earns you coins.',
+      sc: `<div class="tq5"><div class="tq5-vs"><span class="tu-ph a"><img src="${me}" alt=""><i class="tq5-tk">✓</i><b class="tq5-c">+4 ${C}</b></span><span class="tu-ph b"><img src="${vr}" alt=""></span></div><div class="tq5-w"><span>👛</span><b class="n0">0</b><i>→</i><b class="n1">4 coins</b></div></div>` },
     { t: 'Pick the crowd favourite', s: 'Tap the photo you think will get more votes.', foot: 'Match the crowd to earn coins.',
       sc: `<div class="tq1"><span class="tu-ph a"><img src="${pA}" alt=""><i class="tq1-pc">64% picked this</i></span><span class="tu-vs">VS</span><span class="tu-ph b"><img src="${pB}" alt=""></span><i class="tq1-h">👆</i><b class="tq1-c">+5 ${C}</b><i class="tq1-f f1">${C}</i><i class="tq1-f f2">${C}</i><i class="tq1-f f3">${C}</i></div>` },
     { t: 'Give your photo a touch\u2011up', s: 'Higher scores earn more coins per vote.',
@@ -48,10 +54,10 @@ function tutOpen(onDone) {
         <div class="tq4-r"><span>Entry</span><b>$1.00</b></div><div class="tq4-r w"><span>Winner gets</span><b>$1.70</b></div></div>` }
   ];
   const el = document.createElement('div'); el.id = 'tut'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'How Yofi works');
-  const HL = [['#gemPill'], ['#segStudio'], ['#segStudio', '#gemPill'], ['#wCash', '#segGallery']];
+  const HL = [['#segStudio'], ['#gemPill'], ['#gemPill'], ['#segStudio'], ['#segStudio', '#gemPill'], ['#wCash', '#segGallery']];
   const conf = [...Array(14)].map((_, k) => `<i class="tu-cf" style="left:${(k * 37 + 11) % 100}%;background:${['#F3C94B', '#E86A8E', '#5B8DEF', '#3CB57A', '#F59E0B'][k % 5]};animation-delay:${(k * .55).toFixed(2)}s;animation-duration:${(6 + k % 5).toFixed(1)}s"></i>`).join('');
   el.innerHTML = `<div class="tu-in"><i class="tu-rays" aria-hidden="true"></i><i class="tu-glow" aria-hidden="true"></i><div class="tu-conf" aria-hidden="true">${conf}</div>
-    <div class="tu-top"><button class="tu-skip" id="tuSkip">Skip</button><span class="tu-chips"><i class="tu-18" hidden>18+</i><i class="tu-n" id="tuN">1/4</i></span></div>
+    <div class="tu-top"><button class="tu-skip" id="tuSkip">Skip</button><span class="tu-chips"><i class="tu-18" hidden>18+</i><i class="tu-n" id="tuN">1/6</i></span></div>
     <div class="tu-stage">${slides.map((x, i) => `<section class="tu-sl" data-i="${i}"><h2>${x.t}</h2><p>${x.s}</p><div class="tu-sc">${x.sc}</div>${x.foot ? `<div class="tu-foot"><i></i><span>🐾</span><i></i></div><p class="tu-fl">${x.foot}</p>` : ''}</section>`).join('')}</div>
     <button class="btn block tu-go" id="tuGo">Next</button></div>`;
   document.body.appendChild(el);
@@ -207,6 +213,40 @@ html body .tu-hl{outline:3px solid #E9B52E!important;outline-offset:3px!importan
 #tut .tq4-r b{font:900 1.2rem Fraunces,serif;color:#2E6B42}
 #tut .play .tq4-r.w{animation:tuCash .7s 2.4s ease-out both}
 @keyframes tuCash{0%{transform:scale(1)}50%{transform:scale(1.07)}100%{transform:scale(1.03);background:#E6F4EA;box-shadow:inset 0 0 0 2px #2E6B42}}
+
+/* 0 collection */
+#tut .tq0{display:flex;flex-direction:column;align-items:center;gap:12px}
+#tut .tq0-sh{display:flex;gap:10px}
+#tut .tq0-s{position:relative;display:block;width:84px;height:100px;border-radius:14px;overflow:hidden;font-style:normal;box-shadow:0 0 0 3px #FFFDF9,0 8px 18px -10px rgba(40,30,20,.5)}
+#tut .tq0-s img{width:100%;height:100%;object-fit:cover;display:block}
+#tut .tq0-e{box-shadow:none;border:2px dashed #C9A45E;box-sizing:border-box;background:rgba(255,253,249,.6)}
+#tut .tq0-e b{position:absolute;inset:0;display:grid;place-items:center;font:700 2.2rem 'Nunito Sans',sans-serif;color:#B8862E}
+#tut .tq0-e img{opacity:0}
+#tut .tq0-me{position:relative;display:block;width:96px;height:100px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 4px #E7B94A,0 12px 24px -12px rgba(40,30,20,.55)}
+#tut .tq0-me img{width:100%;height:100%;object-fit:cover}
+#tut .tq0-me b{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);padding:2px 12px;border-radius:99px;background:#FFF7E4;font:800 .85rem 'Nunito Sans',sans-serif;color:#3A2A00}
+#tut .play .tq0-me{animation:tuUp .7s 1s cubic-bezier(.5,0,.7,.4) both}
+@keyframes tuUp{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(94px,-112px) scale(.85)}}
+#tut .play .tq0-e img{animation:tuFade .25s 1.6s both}
+#tut .play .tq0-e{animation:tuSet .5s 1.6s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes tuSet{0%{transform:scale(1.2)}100%{transform:none;border:0;box-shadow:0 0 0 3px #E0A82E}}
+#tut .play .tq0-e b{animation:tuOut .2s 1.5s both}
+@keyframes tuOut{to{opacity:0}}
+#tut .tq0-ok{margin-top:-100px;font:900 1.15rem 'Nunito Sans',sans-serif;color:#2E6B42;opacity:0;white-space:nowrap}
+#tut .play .tq0-ok{animation:tuPop .5s 2.2s cubic-bezier(.3,1.8,.5,1) both}
+/* 1 your photo got a vote */
+#tut .tq5{display:flex;flex-direction:column;align-items:center;gap:16px}
+#tut .tq5-vs{display:flex;gap:12px}
+#tut .tq5-tk{position:absolute;right:6px;top:6px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#2E6B42;color:#fff;font:900 1.2rem 'Nunito Sans',sans-serif;font-style:normal;box-shadow:0 0 0 3px #FFFDF9;opacity:0}
+#tut .play .tq5 .a{animation:tuWin .5s .5s ease-out both}
+#tut .play .tq5-tk{animation:tuPop .45s .6s cubic-bezier(.3,1.8,.5,1) both}
+#tut .tq5-c{position:absolute;left:8px;bottom:8px;padding:3px 11px;border-radius:99px;background:linear-gradient(#FFF3C4,#F3D27A);box-shadow:inset 0 0 0 1.5px #D9A21E;font:900 1.1rem Fraunces,serif;color:#3A2A00;opacity:0}
+#tut .tq5-c svg{width:16px;height:16px;vertical-align:-2px}
+#tut .play .tq5-c{animation:tuPop .5s 1.1s cubic-bezier(.3,1.8,.5,1) both}
+#tut .tq5-w{display:flex;align-items:center;gap:10px;padding:6px 20px;border-radius:99px;background:#FFF9EC;box-shadow:inset 0 0 0 1.5px #E2D5BE;font:900 1.4rem Fraunces,serif}
+#tut .tq5-w span{font-size:1.3rem}#tut .tq5-w i{font-style:normal;color:#6B5B4B}
+#tut .tq5-w .n0{color:#6B5B4B}#tut .tq5-w .n1{color:#2E6B42;opacity:.25}
+#tut .play .tq5-w .n1{animation:tuCount .4s 1.6s ease-out both}
 '''
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
 open(p, 'w').write(s); print('tutorial ok')
