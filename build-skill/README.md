@@ -813,7 +813,8 @@ python3 build-skill/polish2.py sp-ap.html sp-p2.html
 python3 build-skill/rules.py sp-p2.html sp-ru.html
 python3 build-skill/sdrace.py sp-ru.html sp-sr.html
 python3 build-skill/holdpop.py sp-sr.html sp-hp.html
-python3 build-skill/brandfix.py sp-hp.html skill-preview.html
+python3 build-skill/brandfix.py sp-hp.html sp-bf.html
+python3 build-skill/photoname.py sp-bf.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1029,3 +1030,5 @@ The missed-vote score reveal (`missscore.py`) was reversed (user decision) and i
 `holdpop.py`: after a touch-up the score counts up on Improve (about 1.4 s, easing, with a glow) and any pop-up (level-up such as "Milo is Gold!", collection complete, coin milestones) waits until the count-up has finished (user report: the pop flashed up before the score moved).
 
 `brandfix.py`: the recently added sheets (steal lock, shields, shield offer, Judge status) use the app's standard button navy (#2D4E86) instead of near-black #14213D, and their round 🔒/🛡 icon is a gold medal instead of a near-black disc.
+
+`photoname.py` (user chose A): photo names stand out in sentences and titles: bold italics in the app's burgundy title colour (#8E2530), gold on the dark steal screen. Applies in pop-ups, sheets, the top-of-Vote card and the steal screen; buttons and photo-card labels are left as they are.
