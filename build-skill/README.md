@@ -824,7 +824,8 @@ python3 build-skill/tileart.py sp-cf.html sp-ta.html
 python3 build-skill/goalicon.py sp-ta.html sp-gi.html
 python3 build-skill/platsafe.py sp-gi.html sp-ps.html
 python3 build-skill/payfit.py sp-ps.html sp-pf.html
-python3 build-skill/jpstars.py sp-pf.html skill-preview.html
+python3 build-skill/jpstars.py sp-pf.html sp-js.html
+python3 build-skill/cardcta.py sp-js.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1066,3 +1067,5 @@ Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2
 `payfit.py` (user feedback: stolen cards not fitting): the Payday pop-up fits on a phone however many cards you own. Each section shows its top earners by coins (2 stolen cards; 2 of your photos, or 3 with no stolen cards); the rest fold into one slim "+ N more cards   +12" line. Rows are more compact and the "Stealing earned you +N extra" line is dropped (each card shows its coins).
 
 `jpstars.py` (user request): a gold ⭐ pill on the top bar shows today's Jackpot Duel stars (all jackpots added up) and bumps when you win one. Tap it for the Jackpot Duels sheet: your stars and when jackpots pay, "How to win" in 3 steps, "Most stars wins 30% · every ⭐ shares 70%", then the same jackpot cards as Compete (user decision): the prize over the top photo (the ribbon holder's, or yours when you hold it), your stars today, and the entry button (green "From $1", or "Add photo"). Jackpots where you have stars come first; a card opens that Jackpot Duel. "See all in Compete" is the link. Compete's jackpot cards also show the top photo now (user decision A), so both screens match. Instructions rewritten in plain words (user feedback): "Enter your photo · from $1 / Voters pick yours or the ribbon holder's / Win and get 1 ⭐ per $1 you entered", then a gold "At midnight the jackpot pays out" box: "🏆 Most stars takes 30%" and "⭐ 70% split by stars · more stars, more cash". The Jackpot Duel screens use the same wording ("70% split by stars", "Win 1 ⭐ per $1"). More spacing between sections; cards are a little shorter in the sheet so it fits a phone screen.
+
+`cardcta.py` (user preference): every jackpot card (Compete and the ⭐ Jackpot Duels sheet) puts its button under the photo instead of on it. The photo keeps the category chip, your stars and the prize; below it a full-width button: green "From $1" (cash) when you can play, navy "Add photo" / "Needs 70" (free) when you can't.
