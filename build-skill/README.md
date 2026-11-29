@@ -815,7 +815,8 @@ python3 build-skill/sdrace.py sp-ru.html sp-sr.html
 python3 build-skill/holdpop.py sp-sr.html sp-hp.html
 python3 build-skill/brandfix.py sp-hp.html sp-bf.html
 python3 build-skill/photoname.py sp-bf.html sp-pn.html
-python3 build-skill/shortcoins.py sp-pn.html skill-preview.html
+python3 build-skill/shortcoins.py sp-pn.html sp-sc2.html
+python3 build-skill/onboard.py sp-sc2.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1037,3 +1038,5 @@ The missed-vote score reveal (`missscore.py`) was reversed (user decision) and i
 `shortcoins.py`: on Improve, when you can't afford the touch-up, the button stays the gold touch-up button ("Soften background · 20 / 120 🪙") with a fill showing progress, instead of a navy "Need 100 more coins · Vote to earn" that jumped straight to Vote. Tapping it opens a sheet: "100 more coins to soften background", how coins are earned, a progress bar, navy "Vote to earn coins" and "Not now".
 
 Steal reveals build up before the surprise (`steal2.py`): the picked card lifts and wobbles, "🦝 Stealing…" / "Almost…" with a filling bar for about 1.7 s, a white flash, then the 🛡 or 🔒 slams on; the sheet follows after 2.2 s. The shield offer no longer says "No shields yet" when all your photos are already protected. Player names (Emma, @kim.selfies) are bold navy, not italic, so a person never looks like a photo (`photoname.py`).
+
+`onboard.py` (user chose option A): the first run is 3 steps. No age or interests screens (everyone gets the cream look). Landing: "Your photos could win real cash · Get your first photo scored free", one navy "📷 Choose your photo" and "or try one of ours" with three upright sample photos (Pets, Baking, Family). Name and category on one sheet: the name box plus "🐾 Looks like Pets · change" when we can guess (a sample, or your last category), otherwise a one-tap "What's in it?" row; the later "Pick your photo's category" screen no longer appears. Sign-up has one required tick box, "I'm 18 or over". The Before and after status line reads "This makes Milo 🥇 Gold · 4 coins a vote".

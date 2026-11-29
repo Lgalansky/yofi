@@ -23,7 +23,7 @@ JS = r'''
     hits.forEach(t => { const f = document.createDocumentFragment(); let last = 0, m; const v = t.nodeValue; r.lastIndex = 0;
       while ((m = r.exec(v))) { const st = m.index + m[1].length; f.appendChild(document.createTextNode(v.slice(last, st))); const sp = document.createElement('span'); sp.className = PL.has(m[2]) ? 'unm' : 'pnm'; sp.textContent = m[2]; f.appendChild(sp); last = st + m[2].length; }
       f.appendChild(document.createTextNode(v.slice(last))); t.parentNode.replaceChild(f, t); }); }
-  let q = 0; const run = () => { q = 0; ['#sheetBody', '#coach', '#vgGoal', '#raid', '.shm'].forEach(sel => document.querySelectorAll(sel).forEach(wrap)); };
+  let q = 0; const run = () => { q = 0; ['#sheetBody', '#coach', '#vgGoal', '#raid', '.shm', '#flowBody', '#studio .im2-sh'].forEach(sel => document.querySelectorAll(sel).forEach(wrap)); };
   new MutationObserver(() => { if (!q) q = requestAnimationFrame(run); }).observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
 '''
