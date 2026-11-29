@@ -1,0 +1,174 @@
+# Skill preview: an animated "How Yofi works" tutorial for new players (user request).
+#  6 full-screen cards, each with a short looping animation, Next / Skip, dots, swipe:
+#   1 Fill a collection: 3 photos drop into a 3-slot shelf, "3/3 ✓"
+#   2 Votes earn you coins: voters pick your photo, coins fly up "+4"
+#   3 Judging earns coins too: a tap on the crowd's pick, "Right pick! +5"
+#   4 Coins make your photo better: score counts 64 → 71 🥇 → 82 💎 → 91 🏆
+#   5 Higher score wins photos: your 82 beats their 75, their photo slides into your gallery
+#      (worded without "steal" so it fits whatever the feature is renamed to)
+#   6 Play for real money: a Photo Duel, real people's votes fill the bars, "$1 → $1.70"
+#  Opens once, the first time a signed-in player reaches Vote (after their first photo), and from a
+#  "How it works" link on the landing screen. Uses the player's own photo where there is one.
+# Usage: python3 build-skill/tutorial.py in.html out.html  (run after newbjd.py)
+import sys
+src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
+s = open(src).read()
+def R(a, b):
+    global s
+    assert s.count(a) == 1, (a[:70], s.count(a)); s = s.replace(a, b)
+
+JS = r'''
+// ---- animated "How Yofi works" tutorial ----
+function tutOpen(onDone) {
+  if (document.getElementById('tut')) return;
+  const mine = (S && S.photos && S.photos.find(p => p.s && !p.card)) || null, own = new Set(S && S.photos ? S.photos.flatMap(p => [p.src, p.orig]) : []);
+  const all = (typeof SEED !== 'undefined' ? SEED : []), want = (typeof BATTLE_POOL !== 'undefined' && BATTLE_POOL[(mine && mine.cat) || 'pets']) || 'Pets';
+  const pool = all.filter(x => x.cat === want && !own.has(x.src)), rest = all.filter(x => !own.has(x.src)), seeds = (pool.length >= 4 ? pool : pool.concat(rest)).map(x => x.src);
+  const pick = i => seeds.length ? seeds[i % seeds.length] : '', me = mine ? mine.src : pick(0), nm = mine ? esc(alName(mine)) : 'Your photo';
+  const C = typeof gemIcon === 'function' ? gemIcon('tu-ci') : '🪙';
+  const slides = [
+    { t: 'Fill a collection', s: 'Add 3 photos in a category to finish its collection', sc: `<div class="tu1"><div class="tu1-sh"><span class="tu1-lb">🐾 Pets</span><i class="tu1-sl"><img src="${me}" alt=""></i><i class="tu1-sl"><img src="${pick(1)}" alt=""></i><i class="tu1-sl"><img src="${pick(2)}" alt=""></i></div><b class="tu1-ok">3 / 3 ✓</b></div>` },
+    { t: 'Votes earn you coins', s: `Every time voters pick ${nm}, it earns coins for you`, sc: `<div class="tu2"><span class="tu-ph tu2-a"><img src="${me}" alt=""><i class="tu2-tk">✓</i></span><span class="tu-vs">VS</span><span class="tu-ph tu2-b"><img src="${pick(3)}" alt=""></span><b class="tu2-c">+4 ${C}</b><i class="tu2-f f1">${C}</i><i class="tu2-f f2">${C}</i><i class="tu2-f f3">${C}</i></div>` },
+    { t: 'Judging earns coins too', s: 'Pick the photo most people pick', sc: `<div class="tu3"><span class="tu-ph tu3-a"><img src="${pick(4)}" alt=""><i class="tu3-pc">72% picked this</i></span><span class="tu-vs">VS</span><span class="tu-ph tu3-b"><img src="${pick(5)}" alt=""></span><i class="tu3-h">👆</i><b class="tu3-ok">Right pick! +5 ${C}</b></div>` },
+    { t: 'Coins make your photo better', s: 'Touch ups lift its score to Gold, Diamond and Platinum: higher levels earn more', sc: `<div class="tu4"><span class="tu-ph tu4-p"><img src="${me}" alt=""><i class="tu4-m"><em class="m1">🥇</em><em class="m2">💎</em><em class="m3">🏆</em></i></span><div class="tu4-r"><b class="tu4-n"><em class="n0">64</em><em class="n1">71</em><em class="n2">82</em><em class="n3">91</em></b><span class="tu4-l"><em class="l1">Gold</em><em class="l2">Diamond</em><em class="l3">Platinum</em></span><i class="tu4-bar"><i></i></i></div></div>` },
+    { t: 'Higher score wins photos', s: 'Beat a rival’s score and their photo joins your gallery', sc: `<div class="tu5"><span class="tu-ph tu5-a"><img src="${me}" alt=""><i class="tu5-s">82</i></span><span class="tu-vs">VS</span><span class="tu-ph tu5-b"><img src="${pick(6)}" alt=""><i class="tu5-s">75</i></span><div class="tu5-g"><span>Your gallery</span><i><img src="${me}" alt=""></i><i class="tu5-new"><img src="${pick(6)}" alt=""></i></div></div>` },
+    { t: 'Play for real money', s: 'Challenge other photos for cash · real people vote', sc: `<div class="tu6"><span class="tu-ph tu6-a"><img src="${me}" alt=""></span><span class="tu-vs">VS</span><span class="tu-ph tu6-b"><img src="${pick(7)}" alt=""></span><div class="tu6-bars"><i class="b1"><i></i></i><i class="b2"><i></i></i></div><p class="tu6-v">👥 Votes from real people</p><b class="tu6-w">$1 → $1.70</b></div>` }
+  ];
+  const el = document.createElement('div'); el.id = 'tut'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'How Yofi works');
+  el.innerHTML = `<div class="tu-in"><div class="tu-top"><span class="tu-k">How Yofi works</span><button class="tu-skip" id="tuSkip">Skip</button></div>
+    <div class="tu-stage">${slides.map((x, i) => `<section class="tu-sl" data-i="${i}"><div class="tu-sc">${x.sc}</div><h2>${x.t}</h2><p>${x.s}</p></section>`).join('')}</div>
+    <div class="tu-dots">${slides.map((_, i) => `<i data-d="${i}"></i>`).join('')}</div>
+    <button class="btn block tu-go" id="tuGo">Next</button></div>`;
+  document.body.appendChild(el);
+  let i = 0;
+  const show = k => { i = Math.max(0, Math.min(slides.length - 1, k));
+    el.querySelectorAll('.tu-sl').forEach((x, j) => { x.classList.toggle('on', j === i); x.classList.toggle('past', j < i); if (j === i) { x.classList.remove('play'); void x.offsetWidth; x.classList.add('play'); } });
+    el.querySelectorAll('[data-d]').forEach((d, j) => d.classList.toggle('on', j === i));
+    $('#tuGo').textContent = i === slides.length - 1 ? (S && S.user ? 'Start voting' : 'Choose your photo') : 'Next'; };
+  const close = () => { el.classList.add('out'); try { if (S) { S.tutDone = 1; save(); } } catch (e) {} setTimeout(() => { el.remove(); if (onDone) onDone(); }, 280); };
+  $('#tuGo').onclick = () => { if (i < slides.length - 1) show(i + 1); else close(); };
+  $('#tuSkip').onclick = close;
+  el.querySelectorAll('[data-d]').forEach(d => d.onclick = () => show(+d.dataset.d));
+  el.querySelectorAll('.tu-sc').forEach(x => x.onclick = () => show(i));
+  let x0 = null; el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  el.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1)); });
+  requestAnimationFrame(() => { el.classList.add('in'); show(0); });
+}
+window.__tut = tutOpen;
+// opens once, the first time a signed-in player reaches Vote with nothing else open
+setInterval(() => { try { if (!S || !S.user || S.tutDone || document.getElementById('tut')) return;
+  if (!$('#panes') || $('#panes').dataset.at !== 'judge') return;
+  if (document.querySelector('#coach.on, #sheet.on, #flow.on, #raid, #vfTile')) return;
+  if (!(S.votes >= 0)) return; tutOpen(); } catch (e) {} }, 1200);
+// "How it works" link on the landing screen
+setInterval(() => { try { const l = document.getElementById('landing'); if (!l || l.hidden || l.querySelector('#tutL')) return;
+  const b = [...l.querySelectorAll('button')].find(x => /Choose your photo/.test(x.innerText)); if (!b) return;
+  b.insertAdjacentHTML('afterend', '<button class="link tu-land" id="tutL">▶ How it works · 20 sec</button>');
+  l.querySelector('#tutL').onclick = e => { e.preventDefault(); e.stopPropagation(); tutOpen(); }; } catch (e) {} }, 800);
+'''
+a = "  shownGems = S.gems;\n})();\n})();"
+R(a, JS + a)
+
+CSS = r'''
+#tut{position:fixed;inset:0;z-index:99999;display:flex;justify-content:center;background:#F6EFE3;opacity:0;transition:opacity .28s}
+#tut.in{opacity:1}#tut.out{opacity:0}
+#tut .tu-in{position:relative;display:flex;flex-direction:column;width:100%;max-width:480px;height:100%;padding:max(14px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom));box-sizing:border-box}
+#tut .tu-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+#tut .tu-k{font:800 .76rem 'Nunito Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8A6410}
+#tut .tu-skip{border:0;background:none;font:800 .95rem 'Nunito Sans',sans-serif;color:#2D4E86;padding:8px 4px;cursor:pointer}
+#tut .tu-stage{position:relative;flex:1;min-height:0}
+#tut .tu-sl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;transform:translateX(40px);transition:opacity .35s,transform .35s;pointer-events:none}
+#tut .tu-sl.past{transform:translateX(-40px)}
+#tut .tu-sl.on{opacity:1;transform:none;pointer-events:auto}
+#tut .tu-sl h2{margin:22px 0 8px;font:800 1.9rem/1.1 Fraunces,serif;color:#1F2A44}
+#tut .tu-sl p{margin:0;max-width:320px;font:700 1.02rem/1.4 'Nunito Sans',sans-serif;color:#5A4B3D}
+#tut .tu-sc{position:relative;width:100%;max-width:340px;height:300px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#tut .tu-dots{display:flex;justify-content:center;gap:8px;margin:14px 0}
+#tut .tu-dots i{width:8px;height:8px;border-radius:99px;background:#D9CBB2;transition:width .25s,background .25s;cursor:pointer}
+#tut .tu-dots i.on{width:22px;background:#2D4E86}
+#tut .tu-go{background:#2D4E86!important;color:#fff!important;font-family:'Nunito Sans',sans-serif!important}
+#tut .tu-ph{position:relative;display:block;width:118px;height:150px;border-radius:16px;overflow:hidden;background:#E9DFCC;box-shadow:0 0 0 3px #FFFDF9,0 10px 22px -10px rgba(40,30,20,.55)}
+#tut .tu-ph img{width:100%;height:100%;object-fit:cover;display:block}
+#tut .tu-vs{position:relative;z-index:2;margin:0 -10px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#2D4E86;color:#fff;font:900 .9rem Fraunces,serif;box-shadow:0 0 0 3px #FFFDF9}
+#tut .tu-ci{width:1.1em;height:1.1em;vertical-align:-.18em}
+.tu-land{display:block;margin:10px auto 0;font:800 .95rem 'Nunito Sans',sans-serif!important;color:#2D4E86!important}
+/* 1 collection */
+#tut .tu1{display:flex;flex-direction:column;align-items:center;gap:14px}
+#tut .tu1-sh{position:relative;display:flex;gap:8px;padding:30px 12px 12px;border-radius:18px;background:#FFFDF9;box-shadow:inset 0 0 0 2px #E2D5BE}
+#tut .tu1-lb{position:absolute;left:12px;top:8px;font:800 .8rem 'Nunito Sans',sans-serif;color:#8A6410}
+#tut .tu1-sl{display:block;width:88px;height:112px;border-radius:12px;background:#EFE6D6;box-shadow:inset 0 0 0 2px #D9CBB2;overflow:hidden}
+#tut .tu1-sl img{width:100%;height:100%;object-fit:cover;opacity:0}
+#tut .play .tu1-sl:nth-child(2) img{animation:tuDrop .6s .3s cubic-bezier(.3,1.5,.5,1) both}
+#tut .play .tu1-sl:nth-child(3) img{animation:tuDrop .6s .9s cubic-bezier(.3,1.5,.5,1) both}
+#tut .play .tu1-sl:nth-child(4) img{animation:tuDrop .6s 1.5s cubic-bezier(.3,1.5,.5,1) both}
+#tut .tu1-ok{font:900 1.2rem 'Nunito Sans',sans-serif;color:#2E6B42;opacity:0}
+#tut .play .tu1-ok{animation:tuPop .5s 2.2s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes tuDrop{0%{opacity:0;transform:translateY(-80px) rotate(-8deg)}100%{opacity:1;transform:none}}
+@keyframes tuPop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}
+/* 2 votes earn */
+#tut .tu2,#tut .tu3,#tut .tu5,#tut .tu6{position:relative;display:flex;align-items:center;justify-content:center}
+#tut .tu2-tk{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font:900 3rem 'Nunito Sans',sans-serif;color:#fff;background:rgba(46,107,66,.55);opacity:0}
+#tut .play .tu2-a{animation:tuWin .5s .7s ease-out both}
+#tut .play .tu2-tk{animation:tuFade .4s .7s both}
+#tut .tu2-c{position:absolute;left:50%;top:-34px;transform:translateX(-50%);font:900 1.5rem Fraunces,serif;color:#8A6410;opacity:0}
+#tut .play .tu2-c{animation:tuPop .5s 1.5s cubic-bezier(.3,1.8,.5,1) both}
+#tut .tu2-f{position:absolute;left:58px;top:70px;width:24px;height:24px;font-style:normal;opacity:0}
+#tut .tu2-f svg{width:24px;height:24px}
+#tut .play .tu2-f.f1{animation:tuFly 1s 1.1s ease-out both}#tut .play .tu2-f.f2{animation:tuFly 1s 1.25s ease-out both}#tut .play .tu2-f.f3{animation:tuFly 1s 1.4s ease-out both}
+@keyframes tuWin{50%{transform:scale(1.08)}100%{transform:scale(1.04);box-shadow:0 0 0 4px #2E6B42,0 10px 22px -10px rgba(40,30,20,.55)}}
+@keyframes tuFade{to{opacity:1}}
+@keyframes tuFly{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(60px,-120px) scale(.6)}}
+/* 3 judging */
+#tut .tu3-pc{position:absolute;left:6px;right:6px;bottom:6px;padding:3px 0;border-radius:99px;font:800 .7rem 'Nunito Sans',sans-serif;font-style:normal;color:#fff;background:rgba(31,42,68,.85);opacity:0}
+#tut .tu3-h{position:absolute;left:52px;top:96px;z-index:3;font-size:2.4rem;font-style:normal;opacity:0}
+#tut .play .tu3-h{animation:tuTap 1.1s .3s ease-in-out both}
+#tut .play .tu3-a{animation:tuWin .5s 1.2s ease-out both}
+#tut .play .tu3-pc{animation:tuFade .4s 1.4s both}
+#tut .tu3-ok{position:absolute;left:50%;top:-38px;transform:translateX(-50%);white-space:nowrap;font:900 1.2rem 'Nunito Sans',sans-serif;color:#2E6B42;opacity:0}
+#tut .play .tu3-ok{animation:tuPop .5s 1.8s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes tuTap{0%{opacity:0;transform:translate(60px,40px)}40%{opacity:1;transform:none}60%{transform:scale(.85)}80%,100%{opacity:1;transform:none}}
+/* 4 levels */
+#tut .tu4{display:flex;align-items:center;gap:18px}
+#tut .tu4-m{position:absolute;right:6px;top:6px;width:40px;height:40px;font-style:normal}
+#tut .tu4-m em{position:absolute;inset:0;display:grid;place-items:center;font-size:2rem;font-style:normal;opacity:0}
+#tut .tu4-r{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:130px}
+#tut .tu4-n,#tut .tu4-l{position:relative;display:block;height:3.2rem;width:100%}
+#tut .tu4-l{height:1.4rem}
+#tut .tu4-n em{position:absolute;left:0;top:0;font:900 3rem/1 Fraunces,serif;font-style:normal;color:#2E6B42;opacity:0}
+#tut .tu4-l em{position:absolute;left:0;top:0;font:900 1.05rem 'Nunito Sans',sans-serif;font-style:normal;color:#8A6410;opacity:0}
+#tut .tu4-bar{display:block;width:100%;height:10px;border-radius:99px;background:#E9DFCC;overflow:hidden}
+#tut .tu4-bar i{display:block;height:100%;width:64%;border-radius:99px;background:linear-gradient(90deg,#E0A82E,#2E6B42)}
+#tut .play .tu4-bar i{animation:tuBar 3.2s .2s ease-in-out both}
+#tut .play .n0{animation:tuStep 3.6s 0s both}#tut .play .n1,#tut .play .l1,#tut .play .m1{animation:tuStep 3.6s .9s both}
+#tut .play .n2,#tut .play .l2,#tut .play .m2{animation:tuStep 3.6s 1.8s both}#tut .play .n3,#tut .play .l3,#tut .play .m3{animation:tuLast .6s 2.7s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes tuStep{0%{opacity:0;transform:translateY(10px)}5%,22%{opacity:1;transform:none}27%,100%{opacity:0;transform:translateY(-10px)}}
+@keyframes tuLast{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:none}}
+@keyframes tuBar{0%{width:64%}25%{width:71%}50%{width:82%}75%,100%{width:91%}}
+/* 5 higher score wins */
+#tut .tu5{flex-wrap:wrap;align-content:center;row-gap:16px}
+#tut .tu5-s{position:absolute;right:6px;top:6px;padding:3px 9px;border-radius:99px;font:900 1rem Fraunces,serif;font-style:normal;background:#FFFDF9;color:#2D2521;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+#tut .play .tu5-a{animation:tuWin .5s .6s ease-out both}
+#tut .play .tu5-b{animation:tuLose .7s 1.1s ease-in both}
+#tut .tu5-g{display:flex;align-items:center;gap:8px;width:100%;justify-content:center;padding:10px;border-radius:16px;background:#FFFDF9;box-shadow:inset 0 0 0 2px #E2D5BE}
+#tut .tu5-g span{font:800 .8rem 'Nunito Sans',sans-serif;color:#8A6410;margin-right:4px}
+#tut .tu5-g i{display:block;width:46px;height:58px;border-radius:9px;overflow:hidden}
+#tut .tu5-g img{width:100%;height:100%;object-fit:cover}
+#tut .tu5-new{opacity:0}
+#tut .play .tu5-new{animation:tuIn .6s 1.7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes tuLose{0%{opacity:1}100%{opacity:.35;transform:scale(.9) rotate(4deg);filter:grayscale(1)}}
+@keyframes tuIn{0%{opacity:0;transform:translateY(-90px) scale(1.6)}100%{opacity:1;transform:none;box-shadow:0 0 0 3px #E0A82E}}
+/* 6 real money */
+#tut .tu6{flex-wrap:wrap;align-content:center;row-gap:12px}
+#tut .tu6-bars{display:flex;gap:44px;width:100%;justify-content:center}
+#tut .tu6-bars>i{display:block;width:118px;height:10px;border-radius:99px;background:#E9DFCC;overflow:hidden}
+#tut .tu6-bars>i>i{display:block;height:100%;width:0;border-radius:99px}
+#tut .tu6-bars .b1>i{background:#2E6B42}#tut .tu6-bars .b2>i{background:#B9A98E}
+#tut .play .tu6-bars .b1>i{animation:tuB1 2s .4s ease-out both}#tut .play .tu6-bars .b2>i{animation:tuB2 2s .4s ease-out both}
+@keyframes tuB1{to{width:64%}}@keyframes tuB2{to{width:36%}}
+#tut .tu6-v{width:100%;margin:0;font:800 .86rem 'Nunito Sans',sans-serif!important;color:#5A4B3D!important}
+#tut .tu6-w{padding:8px 18px;border-radius:12px;background:#2E6B42;color:#EBF9F3;font:900 1.15rem 'Nunito Sans',sans-serif;opacity:0}
+#tut .play .tu6-w{animation:tuPop .5s 2.4s cubic-bezier(.3,1.8,.5,1) both}
+@media (max-height:700px){#tut .tu-sc{height:250px}#tut .tu-ph{width:104px;height:132px}#tut .tu-sl h2{margin-top:14px;font-size:1.65rem}}
+'''
+i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
+open(p, 'w').write(s); print('tutorial ok')
