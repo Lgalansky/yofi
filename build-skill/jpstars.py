@@ -46,7 +46,7 @@ R(a, JS + a)
 # the same plain payout wording on the Jackpot Duel screens
 R("🏆 Most stars wins 30% · every ⭐ shares 70%", "🏆 Most stars takes 30% · 70% split by stars")
 R("🏆 Most stars wins <b>30%</b> · ⭐ every star shares <b>70%</b>", "🏆 Most stars takes <b>30%</b> · the other <b>70%</b> is split by stars")
-R("'Win ⭐ stars · stars share the jackpot at midnight'", "'Win 1 ⭐ per $1 · stars split the jackpot at midnight'")
+R("'Win ⭐ stars · stars share the jackpot at midnight'", "'Win 1 ⭐ per $1 · stars split the jackpot'")
 # Compete's jackpot cards show the top photo too (user decision A), so both screens match
 old = "img = m ? m.src : lgPhoto(lgHold(k).h, k)"
 assert s.count(old) == 2, s.count(old)
@@ -71,7 +71,7 @@ html body .js-pay>b{display:block;margin-bottom:6px;font:800 .92rem 'Nunito Sans
 html body .js-pay p{margin:4px 0 0;font:700 .86rem/1.35 'Nunito Sans',sans-serif;color:#4A3B2C}
 html body #sheetBody .js-jps,html body .js-jps{margin:0 0 8px!important;padding:2px 0 10px!important;scroll-padding-left:0}
 html body .js-jps .c3-pot em{font-size:.86rem;padding:5px 14px}
-html body .js-jps .c3-jp{height:160px!important;width:128px!important}
+html body .js-jps .c3-jp{height:160px!important}
 '''
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
 open(p, 'w').write(s); print('jpstars ok')
