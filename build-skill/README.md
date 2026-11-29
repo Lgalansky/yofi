@@ -821,7 +821,8 @@ python3 build-skill/vgtint.py sp-ob.html sp-vt.html
 python3 build-skill/coinlist.py sp-vt.html sp-cl.html
 python3 build-skill/chestfix.py sp-cl.html sp-cf.html
 python3 build-skill/tileart.py sp-cf.html sp-ta.html
-python3 build-skill/goalicon.py sp-ta.html skill-preview.html
+python3 build-skill/goalicon.py sp-ta.html sp-gi.html
+python3 build-skill/platsafe.py sp-gi.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1057,3 +1058,5 @@ Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2
 `tileart.py` (user's new art): the special tiles revealed while voting use the new art in `assets/`: Joker 20 / 50 / 100, Steal, Judge Duel, Photo Duel (`challenge.jpg`), plus a new **2x Voting** tile (`x2vote.jpg`, about 1 in 25 right votes, never while one is running): coins are doubled on your next 10 votes, with a small gold "2× | N" tag inside the coin pill showing the votes left (tap it for a one-line explanation; no floating chip, user decision). The 10-in-a-row chest shows the Big Chest art (`chest.jpg`) and glows by rarity as you tap. The Shield tile and the "New shield!" prompt use the new Shield art (`shield.jpg`). Old art kept as `*_v1.jpg` / `challenge_v2.jpg`. The script swaps the older art baked in at the `votefx.py` stage itself, so `build.sh` alone picks it up.
 
 `goalicon.py` (user feedback): the medal next to "Goal 80 / 90" on the Improve screen is bigger, matching the goal number.
+
+`platsafe.py` (user decision: at 90 a photo is permanently shielded): the rule already existed (`isSafe`: 90+ cards are never stolen, and rivals' 90+ cards can't be stolen either); this makes it visible. The Coins per level sheet's Platinum row adds "🛡 Never stolen"; the Improve line reads "… could make Sterling 🏆 Platinum · never stolen" / "Sterling is 🏆 Platinum · 🛡 never stolen"; the gallery's "🛡 Safe" label on Platinum photos turns gold; a shield already on a photo that reaches 90 goes back to the player with a toast.
