@@ -833,7 +833,8 @@ python3 build-skill/tutorial.py sp-nj.html sp-tu.html
 python3 build-skill/rename.py sp-tu.html sp-rn.html
 python3 build-skill/catfix.py sp-rn.html sp-cf.html
 python3 build-skill/catcheck.py sp-cf.html sp-cc2.html
-python3 build-skill/dupseed.py sp-cc2.html skill-preview.html
+python3 build-skill/dupseed.py sp-cc2.html sp-ds.html
+python3 build-skill/heldslot.py sp-ds.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1093,3 +1094,5 @@ Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2
 `catcheck.py` (user request: block bad category picks): on "Score my photo", Claude looks at the photo (the artifact's `sample` capability; publish with `capabilities: {sample: {images: true}}`) and lists every category it fits. If the chosen one isn't among them the upload is blocked: "This looks like 🧁 Kitchen · Grilled food on a platter · not 🐾 Pets", navy "Put it in Kitchen", link "Choose another photo". If the check can't run (Claude not allowed, unavailable, an error) the photo goes through. The first check asks the viewer to allow Claude for the page and uses the viewer's Claude usage. The category chip now reads "🐾 Pets · change" (it said "Looks like Pets" without looking at the photo).
 
 `dupseed.py` (user feedback: no duplicate photos): after each upload the photo is compared with the sample library by a small 8x8 brightness fingerprint; a match (a player who uploaded one of Yofi's samples) is stored as `p.seedSrc`, and every "is this the player's photo?" check (captures, jackpot and duel rivals, Vote pairs, the tutorial) treats that sample as theirs, so a player never meets their own photo as someone else's. The tutorial (tutorial.py) also uses each photo once: your category for the shelf, vote, capture and duel cards, another category's pair for the judging card.
+
+`heldslot.py` (user request): a captured photo keeps its gallery slot until you win it back. The first empty slot in its collection shows the photo greyed with a red "Captured" ribbon, its name, "@leo_snaps has it" and a green "Win it back · $1" button (the $1 Photo Duel from winback.py; tapping the slot opens it too). With no other photo to duel with, the button is a navy "Add a pet photo to win it back" that opens upload in that category. The old banner above the collection is removed.
