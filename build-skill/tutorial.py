@@ -4,8 +4,7 @@
 #   2 Votes earn you coins: voters pick your photo, coins fly up "+4"
 #   3 Judging earns coins too: a tap on the crowd's pick, "Right pick! +5"
 #   4 Coins make your photo better: score counts 64 → 71 🥇 → 82 💎 → 91 🏆
-#   5 Higher score wins photos: your 82 beats their 75, their photo slides into your gallery
-#      (worded without "steal" so it fits whatever the feature is renamed to)
+#   5 Capture photos: your 82 beats their 75, their photo slides into your gallery
 #   6 Play for real money: a Photo Duel, real people's votes fill the bars, "$1 → $1.70"
 #  Opens once, the first time a signed-in player reaches Vote (after their first photo), and from a
 #  "How it works" link on the landing screen. Uses the player's own photo where there is one.
@@ -31,7 +30,7 @@ function tutOpen(onDone) {
     { t: 'Votes earn you coins', s: `Every time voters pick ${nm}, it earns coins for you`, sc: `<div class="tu2"><span class="tu-ph tu2-a"><img src="${me}" alt=""><i class="tu2-tk">✓</i></span><span class="tu-vs">VS</span><span class="tu-ph tu2-b"><img src="${pick(3)}" alt=""></span><b class="tu2-c">+4 ${C}</b><i class="tu2-f f1">${C}</i><i class="tu2-f f2">${C}</i><i class="tu2-f f3">${C}</i></div>` },
     { t: 'Judging earns coins too', s: 'Pick the photo most people pick', sc: `<div class="tu3"><span class="tu-ph tu3-a"><img src="${pick(4)}" alt=""><i class="tu3-pc">72% picked this</i></span><span class="tu-vs">VS</span><span class="tu-ph tu3-b"><img src="${pick(5)}" alt=""></span><i class="tu3-h">👆</i><b class="tu3-ok">Right pick! +5 ${C}</b></div>` },
     { t: 'Coins make your photo better', s: 'Touch ups lift its score to Gold, Diamond and Platinum: higher levels earn more', sc: `<div class="tu4"><span class="tu-ph tu4-p"><img src="${me}" alt=""><i class="tu4-m"><em class="m1">🥇</em><em class="m2">💎</em><em class="m3">🏆</em></i></span><div class="tu4-r"><b class="tu4-n"><em class="n0">64</em><em class="n1">71</em><em class="n2">82</em><em class="n3">91</em></b><span class="tu4-l"><em class="l1">Gold</em><em class="l2">Diamond</em><em class="l3">Platinum</em></span><i class="tu4-bar"><i></i></i></div></div>` },
-    { t: 'Higher score wins photos', s: 'Beat a rival’s score and their photo joins your gallery', sc: `<div class="tu5"><span class="tu-ph tu5-a"><img src="${me}" alt=""><i class="tu5-s">82</i></span><span class="tu-vs">VS</span><span class="tu-ph tu5-b"><img src="${pick(6)}" alt=""><i class="tu5-s">75</i></span><div class="tu5-g"><span>Your gallery</span><i><img src="${me}" alt=""></i><i class="tu5-new"><img src="${pick(6)}" alt=""></i></div></div>` },
+    { t: 'Capture photos', s: 'Beat a rival’s score to capture their photo for your gallery', sc: `<div class="tu5"><span class="tu-ph tu5-a"><img src="${me}" alt=""><i class="tu5-s">82</i></span><span class="tu-vs">VS</span><span class="tu-ph tu5-b"><img src="${pick(6)}" alt=""><i class="tu5-s">75</i></span><div class="tu5-g"><span>Your gallery</span><i><img src="${me}" alt=""></i><i class="tu5-new"><img src="${pick(6)}" alt=""></i></div></div>` },
     { t: 'Play for real money', s: 'Challenge other photos for cash · real people vote', sc: `<div class="tu6"><span class="tu-ph tu6-a"><img src="${me}" alt=""></span><span class="tu-vs">VS</span><span class="tu-ph tu6-b"><img src="${pick(7)}" alt=""></span><div class="tu6-bars"><i class="b1"><i></i></i><i class="b2"><i></i></i></div><p class="tu6-v">👥 Votes from real people</p><b class="tu6-w">$1 → $1.70</b></div>` }
   ];
   const el = document.createElement('div'); el.id = 'tut'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'How Yofi works');
