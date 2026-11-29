@@ -43,9 +43,13 @@ setInterval(() => { try { const t = document.getElementById('vfTile'); if (t) t.
     openSheet(`<div class="shs shp"><div class="shp-ic">🛡</div><h2 class="shs-h">Sorry, ${esc(nm)} is shielded</h2><p class="shs-p">${esc(who)} protected it, so nothing was stolen. Protect your best photo the same way.</p>
       ${t ? `<div class="shp-card"><img src="${t.src}" alt=""><span><b>${esc(alName(t))}</b><small>Earns ${GAL.BASE * galMult(t.s.total)} coins a vote</small></span></div>` : ''}
       ${n && t ? `<button class="btn block shs-go" id="shOf">🛡 Shield ${esc(alName(t))}</button><div style="text-align:center"><button class="link" data-shclose>Back to voting</button></div>`
-        : `<p class="shs-earn">${t && t.shield ? '' : 'No shields yet · win them from ✨ special tiles while you vote.'}</p><button class="btn block shs-go" data-shclose>Back to voting</button>`}</div>`);
+        : `<p class="shs-earn">${n ? '🛡 All your photos are already protected.' : S.photos.some(p => p.shield) ? '🛡 Your photos are protected. Win more shields from ✨ special tiles.' : 'No shields yet · win them from ✨ special tiles while you vote.'}</p><button class="btn block shs-go" data-shclose>Back to voting</button>`}</div>`);
     document.querySelectorAll('#sheetBody [data-shclose]').forEach(b => b.onclick = () => closeSheet());
     if ($('#shOf')) $('#shOf').onclick = () => { closeSheet(); window.__shPut && window.__shPut(t); }; }
+  function rdBuild(el, c, then) { c.classList.add('picked', 'rd-try'); el.querySelectorAll('.rd-card').forEach(x => x !== c && x.classList.add('gone'));
+    const hn = el.querySelector('.rd-hint'); if (hn) hn.innerHTML = '<b class="rd-shn">🦝 Stealing…</b><span class="rd-prog"><i></i></span>';
+    setTimeout(() => { if (hn) { const b = hn.querySelector('.rd-shn'); if (b) b.textContent = '🦝 Almost…'; } }, 900);
+    setTimeout(() => { c.classList.remove('rd-try'); const fx = document.createElement('i'); fx.className = 'rd-flash2'; el.appendChild(fx); setTimeout(() => fx.remove(), 600); then(); }, 1700); }
   function lkOffer(w, cn) {
     openSheet(`<div class="shs shp"><div class="shp-ic">🔒</div><h2 class="shs-h">${esc(w.nm)} is in ${esc(cn)}</h2><p class="shs-p">You can only steal from collections you’ve started. Add your own ${esc(cn.toLowerCase())} photo, then ${esc(cn)} cards like this one are yours to steal, and they earn coins on every vote.</p>
       <div class="shp-card"><img src="${w.src}" alt=""><span><b>${esc(w.nm)}</b><small>${esc(cn)} · about ${GAL.BASE * galMult(w.sc || 70)} coins a vote</small></span></div>
@@ -56,18 +60,18 @@ setInterval(() => { try { const t = document.getElementById('vfTile'); if (t) t.
     const W = window.__rdWall || [], own = c => S.photos.some(p => p.s && !p.card && !p.heldBy && p.cat === c);
     cs.forEach((c, i) => { const w = W[+c.dataset.rd]; if (!w || own(w.cat)) return; const cn = galNm(w.cat); c.dataset.lk = 1;
       c.addEventListener('click', e => { if (el.dataset.pick) return; e.stopImmediatePropagation(); e.preventDefault(); el.dataset.pick = 1;
-        c.classList.add('picked', 'rd-lock', 'rd-bonk'); el.querySelectorAll('.rd-card').forEach(x => x !== c && x.classList.add('gone'));
+        rdBuild(el, c, () => { c.classList.add('rd-lock', 'rd-bonk');
         const fr = c.querySelector('.rd-fr'); if (fr) fr.insertAdjacentHTML('beforeend', '<i class="rd-shb rd-slam">🔒</i>'); const sm = c.querySelector('small'); if (sm) sm.textContent = `🔒 ${cn} collection`;
         const hn = el.querySelector('.rd-hint'); if (hn) hn.innerHTML = `<b class="rd-shn">🔒 Add a ${esc(cn.toLowerCase())} photo to steal this</b>`;
-        setTimeout(() => { try { el.remove(); } catch (x) {} try { VF_BUSY = 0; } catch (x) {} lkOffer(w, cn); }, 1900); }, true); });
+        setTimeout(() => { try { el.remove(); } catch (x) {} try { VF_BUSY = 0; } catch (x) {} lkOffer(w, cn); }, 2200); }); }, true); });
     const free = cs.filter(c => !c.dataset.lk); if (!free.length) return;
     if (!window.__shForce && Math.random() >= .35) return; const c = window.__shForce ? free[0] : free[Math.floor(Math.random() * free.length)];
     c.addEventListener('click', e => { if (el.dataset.pick) return; e.stopImmediatePropagation(); e.preventDefault(); el.dataset.pick = 1;
       const nm = (c.querySelector('b') || {}).textContent || 'That photo', who = ((el.querySelector('.rd-who') || {}).textContent || '').split('’')[0].replace(/^\s*\S\s*/, '').trim() || 'They';
-      c.classList.add('picked', 'rd-shd', 'rd-bonk'); el.querySelectorAll('.rd-card').forEach(x => x !== c && x.classList.add('gone'));
+      rdBuild(el, c, () => { c.classList.add('rd-shd', 'rd-bonk');
       const fr = c.querySelector('.rd-fr'); if (fr) fr.insertAdjacentHTML('beforeend', '<i class="rd-shb rd-slam">🛡</i>'); const sm = c.querySelector('small'); if (sm) sm.textContent = '🛡 Shielded';
       const hn = el.querySelector('.rd-hint'); if (hn) hn.innerHTML = `<b class="rd-shn">🛡 Sorry, ${esc(nm)} is shielded</b>`;
-      setTimeout(() => { try { el.remove(); } catch (x) {} try { VF_BUSY = 0; } catch (x) {} shOffer(nm, who); }, 1900); }, true); } catch (e) {} }).observe($('#shell'), { childList: true });
+      setTimeout(() => { try { el.remove(); } catch (x) {} try { VF_BUSY = 0; } catch (x) {} shOffer(nm, who); }, 2200); }); }, true); } catch (e) {} }).observe($('#shell'), { childList: true });
 })();
 '''
 a = "  shownGems = S.gems;\n})();\n})();"
@@ -75,6 +79,9 @@ assert s.count(a) == 1
 i = s.index(a); s = s[:i] + JS + s[i:]
 CSS = r'''
 html body .c2-bar{display:none!important}
+#raid .rd-card.rd-try{animation:rdTry .18s ease-in-out infinite;transform-origin:50% 90%}@keyframes rdTry{0%,100%{transform:translateY(-6px) rotate(-1.5deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
+#raid .rd-prog{display:block;width:180px;height:8px;margin:8px auto 0;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}#raid .rd-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#F3D27A,#E0A82E);animation:rdProg 1.6s ease-in forwards}@keyframes rdProg{to{width:96%}}
+#raid .rd-flash2{position:absolute;inset:0;z-index:9;background:#fff;pointer-events:none;animation:rdF2 .6s ease-out forwards}@keyframes rdF2{from{opacity:.85}to{opacity:0}}
 #raid .rd-card.rd-lock .rd-fr img{filter:grayscale(1) brightness(.55)}#raid .rd-card.rd-lock .rd-sc{display:none}
 #raid .rd-lk{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-style:normal;font-size:1.6rem}#raid .rd-lk small{font:900 .8rem "Nunito Sans",sans-serif;color:#fff}
 #raid .rd-lkn{display:inline-block;margin-top:6px;color:#F3D27A;font-weight:800}
