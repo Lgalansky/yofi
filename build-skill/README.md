@@ -831,7 +831,8 @@ python3 build-skill/lockfmt.py sp-if.html sp-lf.html
 python3 build-skill/newbjd.py sp-lf.html sp-nj.html
 python3 build-skill/tutorial.py sp-nj.html sp-tu.html
 python3 build-skill/rename.py sp-tu.html sp-rn.html
-python3 build-skill/catfix.py sp-rn.html skill-preview.html
+python3 build-skill/catfix.py sp-rn.html sp-cf.html
+python3 build-skill/catcheck.py sp-cf.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1087,3 +1088,5 @@ Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2
 `rename.py` (user decision A): "steal" is renamed "capture" in everything the player sees: "Capture a card", "Leo captured *Milo*!", "Captured cards", "blocks one capture", "📸 Capturing…" (the 🦝 thief emoji becomes 📸). It rewrites the rendered text (text, alt, aria-label, title), so code names (stealSheet, kind 'steal', CSS classes) keep working; the photo report reason "Not their photo (stolen or copied)" keeps its wording. The tile art is relettered CAPTURE (`assets/capture.jpg`; the STEAL art is kept as `steal_v2.jpg`).
 
 `catfix.py` (user request: photos in the right categories): the 21 sample photos are retagged with the app's categories and every screen looks them up the same way: Pets (6), Family (Best friends, Disco star, Big eyes), Travel (Quiet cove, Infinity sunset, Skyline glow, Inside the barrel), Nature (Pine road, Sun through cloud, Hilltop village, Eye contact), Garden (Palm garden, Almond blossom), Home (Pool with a view), Kitchen (Night market). Before, Nature, Garden and Home pulled people photos and the surfer was "Best Garden & Flowers". Vote pairs now come from the category in their heading; a category with fewer than 3 photos sits out of voting so one pair doesn't repeat. The food category is called Kitchen everywhere (was Baking in the gallery and upload). Landing samples: Pets (Sunset smile), Family (Best friends), Nature (Pine road).
+
+`catcheck.py` (user request: block bad category picks): on "Score my photo", Claude looks at the photo (the artifact's `sample` capability; publish with `capabilities: {sample: {images: true}}`) and lists every category it fits. If the chosen one isn't among them the upload is blocked: "This looks like 🧁 Kitchen · Grilled food on a platter · not 🐾 Pets", navy "Put it in Kitchen", link "Choose another photo". If the check can't run (Claude not allowed, unavailable, an error) the photo goes through. The first check asks the viewer to allow Claude for the page and uses the viewer's Claude usage. The category chip now reads "🐾 Pets · change" (it said "Looks like Pets" without looking at the photo).
