@@ -820,7 +820,8 @@ python3 build-skill/onboard.py sp-sc2.html sp-ob.html
 python3 build-skill/vgtint.py sp-ob.html sp-vt.html
 python3 build-skill/coinlist.py sp-vt.html sp-cl.html
 python3 build-skill/chestfix.py sp-cl.html sp-cf.html
-python3 build-skill/tileart.py sp-cf.html skill-preview.html
+python3 build-skill/tileart.py sp-cf.html sp-ta.html
+python3 build-skill/goalicon.py sp-ta.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1054,3 +1055,5 @@ Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2
 `chestfix.py` (user decision: max 500): the 10-in-a-row chest pays fixed coins, no longer multiplied by the x10 streak: Common 150 (50%) · Rare 250 (30%) · Epic 350 (15%) · Legendary 500 (5%), with amounts on the odds line. The chest's "2x coins on your next 10 votes" is removed (on top of the x10 streak it could add 500 more). Fixes the vote freeze after the chest: the 2x boost crashed the next vote.
 
 `tileart.py` (user's new art): the special tiles revealed while voting use the new art in `assets/`: Joker 20 / 50 / 100, Steal, Judge Duel, Photo Duel (`challenge.jpg`), plus a new **2x Voting** tile (`x2vote.jpg`, about 1 in 25 right votes, never while one is running): coins are doubled on your next 10 votes, with a small gold "2× | N" tag inside the coin pill showing the votes left (tap it for a one-line explanation; no floating chip, user decision). The 10-in-a-row chest shows the Big Chest art (`chest.jpg`) and glows by rarity as you tap. The Shield tile and the "New shield!" prompt use the new Shield art (`shield.jpg`). Old art kept as `*_v1.jpg` / `challenge_v2.jpg`. The script swaps the older art baked in at the `votefx.py` stage itself, so `build.sh` alone picks it up.
+
+`goalicon.py` (user feedback): the medal next to "Goal 80 / 90" on the Improve screen is bigger, matching the goal number.
