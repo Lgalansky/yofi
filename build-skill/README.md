@@ -830,7 +830,8 @@ python3 build-skill/iconfit.py sp-cc.html sp-if.html
 python3 build-skill/lockfmt.py sp-if.html sp-lf.html
 python3 build-skill/newbjd.py sp-lf.html sp-nj.html
 python3 build-skill/tutorial.py sp-nj.html sp-tu.html
-python3 build-skill/rename.py sp-tu.html skill-preview.html
+python3 build-skill/rename.py sp-tu.html sp-rn.html
+python3 build-skill/catfix.py sp-rn.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1084,3 +1085,5 @@ Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2
 `tutorial.py` (user request): an animated "How Yofi works" tutorial, 6 full-screen cards with Next / Skip, dots and swipe: Fill a collection (3 photos drop into a shelf), Votes earn you coins (coins fly off your photo), Judging earns coins too (a tap on the crowd's pick, "Right pick! +5"), Coins make your photo better (score climbs 64 → 71 🥇 → 82 💎 → 91 🏆), Capture photos (your 82 beats their 75, their photo joins your gallery), Play for real money (real people's votes fill a Photo Duel, "$1 → $1.70"). Uses the player's own photo and rival photos from the same category. Opens once, the first time a signed-in player reaches Vote; also from "▶ How it works · 20 sec" on the landing screen.
 
 `rename.py` (user decision A): "steal" is renamed "capture" in everything the player sees: "Capture a card", "Leo captured *Milo*!", "Captured cards", "blocks one capture", "📸 Capturing…" (the 🦝 thief emoji becomes 📸). It rewrites the rendered text (text, alt, aria-label, title), so code names (stealSheet, kind 'steal', CSS classes) keep working; the photo report reason "Not their photo (stolen or copied)" keeps its wording. The tile art is relettered CAPTURE (`assets/capture.jpg`; the STEAL art is kept as `steal_v2.jpg`).
+
+`catfix.py` (user request: photos in the right categories): the 21 sample photos are retagged with the app's categories and every screen looks them up the same way: Pets (6), Family (Best friends, Disco star, Big eyes), Travel (Quiet cove, Infinity sunset, Skyline glow, Inside the barrel), Nature (Pine road, Sun through cloud, Hilltop village, Eye contact), Garden (Palm garden, Almond blossom), Home (Pool with a view), Kitchen (Night market). Before, Nature, Garden and Home pulled people photos and the surfer was "Best Garden & Flowers". Vote pairs now come from the category in their heading; a category with fewer than 3 photos sits out of voting so one pair doesn't repeat. The food category is called Kitchen everywhere (was Baking in the gallery and upload). Landing samples: Pets (Sunset smile), Family (Best friends), Nature (Pine road).
