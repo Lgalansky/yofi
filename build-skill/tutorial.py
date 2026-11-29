@@ -6,6 +6,9 @@
 #   4 Coins make your photo better: score counts 64 → 71 🥇 → 82 💎 → 91 🏆
 #   5 Capture photos: your 82 beats their 75, their photo slides into your gallery
 #   6 Play for real money: a Photo Duel, real people's votes fill the bars, "$1 → $1.70"
+#  Look (user feedback): a warm gold panel with slowly turning rays, a glow and falling confetti, sitting between the
+#  balances and the bottom menu so both stay in view; each card lights up what it talks about (Gallery tab, coin
+#  balance, cash balance and Compete). Scenes scale to the space on smaller phones.
 #  Opens once, the first time a signed-in player reaches Vote (after their first photo), and from a
 #  "How it works" link on the landing screen. Uses the player's own photo where there is one; every photo appears once
 #  (your category for the shelf, vote, capture and duel; another category's pair for the judging card).
@@ -41,17 +44,31 @@ function tutOpen(onDone) {
     { t: 'Play for real money', s: 'Challenge other photos for cash · real people vote', sc: `<div class="tu6"><span class="tu-ph tu6-a"><img src="${me}" alt=""></span><span class="tu-vs">VS</span><span class="tu-ph tu6-b"><img src="${pick(7)}" alt=""></span><div class="tu6-bars"><i class="b1"><i></i></i><i class="b2"><i></i></i></div><p class="tu6-v">👥 Votes from real people</p><b class="tu6-w">$1 → $1.70</b></div>` }
   ];
   const el = document.createElement('div'); el.id = 'tut'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'How Yofi works');
-  el.innerHTML = `<div class="tu-in"><div class="tu-top"><span class="tu-k">How Yofi works</span><button class="tu-skip" id="tuSkip">Skip</button></div>
+  const HL = [['#segStudio'], ['#gemPill'], ['#gemPill'], ['#segStudio'], ['#segStudio'], ['#wCash', '#segGallery']];
+  const conf = [...Array(16)].map((_, k) => `<i class="tu-cf" style="left:${(k * 37 + 11) % 100}%;background:${['#F3C94B', '#E86A8E', '#5B8DEF', '#3CB57A', '#F59E0B'][k % 5]};animation-delay:${(k * .55).toFixed(2)}s;animation-duration:${(6 + k % 5).toFixed(1)}s"></i>`).join('');
+  el.innerHTML = `<div class="tu-in"><i class="tu-rays" aria-hidden="true"></i><i class="tu-glow" aria-hidden="true"></i><div class="tu-conf" aria-hidden="true">${conf}</div><div class="tu-top"><span class="tu-k">How Yofi works</span><button class="tu-skip" id="tuSkip">Skip</button></div>
     <div class="tu-stage">${slides.map((x, i) => `<section class="tu-sl" data-i="${i}"><div class="tu-sc">${x.sc}</div><h2>${x.t}</h2><p>${x.s}</p></section>`).join('')}</div>
     <div class="tu-dots">${slides.map((_, i) => `<i data-d="${i}"></i>`).join('')}</div>
     <button class="btn block tu-go" id="tuGo">Next</button></div>`;
   document.body.appendChild(el);
+  // sit between the balances and the menu (they stay in view); scale the scene to the room left
+  const fit = () => { const g = document.querySelector('#gemPill'), nav = document.querySelector('#segJudge') && document.querySelector('#segJudge').closest('nav');
+    const on = g && g.getClientRects().length && nav && nav.getClientRects().length && S && S.user;
+    const top = on ? Math.round(g.getBoundingClientRect().bottom + 8) : 0, bot = on ? Math.round(innerHeight - nav.getBoundingClientRect().top + 6) : 0;
+    el.classList.toggle('tu-framed', !!on); el.style.setProperty('--tt', top + 'px'); el.style.setProperty('--tb', bot + 'px');
+    el.style.setProperty('--tus', '1');
+    // the scene gets whatever height the stage has left after the longest title and line
+    requestAnimationFrame(() => { const st = el.querySelector('.tu-stage'); if (!st) return; let txt = 0;
+      el.querySelectorAll('.tu-sl').forEach(x => { const h = x.querySelector('h2'), p = x.querySelector('p'); txt = Math.max(txt, (h ? h.offsetHeight : 0) + (p ? p.offsetHeight : 0)); });
+      const k = Math.max(.45, Math.min(1, (st.clientHeight - txt - 28) / 245)); el.style.setProperty('--tus', k.toFixed(3)); }); };
+  fit(); addEventListener('resize', fit);
+  const hl = k => { document.querySelectorAll('.tu-hl').forEach(x => x.classList.remove('tu-hl')); (HL[k] || []).forEach(q => { const t = document.querySelector(q); if (t) t.classList.add('tu-hl'); }); };
   let i = 0;
   const show = k => { i = Math.max(0, Math.min(slides.length - 1, k));
     el.querySelectorAll('.tu-sl').forEach((x, j) => { x.classList.toggle('on', j === i); x.classList.toggle('past', j < i); if (j === i) { x.classList.remove('play'); void x.offsetWidth; x.classList.add('play'); } });
-    el.querySelectorAll('[data-d]').forEach((d, j) => d.classList.toggle('on', j === i));
+    el.querySelectorAll('[data-d]').forEach((d, j) => d.classList.toggle('on', j === i)); hl(i);
     $('#tuGo').textContent = i === slides.length - 1 ? (S && S.user ? 'Start voting' : 'Choose your photo') : 'Next'; };
-  const close = () => { el.classList.add('out'); try { if (S) { S.tutDone = 1; save(); } } catch (e) {} setTimeout(() => { el.remove(); if (onDone) onDone(); }, 280); };
+  const close = () => { hl(-1); removeEventListener('resize', fit); el.classList.add('out'); try { if (S) { S.tutDone = 1; save(); } } catch (e) {} setTimeout(() => { el.remove(); if (onDone) onDone(); }, 280); };
   $('#tuGo').onclick = () => { if (i < slides.length - 1) show(i + 1); else close(); };
   $('#tuSkip').onclick = close;
   el.querySelectorAll('[data-d]').forEach(d => d.onclick = () => show(+d.dataset.d));
@@ -76,9 +93,28 @@ a = "  shownGems = S.gems;\n})();\n})();"
 R(a, JS + a)
 
 CSS = r'''
-#tut{position:fixed;inset:0;z-index:99999;display:flex;justify-content:center;background:#F6EFE3;opacity:0;transition:opacity .28s}
+#tut{position:fixed;inset:0;z-index:99999;display:flex;justify-content:center;background:transparent;opacity:0;transition:opacity .28s}
+#tut:not(.tu-framed){background:#F6EFE3}
 #tut.in{opacity:1}#tut.out{opacity:0}
-#tut .tu-in{position:relative;display:flex;flex-direction:column;width:100%;max-width:480px;height:100%;padding:max(14px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom));box-sizing:border-box}
+#tut .tu-in{position:absolute;left:50%;transform:translateX(-50%);top:var(--tt,0);bottom:var(--tb,0);display:flex;flex-direction:column;width:calc(100% - 16px);max-width:470px;padding:12px 18px 16px;box-sizing:border-box;overflow:hidden;border-radius:26px;
+  background:radial-gradient(120% 70% at 50% 34%,#FFF8E6 0%,#FBE9C4 55%,#F4D9A6 100%);box-shadow:0 0 0 2px #E7C77F,0 18px 40px -16px rgba(60,40,10,.55)}
+#tut:not(.tu-framed) .tu-in{width:100%;border-radius:0;box-shadow:none;padding-top:max(14px,env(safe-area-inset-top))}
+#tut .tu-rays{position:absolute;left:50%;top:34%;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;pointer-events:none;opacity:.55;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.75) 0deg 9deg,rgba(255,255,255,0) 9deg 22.5deg);animation:tuSpin 40s linear infinite}
+#tut .tu-glow{position:absolute;left:50%;top:34%;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,224,122,.75),rgba(255,224,122,0) 70%)}
+#tut .tu-conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#tut .tu-cf{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;opacity:.75;animation:tuFall linear infinite}
+@keyframes tuSpin{to{transform:rotate(360deg)}}
+@keyframes tuFall{0%{transform:translateY(-20px) rotate(0)}100%{transform:translateY(900px) rotate(540deg)}}
+#tut .tu-top,#tut .tu-stage,#tut .tu-dots,#tut .tu-go{position:relative;z-index:1}
+#tut .tu-sc{height:calc(245px * var(--tus,1))!important}
+#tut .tu-sc>div{transform:scale(var(--tus,1));transform-origin:50% 50%}
+#tut.tu-framed .tu-sl h2{font-size:1.6rem!important;margin-top:8px!important}
+#tut.tu-framed .tu-top{margin-bottom:0}
+#tut.tu-framed .tu-dots{margin:8px 0 10px}
+#tut.tu-framed .tu-sl p{font-size:.95rem!important}
+html body .tu-hl{outline:3px solid #E9B52E!important;outline-offset:3px!important;border-radius:14px;animation:tuHl 1.1s ease-in-out infinite!important}
+@keyframes tuHl{0%,100%{outline-offset:2px;outline-color:#E9B52E}50%{outline-offset:6px;outline-color:rgba(233,181,46,.55)}}
 #tut .tu-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 #tut .tu-k{font:800 .76rem 'Nunito Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8A6410}
 #tut .tu-skip{border:0;background:none;font:800 .95rem 'Nunito Sans',sans-serif;color:#2D4E86;padding:8px 4px;cursor:pointer}
