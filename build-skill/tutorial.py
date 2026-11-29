@@ -3,6 +3,8 @@
 #  Each card: a step chip (1/6), one title, one line, an animated scene, then the button. Skip is always there; swipe works.
 #   1 Pick the crowd favourite: "Tap the photo you think will get more votes." A finger taps one, "64% picked this",
 #     coins fly towards the coin balance. Footer: "Match the crowd to earn coins."
+#   (card 4 is now "Your score went up!" with a "+3 points" pill and "Gold unlocked! Earn more coins per vote.";
+#    card 5 is now "You captured Maya's photo!": Maya's dashed slot, arrow, Your gallery with the ribboned capture)
 #   2 Give your photo a touch-up: your photo brightens as a sparkle sweeps across, the score counts 68 → 71 and a
 #     "71 · Gold" laurel badge pops. "Higher scores earn more coins per vote."
 #   3 Capture their photo: Yours 82 vs Rival 75; the rival photo flies into the empty slot in your gallery and pops
@@ -43,11 +45,12 @@ function tutOpen(onDone) {
       sc: `<div class="tq5"><div class="tq5-vs"><span class="tu-ph a"><img src="${me}" alt=""><i class="tq5-tk">✓</i><b class="tq5-c">+4 ${C}</b></span><span class="tu-ph b"><img src="${vr}" alt=""></span></div><div class="tq5-w"><span>👛</span><b class="n0">0</b><i>→</i><b class="n1">4 coins</b></div></div>` },
     { t: 'Pick the crowd favourite', s: 'Tap the photo you think will get more votes.', foot: 'Match the crowd to earn coins.',
       sc: `<div class="tq1"><span class="tu-ph a"><img src="${pA}" alt=""><i class="tq1-pc">64% picked this</i></span><span class="tu-vs">VS</span><span class="tu-ph b"><img src="${pB}" alt=""></span><i class="tq1-h">👆</i><b class="tq1-c">+5 ${C}</b><i class="tq1-f f1">${C}</i><i class="tq1-f f2">${C}</i><i class="tq1-f f3">${C}</i></div>` },
-    { t: 'Give your photo a touch\u2011up', s: 'Higher scores earn more coins per vote.',
-      sc: `<div class="tq2"><span class="tq2-ph"><img src="${me}" alt=""><i class="tq2-sw"></i><b class="tq2-bd"><em>🌿</em> 71 · Gold <em class="r">🌿</em></b></span><span class="tq2-sc"><em class="n0">68</em><i>→</i><em class="n1">71</em></span></div>` },
-    { t: 'Capture their photo', s: 'Beat their score. Their photo joins your gallery and earns you coins.',
-      sc: `<div class="tq3"><div class="tq3-vs"><span class="tu-ph a"><img src="${me}" alt=""><i class="tg">Yours</i><i class="ts">82</i></span><span class="tu-vs">VS</span><span class="tu-ph b"><img src="${rv}" alt=""><i class="tg">Rival</i><i class="ts">75</i></span></div>
-        <div class="tq3-g"><i class="tq3-s"><img src="${me}" alt=""></i><i class="tq3-ar">➜</i><i class="tq3-s tq3-new"><img src="${rv}" alt=""><b class="tq3-c">+4 ${C}</b></i></div></div>` },
+    { t: 'Your score went up!', s: '',
+      sc: `<div class="tq2"><span class="tq2-ph"><img src="${me}" alt=""><i class="tq2-sw"></i><b class="tq2-bd"><em>🌿</em> 71 · Gold <em class="r">🌿</em></b></span><span class="tq2-row"><span class="tq2-sc"><em class="n0">68</em><i>→</i><em class="n1">71</em></span><b class="tq2-pt">+3 points</b></span><span class="tq2-ln">Gold unlocked! Earn more coins per vote.</span></div>` },
+    { t: 'You captured Maya’s photo!', s: '',
+      sc: `<div class="tq6"><div class="tq6-their"><b>Maya’s gallery</b><i class="tq6-by">Captured by you</i><span class="tq6-fly"><img src="${rv}" alt=""></span></div>
+        <svg class="tq6-arw" viewBox="0 0 60 70" aria-hidden="true"><path d="M8 4 C 52 10, 56 44, 30 60" fill="none" stroke="#E0A82E" stroke-width="7" stroke-linecap="round"/><path d="M18 52 L 30 64 L 40 48" fill="none" stroke="#E0A82E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="tq6-mine"><i class="tq6-ring l"></i><i class="tq6-ring r"></i><span class="tq6-lb">Your gallery</span><span class="tq6-ph a"><img src="${me}" alt=""><em>82</em></span><span class="tq6-ph b"><img src="${rv}" alt=""><em>75</em><i class="tq6-rib">Captured from Maya</i><i class="tq6-sp s1">✦</i><i class="tq6-sp s2">✦</i></span></div></div>` },
     { t: 'Play a cash duel', s: 'Real players vote. Most votes wins.', adult: 1,
       sc: `<div class="tq4"><div class="tq4-vs"><span class="tu-ph a"><img src="${me}" alt=""></span><span class="tu-vs">VS</span><span class="tu-ph b"><img src="${du}" alt=""></span></div>
         <div class="tq4-bars"><i class="b1"><i></i></i><i class="b2"><i></i></i></div>
@@ -58,7 +61,7 @@ function tutOpen(onDone) {
   const conf = [...Array(14)].map((_, k) => `<i class="tu-cf" style="left:${(k * 37 + 11) % 100}%;background:${['#F3C94B', '#E86A8E', '#5B8DEF', '#3CB57A', '#F59E0B'][k % 5]};animation-delay:${(k * .55).toFixed(2)}s;animation-duration:${(6 + k % 5).toFixed(1)}s"></i>`).join('');
   el.innerHTML = `<div class="tu-in"><i class="tu-rays" aria-hidden="true"></i><i class="tu-glow" aria-hidden="true"></i><div class="tu-conf" aria-hidden="true">${conf}</div>
     <div class="tu-top"><button class="tu-skip" id="tuSkip">Skip</button><span class="tu-chips"><i class="tu-18" hidden>18+</i><i class="tu-n" id="tuN">1/6</i></span></div>
-    <div class="tu-stage">${slides.map((x, i) => `<section class="tu-sl" data-i="${i}"><h2>${x.t}</h2><p>${x.s}</p><div class="tu-sc">${x.sc}</div>${x.foot ? `<div class="tu-foot"><i></i><span>🐾</span><i></i></div><p class="tu-fl">${x.foot}</p>` : ''}</section>`).join('')}</div>
+    <div class="tu-stage">${slides.map((x, i) => `<section class="tu-sl" data-i="${i}"><h2>${x.t}</h2>${x.s ? `<p>${x.s}</p>` : ''}<div class="tu-sc">${x.sc}</div>${x.foot ? `<div class="tu-foot"><i></i><span>🐾</span><i></i></div><p class="tu-fl">${x.foot}</p>` : ''}</section>`).join('')}</div>
     <button class="btn block tu-go" id="tuGo">Next</button></div>`;
   document.body.appendChild(el);
   // sit between the balances and the menu (they stay in view); scale the scene to the room left
@@ -68,7 +71,8 @@ function tutOpen(onDone) {
     el.classList.toggle('tu-framed', !!on); el.style.setProperty('--tt', top + 'px'); el.style.setProperty('--tb', bot + 'px'); el.style.setProperty('--tus', '1');
     requestAnimationFrame(() => { const st = el.querySelector('.tu-stage'); if (!st) return; el.classList.toggle('tu-small', st.clientHeight < 430);
       requestAnimationFrame(() => el.querySelectorAll('.tu-sl').forEach(x => { let h = 0; x.querySelectorAll('h2, p, .tu-foot').forEach(e => { h += e.offsetHeight + 8; });
-        const k = Math.max(.4, Math.min(1.15, (st.clientHeight - h - 12) / 290)); x.style.setProperty('--tus', k.toFixed(3)); })); }); };
+        const inner = x.querySelector('.tu-sc>div'), nat = Math.max(120, inner ? inner.offsetHeight + 24 : 290);
+        const k = Math.max(.4, Math.min(1.1, (st.clientHeight - h - 12) / nat)); x.style.setProperty('--tus', k.toFixed(3)); x.querySelector('.tu-sc').style.height = Math.round(nat * k) + 'px'; })); }); };
   fit(); addEventListener('resize', fit);
   const hl = k => { document.querySelectorAll('.tu-hl').forEach(x => x.classList.remove('tu-hl')); (HL[k] || []).forEach(q => { const t = document.querySelector(q); if (t) t.classList.add('tu-hl'); }); };
   let i = 0;
@@ -159,7 +163,7 @@ html body .tu-hl{outline:3px solid #E9B52E!important;outline-offset:3px!importan
 @keyframes tuTap{0%{opacity:0;transform:translate(60px,40px)}40%{opacity:1;transform:none}60%{transform:scale(.85)}80%,100%{opacity:1;transform:none}}
 @keyframes tuFly{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(110px,-190px) scale(.5)}}
 /* 2 touch-up */
-#tut .tq2{display:flex;flex-direction:column;align-items:center;gap:14px}
+#tut .tq2{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:22px}
 #tut .tq2-ph{position:relative;display:block;width:190px;height:196px;border-radius:20px;overflow:visible;box-shadow:0 0 0 4px #E7B94A,0 12px 26px -12px rgba(40,30,20,.55)}
 #tut .tq2-ph img{width:100%;height:100%;object-fit:cover;border-radius:20px;filter:saturate(.35) brightness(.88) contrast(.9)}
 #tut .play .tq2-ph img{animation:tuVivid 1.3s .5s ease-out both}
@@ -247,6 +251,41 @@ html body .tu-hl{outline:3px solid #E9B52E!important;outline-offset:3px!importan
 #tut .tq5-w span{font-size:1.3rem}#tut .tq5-w i{font-style:normal;color:#6B5B4B}
 #tut .tq5-w .n0{color:#6B5B4B}#tut .tq5-w .n1{color:#2E6B42;opacity:.25}
 #tut .play .tq5-w .n1{animation:tuCount .4s 1.6s ease-out both}
+
+#tut .tq2-row{display:flex;align-items:center;gap:12px}
+#tut .tq2-pt{padding:5px 14px;border-radius:99px;background:#2E6B42;color:#EBF9F3;font:900 1.15rem 'Nunito Sans',sans-serif;opacity:0}
+#tut .play .tq2-pt{animation:tuPop .45s 1.9s cubic-bezier(.3,1.8,.5,1) both}
+#tut .tq2-ln{font:800 1rem 'Nunito Sans',sans-serif;color:#3A2E24;opacity:0}
+#tut .play .tq2-ln{animation:tuFade .4s 2.4s both}
+/* 5 you captured */
+#tut .tq6{display:flex;flex-direction:column;align-items:center}
+#tut .tq6-their{position:relative;width:140px;height:132px;border-radius:18px;border:3px dashed #B9A988;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,253,249,.55)}
+#tut .tq6-their b{font:800 1.1rem/1.1 Fraunces,serif;color:#1F2A44}
+#tut .tq6-by{padding:3px 11px;border-radius:99px;background:#FFF3D6;font:italic 800 .8rem 'Nunito Sans',sans-serif;color:#5A3A00;opacity:0}
+#tut .play .tq6-by{animation:tuPop .4s 1.5s cubic-bezier(.3,1.8,.5,1) both}
+#tut .tq6-fly{position:absolute;inset:6px;border-radius:12px;overflow:hidden}
+#tut .tq6-fly img{width:100%;height:100%;object-fit:cover}
+#tut .play .tq6-fly{animation:tq6Fly 1.1s .5s cubic-bezier(.6,0,.4,1) both}
+@keyframes tq6Fly{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(60px,190px) scale(.8)}}
+#tut .tq6-arw{width:48px;height:56px;margin:-22px 0 0 160px}
+#tut .tq6-mine{position:relative;display:flex;gap:14px;justify-content:center;padding:26px 16px 18px;margin-top:6px;border-radius:20px;background:#FFFDF6;box-shadow:inset 0 0 0 3px #E2BE6E,0 10px 24px -12px rgba(60,40,10,.5)}
+#tut .tq6-ring{position:absolute;top:-12px;width:14px;height:28px;border-radius:8px;border:4px solid #C9962E;border-bottom-color:transparent;box-sizing:border-box}
+#tut .tq6-ring.l{left:34px}#tut .tq6-ring.r{right:34px}
+#tut .tq6-lb{position:absolute;left:50%;top:-16px;transform:translateX(-50%);white-space:nowrap;padding:4px 16px;border-radius:99px;background:#FFF3D6;box-shadow:inset 0 0 0 2px #E2BE6E;font:800 1rem 'Nunito Sans',sans-serif;color:#1F2A44}
+#tut .tq6-ph{position:relative;display:block;width:118px;height:118px;border-radius:16px}
+#tut .tq6-ph img{width:100%;height:100%;object-fit:cover;border-radius:16px;display:block}
+#tut .tq6-ph.a img{box-shadow:0 0 0 4px #2E6B42}#tut .tq6-ph.b img{box-shadow:0 0 0 4px #E0A82E}
+#tut .tq6-ph em{position:absolute;right:6px;top:6px;padding:1px 9px;border-radius:99px;background:#FFFDF9;font:900 1.05rem Fraunces,serif;font-style:normal;color:#1F2A44;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#tut .tq6-ph.b{opacity:0}
+#tut .play .tq6-ph.b{animation:tq6Land .6s 1.4s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes tq6Land{0%{opacity:0;transform:translateY(-120px) scale(1.25)}100%{opacity:1;transform:none}}
+#tut .tq6-rib{position:absolute;left:-10px;right:-10px;bottom:-12px;padding:4px 0;transform:rotate(-4deg);background:#8E2530;color:#fff;font:800 .8rem Fraunces,serif;font-style:normal;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.3);opacity:0}
+#tut .play .tq6-rib{animation:tq6Slap .35s 2s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes tq6Slap{0%{opacity:0;transform:rotate(-4deg) scale(1.6)}100%{opacity:1;transform:rotate(-4deg)}}
+#tut .tq6-sp{position:absolute;font-style:normal;color:#F3C94B;font-size:1.4rem;opacity:0}
+#tut .tq6-sp.s1{left:-18px;top:42%}#tut .tq6-sp.s2{right:-18px;top:36%}
+#tut .play .tq6-sp{animation:tq6Tw 1.4s 2.1s ease-in-out infinite}
+@keyframes tq6Tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.15)}}
 '''
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
 open(p, 'w').write(s); print('tutorial ok')

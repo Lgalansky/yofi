@@ -15,7 +15,7 @@ m = set(re.findall(r"\bST_IMG = '(data:image/jpeg;base64,[A-Za-z0-9+/=]+)'", s))
 for x in m: s = s.replace(x, cap)
 JS = r'''
 // ---- "steal" reads "capture" everywhere the player looks ----
-(() => { const RN = [[/\bSTEALING\b/g, 'CAPTURING'], [/\bSTEAL\b/g, 'CAPTURE'], [/\bStealing\b/g, 'Capturing'], [/\bstealing\b/g, 'capturing'], [/\bStealers?\b/g, 'Rival'], [/\bstealers?\b/g, 'rival'],
+(() => { const RN = [[/\bSTOLEN\b/g, 'CAPTURED'], [/\bSTEALING\b/g, 'CAPTURING'], [/\bSTEAL\b/g, 'CAPTURE'], [/\bStealing\b/g, 'Capturing'], [/\bstealing\b/g, 'capturing'], [/\bStealers?\b/g, 'Rival'], [/\bstealers?\b/g, 'rival'],
     [/\bSteals\b/g, 'Captures'], [/\bsteals\b/g, 'captures'], [/\bSteal\b/g, 'Capture'], [/\bsteal\b/g, 'capture'], [/\bStolen\b/g, 'Captured'], [/\bstolen\b/g, 'captured'], [/\bStole\b/g, 'Captured'], [/\bstole\b/g, 'captured'], [/🦝/g, '📸']];
   const KEEP = /stolen or copied/i, HIT = /steal|stole|🦝/i;
   const fix = t => { if (!t || !HIT.test(t) || KEEP.test(t)) return t; let o = t; for (const [a, b] of RN) o = o.replace(a, b); return o; };
