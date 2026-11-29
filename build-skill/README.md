@@ -818,7 +818,8 @@ python3 build-skill/photoname.py sp-bf.html sp-pn.html
 python3 build-skill/shortcoins.py sp-pn.html sp-sc2.html
 python3 build-skill/onboard.py sp-sc2.html sp-ob.html
 python3 build-skill/vgtint.py sp-ob.html sp-vt.html
-python3 build-skill/coinlist.py sp-vt.html skill-preview.html
+python3 build-skill/coinlist.py sp-vt.html sp-cl.html
+python3 build-skill/chestfix.py sp-cl.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1048,3 +1049,5 @@ Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2
 `vgtint.py`: the three top-of-Vote cards each have their own tint: coins to collect warm gold (gold Collect), upgrade cool blue (gold Improve), add a photo soft rose with a navy Add button (free action; it was gold).
 
 `coinlist.py` (user decision): the coin sheet's "Practise for coins" lists the three quick live games in coins: Challenge a friend · coins, Photo Duel · coins (back again) and Judge Duel · coins; the cash line reads "Play them for cash: Photo Duel $1 · Judge Duel $2 · Friend $1".
+
+`chestfix.py` (user decision: max 500): the 10-in-a-row chest pays fixed coins, no longer multiplied by the x10 streak: Common 150 (50%) · Rare 250 (30%) · Epic 350 (15%) · Legendary 500 (5%), with amounts on the odds line. The chest's "2x coins on your next 10 votes" is removed (on top of the x10 streak it could add 500 more). Fixes the vote freeze after the chest: the 2x boost crashed the next vote.
