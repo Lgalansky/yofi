@@ -817,7 +817,8 @@ python3 build-skill/brandfix.py sp-hp.html sp-bf.html
 python3 build-skill/photoname.py sp-bf.html sp-pn.html
 python3 build-skill/shortcoins.py sp-pn.html sp-sc2.html
 python3 build-skill/onboard.py sp-sc2.html sp-ob.html
-python3 build-skill/vgtint.py sp-ob.html skill-preview.html
+python3 build-skill/vgtint.py sp-ob.html sp-vt.html
+python3 build-skill/coinlist.py sp-vt.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1045,3 +1046,5 @@ Steal reveals build up before the surprise (`steal2.py`): the picked card lifts 
 Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2.6 s; the collection map no longer opens by itself within 20 s of a touch-up or over Improve (it waits for a calm visit to the Gallery page; tapping the map badge always opens it).
 
 `vgtint.py`: the three top-of-Vote cards each have their own tint: coins to collect warm gold (gold Collect), upgrade cool blue (gold Improve), add a photo soft rose with a navy Add button (free action; it was gold).
+
+`coinlist.py` (user decision): the coin sheet's "Practise for coins" lists the three quick live games in coins: Challenge a friend · coins, Photo Duel · coins (back again) and Judge Duel · coins; the cash line reads "Play them for cash: Photo Duel $1 · Judge Duel $2 · Friend $1".
