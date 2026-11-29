@@ -4,6 +4,7 @@
 #    same jackpot cards as Compete (user decision): the prize over the top photo (the ribbon holder's, or yours when
 #    you hold it), your stars today, and the entry button (green "From $1", or "Add photo"). Jackpots where you have
 #    stars come first. A card opens that Jackpot Duel (or adding a photo); the link goes to Compete.
+#  - Compete's jackpot cards switch to the top photo too (user decision A), so both screens match.
 # Usage: python3 build-skill/jpstars.py in.html out.html  (run after payfit.py)
 import sys
 src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
@@ -39,6 +40,10 @@ window.__jsSheet = jsSheet;
 '''
 a = "  shownGems = S.gems;\n})();\n})();"
 R(a, JS + a)
+# Compete's jackpot cards show the top photo too (user decision A), so both screens match
+old = "img = m ? m.src : lgPhoto(lgHold(k).h, k)"
+assert s.count(old) == 2, s.count(old)
+s = s.replace(old, "img = lgHold(k).h === 'you' && m ? m.src : lgPhoto(lgHold(k).h, k)")
 CSS = r'''
 html body .js-pill{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:4px 10px;border:0;border-radius:99px;background:linear-gradient(180deg,#FFF6D6,#F3D27A);box-shadow:inset 0 0 0 1.5px #D9A21E;font:900 .9rem 'Nunito Sans',sans-serif;color:#5A3A00;cursor:pointer}
 html body .js-pill .js-i{font-size:.95rem;line-height:1}
