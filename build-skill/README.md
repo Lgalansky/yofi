@@ -826,7 +826,8 @@ python3 build-skill/platsafe.py sp-gi.html sp-ps.html
 python3 build-skill/payfit.py sp-ps.html sp-pf.html
 python3 build-skill/jpstars.py sp-pf.html sp-js.html
 python3 build-skill/cardcta.py sp-js.html sp-cc.html
-python3 build-skill/iconfit.py sp-cc.html skill-preview.html
+python3 build-skill/iconfit.py sp-cc.html sp-if.html
+python3 build-skill/lockfmt.py sp-if.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1072,3 +1073,5 @@ Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2
 `cardcta.py` (user preference): every jackpot card (Compete and the ⭐ Jackpot Duels sheet) puts its button under the photo instead of on it. The photo keeps the category chip, your stars and the prize; below it a full-width button: green "From $1" (cash) when you can play, navy "Add photo" / "Needs 70" (free) when you can't. Hierarchy (user feedback): the prize is the biggest thing on the photo, alone at the bottom so prizes line up across cards; your stars are a small gold "★ 3" chip top-right, opposite the category (user decision A). The Jackpot Duel screen shows the ribbon holder's stars as the same gold chip on their photo (at least 1 per win: taking the ribbon plus each defence); its step 3 reads "Win 1 ⭐ per $1 · stars split the jackpot".
 
 `iconfit.py` (user feedback): photo status icons are consistent. Before and after shows the score as just the number (no medal beside it; the line under it already says "Sterling is 🥇 Gold"), like the Improve screen, and the goal's next-level icon is the same large size as on Improve. The Vote card's "Improve" / "Collect" button grows to fit its text (it was capped at 92px, too narrow for "Improve") with one text size, and the line under the card title wraps instead of being cut with "…".
+
+`lockfmt.py` (user feedback: formatting): the "locked collection" steal pop-up follows the style guide. The card you tried to steal, greyed with a gold 🔒 badge; one title "Nature is locked"; one line "Add a nature photo to steal cards like *Hilltop village* · 8 coins a vote"; navy "📷 Add a nature photo" (free) and "Back to voting". Replaces the gold lock circle, the long mixed title, the 4-line paragraph and the repeat card.
