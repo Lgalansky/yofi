@@ -1130,3 +1130,6 @@ Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2
 `stakelab.py` (user feedback: "betting has nothing to do with levels"; "why is tiger against a sunset"): stake buttons show the stake and the prize instead of photo levels: Photo Duel challenge "$1 · win $1.70 / $5 · win $8.50 / $10 · win $17 / $20 · win $34"; tournament entry "$1 / $5 / $10 / $20 · entry". The tiger close-up (the only wildlife photo) leaves Nature, so it no longer turns up in votes or duels.
 
 `capone.py` (user request: "with capture always have 1 available"): every capture wall holds at least one card from a collection you've started (if the usual pool has none left, one is dealt from that category again), and the surprise shield only lands when two or more cards are open, so one open card always stays winnable.
+
+## duelpick.py — choose your duel photo
+Photo Duel, the challenge duel and Jackpot Duel still start with your best photo. When more than one photo can play (70+, not captured; for a jackpot, only that category), a navy "⇄ Change" chip sits on your photo. Tapping it shows a strip of those photos with scores; picking one re-opens the duel with it and deals the rival from that photo's category. A Jackpot Duel choice is remembered per jackpot (`S.jpPick`).
