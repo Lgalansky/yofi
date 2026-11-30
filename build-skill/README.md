@@ -1155,3 +1155,6 @@ The user's painted scenes (assets/scene_*.jpg): Pets = Dog Park, Travel = Rivier
 - Update: you start with the scene of the category you begin with (your first photo's category, kept once set; before any photo, the first collection's scene). Pairs from categories you haven't unlocked show in your starting scene instead of plain cream.
 - Update (match the user's mock-up): no haze over the scene (only a light fade behind the header), frosted balance pills and menu, thicker brighter frames, a white ring on the VS badge, smaller see-through report flags, and photos about 15% narrower on scene screens so the scene shows around them.
 - Update: Home scene added (Reading Corner, the user's art), so all seven collections now have a scene.
+
+## landjp.py — landing page shows today's jackpots
+The landing page's "Recent winners" strip (stock-looking photos with $250 / $200) is replaced by "Today's jackpots": the same cards as in Games (photo with category and ribbon, jackpot, the leader's stars, "Pays at midnight"), biggest first. Each card's navy "Add your Pet photo" button starts the upload in that category.
