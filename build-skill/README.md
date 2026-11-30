@@ -836,7 +836,8 @@ python3 build-skill/catcheck.py sp-cf.html sp-cc2.html
 python3 build-skill/dupseed.py sp-cc2.html sp-ds.html
 python3 build-skill/heldslot.py sp-ds.html sp-hs.html
 python3 build-skill/shieldtip.py sp-hs.html sp-st.html
-python3 build-skill/samecat.py sp-st.html skill-preview.html
+python3 build-skill/samecat.py sp-st.html sp-sc.html
+python3 build-skill/jptile.py sp-sc.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1108,3 +1109,5 @@ Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2
 `tutorial.py` update (user's tutorial designs for cards 4 and 5): card 4 is "Your score went up!" (sparkle sweep, "71 · Gold" laurel badge, 68 → 71, a green "+3 points" pill, then "Gold unlocked! Earn more coins per vote."); card 5 is "You captured Maya's photo!" (the photo lifts out of Maya's dashed gallery slot, which then reads "Captured by you"; a gold arrow curves down to the ringed "Your gallery" page where it lands next to yours, 82 and 75, with a red "Captured from Maya" ribbon and sparkles). Each scene is now sized by its real height so nothing overlaps the titles. rename.py also turns "STOLEN" into "CAPTURED" (the capture win banner still said STOLEN!).
 
 `samecat.py` (user feedback: duels dealing photos from other categories; a profile picture filed in Pets): rival pickers (Photo Duel, Jackpot Duel cards, duel kings) no longer fall back to the whole library when a category runs short; saved rivals from another category are dropped; an older override in compete.py that pointed Garden at Nature photos and Home at Travel photos is corrected. The upload sheet no longer preselects your last category (the scan picks it, or the player does), and Claude is told selfies, profile pictures and portraits are Family.
+
+`jptile.py` (user request): a Jackpot Duel special tile while voting (`assets/jackpotduel.jpg`, about 1 in 25 right votes). Cracked open with a gold-and-pink burst, it opens that category's Jackpot Duel screen when you have a photo ready (70+), otherwise the ⭐ Jackpot Duels sheet (how to win + every jackpot).
