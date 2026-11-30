@@ -71,6 +71,28 @@ JS = r'''
         list = gsList(R, Math.max(1, n - 1), W); }
       const lead = top.sc + 1;
       vs.outerHTML = `<div class="jc-lb"><p class="jc-lbh">${st ? `You’re ${ORD(st.rank)} · ` : ''}${m === 'crowd' ? `Score ${lead}+ points to lead` : `Lock 🔥 ${lead} to take the lead`}</p>${list}</div>`; } catch (x) {} }
+  // the intro screen (user design): trophy and photos, prize, "Can you beat…?", how it works, leaderboard, one button
+  jcSheet = function (m) { const id = hid(), n = fieldN(m, id), e = E(m)[id], st = e && e.best ? standing(m, id, e.best) : null, W = paidN(m, n);
+    const F = field(m, id).slice(0, Math.max(0, n - 1)).sort((a, b) => better(a, b) ? -1 : better(b, a) ? 1 : 0), top = F[0] || { sc: 0 };
+    const ph = SEED.filter(x => x.src), p1 = ph[(id * 3) % ph.length], p2 = ph[(id * 3 + 7) % ph.length];
+    const steps = m === 'crowd' ? [['👆', 'Pick the crowd’s choice'], ['⭐', 'Right = 1 point · close vote = 2'], ['🏆', 'Most points wins']]
+      : [['👆', 'Pick the crowd’s choice'], ['🔥', 'Right +1 · a miss resets to 0'], ['🔒', 'Lock your run to keep it']];
+    const medal = k => `<i class="jcs-m m${k}">${k}</i>`, U = m === 'crowd' ? 'pts' : '🔥';
+    const rowsH = F.slice(0, 3).map((o, k) => `<div class="jcs-r">${medal(k + 1)}<b>@${NMS[(id + k) % NMS.length]}</b>${k < W ? `<span class="jcs-pz">${prTxt(prize(m, k + 1, n))}</span>` : ''}<em>${o.sc}</em></div>`).join('')
+      + (st ? `<div class="jcs-r me"><i class="jcs-m">${st.rank}</i><b>You</b>${st.rank <= W ? `<span class="jcs-pz">${prTxt(prize(m, st.rank, n))}</span>` : ''}<em>${e.best.sc}</em></div>` : '');
+    const lead = st && st.rank === 1, goal = m === 'crowd' ? `${top.sc + 1} points` : `${top.sc} in a row`;
+    openSheet(`<div class="jcs">
+      <div class="jcs-top"><b>${M[m].ic} ${M[m].nm}</b><button class="pj-x" data-shclose aria-label="Close">✕</button></div>
+      <div class="jcs-hero"><span class="jcs-pol l"><img src="${p1.src}" alt=""></span><span class="jcs-tro">🏆</span><span class="jcs-pol r"><img src="${p2.src}" alt=""></span></div>
+      <div class="jcs-prize"><small>Prize</small><b>$${pot(n).toLocaleString()}</b></div>
+      <div class="jcs-chip">⏱ Ends in ${hm(leftMs(id))} · ${n} entered</div>
+      <h2 class="jcs-h">${lead ? `You lead with <u>${e.best.sc}</u>${m === 'crowd' ? ' points' : ' in a row'}!` : m === 'crowd' ? `Can you beat <u>${top.sc}</u> points?` : `Can you beat <u>${top.sc}</u> in a row?`}</h2>
+      <p class="jcs-sub">${lead ? 'Play again to stretch your lead.' : `Pick the crowd favourite in ${JC_N} photo pairs.`}</p>
+      <div class="jcs-how">${steps.map(([ic, t], k) => `<div><span>${ic}</span><small>${t}</small></div>`).join('')}</div>
+      <div class="jcs-lb"><div class="jcs-lh"><b>Leaderboard</b><span>${m === 'crowd' ? '⭐ Points' : '🔥 Streak'}</span></div>${rowsH || '<p class="jcs-none">Be the first to play this hour</p>'}</div>
+      <div class="jcs-pay">${m === 'crowd' ? 'Top 20% share the prize' : W > 1 ? 'Top 3 share the prize' : 'Winner takes the prize'}</div>
+      <button class="btn block pj-go" id="jcsGo">${e && e.best ? 'Play again' : 'Play'} · $${JC_FEE}</button></div>`);
+    $('#jcsGo').onclick = () => { closeSheet(); jcPay(m); }; };
   function jcPay(m) { if (S.geoBlock) { toast('Cash contests aren’t available in your state'); return; } payCash(JC_FEE, M[m].nm, () => jcRun(m, hid())); }
 
   // the run: your own live pairs, same mix for everyone
@@ -148,6 +170,31 @@ R(a, JS + a)
 CSS = r'''
 html body .jc-card .c3-bt i{white-space:nowrap}
 html body .jc-lb{margin:12px 0 4px}
+.jcs{padding:4px 2px 6px}
+.jcs-top{display:flex;align-items:center;justify-content:space-between}.jcs-top b{font:900 24px Fraunces,serif;color:#1F2A44;white-space:nowrap}
+.jcs-hero{position:relative;height:118px;margin:6px 0 0;display:flex;justify-content:center;align-items:flex-end}
+.jcs-hero:before{content:'';position:absolute;left:50%;top:50%;width:230px;height:150px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(242,205,107,.55),rgba(242,205,107,0));pointer-events:none}
+.jcs-pol{position:absolute;top:14px;width:92px;height:84px;background:#fff;padding:5px 5px 14px;border-radius:4px;box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}.jcs-pol img{width:100%;height:100%;object-fit:cover;display:block;border-radius:2px}
+.jcs-pol.l{left:calc(50% - 150px);transform:rotate(-10deg)}.jcs-pol.r{right:calc(50% - 150px);transform:rotate(9deg)}
+.jcs-tro{position:relative;font-size:78px;line-height:1;filter:drop-shadow(0 6px 10px rgba(180,120,20,.45));animation:jcsT 2.6s ease-in-out infinite}
+@keyframes jcsT{50%{transform:translateY(-4px) scale(1.04)}}
+.jcs-prize{position:relative;margin:-8px auto 0;width:200px;text-align:center;border-radius:18px;padding:6px 0 4px;background:linear-gradient(#FFF6DC,#F4DFA3);box-shadow:0 0 0 3px #E2B33C,0 10px 20px -10px rgba(120,80,0,.5)}
+.jcs-prize small{display:block;font:italic 800 15px Fraunces,serif;color:#5A3E00}.jcs-prize b{display:block;font:900 46px/1 Fraunces,serif;color:#1F7A45}
+.jcs-chip{margin:12px auto 0;width:max-content;max-width:100%;padding:5px 14px;border-radius:99px;box-shadow:inset 0 0 0 2px #9FB6DD;color:#2D4E86;font-weight:800;font-size:15px;white-space:nowrap}
+.jcs-h{margin:12px 0 2px;text-align:center;font:900 25px/1.15 Fraunces,serif;color:#1F2A44}.jcs-h u{text-decoration:none;color:#C98A12;box-shadow:inset 0 -5px 0 rgba(226,179,60,.45)}
+.jcs-sub{margin:0 0 10px;text-align:center;font-weight:800;color:#5A4B3D;font-size:15px}
+.jcs-how{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}.jcs-how div{background:#FFFDF9;border-radius:12px;box-shadow:inset 0 0 0 1.5px #E2D5BE;padding:7px 4px 8px;text-align:center}
+.jcs-how span{display:block;font-size:20px}.jcs-how small{display:block;font-weight:800;font-size:12px;line-height:1.2;color:#3B3128}
+.jcs-lb{border-radius:16px;box-shadow:inset 0 0 0 2px #E2B33C;background:#FFFDF9;padding:8px 14px 6px}
+.jcs-lh{display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #EAD9B0;padding-bottom:5px}.jcs-lh b{font:900 18px Fraunces,serif;color:#1F2A44}.jcs-lh span{font-weight:900;color:#5A4B3D;font-size:14px}
+.jcs-r{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #F0E6D2}.jcs-r:last-child{border-bottom:0}
+.jcs-r b{font-weight:900;color:#2D4E86;font-size:16px}.jcs-r em{margin-left:auto;font:900 19px Fraunces,serif;font-style:normal;color:#1F2A44}
+.jcs-r.me{background:#EEF2F9;margin:2px -8px;padding:6px 8px;border-radius:10px;box-shadow:inset 0 0 0 2px #2D4E86;border:0}
+.jcs-pz{background:linear-gradient(#F6D46B,#E2A92B);color:#3A2600;font-weight:900;font-size:12.5px;border-radius:99px;padding:2px 8px}
+.jcs-m{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px;background:#2D4E86;color:#fff;flex:none}
+.jcs-m.m1{background:radial-gradient(#FBE08A,#D9A21F);color:#3A2600}.jcs-m.m2{background:radial-gradient(#F2F4F7,#AEB6C2);color:#28303C}.jcs-m.m3{background:radial-gradient(#F4C9A0,#C07A3E);color:#3A1E00}
+.jcs-none{margin:8px 0;text-align:center;font-weight:800;color:#5A4B3D}
+.jcs-pay{margin:10px auto 8px;width:max-content;padding:5px 18px;border-radius:99px;background:linear-gradient(#FBE7A6,#EFC659);color:#3A2600;font:900 16px Fraunces,serif;white-space:nowrap}
 html body .jc-lbh{margin:0 0 8px;text-align:center;font:800 15px 'Nunito Sans',sans-serif;color:#2D4E86;white-space:nowrap}
 html body .jc-live{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px auto 2px;padding:6px 16px;border-radius:16px;background:#14254A;color:#fff;width:max-content;max-width:100%;box-sizing:border-box}
 html body .jc-big{font:900 30px/1 Fraunces,serif;color:#F2CD6B;white-space:nowrap}
