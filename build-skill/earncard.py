@@ -17,7 +17,7 @@ src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
 s = open(src).read()
 JS = r'''
 // ---- earnings card on Vote ----
-(() => { let SIG = '', LASTJ = null, HOPT = 0;
+(() => { let SIG = '', LASTJ = null, HOPT = 0, EL = null;
   const rate = p => GAL.BASE * galMult(p.s.total);
   const C = () => '<span class="ea-coin">🪙</span>';
   function state() { const ph = (S.photos || []).filter(p => p.s);
@@ -39,9 +39,9 @@ JS = r'''
     if (!n) return null;
     return { k: 'quiet', cls: 'plain', fan, t: word, s: 'All collected · next coins soon', go: '', gc: '', act: null }; }
   function paint() { const j = document.getElementById('judge'); if (!j || !S || !S.user) return; const st = state();
-    let el = document.getElementById('eaCard'); if (!st) { if (el) el.remove(); return; }
+    let el = document.getElementById('eaCard') || EL; if (!st) { if (el && el.isConnected) el.remove(); return; }
     const sig = JSON.stringify([st.k, st.t, st.s, st.go, st.fan.map(x => [x.p ? x.p.id : '+', x.sh, x.cap, x.held, x.up])]);
-    if (!el) { el = document.createElement('button'); el.id = 'eaCard'; el.className = 'ea'; SIG = ''; }
+    if (!el) { el = document.createElement('button'); el.id = 'eaCard'; el.className = 'ea'; SIG = ''; } EL = el;
     const anchor = j.querySelector('#vgGoal') || j.querySelector('#qsChip') || j.querySelector('.tot-h'); if (anchor && el.nextElementSibling !== anchor) anchor.before(el);
     el.onclick = () => { if (st.act) st.act(); };
     const j0 = Math.floor(S.vgJar || 0);
@@ -53,7 +53,11 @@ JS = r'''
       if (c) { el.querySelectorAll('.hop').forEach(x => { x.classList.remove('hop'); const bb = x.querySelector('b.ea-plus'); if (bb) bb.remove(); }); c.classList.add('hop'); c.insertAdjacentHTML('beforeend', `<b class="ea-plus">+${d} ${C()}</b>`);
         clearTimeout(HOPT); HOPT = setTimeout(() => { c.classList.remove('hop'); const bb = c.querySelector('b.ea-plus'); if (bb) bb.remove(); }, 1800); } }
     LASTJ = j0; }
-  setInterval(() => { try { paint(); } catch (e) { window.__eaErr = e && e.message; } }, 400); setTimeout(() => { try { paint(); } catch (e) {} }, 50); })();
+  setInterval(() => { try { paint(); } catch (e) { window.__eaErr = e && e.message; } }, 400); setTimeout(() => { try { paint(); } catch (e) {} }, 50);
+  // the vote screen is redrawn after every vote: put the card back in the same moment, so the photos never jump
+  const watch = () => { const j = document.getElementById('judge'); if (!j || j.dataset.eaW) return; j.dataset.eaW = 1;
+    new MutationObserver(() => { if (!document.getElementById('eaCard')) { try { paint(); } catch (e) {} } }).observe(j, { childList: true }); };
+  watch(); setInterval(watch, 1000); })();
 '''
 a = "  shownGems = S.gems;\n})();\n})();"
 assert s.count(a) == 1
@@ -83,7 +87,8 @@ html body #eaCard.ea.plain{background:#FFFDF6}
 #eaCard .ea-tx b{display:block;font:800 1.1rem/1.1 Fraunces,serif;color:#1F2A44}
 #eaCard .ea-tx b u{text-decoration:none;font-style:italic;color:#8E2530}
 #eaCard .ea-coin{font-size:1.05em;line-height:1;vertical-align:-.05em}
-html body #eaCard.ea{min-height:96px}
+html body #eaCard.ea{height:102px;min-height:102px;max-height:102px;overflow:visible}
+html body #judge .tot-h{min-height:68px;box-sizing:border-box}
 #eaCard .ea-tx small{display:block;margin-top:3px;font:700 .8rem 'Nunito Sans',sans-serif;color:#6B5B4B}
 #eaCard .ea-tx em{font-style:normal;color:#8A6410;font-weight:900}
 #eaCard .ea-go{flex:none;display:flex;flex-direction:column;align-items:center;padding:9px 14px;border-radius:14px;background:linear-gradient(#FFE58A,#E0A82E);color:#3A2600;font:900 .95rem 'Nunito Sans',sans-serif;box-shadow:0 6px 14px -8px rgba(0,0,0,.5)}
