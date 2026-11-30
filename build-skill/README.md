@@ -837,7 +837,8 @@ python3 build-skill/dupseed.py sp-cc2.html sp-ds.html
 python3 build-skill/heldslot.py sp-ds.html sp-hs.html
 python3 build-skill/shieldtip.py sp-hs.html sp-st.html
 python3 build-skill/samecat.py sp-st.html sp-sc.html
-python3 build-skill/jptile.py sp-sc.html skill-preview.html
+python3 build-skill/jptile.py sp-sc.html sp-jt.html
+python3 build-skill/gamesbtn.py sp-jt.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1111,3 +1112,5 @@ Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2
 `samecat.py` (user feedback: duels dealing photos from other categories; a profile picture filed in Pets): rival pickers (Photo Duel, Jackpot Duel cards, duel kings) no longer fall back to the whole library when a category runs short; saved rivals from another category are dropped; an older override in compete.py that pointed Garden at Nature photos and Home at Travel photos is corrected. The upload sheet no longer preselects your last category (the scan picks it, or the player does), and Claude is told selfies, profile pictures and portraits are Family.
 
 `jptile.py` (user request): a Jackpot Duel special tile while voting (`assets/jackpotduel.jpg`, about 1 in 25 right votes). Cracked open with a gold-and-pink burst, it opens that category's Jackpot Duel screen when you have a photo ready (70+), otherwise the ⭐ Jackpot Duels sheet (how to win + every jackpot).
+
+`gamesbtn.py` (user decision B, step 1): the Compete tab becomes a raised gold 🏆 "Games" circle in the centre of the bottom menu (Vote · Games · Gallery), with a red count of games live right now. It opens the same Compete screen; nothing else moves yet.
