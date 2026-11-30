@@ -56,14 +56,19 @@ a = "  shownGems = S.gems;\n})();\n})();"
 R(a, JS + a)
 CSS = r'''
 html body #shell.scn-on #judge .tot-h,html body #shell.scn-on #judge .tot-h *{text-shadow:0 0 10px rgba(255,250,240,.95),0 0 3px rgba(255,250,240,.9)}
-html body #shell.scn-on{background:linear-gradient(180deg,rgba(248,243,235,.92) 0,rgba(248,243,235,.8) 20%,rgba(248,243,235,.55) 40%,rgba(248,243,235,.15) 52%,rgba(248,243,235,0) 60%),var(--scn) center bottom/cover no-repeat,#F8F3EB!important;transition:background .4s}
+html body #shell.scn-on #wCash,html body #shell.scn-on #gemPill{background:rgba(255,252,244,.8)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px -6px rgba(60,40,10,.35)}
+html body #shell.scn-on #jcard{padding:0 24px;gap:18px!important}
+html body #shell.scn-on #jcard .jrep{transform:scale(.8);opacity:.7}
+html body #shell.scn-on #seg{background:rgba(250,246,238,.9)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html body #shell.scn-on{background:linear-gradient(180deg,rgba(255,252,244,.55) 0,rgba(255,252,244,.25) 14%,rgba(255,252,244,0) 24%),var(--scn) center bottom/cover no-repeat,#F8F3EB!important;transition:background .4s}
 html body #shell.scn-on #panes,html body #shell.scn-on #judge{background:transparent!important}
 html body #shell.scn-on::before{background:transparent!important;background-image:none!important}
-html body #jcard .tot-c{border-radius:16px;box-shadow:0 0 0 7px #FFFCF4,0 0 0 8px rgba(150,120,70,.28),0 20px 28px -12px rgba(40,25,10,.55),0 6px 10px -4px rgba(40,25,10,.25)}
+html body #jcard .tot-vs{box-shadow:0 0 0 4px #FFFCF4,0 6px 14px -4px rgba(0,0,0,.45)!important}
+html body #jcard .tot-c{border-radius:14px;box-shadow:0 0 0 9px #FFFDF7,0 0 0 10px rgba(150,120,70,.22),0 20px 28px -12px rgba(40,25,10,.55),0 6px 10px -4px rgba(40,25,10,.25)}
 html body #jcard .tot-c[data-i="0"]{rotate:-2deg}html body #jcard .tot-c[data-i="1"]{rotate:2deg}
 html body #jcard .tot-c img{filter:saturate(1.06) contrast(1.03)}
 html body #jcard .tot-c::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 -40px 40px -30px rgba(0,0,0,.25)}
-html body #jcard .tot-c.mine{box-shadow:0 0 0 7px #FFFCF4,0 0 0 11px #2E508A,0 20px 28px -12px rgba(40,25,10,.55),0 0 26px rgba(46,80,138,.45)}
+html body #jcard .tot-c.mine{box-shadow:0 0 0 9px #FFFDF7,0 0 0 13px #2E508A,0 20px 28px -12px rgba(40,25,10,.55),0 0 26px rgba(46,80,138,.45)}
 html body #jcard{gap:16px}
 .scn-new{display:flex;align-items:center;gap:12px;margin:10px auto 4px;max-width:320px;padding:8px 12px 8px 8px;border-radius:16px;background:#FFFDF6;box-shadow:0 0 0 2px #E2B33C;text-align:left}
 .scn-new img{width:46px;height:78px;object-fit:cover;border-radius:10px;flex:none}
