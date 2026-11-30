@@ -2,9 +2,10 @@
 #  - Each category has a painted scene (assets/scene_<key>.jpg, the user's art): Pets = Dog Park, Travel = Riviera
 #    Harbour, Nature = Alpine Lake, Family = Sunday Picnic, Garden = Rose Garden, Kitchen = Sunny Kitchen.
 #    Home (cosy reading corner) is still to come; Home pairs keep the plain cream screen until it arrives.
-#  - A scene unlocks when that collection first reaches Gold (all three photos at 70+).
-#  - On Vote, the pair you are judging shows in its category's scene if you have unlocked it; otherwise the usual
-#    cream screen. A soft cream wash at the top keeps the balances and "Which is better?" easy to read. Photos keep
+#  - You start with the scene of the category you begin with (your first photo's category; kept once set). Every
+#    other scene unlocks when that collection first reaches Gold (all three photos at 70+).
+#  - On Vote, the pair you are judging shows in its category's scene if you have unlocked it; otherwise in your
+#    starting scene. A soft cream wash at the top keeps the balances and "Which is better?" easy to read. Photos keep
 #    their full size.
 #  - The "Gold … Collection!" pop shows the new scene: "New vote scene! · Dog Park".
 #  - The two vote photos look like prints (from the user's mock-up): a thick warm-white frame, a slight tilt in
@@ -30,11 +31,14 @@ JS = r'''
   };
   const NM = { pets: 'Dog Park', travel: 'Riviera Harbour', night: 'Alpine Lake', selfie: 'Sunday Picnic', fitness: 'Rose Garden', food: 'Sunny Kitchen', style: 'Reading Corner' };
   const keyOf = cat => Object.keys(BATTLE_POOL).find(k => BATTLE_POOL[k] === cat && GAL.PATH.includes(k));
-  const open = k => !!SCN[k] && (window.__scnAll || galRank((S.galBest || {})[k]) >= 1);
+  // your starting scene: the category of your first photo (kept once set); before any photo, the first collection
+  const home = () => { if (S.scnHome && SCN[S.scnHome]) return S.scnHome; const f = (S.photos || []).find(p => p.cat && SCN[p.cat]);
+    if (f) { S.scnHome = f.cat; save(); return f.cat; } return GAL.PATH.find(k => SCN[k]); };
+  const open = k => !!SCN[k] && (window.__scnAll || k === home() || galRank((S.galBest || {})[k]) >= 1);
   let cur = null;
   function paint() { const sh = $('#shell'); if (!sh) return; let k = null;
     if ($('#panes') && $('#panes').dataset.at === 'judge') { const im = document.querySelector('#judge .tot-c img'); const x = im && SEED.find(z => z.src === im.src);
-      const own = im && S.photos.find(q => q.src === im.src); const cat = x ? x.cat : own ? BATTLE_POOL[own.cat] : null; const kk = cat && keyOf(cat); if (kk && open(kk)) k = kk; }
+      const own = im && S.photos.find(q => q.src === im.src); const cat = x ? x.cat : own ? BATTLE_POOL[own.cat] : null; const kk = cat && keyOf(cat); k = kk && open(kk) ? kk : home(); }
     if (k === cur) return; cur = k;
     if (k) { sh.style.setProperty('--scn', `url("${SCN[k]}")`); sh.classList.add('scn-on'); sh.dataset.scn = k; }
     else { sh.classList.toggle('scn-on', false); delete sh.dataset.scn; } }
