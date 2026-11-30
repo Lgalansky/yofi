@@ -2,6 +2,7 @@
 #  - Jackpot Duels move to the top row at the size the Live now cards were (photo on top, navy body, button inside):
 #    category chip and ribbon on the photo; "💰 Jackpot Duel", the jackpot in big gold, and the leader's stars once in a
 #    chip next to it ("🏆 ★ 4", yellow star); one line "Pays at midnight"; the button "Play · from $1".
+#  - Once you have stars in a jackpot, a "You ★ 2" tag sits on its photo, so you see your stars and the leader's.
 #  - Live now sits second, 30% smaller.
 # Usage: python3 build-skill/jpfirst.py in.html out.html  (run after judgecup.py)
 import sys
@@ -20,7 +21,8 @@ JS = r'''
       jr && jr.querySelectorAll('.c3-jp[data-lgk]').forEach(b => { const k = b.dataset.lgk, ph = b.querySelector('.c3-ph'), cta = b.querySelector('.c3-cta');
         let lead = 0; try { lead = Math.max(0, ...lgRank(k).map(r => r.n || 0)); } catch (e) {}
         ph.querySelectorAll('.c3-st, .c3-pot').forEach(x => x.parentNode.removeChild(x));
-        ph.insertAdjacentHTML('beforeend', '<i class="jq-rib">🎗️</i>');
+        ph.insertAdjacentHTML('beforeend', '<i class="jq-rib">🎗️</i>'); const my = (L.you || {})[k] || 0;
+        if (my) ph.insertAdjacentHTML('beforeend', `<i class="jq-me">You <u>★</u> ${my}</i>`);
         if (cta && /^From \$1$/.test(cta.textContent.trim())) cta.textContent = 'Play · from $1';
         const bd = document.createElement('span'); bd.className = 'jq-bd';
         bd.innerHTML = `<small>💰 Jackpot Duel</small><span class="jq-big"><b>$${Math.round(L.jp[k]).toLocaleString()}</b>${lead ? `<i class="jq-st">🏆 <u>★</u> ${lead}</i>` : ''}</span><em class="jq-sub">Pays at midnight</em>`;
@@ -38,6 +40,8 @@ html body #gallery .c3-jp.jq{flex:none;width:78%!important;max-width:300px;heigh
 html body #gallery .c3-jp.jq .c3-ph{height:150px!important;border-radius:0!important;box-shadow:none!important}
 html body #gallery .c3-jp.jq .c3-ph::after{background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 40%)!important}
 html body #gallery .c3-jp.jq .jq-rib{position:absolute;right:8px;top:6px;z-index:2;font-size:24px;font-style:normal;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+html body #gallery .jq-me{position:absolute;left:8px;bottom:8px;z-index:2;font:900 .82rem 'Nunito Sans',sans-serif;font-style:normal;color:#fff;background:rgba(20,37,74,.82);box-shadow:inset 0 0 0 1.5px #F2CD6B;border-radius:99px;padding:3px 10px;white-space:nowrap}
+html body #gallery .jq-me u{text-decoration:none;color:#FFD23F;text-shadow:0 0 6px rgba(255,210,63,.6)}
 html body #gallery .jq-bd{display:flex;flex-direction:column;align-items:flex-start;padding:10px 14px 14px;text-align:left}
 html body #gallery .jq-bd small{font:800 .85rem 'Nunito Sans',sans-serif;color:#BFD0EE}
 html body #gallery .jq-big{display:flex;align-items:center;gap:8px;margin:1px 0}

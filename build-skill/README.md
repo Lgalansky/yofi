@@ -1148,3 +1148,4 @@ The last tutorial card showed only the old $1 cash duel. It now shows the Games 
 
 ## jpfirst.py — Games: Jackpot Duels first
 Jackpot Duels are the top row at the size the Live now cards were. Each card has the photo with its category chip and ribbon, "💰 Jackpot Duel", the jackpot in big gold with the leader's stars once beside it ("🏆 ★ 29", yellow star), one line "Pays at midnight", and "Play · from $1". Live now sits second, 30% smaller (photo 105px, no sub-line).
+- Update: once you have stars in a jackpot, a "You ★ 2" tag sits on that card's photo (bottom left), next to the leader's "🏆 ★ 29" by the prize.
