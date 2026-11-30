@@ -1,8 +1,12 @@
 # Skill preview: two hourly judge tournaments, both played any time in the hour (user decisions).
 #  - Crowd Championship: 20 live photo pairs, pick the one the crowd is choosing. 1 point per right pick, 2 for a
 #    tough pick (a close vote). Most points wins; ties go to whoever finished first. Top 20% share the pot.
-#  - Streak Championship (new): 20 live pairs, a miss resets your run, longest run of right picks wins (ties: more
-#    right overall, then first to finish). Winner takes the pot; once 20+ players join, the top 3 split it 60/25/15.
+#  - Streak Championship (new): 20 live pairs. Each right pick adds to your run, a miss resets it to 0. From a run of 2
+#    you can Lock it (the button shows the place it would give you); locking ends the run, and at pick 20 the run
+#    locks itself. Longest locked run wins (ties: first to lock). Winner takes the pot; at 20+ players the top 3
+#    split it 60/25/15.
+#  - During a run: the score, the prize so far and your place (Streak: "Lock now: 5th of 34"; Crowd: "On pace for").
+#  - Both entry screens have the shared "How to win" box like the other games.
 #  Both: $2 a run, open all hour, replay as often as you like (your best run counts), live leaderboard and a pot that
 #  grows as players join, a reminder 10 minutes before the close, final standings and payout when the hour ends.
 #  Every player gets their own pairs (they are live contests, so every vote also decides a real photo contest); the
@@ -28,10 +32,11 @@ JS = r'''
   const pot = n => Math.floor(n * JC_FEE * (1 - SPR_FEE));
   const SIM = {};
   function field(m, id) { const key = m + id; if (SIM[key]) return SIM[key]; const r = cpRng(id * 67 + M[m].salt * 13), out = [], n = finalN(m, id);
-    for (let i = 0; i < n; i++) { const skill = .58 + r() * .2; let sc = 0, run = 0, best = 0, tot = 0;
+    for (let i = 0; i < n; i++) { const skill = .58 + r() * .2, lockAt = 4 + Math.floor(r() * 7); let sc = 0, run = 0, locked = -1;
       for (let j = 0; j < JC_N; j++) { const tough = r() < JC_TOUGH / JC_N, ok = r() < (tough ? .5 : skill + .06);
-        if (ok) { tot++; run++; best = Math.max(best, run); sc += tough ? 2 : 1; } else run = 0; }
-      out.push(m === 'crowd' ? { sc, tb: 0 } : { sc: best, tb: tot }); }
+        if (locked < 0) { if (ok) { run++; if (run >= lockAt) locked = run; } else run = 0; }
+        if (ok) sc += tough ? 2 : 1; }
+      out.push(m === 'crowd' ? { sc, tb: 0 } : { sc: locked >= 0 ? locked : run, tb: 0 }); }
     return SIM[key] = out; }
   const better = (a, b) => a.sc > b.sc || (a.sc === b.sc && a.tb > b.tb), same = (a, b) => a.sc === b.sc && a.tb === b.tb;
   function standing(m, id, me, t = Date.now()) { const n = t >= (id + 1) * CH_MS ? finalN(m, id) : Math.max(1, fieldN(m, id, t)), F = field(m, id).slice(0, Math.max(0, n - 1));
@@ -53,14 +58,12 @@ JS = r'''
 
   // the entry screen
   function jcSheet(m) { const id = hid(), n = fieldN(m, id), e = E(m)[id], st = e && e.best ? standing(m, id, e.best) : null, top = field(m, id).slice(0, n - 1).reduce((a, o) => better(o, a) ? o : a, { sc: 0, tb: 0 });
-    gameSheet({ ic: M[m].ic, nm: M[m].nm, what: m === 'crowd' ? `${JC_N} picks · most points wins · close votes score 2` : `${JC_N} picks · a miss resets you · longest run wins`,
+    gameSheet({ ic: M[m].ic, nm: M[m].nm, what: m === 'crowd' ? `${JC_N} picks · most points wins · close votes score 2` : `${JC_N} picks · lock your run · longest locked run wins`,
       pl: 'Prize so far', prize: `$${pot(n).toLocaleString()}`, chip: `⏱ Ends in ${hm(leftMs(id))} · ${n} playing`,
       left: gsTile('🏆', val(m, top)), lcap: `Leader<small>${m === 'crowd' ? 'Top score so far' : 'Longest run so far'}</small>`,
       right: gsTile('🎯', st ? ORD(st.rank) : '?'), rcap: `You<small>${st ? `best ${val(m, e.best)}` : 'No run yet'}</small>`,
       fixed: `$${JC_FEE}`, fixedSub: e && e.best ? 'your best run counts' : rules(m, n).toLowerCase(), go: `${e && e.best ? 'Play again' : 'Play'} · $${JC_FEE}`,
-      onGo: () => { closeSheet(); jcPay(m); }, link: 'How it works',
-      onLink: gsHow(m === 'crowd' ? `Pick the photo the crowd is choosing in ${JC_N} live pairs. Right = 1 point, a close vote = 2. Play as often as you like this hour; your best run counts. Top 20% share the pot.`
-        : `Pick the photo the crowd is choosing in ${JC_N} live pairs. Every right pick grows your run; a miss sets it back to 0. Longest run wins the pot (top 3 split it once 20 play). Your best run this hour counts.`) }); }
+      onGo: () => { closeSheet(); jcPay(m); } }); }
   function jcPay(m) { if (S.geoBlock) { toast('Cash contests aren’t available in your state'); return; } payCash(JC_FEE, M[m].nm, () => jcRun(m, hid())); }
 
   // the run: your own live pairs, same mix for everyone
@@ -69,32 +72,38 @@ JS = r'''
     for (let i = 0; i < JC_N; i++) { const L = C[Math.floor(R() * C.length)], a = L[Math.floor(R() * L.length)]; let b = L[Math.floor(R() * L.length)]; if (b === a) b = L[(L.indexOf(a) + 1) % L.length];
       const t = tough.has(i), sh = t ? 51 + Math.floor(R() * 5) : 58 + Math.floor(R() * 21), aW = R() < .5; out.push({ a, b, pa: aW ? sh : 100 - sh, t }); }
     return out; }
-  function jcRun(m, id) { const P = deal(), c = $('#coach'); let i = 0, pts = 0, run = 0, best = 0, tot = 0; const res = [];
+  function jcRun(m, id) { const P = deal(), c = $('#coach'); let i = 0, pts = 0, run = 0, ended = false; const res = [];
+    const live = () => { const sc = m === 'crowd' ? Math.round(pts * JC_N / Math.max(1, i)) : run, st = standing(m, id, { sc, tb: 0, k: fieldN(m, id) }), n = st.n;
+      return `<div class="jc-live"><b class="jc-big">${m === 'crowd' ? `${pts}<small>pts</small>` : `🔥 ${run}`}</b><span><em>Prize $${pot(n).toLocaleString()}</em><small>${sc ? `${m === 'crowd' ? 'On pace for ' : 'Lock now: '}${ORD(st.rank)} of ${n}` : `${n} playing`}</small></span></div>`; };
+    const finish = () => { if (ended) return; ended = true; jcDone(m, id, { sc: m === 'crowd' ? pts : run, tb: 0 }); };
     const draw = () => { const p = P[i];
-      c.innerHTML = `<div class="cpr jc-run" role="dialog" aria-modal="true"><div class="cpr-h"><b>${M[m].ic} ${M[m].nm}</b><span>${m === 'crowd' ? `Pair ${i + 1} of ${JC_N} · ${pts} pts` : `Pair ${i + 1} of ${JC_N} · 🔥 ${run} · best ${best}`}</span></div>
+      c.innerHTML = `<div class="cpr jc-run" role="dialog" aria-modal="true"><div class="cpr-h"><b>${M[m].ic} ${M[m].nm}</b><span>Pair ${i + 1} of ${JC_N}</span></div>${live()}
         <p class="cpr-q">Which one is the crowd picking?</p>
         <div class="cpr-p">${[['a', p.a, p.pa], ['b', p.b, 100 - p.pa]].map(([k, x, sh]) => `<button data-cp="${k}"><img src="${x.src}" alt=""><span class="cpr-pc" data-sh="${sh}"></span></button>`).join('<span class="cpr-vs">VS</span>')}</div>
         <div class="cpr-steps">${[...Array(JC_N)].map((_, j) => `<i class="${j < i ? 'd ' + (res[j] ? 'w' : 'l') : ''} ${j === i ? 'n' : ''}"></i>`).join('')}</div>
-        <div class="cpr-act"><small>${m === 'crowd' ? 'Close votes score 2 · your best run this hour counts' : 'A miss resets your run · your best run this hour counts'}</small></div></div>`;
+        <div class="cpr-act" id="jcAct"><small>${m === 'crowd' ? 'Close votes score 2 · your best run this hour counts' : run ? `A miss resets 🔥 ${run} to 0 · lock it to keep it` : 'Each right pick adds 🔥 · lock your run any time'}</small></div></div>`;
       c.classList.add('on', 'cr'); c.onclick = null;
-      c.querySelectorAll('[data-cp]').forEach(btn => btn.onclick = () => { if (c.querySelector('.cpr-p.done')) return; const crowdA = p.pa >= 50, win = (btn.dataset.cp === 'a') === crowdA;
+      if (m === 'streak' && run >= 2) { const st = standing(m, id, { sc: run, tb: 0, k: fieldN(m, id) });
+        $('#jcAct').innerHTML = `<button class="btn block jc-lock" id="jcLock">🔒 Lock 🔥 ${run} · ${ORD(st.rank)} of ${st.n}</button>`; $('#jcLock').onclick = finish; }
+      c.querySelectorAll('[data-cp]').forEach(btn => btn.onclick = () => { if (c.querySelector('.cpr-p.done')) return; const crowdA = p.pa >= 50, win = (btn.dataset.cp === 'a') === crowdA, was = run;
         c.querySelector('.cpr-p').classList.add('done'); c.querySelectorAll('.cpr-pc').forEach(e => e.textContent = e.dataset.sh + '%');
         c.querySelectorAll('[data-cp]').forEach(b2 => b2.classList.add(((b2.dataset.cp === 'a') === crowdA) ? 'crowd' : 'lose')); btn.classList.add(win ? 'ok' : 'bad');
-        const lab = win ? (p.t ? (m === 'crowd' ? 'Tough pick! +2' : 'Tough one! ✓') : '✓ Right!') : (m === 'streak' && run ? `✗ Run ends at ${run}` : '✗ Missed');
+        const lab = win ? (p.t ? (m === 'crowd' ? 'Tough pick! +2' : 'Tough one! ✓') : '✓ Right!') : (m === 'streak' && was ? `✗ 🔥 ${was} lost` : '✗ Missed');
         btn.insertAdjacentHTML('beforeend', `<b class="cpr-res ${win ? 'ok' : 'bad'} ${win && p.t ? 'jc-tough' : ''}">${lab}</b>`);
         if (win) try { const r0 = vfRel(btn); vfPop($('#shell'), r0.x + r0.w / 2, r0.y + r0.h / 2, ['#3CCB8A', '#F3D27A', '#fff'], p.t ? 30 : 18); } catch (e) {}
-        res.push(win); if (win) { tot++; run++; best = Math.max(best, run); pts += p.t && m === 'crowd' ? 2 : 1; } else run = 0;
-        const hd = c.querySelector('.cpr-h span'); if (hd) hd.textContent = m === 'crowd' ? `Pair ${i + 1} of ${JC_N} · ${pts} pts` : `Pair ${i + 1} of ${JC_N} · 🔥 ${run} · best ${best}`;
+        res.push(win); if (win) { run++; pts += p.t && m === 'crowd' ? 2 : 1; } else run = 0;
+        const lv = c.querySelector('.jc-live'); if (lv) { lv.outerHTML = live(); const nb = c.querySelector('.jc-live'); if (nb) nb.classList.add(win ? 'up' : 'down'); }
+        if (m === 'streak') $('#jcAct').innerHTML = '';
         { const d = c.querySelectorAll('.cpr-steps i')[i]; if (d) d.className = 'd ' + (win ? 'w' : 'l'); }
-        i++; setTimeout(() => { if (i < JC_N) draw(); else jcDone(m, id, m === 'crowd' ? { sc: pts, tb: 0 } : { sc: best, tb: tot }); }, 1050); }); };
+        i++; setTimeout(() => { if (ended) return; if (i < JC_N) draw(); else finish(); }, 1050); }); };
     draw(); }
 
   // your run is in: live standing
   function jcDone(m, id, me) { const L = E(m), e = L[id] = L[id] || { runs: 0 }; e.runs++; me.k = fieldN(m, id);
     const isBest = !e.best || better(me, e.best); if (isBest) e.best = me; save();
     const st = standing(m, id, e.best), W = paidN(m, st.n), inP = st.rank <= W, pz = prize(m, st.rank, st.n);
-    gsResultSheet({ ic: M[m].ic, nm: M[m].nm, sub: `Ends in ${hm(leftMs(id))} · best run counts`, won: false,
-      head: m === 'crowd' ? `${me.sc} points` : `🔥 ${me.sc} in a row`, headSub: isBest ? `You’re ${ORD(st.rank)} of ${st.n} so far` : `Your best (${val(m, e.best)}) still counts · ${ORD(st.rank)} of ${st.n}`,
+    gsResultSheet({ ic: M[m].ic, nm: M[m].nm, sub: `Ends in ${hm(leftMs(id))} · your best ${m === 'crowd' ? 'score' : 'locked run'} counts`, won: false,
+      head: m === 'crowd' ? `${me.sc} points` : `🔥 ${me.sc} locked`, headSub: isBest ? `You’re ${ORD(st.rank)} of ${st.n} so far` : `Your best (${val(m, e.best)}) still counts · ${ORD(st.rank)} of ${st.n}`,
       box: { k: 'Prize so far', b: `$${pot(st.n).toLocaleString()}`, s: inP ? `In the money · about ${prTxt(pz)} if it holds` : `${rules(m, st.n)} · 1st gets about ${prTxt(prize(m, 1, st.n))}` },
       mid: gsList(rows(m, id, e.best, st), st.n, W), go: { t: `Play again · $${JC_FEE}`, fn: () => { closeSheet(); jcPay(m); } }, link: grBack() });
     try { const g = document.querySelector('#sheetBody .gr'); g.classList.toggle('lost', false); g.querySelector('.gr-box').classList.toggle('neu', false); } catch (x) {} }
@@ -123,10 +132,25 @@ JS = r'''
   window.__jc = { sheet: jcSheet, run: jcRun, done: jcDone, final: jcFinal, standing, fieldN, finalN, prize, paidN };
 })();
 '''
+R("    [/Photo Duel/, ['Your photo vs a rival’s photo'",
+  "    [/Crowd Championship/, ['20 pairs · pick the crowd’s choice', 'Right = 1 point · a close vote = 2', 'Most points wins · top 20% share the prize']],\n"
+  "    [/Streak Championship/, ['20 pairs · pick the crowd’s choice', 'Each right pick adds 🔥 · a miss resets to 0', 'Lock your run · longest locked run wins']],\n"
+  "    [/Photo Duel/, ['Your photo vs a rival’s photo'")
 a = "  shownGems = S.gems;\n})();\n})();"
 R(a, JS + a)
 CSS = r'''
 html body .jc-card .c3-bt i{white-space:nowrap}
+html body .jc-live{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px auto 2px;padding:6px 16px;border-radius:16px;background:#14254A;color:#fff;width:max-content;max-width:100%;box-sizing:border-box}
+html body .jc-big{font:900 30px/1 Fraunces,serif;color:#F2CD6B;white-space:nowrap}
+html body .jc-big small{font:800 13px 'Nunito Sans',sans-serif;margin-left:3px;color:#F2CD6B}
+html body .jc-live span{display:flex;flex-direction:column;line-height:1.2}
+html body .jc-live em{font-style:normal;font-weight:900;color:#8FE0B0;white-space:nowrap}
+html body .jc-live small{font-weight:800;color:#C9D6EE;white-space:nowrap}
+html body .jc-live.up .jc-big{animation:jcUp .5s}
+html body .jc-live.down .jc-big{animation:jcDn .5s}
+@keyframes jcUp{40%{transform:scale(1.25)}}
+@keyframes jcDn{30%{transform:translateX(-5px)}60%{transform:translateX(5px)}}
+html body .jc-lock{background:#2D4E86!important;color:#fff!important;font:900 16px 'Nunito Sans',sans-serif!important;border-radius:14px!important;padding:12px 0!important;margin-top:4px;white-space:nowrap}
 html body .jc-run .cpr-h{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 html body .jc-run .cpr-h b{white-space:nowrap}
 html body .jc-run .cpr-h span{white-space:nowrap;background:#EEF2F9;color:#2D4E86;font-weight:800;border-radius:99px;padding:4px 12px}
