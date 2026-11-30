@@ -1149,3 +1149,6 @@ The last tutorial card showed only the old $1 cash duel. It now shows the Games 
 ## jpfirst.py — Games: Jackpot Duels first
 Jackpot Duels are the top row at the size the Live now cards were. Each card has the photo with its category chip and ribbon, "💰 Jackpot Duel", the jackpot in big gold with the leader's stars once beside it ("🏆 ★ 29", yellow star), one line "Pays at midnight", and "Play · from $1". Live now sits second, 30% smaller (photo 105px, no sub-line).
 - Update: once you have stars in a jackpot, a "You ★ 2" tag sits on that card's photo (bottom left), next to the leader's "🏆 ★ 29" by the prize.
+
+## scenes.py — themed vote scenes, unlocked per collection
+The user's painted scenes (assets/scene_*.jpg): Pets = Dog Park, Travel = Riviera Harbour, Nature = Alpine Lake, Family = Sunday Picnic, Garden = Rose Garden, Kitchen = Sunny Kitchen (Home still to come). A scene unlocks when that collection first reaches Gold. On Vote, the pair you're judging shows in its category's scene if unlocked (plain cream otherwise), with a cream wash at the top and a soft glow behind the title so text stays readable. The Gold collection pop shows "New vote scene! · Dog Park". The vote photos now look like prints on every Vote screen: thick warm-white frame, -2°/+2° tilt, soft shadow; your pick gets a navy ring. Test hook: window.__scnAll = 1.

@@ -1,0 +1,69 @@
+# Skill preview: themed vote scenes, unlocked per collection (user idea and art).
+#  - Each category has a painted scene (assets/scene_<key>.jpg, the user's art): Pets = Dog Park, Travel = Riviera
+#    Harbour, Nature = Alpine Lake, Family = Sunday Picnic, Garden = Rose Garden, Kitchen = Sunny Kitchen.
+#    Home (cosy reading corner) is still to come; Home pairs keep the plain cream screen until it arrives.
+#  - A scene unlocks when that collection first reaches Gold (all three photos at 70+).
+#  - On Vote, the pair you are judging shows in its category's scene if you have unlocked it; otherwise the usual
+#    cream screen. A soft cream wash at the top keeps the balances and "Which is better?" easy to read. Photos keep
+#    their full size.
+#  - The "Gold … Collection!" pop shows the new scene: "New vote scene! · Dog Park".
+#  - The two vote photos look like prints (from the user's mock-up): a thick warm-white frame, a slight tilt in
+#    opposite directions (-2° / +2°) and a soft drop shadow, on every Vote screen. Your pick gets a navy ring
+#    outside the frame.
+#  - Test hook: window.__scnAll = 1 shows every scene without unlocking.
+# Usage: python3 build-skill/scenes.py in.html out.html  (run after jpfirst.py)
+import sys, os, base64
+src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
+s = open(src).read()
+def R(a, b):
+    global s
+    assert s.count(a) == 1, (a[:70], s.count(a)); s = s.replace(a, b)
+A = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets')
+b64 = lambda f: 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(A, f), 'rb').read()).decode()
+KEYS = ['pets', 'travel', 'night', 'selfie', 'fitness', 'food']
+IMGS = ',\n    '.join(f"{k}: '{b64('scene_' + k + '.jpg')}'" for k in KEYS)
+JS = r'''
+// ---- themed vote scenes, unlocked per collection ----
+(() => {
+  const SCN = {
+    ''' + IMGS + r'''
+  };
+  const NM = { pets: 'Dog Park', travel: 'Riviera Harbour', night: 'Alpine Lake', selfie: 'Sunday Picnic', fitness: 'Rose Garden', food: 'Sunny Kitchen', style: 'Reading Corner' };
+  const keyOf = cat => Object.keys(BATTLE_POOL).find(k => BATTLE_POOL[k] === cat && GAL.PATH.includes(k));
+  const open = k => !!SCN[k] && (window.__scnAll || galRank((S.galBest || {})[k]) >= 1);
+  let cur = null;
+  function paint() { const sh = $('#shell'); if (!sh) return; let k = null;
+    if ($('#panes') && $('#panes').dataset.at === 'judge') { const im = document.querySelector('#judge .tot-c img'); const x = im && SEED.find(z => z.src === im.src);
+      const own = im && S.photos.find(q => q.src === im.src); const cat = x ? x.cat : own ? BATTLE_POOL[own.cat] : null; const kk = cat && keyOf(cat); if (kk && open(kk)) k = kk; }
+    if (k === cur) return; cur = k;
+    if (k) { sh.style.setProperty('--scn', `url("${SCN[k]}")`); sh.classList.add('scn-on'); sh.dataset.scn = k; }
+    else { sh.classList.toggle('scn-on', false); delete sh.dataset.scn; } }
+  setInterval(() => { try { paint(); } catch (e) {} }, 400);
+  // the Gold collection pop shows the new scene
+  const _gc = galCele;
+  galCele = function (ev) { const r = _gc.apply(this, arguments);
+    try { if (ev && ev.tier === 'Gold' && SCN[ev.c]) { const pp = document.querySelector('#coach .gl-pop p'); if (pp && !document.querySelector('#coach .scn-new'))
+      pp.insertAdjacentHTML('afterend', `<div class="scn-new"><img src="${SCN[ev.c]}" alt=""><span><b>New vote scene!</b><small>${NM[ev.c]} · shows when you vote on ${esc(galNm(ev.c))}</small></span></div>`); } } catch (e) {}
+    return r; };
+  window.__scn = { SCN, NM, paint };
+})();
+'''
+a = "  shownGems = S.gems;\n})();\n})();"
+R(a, JS + a)
+CSS = r'''
+html body #shell.scn-on #judge .tot-h,html body #shell.scn-on #judge .tot-h *{text-shadow:0 0 10px rgba(255,250,240,.95),0 0 3px rgba(255,250,240,.9)}
+html body #shell.scn-on{background:linear-gradient(180deg,rgba(248,243,235,.92) 0,rgba(248,243,235,.8) 20%,rgba(248,243,235,.55) 40%,rgba(248,243,235,.15) 52%,rgba(248,243,235,0) 60%),var(--scn) center bottom/cover no-repeat,#F8F3EB!important;transition:background .4s}
+html body #shell.scn-on #panes,html body #shell.scn-on #judge{background:transparent!important}
+html body #shell.scn-on::before{background:transparent!important;background-image:none!important}
+html body #jcard .tot-c{border-radius:16px;box-shadow:0 0 0 7px #FFFCF4,0 0 0 8px rgba(150,120,70,.28),0 20px 28px -12px rgba(40,25,10,.55),0 6px 10px -4px rgba(40,25,10,.25)}
+html body #jcard .tot-c[data-i="0"]{rotate:-2deg}html body #jcard .tot-c[data-i="1"]{rotate:2deg}
+html body #jcard .tot-c img{filter:saturate(1.06) contrast(1.03)}
+html body #jcard .tot-c::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 -40px 40px -30px rgba(0,0,0,.25)}
+html body #jcard .tot-c.mine{box-shadow:0 0 0 7px #FFFCF4,0 0 0 11px #2E508A,0 20px 28px -12px rgba(40,25,10,.55),0 0 26px rgba(46,80,138,.45)}
+html body #jcard{gap:16px}
+.scn-new{display:flex;align-items:center;gap:12px;margin:10px auto 4px;max-width:320px;padding:8px 12px 8px 8px;border-radius:16px;background:#FFFDF6;box-shadow:0 0 0 2px #E2B33C;text-align:left}
+.scn-new img{width:46px;height:78px;object-fit:cover;border-radius:10px;flex:none}
+.scn-new b{display:block;font:900 17px Fraunces,serif;color:#1F2A44}.scn-new small{display:block;font-weight:800;font-size:13px;color:#5A4B3D}
+'''
+k = s.rfind('</style>'); s = s[:k] + CSS + s[k:]
+open(p, 'w').write(s); print('scenes ok')
