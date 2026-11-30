@@ -19,14 +19,14 @@ JS = r'''
 // ---- earnings card on Vote ----
 (() => { let SIG = '', LASTJ = null, HOPT = 0;
   const rate = p => GAL.BASE * galMult(p.s.total);
-  const C = () => gemIcon('ea-ci');
+  const C = () => '<span class="ea-coin">🪙</span>';
   function state() { const ph = (S.photos || []).filter(p => p.s);
     const earners = ph.filter(p => !p.heldBy).sort((a, b) => (!!a.card - !!b.card) || (b.s.total - a.s.total)), held = ph.find(p => p.heldBy);
     const per = earners.reduce((a, p) => a + rate(p), 0), jar = Math.floor(S.vgJar || 0), n = earners.length;
     const fan = earners.slice(0, held ? 3 : 4).map(p => ({ p, sh: !!p.shield, cap: !!p.card }));
-    const word = `${n} photo${n === 1 ? '' : 's'} earning`, nm = p => `<u>${esc(alName(p))}</u>`;
+    const word = `${n} photo${n === 1 ? '' : 's'} earning`, nm = p => `<u>${esc(alName(p)).replace(/-/g, '\u2011')}</u>`;
     if (held) { const can = earners.length > 0, cn = (galNm(held.cat) || 'photo').toLowerCase().replace(/s$/, '');
-      return { k: 'cap', cls: 'rose', fan: fan.concat([{ p: held, held: 1 }]), t: `${nm(held)} was captured`, s: `${esc(rvName(held.heldBy))} has it`,
+      return { k: 'cap', cls: 'rose', fan: fan.concat([{ p: held, held: 1 }]), t: `${nm(held)} captured`, s: `by ${esc(rvName(held.heldBy))}`,
         go: can ? 'Win back<small>$1</small>' : 'Add', gc: can ? 'green' : 'navy', act: () => { if (can) { try { window.__hsBack ? window.__hsBack(held.id) : stealSheet({ back: held.id }); } catch (e) {} } else { try { addCatPhoto(held.cat); } catch (e) {} } } }; }
     if (jar > 0 && n) return { k: 'earn', cls: '', fan, t: word, s: `<em>${per} ${C()}</em> every vote`, go: `Collect<small>+${jar} ${C()}</small>`, gc: '', act: () => { try { jarCollect(); } catch (e) {} } };
     let g = null; try { g = vgGoal(); } catch (e) {}
@@ -82,6 +82,8 @@ html body #eaCard.ea.plain{background:#FFFDF6}
 #eaCard .ea-tx{flex:1;min-width:0}
 #eaCard .ea-tx b{display:block;font:800 1.1rem/1.1 Fraunces,serif;color:#1F2A44}
 #eaCard .ea-tx b u{text-decoration:none;font-style:italic;color:#8E2530}
+#eaCard .ea-coin{font-size:1.05em;line-height:1;vertical-align:-.05em}
+html body #eaCard.ea{min-height:96px}
 #eaCard .ea-tx small{display:block;margin-top:3px;font:700 .8rem 'Nunito Sans',sans-serif;color:#6B5B4B}
 #eaCard .ea-tx em{font-style:normal;color:#8A6410;font-weight:900}
 #eaCard .ea-go{flex:none;display:flex;flex-direction:column;align-items:center;padding:9px 14px;border-radius:14px;background:linear-gradient(#FFE58A,#E0A82E);color:#3A2600;font:900 .95rem 'Nunito Sans',sans-serif;box-shadow:0 6px 14px -8px rgba(0,0,0,.5)}
