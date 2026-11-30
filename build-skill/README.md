@@ -1145,3 +1145,6 @@ Photo Duel, the challenge duel and Jackpot Duel still start with your best photo
 
 ## tutorial.py update — card 6 is now "Win cash in Games"
 The last tutorial card showed only the old $1 cash duel. It now shows the Games hub: Photo Duel ($1 → $1.70), Jackpot Duel (win ⭐, share the jackpot) and Streak Championship (pick the crowd's choice, beat the leader's run), sliding in one by one, with "All in 🏆 Games ▼" pointing at the Games button.
+
+## jpfirst.py — Games: Jackpot Duels first
+Jackpot Duels are the top row at the size the Live now cards were. Each card has the photo with its category chip and ribbon, "💰 Jackpot Duel", the jackpot in big gold with the leader's stars once beside it ("🏆 ★ 29", yellow star), one line "Pays at midnight", and "Play · from $1". Live now sits second, 30% smaller (photo 105px, no sub-line).
