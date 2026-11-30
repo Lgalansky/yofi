@@ -1142,3 +1142,6 @@ Photo Duel, the challenge duel and Jackpot Duel still start with your best photo
 - Update: Streak Championship has a **Lock** button from a run of 2 (it shows the place you'd get, e.g. "Lock 🔥 5 · 4th of 34"). Locking ends the run, and pick 20 locks automatically; the longest locked run wins. During a run both games show the score, the prize so far and your place (Crowd: "on pace for"). Both entry screens have the shared "How to win" box.
 - Update: the entry screens show a short leaderboard (top 3 with prizes, and your row once you've played) under a line saying what it takes to lead ("Lock 🔥 9 to take the lead"), instead of the trophy-vs-you tiles.
 - Update: new intro screen for both championships (user design, in the app's cream/navy/gold): trophy between two photos, prize plaque, "Ends in · N entered", "Can you beat 8 in a row?" (Crowd: "…28 points?"), a three-step How it works row, a leaderboard with medals, prizes and your row, the payout pill, and one green "Play · $2" button.
+
+## tutorial.py update — card 6 is now "Win cash in Games"
+The last tutorial card showed only the old $1 cash duel. It now shows the Games hub: Photo Duel ($1 → $1.70), Jackpot Duel (win ⭐, share the jackpot) and Streak Championship (pick the crowd's choice, beat the leader's run), sliding in one by one, with "All in 🏆 Games ▼" pointing at the Games button.

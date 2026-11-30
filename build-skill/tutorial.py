@@ -51,10 +51,12 @@ function tutOpen(onDone) {
       sc: `<div class="tq6"><div class="tq6-their"><b>Maya’s gallery</b><i class="tq6-by">Captured by you</i><span class="tq6-fly"><img src="${rv}" alt=""></span></div>
         <svg class="tq6-arw" viewBox="0 0 60 70" aria-hidden="true"><path d="M8 4 C 52 10, 56 44, 30 60" fill="none" stroke="#E0A82E" stroke-width="7" stroke-linecap="round"/><path d="M18 52 L 30 64 L 40 48" fill="none" stroke="#E0A82E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <div class="tq6-mine"><i class="tq6-ring l"></i><i class="tq6-ring r"></i><span class="tq6-lb">Your gallery</span><span class="tq6-ph a"><img src="${me}" alt=""><em>82</em></span><span class="tq6-ph b"><img src="${rv}" alt=""><em>75</em><i class="tq6-rib">Captured from Maya</i><i class="tq6-sp s1">✦</i><i class="tq6-sp s2">✦</i></span></div></div>` },
-    { t: 'Play a cash duel', s: 'Real players vote. Most votes wins.', adult: 1,
-      sc: `<div class="tq4"><div class="tq4-vs"><span class="tu-ph a"><img src="${me}" alt=""></span><span class="tu-vs">VS</span><span class="tu-ph b"><img src="${du}" alt=""></span></div>
-        <div class="tq4-bars"><i class="b1"><i></i></i><i class="b2"><i></i></i></div>
-        <div class="tq4-r"><span>Entry</span><b>$1.00</b></div><div class="tq4-r w"><span>Winner gets</span><b>$1.70</b></div></div>` }
+    { t: 'Win cash in Games', s: 'With your photos or your eye.', adult: 1,
+      sc: `<div class="tq7">
+        <div class="tq7-r r1"><span class="tq7-pr"><img src="${me}" alt=""><img src="${du}" alt=""></span><span class="tq7-t"><b>⚔️ Photo Duel</b><small>Your photo vs a rival’s</small></span><em>$1 → $1.70</em></div>
+        <div class="tq7-r r2"><span class="tq7-ic">💰</span><span class="tq7-t"><b>Jackpot Duel</b><small>Win ⭐ · share the jackpot</small></span><em>$1,532</em></div>
+        <div class="tq7-r r3"><span class="tq7-ic">🔥</span><span class="tq7-t"><b>Streak Championship</b><small>Pick the crowd’s choice</small></span><em>Beat 11</em></div>
+        <div class="tq7-go">All in <b>🏆 Games</b><i>▼</i></div></div>` }
   ];
   const el = document.createElement('div'); el.id = 'tut'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'How Yofi works');
   const HL = [['#segStudio'], ['#gemPill'], ['#gemPill'], ['#segStudio'], ['#segStudio', '#gemPill'], ['#wCash', '#segGallery']];
@@ -104,6 +106,19 @@ a = "  shownGems = S.gems;\n})();\n})();"
 R(a, JS + a)
 
 CSS = r'''
+#tut .tq7{display:flex;flex-direction:column;gap:10px;width:min(340px,100%);margin:0 auto;padding-top:4px}
+#tut .tq7-r{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:linear-gradient(160deg,#24407A,#14254A);box-shadow:0 0 0 2px #D9B46A,0 10px 20px -12px rgba(0,0,0,.6);color:#fff;opacity:0;transform:translateY(14px) scale(.96)}
+#tut .tu-sl.play .tq7-r{animation:tq7In .5s cubic-bezier(.2,.9,.3,1.3) forwards}
+#tut .tu-sl.play .tq7-r.r2{animation-delay:.45s}#tut .tu-sl.play .tq7-r.r3{animation-delay:.9s}
+@keyframes tq7In{to{opacity:1;transform:none}}
+#tut .tq7-pr{display:flex;flex:none}#tut .tq7-pr img{width:30px;height:42px;object-fit:cover;border-radius:7px;box-shadow:0 0 0 2px #fff}#tut .tq7-pr img+img{margin-left:-8px}
+#tut .tq7-ic{flex:none;width:52px;height:42px;display:grid;place-items:center;font-size:28px}
+#tut .tq7-t{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left}#tut .tq7-t b{font:800 15px 'Nunito Sans',sans-serif;white-space:nowrap}#tut .tq7-t small{font-weight:700;font-size:12px;color:#C9D6EE;white-space:nowrap}
+#tut .tq7-r em{flex:none;font:900 17px Fraunces,serif;font-style:normal;color:#F2CD6B;white-space:nowrap}
+#tut .tq7-go{margin-top:4px;text-align:center;font-weight:800;color:#5A4B3D;font-size:15px;opacity:0}#tut .tq7-go b{color:#7A4E00}
+#tut .tq7-go i{display:block;font-style:normal;color:#E0A82E;font-size:18px;animation:tq7B 1s ease-in-out infinite}
+#tut .tu-sl.play .tq7-go{animation:tq7In .5s 1.4s forwards}
+@keyframes tq7B{50%{transform:translateY(5px)}}
 #tut{position:fixed;inset:0;z-index:99999;display:flex;justify-content:center;background:transparent;opacity:0;transition:opacity .28s}
 #tut:not(.tu-framed){background:#F6EFE3}
 #tut.in{opacity:1}#tut.out{opacity:0}
