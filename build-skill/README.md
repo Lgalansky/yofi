@@ -1133,3 +1133,9 @@ Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2
 
 ## duelpick.py — choose your duel photo
 Photo Duel, the challenge duel and Jackpot Duel still start with your best photo. When more than one photo can play (70+, not captured; for a jackpot, only that category), a navy "⇄ Change" chip sits on your photo. Tapping it shows a strip of those photos with scores; picking one re-opens the duel with it and deals the rival from that photo's category. A Jackpot Duel choice is remembered per jackpot (`S.jpPick`).
+
+## judgecup.py — hourly judge tournaments, played any time in the hour
+- **Crowd Championship:** 20 live pairs, 1 point per right pick and 2 for a close vote; most points wins (ties: first to finish); top 20% share the prize.
+- **Streak Championship (new):** 20 live pairs, a miss resets your run; longest run wins (ties: more right, then first to finish). Winner takes the prize; once 20+ play, the top 3 split it 60/25/15.
+- Both: $2 a run, open all hour, replay as often as you like (best run counts), a live leaderboard and a prize that grows as players join, a reminder 10 minutes before the close, and final standings and payout when the hour ends. Each player gets their own pairs, with the same mix for everyone (14 clear, 6 close).
+- Simulated: the other players, their scores, field size and the crowd's share on each pair.
