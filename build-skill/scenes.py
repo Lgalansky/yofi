@@ -1,7 +1,7 @@
 # Skill preview: themed vote scenes, unlocked per collection (user idea and art).
 #  - Each category has a painted scene (assets/scene_<key>.jpg, the user's art): Pets = Dog Park, Travel = Riviera
 #    Harbour, Nature = Alpine Lake, Family = Sunday Picnic, Garden = Rose Garden, Kitchen = Sunny Kitchen.
-#    Home (cosy reading corner) is still to come; Home pairs keep the plain cream screen until it arrives.
+#    Home = Reading Corner.
 #  - You start with the scene of the category you begin with (your first photo's category; kept once set). Every
 #    other scene unlocks when that collection first reaches Gold (all three photos at 70+).
 #  - On Vote, the pair you are judging shows in its category's scene if you have unlocked it; otherwise in your
@@ -21,7 +21,7 @@ def R(a, b):
     assert s.count(a) == 1, (a[:70], s.count(a)); s = s.replace(a, b)
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets')
 b64 = lambda f: 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(A, f), 'rb').read()).decode()
-KEYS = ['pets', 'travel', 'night', 'selfie', 'fitness', 'food']
+KEYS = ['pets', 'travel', 'night', 'selfie', 'fitness', 'food', 'style']
 IMGS = ',\n    '.join(f"{k}: '{b64('scene_' + k + '.jpg')}'" for k in KEYS)
 JS = r'''
 // ---- themed vote scenes, unlocked per collection ----
