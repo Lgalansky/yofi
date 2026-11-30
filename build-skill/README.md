@@ -839,7 +839,8 @@ python3 build-skill/shieldtip.py sp-hs.html sp-st.html
 python3 build-skill/samecat.py sp-st.html sp-sc.html
 python3 build-skill/jptile.py sp-sc.html sp-jt.html
 python3 build-skill/gamesbtn.py sp-jt.html sp-gb.html
-python3 build-skill/livenow.py sp-gb.html skill-preview.html
+python3 build-skill/livenow.py sp-gb.html sp-ln.html
+python3 build-skill/earncard.py sp-ln.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1117,3 +1118,5 @@ Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2
 `gamesbtn.py` (user decision B, step 1): the Compete tab becomes a raised gold 🏆 "Games" circle in the centre of the bottom menu (Vote · Games · Gallery), with a red count of games live right now. It opens the same Compete screen; nothing else moves yet.
 
 `livenow.py` (user idea): the live games move off Vote (the "Live games" row is hidden) and lead the Games screen as "⚡ Live now": big swipeable navy cards with a pulsing LIVE tag, the photos or judge avatars with VS, the prize in big gold ("Win $1.70"), one line and a green Play button: Photo Duel, Judge Duel (after 20 votes) and Challenge a friend. Replaces the small "Quick games" row.
+
+`earncard.py` (user-approved mock-up): the top-of-Vote card becomes the earnings card, same height in every state, with a fan of the photos earning for you (yours with 🛡 when shielded, captured ones with a red corner, a captured one of yours greyed with WIN BACK). States, most important first: captured (rose, green "Win back · $1", or navy Add with no other photo), earning (gold, "4 photos earning · 16 🪙 every vote", gold "Collect +30"), improve (blue, ⬆ on the photo, "Milo can reach Diamond · Then 8 🪙 a vote", gold Improve), add (rose, + slots, navy Add), quiet (no button). When a vote's coins come in, the photo that earned hops forward with a gold ring and "+4 🪙", and Collect ticks up; no pop-up. The old card (#vgGoal) is kept hidden and still decides and runs Improve / Add.
