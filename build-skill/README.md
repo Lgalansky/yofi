@@ -841,7 +841,8 @@ python3 build-skill/jptile.py sp-sc.html sp-jt.html
 python3 build-skill/gamesbtn.py sp-jt.html sp-gb.html
 python3 build-skill/livenow.py sp-gb.html sp-ln.html
 python3 build-skill/earncard.py sp-ln.html sp-ec.html
-python3 build-skill/stakelab.py sp-ec.html skill-preview.html
+python3 build-skill/stakelab.py sp-ec.html sp-sl.html
+python3 build-skill/capone.py sp-sl.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1127,3 +1128,5 @@ Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2
 `earncard.py` fix (user feedback: photos jumping on vote): the vote screen is redrawn after every vote and the earnings card used to come back up to 0.4 s later, so the photos jumped about 110px up and back. The card is now put back in the same moment (MutationObserver on #judge), has one fixed height (102px) in every state, and the vote heading has a fixed minimum height; the photos stay in place across votes.
 
 `stakelab.py` (user feedback: "betting has nothing to do with levels"; "why is tiger against a sunset"): stake buttons show the stake and the prize instead of photo levels: Photo Duel challenge "$1 · win $1.70 / $5 · win $8.50 / $10 · win $17 / $20 · win $34"; tournament entry "$1 / $5 / $10 / $20 · entry". The tiger close-up (the only wildlife photo) leaves Nature, so it no longer turns up in votes or duels.
+
+`capone.py` (user request: "with capture always have 1 available"): every capture wall holds at least one card from a collection you've started (if the usual pool has none left, one is dealt from that category again), and the surprise shield only lands when two or more cards are open, so one open card always stays winnable.
