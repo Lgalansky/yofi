@@ -838,7 +838,8 @@ python3 build-skill/heldslot.py sp-ds.html sp-hs.html
 python3 build-skill/shieldtip.py sp-hs.html sp-st.html
 python3 build-skill/samecat.py sp-st.html sp-sc.html
 python3 build-skill/jptile.py sp-sc.html sp-jt.html
-python3 build-skill/gamesbtn.py sp-jt.html skill-preview.html
+python3 build-skill/gamesbtn.py sp-jt.html sp-gb.html
+python3 build-skill/livenow.py sp-gb.html skill-preview.html
 ```
 
 `votecash.py` lays out Vote as goal bar → "Which is better?" with a small streak widget → photos → one cash card (a friend's challenge, else the category champion and the next tournament taking turns) and the "Head-to-head in N votes" line.
@@ -1114,3 +1115,5 @@ Touch-up timing (`holdpop.py`): the score counts up for 1.8 s and pop-ups wait 2
 `jptile.py` (user request): a Jackpot Duel special tile while voting (`assets/jackpotduel.jpg`, about 1 in 25 right votes). Cracked open with a gold-and-pink burst, it opens that category's Jackpot Duel screen when you have a photo ready (70+), otherwise the ⭐ Jackpot Duels sheet (how to win + every jackpot).
 
 `gamesbtn.py` (user decision B, step 1): the Compete tab becomes a raised gold 🏆 "Games" circle in the centre of the bottom menu (Vote · Games · Gallery), with a red count of games live right now. It opens the same Compete screen; nothing else moves yet.
+
+`livenow.py` (user idea): the live games move off Vote (the "Live games" row is hidden) and lead the Games screen as "⚡ Live now": big swipeable navy cards with a pulsing LIVE tag, the photos or judge avatars with VS, the prize in big gold ("Win $1.70"), one line and a green Play button: Photo Duel, Judge Duel (after 20 votes) and Challenge a friend. Replaces the small "Quick games" row.
