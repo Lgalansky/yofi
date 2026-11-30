@@ -63,7 +63,14 @@ JS = r'''
       left: gsTile('🏆', val(m, top)), lcap: `Leader<small>${m === 'crowd' ? 'Top score so far' : 'Longest run so far'}</small>`,
       right: gsTile('🎯', st ? ORD(st.rank) : '?'), rcap: `You<small>${st ? `best ${val(m, e.best)}` : 'No run yet'}</small>`,
       fixed: `$${JC_FEE}`, fixedSub: e && e.best ? 'your best run counts' : rules(m, n).toLowerCase(), go: `${e && e.best ? 'Play again' : 'Play'} · $${JC_FEE}`,
-      onGo: () => { closeSheet(); jcPay(m); } }); }
+      onGo: () => { closeSheet(); jcPay(m); } });
+    try { const vs = document.querySelector('#sheetBody .pj-vs'); if (!vs) return; const W = paidN(m, n);
+      let list; if (st) list = gsList(rows(m, id, e.best, st), st.n, W);
+      else { const F = field(m, id).slice(0, Math.max(0, n - 1)).sort((a, b) => better(a, b) ? -1 : better(b, a) ? 1 : 0), R = [];
+        F.slice(0, 3).forEach((o, k) => R.push({ rank: k + 1, nm: '@' + NMS[(id + k) % NMS.length], val: val(m, o), prize: k < W ? prTxt(prize(m, k + 1, n)) : '' }));
+        list = gsList(R, Math.max(1, n - 1), W); }
+      const lead = top.sc + 1;
+      vs.outerHTML = `<div class="jc-lb"><p class="jc-lbh">${st ? `You’re ${ORD(st.rank)} · ` : ''}${m === 'crowd' ? `Score ${lead}+ points to lead` : `Lock 🔥 ${lead} to take the lead`}</p>${list}</div>`; } catch (x) {} }
   function jcPay(m) { if (S.geoBlock) { toast('Cash contests aren’t available in your state'); return; } payCash(JC_FEE, M[m].nm, () => jcRun(m, hid())); }
 
   // the run: your own live pairs, same mix for everyone
@@ -140,6 +147,8 @@ a = "  shownGems = S.gems;\n})();\n})();"
 R(a, JS + a)
 CSS = r'''
 html body .jc-card .c3-bt i{white-space:nowrap}
+html body .jc-lb{margin:12px 0 4px}
+html body .jc-lbh{margin:0 0 8px;text-align:center;font:800 15px 'Nunito Sans',sans-serif;color:#2D4E86;white-space:nowrap}
 html body .jc-live{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px auto 2px;padding:6px 16px;border-radius:16px;background:#14254A;color:#fff;width:max-content;max-width:100%;box-sizing:border-box}
 html body .jc-big{font:900 30px/1 Fraunces,serif;color:#F2CD6B;white-space:nowrap}
 html body .jc-big small{font:800 13px 'Nunito Sans',sans-serif;margin-left:3px;color:#F2CD6B}
