@@ -1170,3 +1170,6 @@ The landing page's "Recent winners" strip (stock-looking photos with $250 / $200
 ## nohof.py — Hall of Fame removed
 Tapping the Yofi logo no longer opens the Hall of Fame (a leaderboard of made-up names), and its "🏆 Hall of Fame" button is gone from the profile menu.
 - Update: Jackpot Duel cards in Games are 15% smaller (255px wide, 128px photo, smaller prize, stars chip and button), so Live now starts on the first screen.
+
+## capfront.py — captured photos stand out on the earnings card
+For 15 votes after a capture, the captured photo moves to the front of the fan with a glowing gold border and a 📸 badge, and the card reads "📸 *Sunny* captured! · from @maya.snaps". After that it sits in the fan like any photo but keeps its 📸 badge (replacing the tiny red corner).
