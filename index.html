@@ -2592,6 +2592,12 @@ html body #gallery .ln-row .ln-c .ln-live{transform:scale(.8);transform-origin:t
 html body #shell.scn-on #judge .tot-h,html body #shell.scn-on #judge .tot-h *{text-shadow:0 0 10px rgba(255,250,240,.95),0 0 3px rgba(255,250,240,.9)}
 html body #shell.scn-on #wCash,html body #shell.scn-on #gemPill{background:rgba(255,252,244,.8)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px -6px rgba(60,40,10,.35)}
 html body #shell.scn-on #jcard{padding:0 24px;gap:18px!important}
+html body #shell.scn-on #judge .tot-h{background:rgba(255,252,244,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:18px;box-shadow:0 6px 18px -8px rgba(60,40,10,.4);padding:4px 10px 7px;margin-left:4px;margin-right:4px}
+html body #shell.scn-on #judge .tot-h,html body #shell.scn-on #judge .tot-h *{text-shadow:none!important}
+html body #shell.scn-on #judge .tot-h h2{color:#1F2A44;white-space:nowrap;font-size:clamp(1.5rem,7.4vw,2rem)!important}
+html body #shell.scn-on #judge .tot-h .vch{gap:6px;flex-wrap:nowrap}
+html body #shell.scn-on #judge .tot-h .vcs{flex:none;transform:scale(.85);transform-origin:right center;margin-right:10px}
+html body #shell.scn-on #judge .tot-h p{color:#3B3128}
 html body #shell.scn-on #jcard .jrep{transform:scale(.8);opacity:.7}
 html body #shell.scn-on #seg{background:rgba(250,246,238,.9)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 html body #shell.scn-on{background:linear-gradient(180deg,rgba(255,252,244,.55) 0,rgba(255,252,244,.25) 14%,rgba(255,252,244,0) 24%),var(--scn) center bottom/cover no-repeat,#F8F3EB!important;transition:background .4s}
@@ -2607,6 +2613,23 @@ html body #jcard{gap:16px}
 .scn-new{display:flex;align-items:center;gap:12px;margin:10px auto 4px;max-width:320px;padding:8px 12px 8px 8px;border-radius:16px;background:#FFFDF6;box-shadow:0 0 0 2px #E2B33C;text-align:left}
 .scn-new img{width:46px;height:78px;object-fit:cover;border-radius:10px;flex:none}
 .scn-new b{display:block;font:900 17px Fraunces,serif;color:#1F2A44}.scn-new small{display:block;font-weight:800;font-size:13px;color:#5A4B3D}
+
+.ca-win .ljp-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px;margin:10px -16px 0;padding-left:20px;scrollbar-width:none;text-align:left}
+.ca-win .ljp-row::-webkit-scrollbar{display:none}
+html body .ca-win .ljp.ljp{flex:none;width:72%;max-width:280px;scroll-snap-align:start;display:flex;flex-direction:column;border:0;padding:0;border-radius:22px;overflow:hidden;cursor:pointer;background:linear-gradient(160deg,#24407A,#14254A)!important;box-shadow:0 0 0 2px #E2BE6E,0 14px 26px -14px rgba(0,0,0,.6)!important;color:#fff!important;text-align:left}
+.ljp-ph{position:relative;display:block;height:150px}.ljp-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ljp-cat{position:absolute;left:10px;top:10px;background:#fff;color:#2B2420;border-radius:99px;padding:3px 10px;font:900 .8rem 'Nunito Sans',sans-serif}
+.ljp-rib{position:absolute;right:8px;top:6px;font-size:24px;font-style:normal;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.ljp-bd{display:flex;flex-direction:column;align-items:flex-start;padding:10px 14px 14px}
+.ljp-bd small{font:800 .85rem 'Nunito Sans',sans-serif;color:#BFD0EE}
+.ljp-big{display:flex;align-items:center;gap:8px;margin:1px 0}.ljp-big b{font:900 2rem/1.05 Fraunces,serif;color:#F2CD6B}
+.ljp-st{display:inline-flex;align-items:center;gap:4px;font:900 .82rem 'Nunito Sans',sans-serif;font-style:normal;color:#fff;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1.5px #F2CD6B;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.ljp-st u{text-decoration:none;color:#FFD23F;font-size:1rem;text-shadow:0 0 6px rgba(255,210,63,.6)}
+.ljp-sub{font:700 .85rem 'Nunito Sans',sans-serif;font-style:normal;color:#E8EEF8;margin:2px 0 10px}
+.ljp-go{align-self:stretch;text-align:center;padding:11px 0;border-radius:12px;background:#2D4E86;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35);font:900 1rem 'Nunito Sans',sans-serif;color:#fff}
+
+.lgn h2{margin-bottom:4px}.lgn .sub{margin-bottom:14px}
+.lgn #lgGo{background:#2D4E86}
 </style>
 </head>
 <body>
@@ -3458,7 +3481,7 @@ function homeCompete(c) {
 }
 $('#lScore').onclick = () => { openApp(); go('studio'); renderStudio(); $('#studio').scrollTop = 0; };
 $('#lUpload').onclick = () => homeCompete();
-$('#lOpen').onclick = () => { openApp(); if (!S.user) openSignup(() => {}, { locked: false }); };
+$('#lOpen').onclick = () => { openApp(); if (!S.user) window.openLogin(); };
 function openApp() { $('#landing').style.display = 'none'; $('#app').classList.add('on'); renderJudge(); renderStudio(); paintGems(false); if (S.user) { GV.tab = 'battle'; go('judge'); } }
 
 /* ---------- Photo intake ---------- */
@@ -11462,6 +11485,38 @@ seedAt = function () { const pr = seedPair(); return pr[0]; };
     return r; };
   window.__scn = { SCN, NM, paint };
 })();
+
+// ---- landing: today's jackpots instead of "Recent winners" ----
+(() => {
+  function paint() { const w = document.querySelector('.ca-win'); if (!w || w.dataset.jp) return; const L = lgS(); if (!L || !L.jp) return;
+    const ks = Object.keys(L.jp).filter(k => GAL.PATH.includes(k)).sort((a, b) => L.jp[b] - L.jp[a]);
+    const card = k => { const H = lgHold(k); let lead = 0; try { lead = Math.max(0, ...lgRank(k).map(r => r.n || 0)); } catch (e) {}
+      const nm = esc(crownName(k).split(' ')[0]);
+      return `<button class="ljp" data-ljp="${k}"><span class="ljp-ph"><img src="${lgPhoto(H.h, k)}" alt=""><span class="ljp-cat">${LG_IC[k] || '⭐'} ${nm}</span><i class="ljp-rib">🎗️</i></span>
+        <span class="ljp-bd"><small>💰 Jackpot Duel</small><span class="ljp-big"><b>$${Math.round(L.jp[k]).toLocaleString()}</b>${lead ? `<i class="ljp-st">🏆 <u>★</u> ${lead}</i>` : ''}</span><em class="ljp-sub">Pays at midnight</em><span class="ljp-go">Add your ${nm} photo</span></span></button>`; };
+    w.dataset.jp = 1;
+    w.innerHTML = `<h2>Today’s jackpots</h2><p>Real players · winners paid at midnight</p><div class="ljp-row">${ks.map(card).join('')}</div>`;
+    w.querySelectorAll('[data-ljp]').forEach(b => b.onclick = () => { window.__preCat = b.dataset.ljp; try { yWL(); } catch (e) {} }); }
+  setInterval(() => { try { paint(); } catch (e) {} }, 600);
+})();
+
+// ---- "Log in": welcome back, one field ----
+window.openLogin = function () {
+  openSheet(`<div class="lgn"><h2>Welcome back</h2><p class="sub">Log in to carry on voting.</p>
+    <label class="field">Username or email<input id="lgId" autocomplete="username" placeholder="e.g. goldenhourgreg" maxlength="60"></label><p class="err" id="lgErr"></p>
+    <button class="btn block" id="lgGo">Log in</button>
+    <div style="text-align:center"><button class="link" id="lgNew">New here? Create account</button></div></div>`, { locked: false });
+  setTimeout(() => $('#lgId') && $('#lgId').focus({ preventScroll: true }), 350);
+  $('#lgNew').onclick = () => { closeSheet(); setTimeout(() => openSignup(() => {}, { locked: false }), 300); };
+  $('#lgGo').onclick = () => { const v = $('#lgId').value.trim().replace(/^@/, ''), mail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+    const h = mail ? v.split('@')[0].replace(/[^a-zA-Z0-9._]/g, '').slice(0, 24) : v;
+    if (!mail && !/^[a-zA-Z0-9._]{3,24}$/.test(v)) { $('#lgErr').textContent = 'Enter your username or the email you signed up with.'; return; }
+    if (h.length < 3) { $('#lgErr').textContent = 'Enter your username or the email you signed up with.'; return; }
+    S.user = { h, em: mail ? v : '' }; S.giftEn = true; S.giftAck = true; S.onboarded = true; S.tutDone = 1; save();
+    try { paintAvatar(); } catch (e) {} sheetLocked = false; closeSheet(); go('judge'); try { renderJudge(); } catch (e) {}
+    setTimeout(() => toast(`👋 Welcome back, @${h}`), 350); };
+  $('#lgId').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lgGo').click(); });
+};
   shownGems = S.gems;
 })();
 })();
