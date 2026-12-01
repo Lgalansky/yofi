@@ -43,6 +43,12 @@ JS = r'''
     if (k) { sh.style.setProperty('--scn', `url("${SCN[k]}")`); sh.classList.add('scn-on'); sh.dataset.scn = k; }
     else { sh.classList.toggle('scn-on', false); delete sh.dataset.scn; } }
   setInterval(() => { try { paint(); } catch (e) {} }, 400);
+  // the vote photos always end above the bottom menu: shrink their height to the room left on small phones
+  function fit() { const jc = document.getElementById('jcard'), nav = document.querySelector('#shell > nav.seg, #shell > .seg'); if (!jc || !nav || !jc.getClientRects().length) return;
+    const c = jc.querySelector('.tot-c'); if (!c) return; jc.style.removeProperty('--tch');
+    const natural = c.getBoundingClientRect().height, room = nav.getBoundingClientRect().top - jc.getBoundingClientRect().top - 22;
+    if (room > 90 && natural > room) jc.style.setProperty('--tch', Math.floor(room) + 'px'); }
+  setInterval(() => { try { fit(); } catch (e) {} }, 500); addEventListener('resize', () => { try { fit(); } catch (e) {} });
   // the Gold collection pop shows the new scene
   const _gc = galCele;
   galCele = function (ev) { const r = _gc.apply(this, arguments);
@@ -76,6 +82,11 @@ html body #jcard .tot-c img{filter:saturate(1.06) contrast(1.03)}
 html body #jcard .tot-c::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 -40px 40px -30px rgba(0,0,0,.25)}
 html body #jcard .tot-c.mine{box-shadow:0 0 0 9px #FFFDF7,0 0 0 13px #2E508A,0 20px 28px -12px rgba(40,25,10,.55),0 0 26px rgba(46,80,138,.45)}
 html body #jcard{gap:16px}
+@media (max-width:360px){html body #eaCard .ea-fan{transform:scale(.72);transform-origin:left center;margin-right:-29px}html body #judge .tot-h p{font-size:.88rem!important;white-space:nowrap}html body #eaCard .ea-tx b{font-size:1rem!important;line-height:1.1}html body #eaCard .ea-tx small{font-size:.75rem!important}html body #eaCard .ea-go{padding:8px 10px}
+html body #judge .tot-h .vcs-sep{display:none}html body #judge .tot-h .vcs{transform:scale(.78)!important;margin-right:2px!important}html body #shell.scn-on #judge .tot-h h2{font-size:1.4rem!important}}
+html body #jcard[style*="--tch"] .tot-c{aspect-ratio:auto!important;height:var(--tch)}
+html body #shell.scn-on #judge .tot-h{padding:3px 10px 5px!important}
+html body #shell.scn-on #judge .tot-h p{margin-top:0}
 .scn-new{display:flex;align-items:center;gap:12px;margin:10px auto 4px;max-width:320px;padding:8px 12px 8px 8px;border-radius:16px;background:#FFFDF6;box-shadow:0 0 0 2px #E2B33C;text-align:left}
 .scn-new img{width:46px;height:78px;object-fit:cover;border-radius:10px;flex:none}
 .scn-new b{display:block;font:900 17px Fraunces,serif;color:#1F2A44}.scn-new small{display:block;font-weight:800;font-size:13px;color:#5A4B3D}
