@@ -48,7 +48,8 @@ JS = r'''
     const c = jc.querySelector('.tot-c'); if (!c) return; jc.style.removeProperty('--tch');
     const natural = c.getBoundingClientRect().height, room = nav.getBoundingClientRect().top - jc.getBoundingClientRect().top - 22;
     if (room > 90 && natural > room) jc.style.setProperty('--tch', Math.floor(room) + 'px'); }
-  setInterval(() => { try { fit(); } catch (e) {} }, 500); addEventListener('resize', () => { try { fit(); } catch (e) {} });
+  setInterval(() => { try { fit(); } catch (e) {} }, 500);
+  setInterval(() => { try { const g = document.querySelector('#eaCard .ea-go'); if (g) g.classList.toggle('go-on', /^Collect/.test(g.textContent.trim())); } catch (e) {} }, 300); addEventListener('resize', () => { try { fit(); } catch (e) {} });
   // the Gold collection pop shows the new scene
   const _gc = galCele;
   galCele = function (ev) { const r = _gc.apply(this, arguments);
@@ -82,6 +83,12 @@ html body #jcard .tot-c img{filter:saturate(1.06) contrast(1.03)}
 html body #jcard .tot-c::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 -40px 40px -30px rgba(0,0,0,.25)}
 html body #jcard .tot-c.mine{box-shadow:0 0 0 9px #FFFDF7,0 0 0 13px #2E508A,0 20px 28px -12px rgba(40,25,10,.55),0 0 26px rgba(46,80,138,.45)}
 html body #jcard{gap:16px}
+html body #shell.scn-on header.top .a18-pill,html body #shell.scn-on #sFlame,html body #shell.scn-on #vfSh{background:#FFFCF4!important;opacity:1!important;box-shadow:inset 0 0 0 1.5px #E2C27A,0 3px 10px -3px rgba(40,25,10,.45)!important}
+html body #shell.scn-on #jsStar{background:linear-gradient(180deg,#FFF6D6,#F3D27A)!important;opacity:1!important;box-shadow:inset 0 0 0 1.5px #D9A21E,0 3px 10px -3px rgba(40,25,10,.45)!important}
+html body #eaCard .ea-go.go-on{position:relative;overflow:hidden;animation:eaPulse 1.6s ease-in-out infinite;box-shadow:0 0 0 0 rgba(242,190,60,.7),0 6px 14px -8px rgba(0,0,0,.5)}
+html body #eaCard .ea-go.go-on::after{content:"";position:absolute;top:-20%;bottom:-20%;width:38%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-18deg);animation:eaShine 2.4s ease-in-out infinite}
+@keyframes eaPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(242,190,60,.75),0 6px 14px -8px rgba(0,0,0,.5)}50%{transform:scale(1.09);box-shadow:0 0 0 9px rgba(242,190,60,0),0 10px 18px -8px rgba(0,0,0,.55)}}
+@keyframes eaShine{0%,55%{left:-60%}85%,100%{left:130%}}
 @media (max-width:360px){html body #eaCard .ea-fan{transform:scale(.72);transform-origin:left center;margin-right:-29px}html body #judge .tot-h p{font-size:.88rem!important;white-space:nowrap}html body #eaCard .ea-tx b{font-size:1rem!important;line-height:1.1}html body #eaCard .ea-tx small{font-size:.75rem!important}html body #eaCard .ea-go{padding:8px 10px}
 html body #judge .tot-h .vcs-sep{display:none}html body #judge .tot-h .vcs{transform:scale(.78)!important;margin-right:2px!important}html body #shell.scn-on #judge .tot-h h2{font-size:1.4rem!important}}
 html body #jcard[style*="--tch"] .tot-c{aspect-ratio:auto!important;height:var(--tch)}
