@@ -1159,3 +1159,6 @@ The user's painted scenes (assets/scene_*.jpg): Pets = Dog Park, Travel = Rivier
 ## landjp.py — landing page shows today's jackpots
 The landing page's "Recent winners" strip (stock-looking photos with $250 / $200) is replaced by "Today's jackpots": the same cards as in Games (photo with category and ribbon, jackpot, the leader's stars, "Pays at midnight"), biggest first. Each card's navy "Add your Pet photo" button starts the upload in that category.
 - Update: on scene screens "Which is better?" and the line under it sit on a frosted cream panel (like the balance pills), title on one line, so they read clearly over any scene.
+
+## login.py — a real "Log in" screen
+"Log in" on the landing page (for a browser with no saved player) used to open the sign-up form "Save your photo and coins". It now opens "Welcome back": one field (username or email), a navy "Log in" button and "New here? Create account". Logging in lands you on Vote with "👋 Welcome back, @name". Simulated: no server or password; photos and coins live in the browser you played in, and the test page and live link keep separate saves.
