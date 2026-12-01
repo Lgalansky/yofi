@@ -157,6 +157,11 @@ JS = r'''
   c2Eye = function () { const h = _ce.apply(this, arguments);
     try { const t = document.createElement('div'); t.innerHTML = h; const bs = t.querySelector('.c3-bs'); if (bs) bs.innerHTML = card('crowd') + card('streak'); return t.innerHTML; } catch (x) { return h; } };
   crowdSheet = () => jcSheet('crowd');
+  // Games is one list now (the Photo/Judge tabs are hidden), so both championships get their own section there
+  const _cpJ = c2Photo;
+  c2Photo = function () { const h = _cpJ.apply(this, arguments);
+    try { const t = document.createElement('div'); t.innerHTML = h; const sec = `<h3 class="c2-h">🎯 Judge championships <small>Every hour</small></h3><div class="c3-bs jc-sec">${card('crowd')}${card('streak')}</div>`;
+      const club = t.querySelector('.c3-club'); if (club) club.insertAdjacentHTML('beforebegin', sec); else t.insertAdjacentHTML('beforeend', sec); return t.innerHTML; } catch (x) { return h; } };
   document.addEventListener('click', ev => { const b = ev.target.closest('[data-c2r="streak"]'); if (b) { ev.preventDefault(); jcSheet('streak'); } });
   window.__jc = { sheet: jcSheet, run: jcRun, done: jcDone, final: jcFinal, standing, fieldN, finalN, prize, paidN };
 })();
