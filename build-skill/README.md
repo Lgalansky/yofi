@@ -1162,3 +1162,4 @@ The landing page's "Recent winners" strip (stock-looking photos with $250 / $200
 
 ## login.py — a real "Log in" screen
 "Log in" on the landing page (for a browser with no saved player) used to open the sign-up form "Save your photo and coins". It now opens "Welcome back": one field (username or email), a navy "Log in" button and "New here? Create account". Logging in lands you on Vote with "👋 Welcome back, @name". Simulated: no server or password; photos and coins live in the browser you played in, and the test page and live link keep separate saves.
+- Update: on phones with a home-bar gap, the menu's cream now fills the gap under the bottom menu (the scene used to show through as a strip below it).
