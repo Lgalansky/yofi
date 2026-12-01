@@ -5,6 +5,7 @@
 #    per collection with its 3 photo slots and scores, empty "+" slots, a short line on what is left, a progress bar to
 #    Gold, and its vote scene behind it (faint and "🔒 Scene at Gold" until earned, full colour once earned).
 #    It opens from the 🗺 badge (never by itself over another screen). Tapping a tile opens that collection in the gallery, or the upload for an empty one.
+#  - The gallery's 4th "next collection" tile is gone (nothing is locked now).
 #  - The capture wall no longer locks cards from collections you haven't started.
 # Usage: python3 build-skill/collboard.py in.html out.html  (run after capfront.py)
 import sys
@@ -21,7 +22,7 @@ JS = r'''
 // ---- option B: every collection open; "Your collections" board replaces the map ----
 (() => { window.__allOpen = 1; try { if (S.galPick) { S.galPick = null; save(); } } catch (e) {}
   const IC = { pets: '🐾', travel: '✈️', night: '🍃', selfie: '👨‍👩‍👧', fitness: '🌷', food: '🧁', style: '🏠' };
-  function info(c) { const r = galRoom(c), ph = S.photos.filter(p => p.s && p.cat === c && !p.heldBy).sort((a, b) => b.s.total - a.s.total).slice(0, 3);
+  function info(c) { const r = galRoom(c), ph = S.photos.filter(p => p.s && p.cat === c && !p.heldBy && !p.card).sort((a, b) => b.s.total - a.s.total).slice(0, 3);
     const n = ph.length, low = ph.filter(p => p.s.total < 70), adds = 3 - n, gold = galRank((S.galBest || {})[c]) >= 1 || (n === 3 && !low.length);
     const parts = []; if (adds && n) parts.push(`Add ${adds}`); if (low.length === 1) parts.push(`improve ${low[0].s.total} to 70`); else if (low.length) parts.push(`${low.length} to 70`);
     const line = !n ? 'Start · add a photo' : gold ? `🥇 ${r.tier || 'Gold'} · ${GAL.BASE * galMult(r.min || 70)} 🪙 a vote` : parts.join(' · ');
@@ -45,6 +46,7 @@ JS = r'''
 a = "  shownGems = S.gems;\n})();\n})();"
 R(a, JS + a)
 CSS = r'''
+html body #studio .a2-nx,html body #studio .al-nx{display:none!important}
 .cb{padding:2px 2px 8px}.cb-top{display:flex;justify-content:space-between;align-items:center}.cb-top h2{margin:0;font:900 26px Fraunces,serif;color:#1F2A44}
 .cb-sub{margin:2px 0 12px;font-weight:800;color:#5A4B3D;font-size:14px}
 html body #sheetBody .cb-nx.cb-nx{display:flex;align-items:center;gap:10px;width:100%;border:0;text-align:left;cursor:pointer;background:linear-gradient(160deg,#24407A,#14254A)!important;color:#fff!important;border-radius:16px;padding:10px 12px;margin-bottom:12px;box-shadow:0 0 0 2px #E2BE6E!important;height:auto!important}
