@@ -1158,3 +1158,4 @@ The user's painted scenes (assets/scene_*.jpg): Pets = Dog Park, Travel = Rivier
 
 ## landjp.py — landing page shows today's jackpots
 The landing page's "Recent winners" strip (stock-looking photos with $250 / $200) is replaced by "Today's jackpots": the same cards as in Games (photo with category and ribbon, jackpot, the leader's stars, "Pays at midnight"), biggest first. Each card's navy "Add your Pet photo" button starts the upload in that category.
+- Update: on scene screens "Which is better?" and the line under it sit on a frosted cream panel (like the balance pills), title on one line, so they read clearly over any scene.

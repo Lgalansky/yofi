@@ -58,6 +58,12 @@ CSS = r'''
 html body #shell.scn-on #judge .tot-h,html body #shell.scn-on #judge .tot-h *{text-shadow:0 0 10px rgba(255,250,240,.95),0 0 3px rgba(255,250,240,.9)}
 html body #shell.scn-on #wCash,html body #shell.scn-on #gemPill{background:rgba(255,252,244,.8)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px -6px rgba(60,40,10,.35)}
 html body #shell.scn-on #jcard{padding:0 24px;gap:18px!important}
+html body #shell.scn-on #judge .tot-h{background:rgba(255,252,244,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:18px;box-shadow:0 6px 18px -8px rgba(60,40,10,.4);padding:4px 10px 7px;margin-left:4px;margin-right:4px}
+html body #shell.scn-on #judge .tot-h,html body #shell.scn-on #judge .tot-h *{text-shadow:none!important}
+html body #shell.scn-on #judge .tot-h h2{color:#1F2A44;white-space:nowrap;font-size:clamp(1.5rem,7.4vw,2rem)!important}
+html body #shell.scn-on #judge .tot-h .vch{gap:6px;flex-wrap:nowrap}
+html body #shell.scn-on #judge .tot-h .vcs{flex:none;transform:scale(.85);transform-origin:right center;margin-right:10px}
+html body #shell.scn-on #judge .tot-h p{color:#3B3128}
 html body #shell.scn-on #jcard .jrep{transform:scale(.8);opacity:.7}
 html body #shell.scn-on #seg{background:rgba(250,246,238,.9)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 html body #shell.scn-on{background:linear-gradient(180deg,rgba(255,252,244,.55) 0,rgba(255,252,244,.25) 14%,rgba(255,252,244,0) 24%),var(--scn) center bottom/cover no-repeat,#F8F3EB!important;transition:background .4s}
