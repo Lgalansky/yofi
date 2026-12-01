@@ -1173,3 +1173,6 @@ Tapping the Yofi logo no longer opens the Hall of Fame (a leaderboard of made-up
 
 ## capfront.py — captured photos stand out on the earnings card
 For 15 votes after a capture, the captured photo moves to the front of the fan with a glowing gold border and a 📸 badge, and the card reads "📸 *Sunny* captured! · from @maya.snaps". After that it sits in the fan like any photo but keeps its 📸 badge (replacing the tiny red corner).
+
+## collboard.py — option B: every collection open, "Your collections" board instead of the map
+Every collection is open from the start; any photo you add or capture starts its collection (no 🔒 gallery tabs, no "opens after Pets", no "choose your next collection"). The map becomes "Your collections" (from the 🗺 badge, never on its own): a navy "next step" bar for the started collection closest to Gold, and a tile per collection with its 3 photo slots and scores, empty "+" slots, what's left ("Add 1 · improve 63 to 70"), a progress bar, and its scene behind it (faint with "🔒 Scene at Gold" until earned). Tapping a tile opens that collection, or the upload for an empty one. The capture wall no longer locks cards from collections you haven't started.
