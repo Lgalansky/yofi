@@ -1166,3 +1166,6 @@ The landing page's "Recent winners" strip (stock-looking photos with $250 / $200
 - Update (fold fix): the vote photos shrink their height to the room left so they always end above the bottom menu, on any phone (iPhone SE to Pro Max). Tighter title panel; on narrow phones (≤360px) a smaller photo fan on the earnings card, smaller category line and no divider by the streak dots, so nothing overflows.
 - Update: on scene screens the top pills (18+, streak 🔥, shields 🛡, stars ⭐) get solid cream/gold backgrounds and a shadow so they stand out. The earnings card's Collect button now pulses (grows, gold glow ring) with a light shine sweeping across, whenever there are coins to collect.
 - Update: Games became one list (the Photo/Judge tabs are hidden), which left both championships unreachable. They now have their own "🎯 Judge championships · Every hour" section under Tournaments, with live prize and time left.
+
+## nohof.py — Hall of Fame removed
+Tapping the Yofi logo no longer opens the Hall of Fame (a leaderboard of made-up names), and its "🏆 Hall of Fame" button is gone from the profile menu.
