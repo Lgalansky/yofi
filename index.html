@@ -2649,6 +2649,7 @@ html body #eaCard .ea-cp{position:absolute;left:3px;bottom:3px;width:20px;height
 html body #eaCard .ea-from{white-space:nowrap;font-size:.92em}
 html body #eaCard .ea-tx small u{text-decoration:none;font-style:italic;font-weight:800;color:#8E2530}
 
+html body #studio .a2-nx,html body #studio .al-nx{display:none!important}
 .cb{padding:2px 2px 8px}.cb-top{display:flex;justify-content:space-between;align-items:center}.cb-top h2{margin:0;font:900 26px Fraunces,serif;color:#1F2A44}
 .cb-sub{margin:2px 0 12px;font-weight:800;color:#5A4B3D;font-size:14px}
 html body #sheetBody .cb-nx.cb-nx{display:flex;align-items:center;gap:10px;width:100%;border:0;text-align:left;cursor:pointer;background:linear-gradient(160deg,#24407A,#14254A)!important;color:#fff!important;border-radius:16px;padding:10px 12px;margin-bottom:12px;box-shadow:0 0 0 2px #E2BE6E!important;height:auto!important}
@@ -11573,7 +11574,7 @@ window.openLogin = function () {
 // ---- option B: every collection open; "Your collections" board replaces the map ----
 (() => { window.__allOpen = 1; try { if (S.galPick) { S.galPick = null; save(); } } catch (e) {}
   const IC = { pets: '🐾', travel: '✈️', night: '🍃', selfie: '👨‍👩‍👧', fitness: '🌷', food: '🧁', style: '🏠' };
-  function info(c) { const r = galRoom(c), ph = S.photos.filter(p => p.s && p.cat === c && !p.heldBy).sort((a, b) => b.s.total - a.s.total).slice(0, 3);
+  function info(c) { const r = galRoom(c), ph = S.photos.filter(p => p.s && p.cat === c && !p.heldBy && !p.card).sort((a, b) => b.s.total - a.s.total).slice(0, 3);
     const n = ph.length, low = ph.filter(p => p.s.total < 70), adds = 3 - n, gold = galRank((S.galBest || {})[c]) >= 1 || (n === 3 && !low.length);
     const parts = []; if (adds && n) parts.push(`Add ${adds}`); if (low.length === 1) parts.push(`improve ${low[0].s.total} to 70`); else if (low.length) parts.push(`${low.length} to 70`);
     const line = !n ? 'Start · add a photo' : gold ? `🥇 ${r.tier || 'Gold'} · ${GAL.BASE * galMult(r.min || 70)} 🪙 a vote` : parts.join(' · ');
