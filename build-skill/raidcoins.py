@@ -6,6 +6,7 @@
 #    "Get it back · $1" = a Photo Duel against the raider: win $1.70 and your coins back; lose and they keep them.
 #  - Player-facing words: "steal"/"capture" now read "raid". Photos you had captured return to their owners, and
 #    photos of yours that were held come back to you.
+#  - The raid tile art reads RAID (assets/raid.jpg).
 #  - Tutorial card 5 becomes "Raid a rival's coins!".
 #  SIMULATED: rivals' coin balances and the revenge duel's votes.
 # Usage: python3 build-skill/raidcoins.py in.html out.html  (run after collboard.py)
@@ -15,6 +16,12 @@ s = open(src).read()
 def R(a, b):
     global s
     assert s.count(a) == 1, (a[:70], s.count(a)); s = s.replace(a, b)
+
+# --- the raid tile art reads RAID (assets/raid.jpg, relettered from capture.jpg) ---
+import os, base64
+_A = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets')
+_b = lambda f: 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(_A, f), 'rb').read()).decode()
+_cap = _b('capture.jpg'); assert s.count(_cap) >= 1, 'capture art not found'; s = s.replace(_cap, _b('raid.jpg'))
 
 # --- the raid wall and fight ---
 R("<div class=\"rd-ban\">STEAL!</div><p class=\"rd-who\"><span class=\"rd-av\">${rv.n[0]}</span>${rv.n}’s gallery · <b>steal one photo</b></p>",
@@ -68,7 +75,7 @@ const rdTake = rv => Math.min(rdCap(rv), Math.max(10, Math.round(rdBal(rv) * (.1
   // revenge: a $1 Photo Duel against the raider
   window.__rvRaid = function () { const Rd = S.raided; if (!Rd) return; const me = (typeof fighters === 'function' && fighters()[0]) || S.photos.filter(x => x.s).sort((a, b) => b.s.total - a.s.total)[0];
     if (!me) { try { addCatPhoto('pets'); } catch (e) {} return; }
-    const pool = SEED.filter(x => x.src && x.cat === BATTLE_POOL[me.cat]), rx = pool[hsh(Rd.h) % Math.max(1, pool.length)] || SEED.find(x => x.src), rsc = Math.max(62, Math.min(92, me.s.total - 3 + hsh(Rd.h) % 7)), WIN = 1.7, who = rvName(Rd.h);
+    const mine = new Set(S.photos.flatMap(x => [x.src, x.orig, x.seedSrc])), pool = SEED.filter(x => x.src && x.cat === BATTLE_POOL[me.cat] && !mine.has(x.src)), rx = pool[hsh(Rd.h) % Math.max(1, pool.length)] || SEED.find(x => x.src), rsc = Math.max(62, Math.min(92, me.s.total - 3 + hsh(Rd.h) % 7)), WIN = 1.7, who = rvName(Rd.h);
     gameSheet({ ic: '⚔️', nm: 'Get it back', what: `Win a Photo Duel against ${esc(who)} · your ${Rd.amt} 🪙 come back`, pl: 'Winner takes', prize: `$${WIN.toFixed(2)} + ${Rd.amt} 🪙`, chip: '⚡ Result in about a minute',
       left: gsPh(rx.src, rsc), lcap: `${esc(who)}<small>Raided you</small>`, right: gsPh(me.src, me.s.total), rcap: `You<small>${esc(alName(me))}</small>`,
       fixed: '$1', fixedSub: `win $${WIN.toFixed(2)} + ${Rd.amt} 🪙`, go: 'Get it back · $1',
@@ -88,6 +95,12 @@ const rdTake = rv => Math.min(rdCap(rv), Math.max(10, Math.round(rdBal(rv) * (.1
     else celebrate({ src: (me || {}).src, score: '💰', title: `${who} raided you!`, text: `While you were away <b>${esc(who)}</b> took <b>${st.amt} 🪙</b> from your coins. Your photos are safe${coins ? `, and they earned <b>+${coins} 🪙</b>` : ''}.<br><br><span class="aw-prot">🛡 Shields block raids · win them from ✨ tiles while you vote</span>`,
       cta: 'Get it back · $1', onCta: () => window.__rvRaid(), later: 'Back to voting' });
     setTimeout(() => { const b = document.querySelector('#coach.on #crGo, #coach.on .bt-cta'); if (b && st.raid) b.classList.add('aw-cash'); }, 30); };
+  // a shield blocks the raid (older code hides the shield count during a raid, so check it first)
+  const _sa2 = stealAway;
+  stealAway = function (force) { if (!S.user) return; const now = Date.now(), away = now - (S.lastSeen || now);
+    if ((force || away >= 2 * 36e5) && (S.shields || 0) > 0 && (S.gems || 0) >= 20 && S.photos.some(x => x.s)) { const r = RIVALS[hsh(String(now)) % RIVALS.length];
+      S.shields--; S.lastSeen = now; S.awayNews = { coins: Math.floor(S.vgJar || 0), st: { blocked: 1, h: r.h }, at: now }; save(); try { vfShPaint(); } catch (e) {} return; }
+    return _sa2.apply(this, arguments); };
   window.__raidAway = () => { try { stealAway(true); awayPop(); } catch (e) { return e.message; } };
 })();
 '''
