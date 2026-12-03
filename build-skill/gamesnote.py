@@ -1,7 +1,7 @@
 # Skill preview: competition news lives on the Games button (user decision).
 #  The card above the vote is only for earning coins, and cash games start from tiles, so:
 #  - the ⭐ jackpot pill leaves the top bar;
-#  - the pink "Leo raided you · Get it back $1" state leaves the coin card;
+#  - a raid shows on both the coin card (it takes coins) and in Your games;
 #  - the Games button's red badge counts the games that need you (jackpots you have stars in, championships you're in
 #    this hour, a raid you can answer) instead of how many games exist;
 #  - Games opens with "🔔 Your games": one row each, e.g. "⭐ Pet Jackpot · You're 3rd · ★ 4 / leader ★ 9 · pays at
@@ -16,7 +16,6 @@ def R(a, b):
     assert s.count(a) == 1, (a[:70], s.count(a)); s = s.replace(a, b)
 R("let n = 0; try { n = (typeof lgxTiles === 'function' ? lgxTiles() : []).length; } catch (e) {}",
   "let n = 0; try { n = window.__myGames ? window.__myGames().length : 0; } catch (e) {}")
-R("const RD = S.raided; if (RD && !RD.done", "const RD = S.raided; if (false && RD && !RD.done")
 JS = r'''
 // ---- "Your games": competition news on the Games button ----
 (() => {
@@ -28,7 +27,7 @@ JS = r'''
     try { const id = chId(), left = hm((id + 1) * CH_MS - Date.now()); [['crowd', '👥', 'Crowd Championship'], ['streak', '🔥', 'Streak Championship']].forEach(([m, ic, nm]) => {
       const e = ((S.jc || {})[m] || {})[id]; if (!e || !e.best || !window.__jc) return; const st = window.__jc.standing(m, id, e.best);
       out.push({ k: m, ic, t: nm, s: `${ORD(st.rank)} of ${st.n} · ${left} left`, go: 'Play · $2', fn: () => window.__jc.sheet(m) }); }); } catch (e) {}
-    try { const RD = S.raided; if (RD && !RD.done && Date.now() - RD.at < 864e5) out.push({ k: 'raid', ic: '💰', t: 'You were raided', s: `${esc(rvName(RD.h))} took ${RD.amt} 🪙`, go: 'Win back · $1', fn: () => window.__rvRaid() }); } catch (e) {}
+    try { const RD = S.raided; if (RD && !RD.done && Date.now() - RD.at < 864e5) out.push({ k: 'raid', ic: '💰', t: 'You were raided', s: `${esc(rvName(RD.h))} took ${RD.amt} 🪙`, go: 'Get it back · $1', fn: () => window.__rvRaid() }); } catch (e) {}
     return out; };
   const _cp = c2Photo;
   c2Photo = function () { const h = _cp.apply(this, arguments);

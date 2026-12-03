@@ -1195,3 +1195,4 @@ A collection now holds 4 photos (a full 2×2 gallery page); Gold/Diamond/Platinu
 
 ## gamesnote.py — competition news on the Games button
 The card above the vote is only for coins, and cash games start from tiles, so: the ⭐ jackpot pill leaves the top bar, the "raided you" state leaves the coin card, and the Games button's red badge counts the games that need you (jackpots you have stars in, championships you're in this hour, a raid to answer), bouncing when a new one appears. Games opens with "🔔 Your games": "Pet Jackpot · 15th · ★ 4 · leader ★ 35 · Play $1", "Streak Championship · 13th of 44 · 6m left · Play $2", "You were raided · @leo_snaps took 105 🪙 · Win back $1".
+- Update: a raid takes coins, so it shows on the coin card again ("@leo_snaps raided you · took 105 🪙 · Get it back $1") as well as in Your games; both say "Get it back · $1".
