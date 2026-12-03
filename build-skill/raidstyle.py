@@ -1,8 +1,8 @@
-# Skill preview: the raid in the user's "Photo Raid / Photo Duel" design.
-#  Step 1 "PHOTO RAID" (1 CHOOSE • 2 DUEL): your photo framed at the top, the rival's gallery row
+# Skill preview: the raid in the user's "Photo Raid" design (both steps titled PHOTO RAID; it is a raid, not a Photo Duel).
+#  Step 1 "PHOTO RAID" (1 CHOOSE • 2 RAID): your photo framed at the top, the rival's gallery row
 #  ("Leo's gallery · @leo_snaps · 🪙 558 · up to 112 to take"), "Choose 1 photo to raid", three framed photos with
-#  a tick circle (tap selects, it doesn't start), gold "START PHOTO DUEL", "Your photo vs the photo you choose".
-#  Step 2 "PHOTO DUEL" (✓ CHOOSE • 2 DUEL): the score reveal, then your photo vs theirs side by side, a WINNER ribbon on
+#  a tick circle (tap selects, it doesn't start), gold "START RAID", "Your photo vs the photo you choose".
+#  Step 2 "PHOTO RAID" (✓ CHOOSE • 2 RAID): the score reveal, then your photo vs theirs side by side, a WINNER ribbon on
 #  the winner, "Your photo won the duel!" + "RAID WON!" + "+92 🪙", gold "COLLECT REWARD", "The photos stay with their
 #  owners." Lost: "Leo's photo won the duel" + "So close!" with the touch-up button.
 #  Royal-blue arch look built in CSS (the painted background can be swapped in later).
@@ -16,7 +16,7 @@ def R(a, b):
 JS = r'''
 // ---- raid screens in the "Photo Raid / Photo Duel" design ----
 (() => {
-  const steps = n => `<div class="rp-steps"><span class="${n === 1 ? 'on' : 'done'}"><i>${n === 1 ? '1' : '✓'}</i>CHOOSE</span><b>•</b><span class="${n === 2 ? 'on' : ''}"><i>2</i>DUEL</span></div>`;
+  const steps = n => `<div class="rp-steps"><span class="${n === 1 ? 'on' : 'done'}"><i>${n === 1 ? '1' : '✓'}</i>CHOOSE</span><b>•</b><span class="${n === 2 ? 'on' : ''}"><i>2</i>RAID</span></div>`;
   const best = () => S.photos.filter(p => p.s && !p.heldBy).sort((a, b) => b.s.total - a.s.total)[0];
   // step 1: rebuild the wall
   function wall(el) { const inn = el.querySelector('.rd-in'), cards = [...el.querySelectorAll('.rd-card[data-rd]')]; if (!inn || cards.length < 3 || el.dataset.rp) return; el.dataset.rp = 1;
@@ -25,7 +25,7 @@ JS = r'''
     top.innerHTML = `<h1 class="rp-t">PHOTO RAID</h1>${steps(1)}<p class="rp-l">Your photo</p><div class="rp-me"><img src="${me ? me.src : ''}" alt=""><i>${me ? me.s.total : ''}</i></div>
       <div class="rp-rv"><span class="rp-av">${esc(nm[0] || 'L')}</span><span class="rp-rn"><b>${esc(nm)}’s gallery</b><small>@${esc(h)}</small></span></div>${jar ? `<p class="rp-jar">${jar.innerHTML}</p>` : ''}
       <h2 class="rp-h">Choose 1 photo to raid</h2><p class="rp-s">Pick the one you think scores lowest · beat it with your ${me ? me.s.total : ''}</p><div class="rp-w"></div>
-      <button class="rp-go" disabled>START PHOTO DUEL</button><p class="rp-f">Your photo vs the photo you choose · nothing to lose</p>`;
+      <button class="rp-go" disabled>START RAID</button><p class="rp-f">Your photo vs the photo you choose · nothing to lose</p>`;
     const w = top.querySelector('.rp-w'); cards.forEach(c => { c.classList.add('rp-c'); c.insertAdjacentHTML('beforeend', '<span class="rp-tick"></span>'); w.appendChild(c); });
     inn.innerHTML = ''; inn.appendChild(top);
     let sel = null; const go = top.querySelector('.rp-go');
@@ -36,15 +36,15 @@ JS = r'''
   // step 2: the duel and its result
   const _rf = raidFight;
   raidFight = function (el, me, them, rv) { const r = _rf.apply(this, arguments);
-    try { el.classList.add('rp-duel'); const st = rdStage(el); st.insertAdjacentHTML('afterbegin', `<h1 class="rp-t">PHOTO DUEL</h1>${steps(2)}`); const b = st.querySelector('.rd-ban'); if (b) b.remove(); } catch (e) {} return r; };
+    try { el.classList.add('rp-duel'); const st = rdStage(el); st.insertAdjacentHTML('afterbegin', `<h1 class="rp-t">PHOTO RAID</h1>${steps(2)}`); const b = st.querySelector('.rd-ban'); if (b) b.remove(); } catch (e) {} return r; };
   const _rd = raidDone;
   raidDone = function (el, me, them, rv, won, m, t) { const r = _rd.apply(this, arguments);
     try { const st = rdStage(el), go = st.querySelector('.rd-go'), back = st.querySelector('.rd-back'), conf = st.querySelector('.rd-conf'), a = window.__rdAmt, nm = rv.n;
       const card = (src, who, lab, sc, w) => `<figure class="rp-f2 ${w ? 'win' : ''}">${w ? '<span class="rp-rib">WINNER</span>' : ''}<span class="rp-who">${who}</span><span class="rp-ph"><img src="${src}" alt=""><i>${sc}</i></span><span class="rp-lab">${lab}</span></figure>`;
       const box = document.createElement('div'); box.className = 'rp rp-res';
-      box.innerHTML = `<h1 class="rp-t">PHOTO DUEL</h1>${steps(2)}<div class="rp-rv sm"><span class="rp-av">${esc(nm[0])}</span><span class="rp-rn"><b>${esc(nm)}’s gallery</b></span></div>
+      box.innerHTML = `<h1 class="rp-t">PHOTO RAID</h1>${steps(2)}<div class="rp-rv sm"><span class="rp-av">${esc(nm[0])}</span><span class="rp-rn"><b>${esc(nm)}’s gallery</b></span></div>
         <p class="rp-vsl">Your photo vs ${esc(nm)}’s photo</p><div class="rp-pair">${card(me.src, 'YOU', 'Your photo', m, won)}<span class="rp-vs">VS</span>${card(them.src, esc(nm.toUpperCase()), `${esc(nm)}’s photo`, t, !won)}</div>
-        <p class="rp-msg">${won ? 'Your photo won the duel!' : `${esc(nm)}’s photo won the duel`}</p><div class="rp-big">${won ? 'RAID WON!' : 'SO CLOSE!'}</div>
+        <p class="rp-msg">${won ? 'Your photo beat theirs!' : `${esc(nm)}’s photo scored higher`}</p><div class="rp-big">${won ? 'RAID WON!' : 'SO CLOSE!'}</div>
         ${won ? `<div class="rp-coins"><span>🪙</span><span>🪙</span><span>🪙</span><b>+${a} 🪙</b></div>` : `<p class="rp-s">${t} beat your ${m} · nothing lost · another raid is coming</p>`}
         <div class="rp-acts"></div><p class="rp-f">The photos stay with their owners.</p>`;
       const acts = box.querySelector('.rp-acts'); if (go) { if (won) go.textContent = 'COLLECT REWARD'; go.classList.add('rp-gold'); acts.appendChild(go); } if (back) acts.appendChild(back);
