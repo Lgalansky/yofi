@@ -1189,3 +1189,6 @@ Step 1 "PHOTO RAID" (1 CHOOSE • 2 DUEL): your photo framed at the top with its
 When your coins are below the cheapest touch-up, every "Improve …" / "✨ Touch up …" button across the app (gallery, raid and duel results, jackpot pops, Games tiles, the earnings card) reads "🗳 Vote to earn 48 more 🪙" in navy and takes you to Vote. It switches back by itself once you can afford it. Tabs, the touch-up screen and the coins sheet are left alone.
 - Update: the raid tile art reads RAID (assets/raid.jpg, relettered from capture.jpg). A shield now blocks a raid while you're away ("RAID BLOCKED!"; older code hid the shield count during raids). The "Get it back" duel shows the raider's own photo, never yours.
 - Update: the raid result no longer repeats "Emma's gallery" above "Your photo vs Emma's photo".
+
+## gal4.py — 4 photos per collection
+A collection now holds 4 photos (a full 2×2 gallery page); Gold/Diamond/Platinum need all four at 70/80/90+. Every count follows: 4 sleeves, "3/4 filled", "Get all 4 pets to Gold (70+) to finish Pets" (the old "to unlock Travel" is gone), "All four photos reached 70", the Vote card's add prompt, the collections board ("4 at Gold finishes it", 4 slots per tile) and tutorial card 1 ("Four photos complete a category", 4 / 4). Collections already at Gold keep their scene and show a 4th sleeve to fill.
