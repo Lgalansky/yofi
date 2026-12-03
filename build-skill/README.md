@@ -1188,3 +1188,4 @@ Step 1 "PHOTO RAID" (1 CHOOSE • 2 DUEL): your photo framed at the top with its
 ## noafford.py — no Improve / Touch up you can't afford
 When your coins are below the cheapest touch-up, every "Improve …" / "✨ Touch up …" button across the app (gallery, raid and duel results, jackpot pops, Games tiles, the earnings card) reads "🗳 Vote to earn 48 more 🪙" in navy and takes you to Vote. It switches back by itself once you can afford it. Tabs, the touch-up screen and the coins sheet are left alone.
 - Update: the raid tile art reads RAID (assets/raid.jpg, relettered from capture.jpg). A shield now blocks a raid while you're away ("RAID BLOCKED!"; older code hid the shield count during raids). The "Get it back" duel shows the raider's own photo, never yours.
+- Update: the raid result no longer repeats "Emma's gallery" above "Your photo vs Emma's photo".

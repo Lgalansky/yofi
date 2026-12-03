@@ -42,7 +42,7 @@ JS = r'''
     try { const st = rdStage(el), go = st.querySelector('.rd-go'), back = st.querySelector('.rd-back'), conf = st.querySelector('.rd-conf'), a = window.__rdAmt, nm = rv.n;
       const card = (src, who, lab, sc, w) => `<figure class="rp-f2 ${w ? 'win' : ''}">${w ? '<span class="rp-rib">WINNER</span>' : ''}<span class="rp-who">${who}</span><span class="rp-ph"><img src="${src}" alt=""><i>${sc}</i></span><span class="rp-lab">${lab}</span></figure>`;
       const box = document.createElement('div'); box.className = 'rp rp-res';
-      box.innerHTML = `<h1 class="rp-t">PHOTO RAID</h1>${steps(2)}<div class="rp-rv sm"><span class="rp-av">${esc(nm[0])}</span><span class="rp-rn"><b>${esc(nm)}’s gallery</b></span></div>
+      box.innerHTML = `<h1 class="rp-t">PHOTO RAID</h1>${steps(2)}
         <p class="rp-vsl">Your photo vs ${esc(nm)}’s photo</p><div class="rp-pair">${card(me.src, 'YOU', 'Your photo', m, won)}<span class="rp-vs">VS</span>${card(them.src, esc(nm.toUpperCase()), `${esc(nm)}’s photo`, t, !won)}</div>
         <p class="rp-msg">${won ? 'Your photo beat theirs!' : `${esc(nm)}’s photo scored higher`}</p><div class="rp-big">${won ? 'RAID WON!' : 'SO CLOSE!'}</div>
         ${won ? `<div class="rp-coins"><span>🪙</span><span>🪙</span><span>🪙</span><b>+${a} 🪙</b></div>` : `<p class="rp-s">${t} beat your ${m} · nothing lost · another raid is coming</p>`}
