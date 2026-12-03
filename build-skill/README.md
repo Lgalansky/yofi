@@ -1192,3 +1192,6 @@ When your coins are below the cheapest touch-up, every "Improve …" / "✨ Touc
 
 ## gal4.py — 4 photos per collection
 A collection now holds 4 photos (a full 2×2 gallery page); Gold/Diamond/Platinum need all four at 70/80/90+. Every count follows: 4 sleeves, "3/4 filled", "Get all 4 pets to Gold (70+) to finish Pets" (the old "to unlock Travel" is gone), "All four photos reached 70", the Vote card's add prompt, the collections board ("4 at Gold finishes it", 4 slots per tile) and tutorial card 1 ("Four photos complete a category", 4 / 4). Collections already at Gold keep their scene and show a 4th sleeve to fill.
+
+## gamesnote.py — competition news on the Games button
+The card above the vote is only for coins, and cash games start from tiles, so: the ⭐ jackpot pill leaves the top bar, the "raided you" state leaves the coin card, and the Games button's red badge counts the games that need you (jackpots you have stars in, championships you're in this hour, a raid to answer), bouncing when a new one appears. Games opens with "🔔 Your games": "Pet Jackpot · 15th · ★ 4 · leader ★ 35 · Play $1", "Streak Championship · 13th of 44 · 6m left · Play $2", "You were raided · @leo_snaps took 105 🪙 · Win back $1".
