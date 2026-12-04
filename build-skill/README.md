@@ -1206,3 +1206,4 @@ The Games badge used to count every quick-game suggestion, and a Jackpot Duel on
 
 ## x2photo.py — "2× Photos" special tile
 A new special tile (art: assets/x2photo.jpg, "📸 2× PHOTOS · NEXT 30 MIN") appears about 1 in 25 right votes when no boost is running. Cracking it opens a pop: "Your photos earn 2×! For the next 30 minutes every coin your photos earn is doubled: each time a voter picks one, and while your jar fills. *Milo* now earns 16 🪙 a vote instead of 8." with gold "Keep voting" (no photo yet: navy "Add a photo"). While it runs a "📸 2× | 28m" chip sits in the coin pill (tap for time left); voter picks and the jar filling over time pay double into the jar.
+- Update: 2× Photos lasts 10 minutes (tile reads "NEXT 10 MIN", pop says "For the next 10 minutes", chip counts down from 10m).
