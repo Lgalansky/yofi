@@ -1203,3 +1203,6 @@ Once a day, first time on Vote after midnight: a big royal-blue "🐾 PET 🐾" 
 
 ## gbadge.py — Games badge only when something needs you
 The Games badge used to count every quick-game suggestion, and a Jackpot Duel one is always there, so it showed 1 at all times. It now counts only what needs you: a friend's challenge, a Judge Duel offer after 5 right in a row, and jackpots you have stars in today. Nothing waiting, no badge.
+
+## x2photo.py — "2× Photos" special tile
+A new special tile (art: assets/x2photo.jpg, "📸 2× PHOTOS · NEXT 30 MIN") appears about 1 in 25 right votes when no boost is running. Cracking it opens a pop: "Your photos earn 2×! For the next 30 minutes every coin your photos earn is doubled: each time a voter picks one, and while your jar fills. *Milo* now earns 16 🪙 a vote instead of 8." with gold "Keep voting" (no photo yet: navy "Add a photo"). While it runs a "📸 2× | 28m" chip sits in the coin pill (tap for time left); voter picks and the jar filling over time pay double into the jar.
