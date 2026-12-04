@@ -1200,3 +1200,6 @@ The card above the vote is only for coins, and cash games start from tiles, so: 
 
 ## jpnews.py — daily jackpot payout pop (replaces the ⭐ top-bar pill)
 Once a day, first time on Vote after midnight: a big royal-blue "🐾 PET 🐾" banner with a gold JACKPOT tag, last night's winning photo from that category with 🎗️, the jackpot ("$4,570 · paid out to 286 players"), "🏆 @nina.paws took $1,371 · most stars ⭐ 44", then your result ("YOU WON $7.44 · for your ⭐ 4 · added to your cash", paid to cash) or "YOU WEREN'T IN IT · ⭐ 4 would have paid ~$7 · Today's Pet Jackpot is already $1,877", and green "Play today's · from $1". Picks the jackpot you won most in, else the biggest one you have a 70+ photo for (no pop otherwise). The ⭐ pill is hidden; stars stay on the jackpot cards. Simulated: last night's final jackpot, players and winner. Test hook: window.__jpNewsTest().
+
+## gbadge.py — Games badge only when something needs you
+The Games badge used to count every quick-game suggestion, and a Jackpot Duel one is always there, so it showed 1 at all times. It now counts only what needs you: a friend's challenge, a Judge Duel offer after 5 right in a row, and jackpots you have stars in today. Nothing waiting, no badge.
