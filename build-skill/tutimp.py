@@ -3,6 +3,7 @@
 #    "Fix lighting · 50 🪙" button, the Fix lighting bar grows, the photo brightens with a sparkle sweep,
 #    SCORE NOW 68 turns into 71 and a "71 · Gold" badge pops; line: "Gold! Milo now earns more per vote."
 #  - Card 2 line: "Your photo earns you coins every time people vote for it."
+#  - Raid moves to card 4 and Improve to card 5 (earn coins -> raid -> improve -> compete for cash).
 #  - Card 6 (cash): "Compete with Milo for cash" · "Beat other photos with it and win cash."
 # Usage: python3 build-skill/tutimp.py index.html skill-preview.html   (run after buyback.py)
 import sys
@@ -25,6 +26,14 @@ R("""    { t: 'Your score went up!', s: '',
           <span class="tq9-fx"><span class="tq9-f on"><b>Fix lighting</b><i><u></u></i></span><span class="tq9-f"><b>Boost colour</b><i><u></u></i></span><span class="tq9-f"><b>Sharpen details</b><i><u></u></i></span></span></div>
         <span class="tq9-btn">Fix lighting · 50 ${C}<i class="tq9-tap">👆</i></span>
         <b class="tq9-ln">Gold! ${nm} now earns more per vote.</b></div>` },""")
+
+# card order (user decision): earn coins -> raid -> improve -> compete for cash
+RAID_START = "    { t: 'Raid a rival’s photo!',"
+a = s.find("    { t: `Improve ${nm}`,"); b = s.find(RAID_START); c = s.find("    { t: 'Win cash in Games',")
+assert 0 < a < b < c, (a, b, c)
+s = s[:a] + s[b:c] + s[a:b] + s[c:]
+R("const HL = [['#segStudio'], ['#gemPill'], ['#gemPill'], ['#segStudio'], ['#segStudio', '#gemPill'], ['#wCash', '#segGallery']];",
+  "const HL = [['#segStudio'], ['#gemPill'], ['#gemPill'], ['#segStudio', '#gemPill'], ['#segStudio'], ['#wCash', '#segGallery']];")
 
 # card 6: your photo wins cash when it competes
 R("{ t: 'Win cash in Games', s: 'With your photos or your eye.', adult: 1,",
@@ -61,5 +70,19 @@ CSS = """
 @keyframes tq9Bar{from{width:62%}to{width:72%}}
 @keyframes tq9Press{50%{transform:scale(.95);box-shadow:0 1px 0 #A8741A}}
 """
+# animations run only when the card is showing (the tutorial replays .play on each card)
+import re
+def gate(css):
+    out = []
+    for sel, body in re.findall(r'([^{}]+)\{([^{}]*)\}', css):
+        sel = sel.strip()
+        if sel.startswith('@keyframes'): continue
+        m = re.search(r'animation:[^;]+;?', body)
+        rest = re.sub(r'animation:[^;]+;?', '', body).strip().rstrip(';')
+        if rest: out.append(f'{sel}{{{rest}}}')
+        if m: out.append(','.join(f'#tut .tu-sl.play {x.strip()}' for x in sel.split(',')) + '{' + m.group(0).rstrip(';') + '}')
+    keys = re.findall(r'@keyframes[^{]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}', css)
+    return '\n' + '\n'.join(out + keys) + '\n'
+CSS = gate(CSS)
 k = s.rfind('</style>'); s = s[:k] + CSS + s[k:]
 open(p, 'w').write(s); print('tutimp ok')
