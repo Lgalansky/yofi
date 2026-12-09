@@ -1224,3 +1224,11 @@ Update (user feedback): photos at 70+ can't be raided. A raid takes your best ph
 Update (user decision): 70+ is shielded for everyone. Every one of your photos at 70+ wears the 🛡 badge in the gallery ("70+ · can't be raided"), and rivals' photos on a raid wall are all under 70 (their 70+ photos are shielded too).
 
 Update (user feedback): the shield stays the original 🛡 emoji everywhere (the gold art was tried and dropped); the gallery badge on 70+ photos is smaller (24px) and styled like the top-bar shield pill. Improve shows reaching 70 as Gold plus shielded: the goal chip reads "GOAL 70 🥇 🛡", the line under it "Get *Milo* to 70 · 🛡 can't be raided", the gallery status line "Reach 70 · 🛡 can't be raided", and a touch-up that crosses 70 says "could make *Milo* 🥇 Gold · 🛡 can't be raided". A manual shield on a photo that reaches 70 goes back to the player (it was 90).
+
+## buyback.py — buy a raided photo back with coins (replaces the $1 raid back)
+User decision (option B): a raided photo comes home free after 48 hours, or now for **1,000 🪙**, and the raider keeps 500 🪙 of that as a bounty. The come-back pop keeps the countdown and reads "Can't wait? Buy *Milo* back now. Emma keeps 500 🪙 of it." with gold "Buy it back · 1,000 🪙" (pays straight away) and "I'll wait for the free return". The gallery slot shows gold "Buy · 1,000 🪙" (the full "Buy back" label doesn't fit a 393px phone); the card above the vote shows gold "Buy back" with no price. Both open a short "Buy *Milo* back?" pop first. Short of coins: the usual "You need N more coins" pop that sends you to vote. Afterwards: "*Milo* is back! … Emma got 500 🪙 for the raid." No second photo is needed any more. The $1 raid back screen (rhRaidBack) and the $1 win-back duel are no longer reachable. `window.__bbTest(coins)` raids your best photo under 70 and shows the pop. Simulated: the raider is a bot, so the 500 🪙 bounty is copy only.
+
+```bash
+python3 build-skill/buyback.py index.html skill-preview.html   # preview copy (run after raidhold.py)
+python3 build-skill/buyback.py                                  # on "push live": patch index.html in place
+```
