@@ -1232,3 +1232,10 @@ User decision (option B): a raided photo comes home free after 48 hours, or now 
 python3 build-skill/buyback.py index.html skill-preview.html   # preview copy (run after raidhold.py)
 python3 build-skill/buyback.py                                  # on "push live": patch index.html in place
 ```
+
+## tutimp.py — the tutorial explains why the score goes up, and what a photo earns
+User feedback: card 4 ("Your score went up!") didn't say why. It is now "Improve *Milo*" · "Spend coins on a touch-up to raise its score.", with a small copy of the Improve screen: a finger taps gold "Fix lighting · 50 🪙", the Fix lighting bar grows, the photo brightens with a sparkle sweep, SCORE NOW 68 turns into 71, a "71 · Gold" badge pops and "Gold! *Milo* now earns more per vote." fades in. Card 2's line is now "Your photo earns you coins every time people vote for it." Card 6 is now "Compete with *Milo* for cash" · "Beat other photos with it and win cash." (same Games rows).
+
+```bash
+python3 build-skill/tutimp.py index.html skill-preview.html   # after buyback.py
+```
