@@ -186,6 +186,8 @@ JS = r'''
   window.__rvBack = id => { const p = S.photos.find(x => x.id === id && x.heldBy); if (!p) return window.__rvOpen('rivals'); RV.mode = 'back'; RV.t = id; RV.me = null; RV.fx = null; RV.h = p.heldBy; window.__rvOpen('pick'); };
   try { stealSheet = function (o = {}) { try { closeSheet(); } catch (e) {} const co = $('#coach'); if (co) { co.classList.remove('on', 'cr'); co.innerHTML = ''; } if (o && o.back) return window.__rvBack(o.back); return window.__rvOpen('rivals'); }; } catch (e) {}
   try { raidBack = function (p) { return window.__rvBack(p && p.id); }; } catch (e) {}
+  // the Raid tile while voting: a bonus raid, then pick a rival on the new screens
+  try { raidStart = function () { try { const D = stlDay(); D.n = (D.n || 0) - 1; save(); } catch (e) {} VF_BUSY = 0; window.__rvOpen('rivals'); setTimeout(() => { try { toast('Bonus raid! Pick a rival to raid'); } catch (e) {} }, 400); }; } catch (e) {}
   window.__hsBack = id => window.__rvBack(id); window.__rhRaidBack = window.__hsBack;
   // paint the fun background once
   try { const st = document.createElement('style'); const [L, Rr] = window.__RVBG; st.textContent = `html body .rv-fun,html body #dp{background:url(${L}) left -6px top -4px/auto 400px no-repeat,url(${Rr}) right -10px top 40px/auto 360px no-repeat,linear-gradient(#5D9FF2 0,#8CC2F0 38%,#CFE5F3 62%,#F8F1E4 82%) !important}`; document.head.appendChild(st); } catch (e) {}
