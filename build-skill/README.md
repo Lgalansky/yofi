@@ -1318,3 +1318,13 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - Overnight votes are **simulated** (hours away, up to 12, and each photo's score).
 - Test hook: `__dayTest(false)` / `__dayTest(true)` (true holds your best photo with Maya).
 - Demo link: a copy with `window.__DAY_DEMO="raided"` in its head opens straight into the raided pop (it seeds a signed-in player and three photos). Published as the separate artifact "Yofi - Raided pop demo". The demo raids a photo under 70, as the real game does.
+
+## rivals.py — Rivals (preview: after dayback.py; the preview now publishes from p8)
+`python3 build-skill/rivals.py p7.html p8.html`
+- Gallery tabs: **My photos** (map) · **Rivals** · **History**. Leaving the Gallery resets to My photos.
+- **Rivals**: if a photo of yours is held, a hero card ("Maya raided *Milo*!", photo + avatar, "You 1–1 Maya", free return timer, navy **Win Milo back**, link "Raid Maya's gallery"). Then every rival with score and a short line (Has *Milo* / You lead / They lead / Tied / New rival).
+- **Raid <rival>**: their 4 photos with level, coins per vote and best chance; Elite (90+) protected.
+- **Pick your photo**: your photos (same category first) with your chance each, "Win *X* for 4h · N per vote", navy **Start raid** (free, uses 1 of 3 daily raids).
+- The raid fight reveals their score on the day: within 8 points of the listed score (so the chance is real). Win back uses the existing free raid-back fight (match or beat).
+- **History**: raids, win backs and free returns with the score after each. Scores/history in `S.rv` / `S.rvLog`; a demo history is seeded once.
+- One set of words and times everywhere: raid / win back; a photo you win earns for 4 hours; your raided photo comes home free after 24 hours (was 48). Vote banner "Buy back · 1,000" → navy "Win back" (opens Rivals). Daily raided pop's Win back opens Rivals.

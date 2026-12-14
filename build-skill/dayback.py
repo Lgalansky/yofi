@@ -78,7 +78,7 @@ JS = r'''
     const hrs = Math.min(12, Math.max(1, (Date.now() - DB_LAST) / 36e5)), held = (S.photos || []).find(p => p.heldBy && p.s);
     return show(held, hrs); };
   window.__dayTest = raided => { const old = document.getElementById('dp'); if (old) old.remove();
-    if (raided && !(S.photos || []).some(p => p.heldBy)) { const ok = earners().sort((a, b) => b.s.total - a.s.total), tp = ok.find(p => p.s.total < RH_SAFE) || ok[0]; if (tp) { tp.heldBy = 'maya'; tp.heldAt = Date.now() - 45.8 * 36e5; save(); } }
+    if (raided && !(S.photos || []).some(p => p.heldBy)) { const ok = earners().sort((a, b) => b.s.total - a.s.total), tp = ok.find(p => p.s.total < RH_SAFE) || ok[0]; if (tp) { tp.heldBy = 'maya'; tp.heldAt = Date.now() - RH_MS + 2.24 * 36e5; save(); } }
     const held = (S.photos || []).find(p => p.heldBy && p.s); return show(raided ? held : null, 9); };
   // demo link: open straight into the pop (window.__DAY_DEMO = 'raided' or 'away', set in a demo copy's <head>)
   if (window.__DAY_DEMO) { try { if (!(S.photos || []).some(p => p.s)) { for (let i = 0; i < 3; i++) { const x = SEED[i % SEED.length]; S.photos.push({ id: uid(), src: x.src, orig: x.src, cat: 'pets', at: Date.now() + i, s: { total: [65, 75, 85][i], light: 75, comp: 75, colour: 75, subject: 75, tech: 75 }, start: 70, enh: 0, nmAsk: 1 }); } }
