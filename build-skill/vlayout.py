@@ -60,7 +60,10 @@ html body #shell #judge #eaCard .ea-fan > span{{position:absolute!important;inse
 html body #shell #judge #eaCard .ea-fan > span:not(:last-child){{display:none!important}}
 html body #shell #judge #eaCard .ea-fan img{{width:100%!important;height:100%!important;object-fit:cover!important}}
 html body #shell #judge #eaCard .ea-tx{{flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;text-align:left!important;gap:2px}}
-html body #shell #judge #eaCard .ea-tx b{{font:900 1.18rem/1.1 Fraunces,serif!important;color:#1E2F55!important;white-space:nowrap;overflow:visible}}
+html body #shell #judge #eaCard .ea-tx b{{font:900 1.12rem/1.12 Fraunces,serif!important;color:#1E2F55!important;white-space:normal!important;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-width:100%}}
+html body #shell #judge #eaCard .ea-tx b *{{font:inherit!important}}
+html body #shell #judge #eaCard .ea-fan > span img{{position:absolute!important;inset:0!important}}
+html body #shell #judge #eaCard .ea-fan > span > :not(img){{position:absolute!important;left:2px!important;bottom:2px!important;transform:scale(.8);transform-origin:left bottom}}
 html body #shell #judge #eaCard .ea-tx small,html body #shell #judge #eaCard .ea-tx small em{{font:900 1rem "Nunito Sans",sans-serif!important;color:#1E2F55!important;font-style:normal!important;display:inline-flex;align-items:center;gap:5px}}
 html body #shell #judge #eaCard .ea-coin{{display:inline-block;width:20px;height:20px;border-radius:50%;font-size:0!important;vertical-align:-4px;background:radial-gradient(circle at 35% 30%,#FFE9A0,#F4BE36 55%,#D08C12);box-shadow:inset 0 0 0 1.5px #E8A825,0 0 0 1px #B8780B;position:relative}}
 html body #shell #judge #eaCard .ea-coin::after{{content:"★";position:absolute;inset:0;display:grid;place-items:center;font-size:11px;line-height:20px;text-align:center;color:#C9780E}}
@@ -68,7 +71,14 @@ html body #shell #judge #eaCard .ea-go{{flex:0 0 100px!important;width:100px!imp
 html body #shell #judge #eaCard .ea-go small{{font:900 1rem/1 "Nunito Sans",sans-serif!important;color:#1E2F55!important;display:inline-flex;align-items:center;gap:4px}}
 html body #shell #judge #eaCard.ea-zero .ea-go{{opacity:.55;filter:saturate(.6);animation:none!important}}
 /* cash and coins pills the same width */
-{P} > .wallet > #wCash,{P} > .wallet > #gemPill{{width:124px!important;min-width:124px!important;justify-content:center!important}}
+{P} > .wallet{{right:54px!important;gap:5px!important}}
+{P} > .wallet > #wCash,{P} > .wallet > #gemPill{{position:relative!important;width:118px!important;min-width:118px!important;max-width:118px!important;justify-content:center!important;gap:5px!important;padding:0 8px!important;overflow:visible!important}}
+{P} > .wallet > .wb b{{font-size:1rem!important;white-space:nowrap}}
+{P} > .wallet > #wCash > svg{{width:22px!important;height:16px!important}}
+{P} > .wallet > #wCash .gplus{{width:20px!important;height:20px!important;flex:0 0 20px!important}}
+{P} > .top .wm{{font-size:1.8rem!important}}
+/* 2× chips hang under the coin pill instead of stretching it */
+{P} > .wallet > #gemPill > #x2pChip,{P} > .wallet > #gemPill > #x2Chip{{position:absolute!important;left:50%!important;top:calc(100% - 7px)!important;transform:translateX(-50%)!important;margin:0!important;padding:1px 7px!important;font-size:.66rem!important;line-height:1.3!important;white-space:nowrap!important;z-index:3;display:inline-flex!important;gap:4px;align-items:center}}
 /* bigger photos */
 html body #shell #judge #jcard{{padding:0 6px!important;column-gap:16px!important}}
 /* gallery strip icon */
