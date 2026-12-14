@@ -40,7 +40,7 @@ html body #shell #judge .tot-vs{font:italic 900 1.15rem "Nunito Sans",sans-serif
 html body #shell #jcard .tot-c[data-i]:active{transform:none!important}
 html body #shell #jcard .tot-c[data-i]{--r:-2deg;transition:transform .15s,box-shadow .2s,opacity .3s,rotate .35s,scale .35s,translate .35s;-webkit-tap-highlight-color:transparent}
 html body #shell #jcard .tot-c[data-i="1"]{--r:2deg}
-html body #shell #jcard .tot-c[data-i]{overflow:visible!important}html body #shell #jcard .tot-c > img,html body #shell #jcard .tot-c > .tot-r{border-radius:inherit}
+html body #shell #jcard .tot-c[data-i]{overflow:visible!important;min-width:0!important;min-height:0!important} /* visible overflow would let the result text widen the card */html body #shell #jcard .tot-c > img,html body #shell #jcard .tot-c > .tot-r{border-radius:inherit}
 html body #shell #judge #jcard{margin-bottom:30px}
 html body #shell #jcard .tot-c .vt-ht{position:absolute;left:50%;bottom:-24px;z-index:3;transform:translateX(-50%);width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.6rem;line-height:1;box-shadow:0 6px 14px -6px rgba(0,0,0,.45);pointer-events:none;transition:background .2s}
 html body #shell #jcard .tot-c.vt-me[data-i]{z-index:2;rotate:0deg;animation:vtPick .5s cubic-bezier(.3,1.5,.5,1)}
