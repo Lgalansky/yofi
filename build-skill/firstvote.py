@@ -67,7 +67,7 @@ JS = r'''
   function start() { picks = []; S.fvV = S.fvV || 0; shell(); voteView(); }
   function voteView() { // built once; later votes swap only the photos and the words
     const n = Math.min(S.fvV || 0, GOAL), P = PAIRS[n % PAIRS.length];
-    root.querySelector('#fvBg').style.backgroundImage = SCN[PAIRS[0].k] ? `url("${SCN[PAIRS[0].k]}")` : '';
+    const bgI = window.__GM ? window.__GM.scene() : SCN[PAIRS[0].k]; root.querySelector('#fvBg').style.backgroundImage = bgI ? `url("${bgI}")` : '';
     root.querySelector('#fvMain').innerHTML = `<div class="fv-vote">
       <span class="fv-chip" id="fvChip"></span><h1 class="fv-h" id="fvH1"></h1>
       <div class="fv-pair">${[0, 1].map(i => `<button class="fv-ph ${i ? 'r' : 'l'}" data-i="${i}" aria-label="Vote for this photo"><span class="fv-im"><img alt=""><b class="fv-pc"></b></span><span class="fv-ht" aria-hidden="true">❤️</span></button>`).join('')}<span class="fv-vs" aria-hidden="true">VS</span></div>

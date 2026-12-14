@@ -1,0 +1,197 @@
+# Skill preview: gallery map (user's screens from another build, Dec 14 evening: "Let's copy this gallery concept").
+#  - Galleries are places on a road: Paris -> Santorini -> Sunlit Coast -> Meadow Days -> Alpine Glow. Each holds 4 photos
+#    (any category, in the order you add them). When all 4 reach 70+ the next gallery opens, and its painting becomes the
+#    voting backdrop ("Each gallery unlocks a new voting backdrop").
+#  - Vote screen: the backdrop is your newest open gallery; the pill reads "Tap a photo to earn 🪙 5"; a card at the
+#    bottom shows the gallery: "Paris · 3/4 at 70+", the four photos (score, or ✓ at 70+, or + to add), gold/navy
+#    segments, "Unlock Santorini" and "Open gallery". The top card no longer repeats "Add…/can reach…" (the gallery card
+#    covers those); it still shows earnings to collect and raids.
+#  - Gallery tab: "MY COLLECTION · Gallery map" with the winding road and cards (open, complete ✓, locked "Finish X").
+#    Tap a gallery: banner with its painting, "3/4 at 70+ · Unlock Santorini", and one row per photo: score, name,
+#    level (Silver under 70, Gold 70, Diamond 80, Elite 90), coins per vote, a bar with marks at 70/80/90, the next
+#    step ("70 · Gold + 2 coins per vote") and "Improve". Navy "Vote to earn coins" at the bottom.
+#  - Coins per vote from your photos follow the levels: 1 / 2 / 3 / 4 (was 2 to 12). Photos in open galleries earn.
+#  - Opening a gallery shows a pop: "Santorini is open!" with its painting, "New voting backdrop", "Vote in Santorini".
+#  Paris and Santorini paintings are small placeholders (Canva thumbnails) until full-size art is supplied; the other
+#  three reuse the app's painted scenes (Riviera Harbour, Dog Park, Alpine Lake).
+# Usage: python3 build-skill/galmap.py in.html out.html   (preview: after vote3d.py)
+import sys, base64, os
+src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
+s = open(src).read()
+HERE = os.path.dirname(os.path.abspath(__file__))
+def b64(n): return 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(HERE, 'art', n), 'rb').read()).decode()
+def R(a, b):
+    global s
+    assert s.count(a) == 1, (a[:80], s.count(a)); s = s.replace(a, b)
+
+# the vote photos' height also leaves room for the gallery card
+R("room = nav.getBoundingClientRect().top - jc.getBoundingClientRect().top - 22",
+  "room = ((window.__gmTop && window.__gmTop()) || nav.getBoundingClientRect().top) - jc.getBoundingClientRect().top - 22")
+
+# the vote pill says what a vote earns
+R('''const TAP = '<em aria-hidden="true">👆</em> Tap a photo to vote';''', '''const TAP = 'Tap a photo to earn <i class="gm-coin" aria-hidden="true"></i> 5';''')
+
+JS = r'''
+// ---- gallery map (galmap.py) ----
+(() => {
+  const SC = window.__SCN || {}, ORIG = Object.assign({}, SC);
+  const G = [
+    { id: 'paris', nm: 'Paris', img: '__PARIS__' },
+    { id: 'santorini', nm: 'Santorini', img: '__SANTO__' },
+    { id: 'coast', nm: 'Sunlit Coast', img: ORIG.travel },
+    { id: 'meadow', nm: 'Meadow Days', img: ORIG.pets },
+    { id: 'alpine', nm: 'Alpine Glow', img: ORIG.night }];
+  GAL.BASE = 1; GAL.MULT = [[90, 4], [80, 3], [70, 2], [0, 1]];
+  const LV = v => v >= 90 ? 'Elite' : v >= 80 ? 'Diamond' : v >= 70 ? 'Gold' : 'Silver';
+  const PER = v => GAL.BASE * galMult(v);
+  const COIN = '<i class="gm-coin" aria-hidden="true"></i>';
+  const mine = () => (S.photos || []).filter(p => p.s && !p.card).slice().sort((a, b) => (a.at || 0) - (b.at || 0));
+  function state() { const ph = mine(); let open = 0; const rows = G.map((g, i) => { const list = ph.slice(i * 4, i * 4 + 4); const ok = list.filter(p => p.s.total >= 70 && !p.heldBy).length; return { g, i, list, ok, done: list.length === 4 && ok === 4 }; });
+    while (open < G.length - 1 && rows[open].done) open++; rows.forEach(r => { r.open = r.i <= open; r.cur = r.i === open; }); return { rows, open, cur: rows[open] }; }
+  window.__GM = { state, G, scene: () => G[state().open].img };
+  // backdrop: every vote scene shows your newest open gallery
+  let lastImg = null;
+  function backdrop() { const img = G[state().open].img; Object.keys(SC).forEach(k => { SC[k] = img; }); const sh = document.getElementById('shell');
+    if (sh && img !== lastImg && sh.classList.contains('scn-on')) { sh.style.setProperty('--scn', `url("${img}")`); } lastImg = img; }
+  // per-vote earnings come from photos in open galleries
+  try { galPick = function () { const st = state(), pool = st.rows.filter(r => r.open).flatMap(r => r.list).filter(p => !p.heldBy); if (!pool.length || Math.random() > GAL.PICK) return;
+    const p = pool[Math.floor(Math.random() * pool.length)], m = PER(p.s.total), d = todayKey(); if (p.gd !== d) { p.gd = d; p.gt = 0; } p.gt += m; p.gl = (p.gl || 0) + m; p.gv = (p.gv || 0) + 1; S.gems += m; save();
+    setTimeout(() => { try { gemExplosion(m, { mid: 1, from: document.querySelector('#gmV') || undefined }); } catch (e) { try { paintGems(); } catch (e2) {} } }, 120); }; } catch (e) {}
+  // category collection pops are replaced by the gallery-open pop
+  try { galCele = function () {}; } catch (e) {}
+  // ---------- vote screen card ----------
+  const thumb = p => p ? `<span class="gm-th"><img src="${p.src}" alt=""><b class="${p.s.total >= 70 ? 'ok' : ''}">${p.s.total >= 70 ? '✓' : p.s.total}</b></span>` : `<button class="gm-th add" data-add aria-label="Add a photo">+</button>`;
+  const segs = r => [0, 1, 2, 3].map(i => { const p = r.list[i]; return `<i class="${p ? (p.s.total >= 70 ? 'ok' : 'lo') : ''}"></i>`; }).join('');
+  function card() { const j = document.getElementById('judge'); if (!j || !S.user) return; const at = document.getElementById('panes'); const on = at && at.dataset.at === 'judge';
+    let el = document.getElementById('gmV'); if (!on) { if (el) el.style.display = 'none'; return; }
+    const st = state(), r = st.cur, nx = G[r.i + 1], sig = JSON.stringify([r.i, r.list.map(p => [p.id, p.s.total, p.src.length])]);
+    if (!el) { el = document.createElement('div'); el.id = 'gmV'; el.className = 'gm-v'; document.getElementById('shell').appendChild(el); }
+    el.style.display = ''; const nav = document.querySelector('#shell > nav.seg, #shell > .seg'); if (nav) el.style.bottom = (document.getElementById('shell').getBoundingClientRect().bottom - nav.getBoundingClientRect().top + 8) + 'px';
+    if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+    el.innerHTML = `<div class="gm-v1"><b>${r.g.nm}</b><em>${r.ok}/4 at 70+</em></div>
+      <div class="gm-v2">${[0, 1, 2, 3].map(i => thumb(r.list[i])).join('')}</div><div class="gm-seg">${segs(r)}</div>
+      <div class="gm-v3"><span>${nx ? `Unlock ${nx.nm}` : 'Last gallery'}</span><button class="gm-lk" data-open>Open gallery</button></div>`;
+    el.querySelectorAll('[data-add]').forEach(b => b.onclick = e => { e.stopPropagation(); const f = document.getElementById('file'); if (f) f.click(); });
+    el.querySelector('[data-open]').onclick = () => openGal(r.g.id);
+    el.querySelectorAll('.gm-th:not(.add)').forEach(b => b.onclick = () => openGal(r.g.id)); }
+  window.__gmTop = () => { const el = document.getElementById('gmV'); return el && el.style.display !== 'none' && el.getClientRects().length ? el.getBoundingClientRect().top - 74 : 0; };
+  // ---------- gallery tab ----------
+  const GM = { view: 'map' };
+  const openGal = id => { GM.view = id || 'map'; AL_OPEN = null; TU_GAL = true; save(); go('studio'); };
+  renderGalleries = function () { WALL = false;
+    const g = $('#studio'); const st = state();
+    const row = st.rows.find(r => r.g.id === GM.view);
+    if (row && row.open) { g.innerHTML = detail(row, st); bindDetail(g, row); return; }
+    GM.view = 'map'; g.innerHTML = map(st); bindMap(g, st); };
+  // the Gallery tab opens on the map
+  try { const sb = $('#segStudio'); if (sb) sb.onclick = () => openGal('map'); } catch (e) {}
+  function map(st) {
+    return `<div class="gm"><p class="gm-k">My collection</p><h2 class="gm-h">Gallery map</h2><p class="gm-s">Each gallery unlocks a new voting backdrop.</p>
+      <div class="gm-road">${st.rows.map((r, i) => { const prev = st.rows[i - 1];
+        const sub = r.done ? 'Complete' : r.open ? `${r.ok}/4 at 70+ · Open` : `Finish ${prev ? prev.g.nm : ''}`;
+        const bdg = r.done ? '<span class="gm-b ok">✓</span>' : r.open ? `<span class="gm-b">${i + 1}</span>` : '<span class="gm-b lk"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#fff"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#fff" stroke-width="2.4"/></svg></span>';
+        return `${i ? `<svg class="gm-path ${i % 2 ? 'r' : 'l'}" viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true"><path d="${i % 2 ? 'M40 0 C 40 70, 170 40, 170 120' : 'M160 0 C 160 70, 30 40, 30 120'}" fill="none" stroke="#6C92BF" stroke-width="26"/><path d="${i % 2 ? 'M40 0 C 40 70, 170 40, 170 120' : 'M160 0 C 160 70, 30 40, 30 120'}" fill="none" stroke="#E6B65A" stroke-width="20"/><path d="${i % 2 ? 'M40 0 C 40 70, 170 40, 170 120' : 'M160 0 C 160 70, 30 40, 30 120'}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 9"/></svg>` : ''}
+          <button class="gm-c ${i % 2 ? 'r' : 'l'} ${r.cur ? 'cur' : ''} ${r.open ? '' : 'lock'}" data-g="${r.g.id}">${bdg}<span class="gm-ci"><img src="${r.g.img}" alt=""></span><b>${r.g.nm}</b><small>${sub}</small></button>`; }).join('')}</div></div>`; }
+  function bindMap(g, st) { g.querySelectorAll('.gm-c').forEach(b => b.onclick = () => { const r = st.rows.find(x => x.g.id === b.dataset.g);
+    if (!r.open) { toast(`Get all 4 photos in ${st.rows[r.i - 1].g.nm} to 70+ to open ${r.g.nm}.`); return; } GM.view = r.g.id; renderGalleries(); g.scrollTop = 0; window.scrollTo(0, 0); }); }
+  const nextTxt = v => v >= 90 ? 'Top level reached' : v >= 80 ? `90 · Elite + ${PER(90)} coins per vote` : v >= 70 ? `80 · Diamond + ${PER(80)} coins per vote` : `70 · Gold + ${PER(70)} coins per vote`;
+  // Improve you can't afford says how many coins to vote for (the app's rule), in a short form that fits the row
+  const impBtn = p => { let c = 0; try { c = fixCost(p) || 0; } catch (e) {} const g = Math.floor(S.gems || 0);
+    return c && g < c ? `<button class="gm-imp short" data-vote2>Need ${c - g} ${COIN}</button>` : `<button class="gm-imp" data-imp="${p.id}">Improve</button>`; };
+  const pos = v => Math.max(0, Math.min(100, (v - 50) * 2));
+  function detail(r, st) { const nx = G[r.i + 1];
+    const rows = [0, 1, 2, 3].map(i => { const p = r.list[i];
+      if (!p) return `<div class="gm-r empty"><span class="gm-rt add">+</span><div class="gm-rm"><b class="gm-rn">Add a photo</b><small>Every photo earns coins when people vote</small></div><button class="gm-imp" data-add>Add</button></div>`;
+      const v = p.s.total, lv = LV(v);
+      return `<div class="gm-r" data-fix><span class="gm-rt"><img src="${p.src}" alt=""><b>${v}</b></span><div class="gm-rm"><div class="gm-r1"><b class="gm-rn">${esc(alName(p))}</b><span class="gm-lv ${lv.toLowerCase()}">${lv}</span></div>
+        <span class="gm-pv">${COIN} ${PER(v)} coin${PER(v) > 1 ? 's' : ''} per vote</span>
+        <span class="gm-bar"><u style="width:${pos(v)}%"></u><i style="left:40%"></i><i style="left:60%"></i><i style="left:80%"></i></span><small>${p.heldBy ? 'Raided · back soon' : nextTxt(v)}</small></div>
+        ${v < 100 && !p.heldBy ? impBtn(p) : ''}</div>`; }).join('');
+    return `<div class="gm gm-d"><div class="gm-ban" style="background-image:url('${r.g.img}')"><button class="gm-back" data-back>‹ Gallery map</button><h2>${r.g.nm}</h2>
+        <p>${r.ok}/4 at 70+${r.done ? ' · Complete' : nx ? ` · Unlock ${nx.nm}` : ''}</p><div class="gm-seg">${segs(r)}</div></div>
+      <div class="gm-rows">${rows}</div><button class="gm-cta" data-vote>Vote to earn coins</button></div>`; }
+  function bindDetail(g, r) { g.querySelector('[data-back]').onclick = () => { GM.view = 'map'; renderGalleries(); g.scrollTop = 0; };
+    g.querySelector('[data-vote]').onclick = () => go('judge');
+    g.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const f = document.getElementById('file'); if (f) f.click(); });
+    g.querySelectorAll('[data-vote2]').forEach(b => b.onclick = () => go('judge'));
+    g.querySelectorAll('[data-imp]').forEach(b => b.onclick = () => { S.cur = b.dataset.imp; TU_GAL = false; save(); go('studio'); }); }
+  // ---------- a gallery opens ----------
+  function celebrate(i) { const g = G[i]; if (!g) return; const d = document.createElement('div'); d.className = 'gm-pop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    d.innerHTML = `<div class="gm-pc"><span class="gm-pk">New gallery</span><span class="gm-pi"><img src="${g.img}" alt=""></span><h2>${g.nm} is open!</h2><p>All four photos in ${G[i - 1].nm} reached 70. ${g.nm} is your new voting backdrop.</p>
+      <button class="gm-gold" data-v>Vote in ${g.nm}</button><button class="gm-lk2" data-m>See the map</button></div>`;
+    document.body.appendChild(d); d.querySelector('[data-v]').onclick = () => { d.remove(); go('judge'); }; d.querySelector('[data-m]').onclick = () => { d.remove(); openGal('map'); }; }
+  setInterval(() => { try { if (!S || !S.user) return; backdrop(); card(); const o = state().open;
+    if (S.gmOpen == null) { S.gmOpen = o; save(); } else if (o > S.gmOpen) { S.gmOpen = o; save(); if (!document.getElementById('fv')) celebrate(o); } } catch (e) {} }, 300);
+  // the opening's first five votes happen in Paris too
+  try { const bg = document.getElementById('fvBg'); if (bg) bg.style.backgroundImage = `url("${G[0].img}")`; } catch (e) {}
+  window.__gmTest = (n, v) => { // test hook: n sample photos at score v
+    for (let i = 0; i < n; i++) { const x = SEED[i % SEED.length]; S.photos.push({ id: uid(), src: x.src, orig: x.src, cat: 'pets', at: Date.now() + i, s: { total: v, light: v, comp: v, colour: v, subject: v, tech: v }, start: v, enh: 0, nmAsk: 1 }); } save(); };
+})();
+'''
+JS = JS.replace('__PARIS__', b64('paris.jpg')).replace('__SANTO__', b64('santorini.jpg'))
+a = "  shownGems = S.gems;\n})();\n})();"
+assert s.count(a) == 1
+i = s.index(a); s = s[:i] + JS + s[i:]
+
+CSS = r'''
+/* top card: the gallery card covers adding and improving */
+html body #eaCard.blue,html body #eaCard.rose{display:none!important}
+html body .gm-coin{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:-4px;background:radial-gradient(circle at 35% 30%,#FFE9A0,#F4BE36 55%,#D08C12);box-shadow:inset 0 0 0 1.5px #E8A825,0 0 0 1px #B8780B}
+/* vote card */
+html body .gm-v{position:absolute;left:14px;right:14px;z-index:30;padding:12px 16px 12px;border-radius:24px;background:#FFFCF2;box-shadow:inset 0 0 0 4px #F2C94C,0 8px 0 #C89A3A,0 16px 26px -14px rgba(0,0,0,.5);font-family:"Nunito Sans",sans-serif;color:#1E2F55}
+html body .gm-v1{display:flex;justify-content:space-between;align-items:baseline}html body .gm-v1 b{font:900 1.45rem Fraunces,serif}html body .gm-v1 em{font-style:normal;font-weight:900;color:#2D4E86}
+html body .gm-v2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 6px}
+html body .gm-th{position:relative;display:block;height:54px;border:0;padding:0;border-radius:10px;overflow:visible;background:#EDF1F8;cursor:pointer}
+html body .gm-th img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
+html body .gm-th b{position:absolute;right:-4px;bottom:-6px;min-width:30px;height:30px;padding:0 4px;border-radius:99px;display:grid;place-items:center;background:#1E3A6E;box-shadow:0 0 0 2.5px #fff;color:#fff;font:900 .9rem "Nunito Sans",sans-serif}
+html body .gm-th.add{display:grid;place-items:center;box-shadow:inset 0 0 0 2px #9DB5DA;font:900 1.6rem "Nunito Sans",sans-serif;color:#2D4E86;background:#EAF1FB}
+html body .gm-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0 8px}
+html body .gm-seg i{height:10px;border-radius:99px;background:#D6DEEA}html body .gm-seg i.lo{background:#4B6290}html body .gm-seg i.ok{background:linear-gradient(#F8D774,#EDB83F)}
+html body .gm-v3{display:flex;justify-content:space-between;align-items:center;font-weight:900}
+html body .gm-lk,html body .gm-lk2{border:0;background:none;padding:6px 0;font:900 1rem "Nunito Sans",sans-serif;color:#2D5BB8;cursor:pointer}
+/* gallery tab */
+.gm{padding:6px 14px 28px;font-family:"Nunito Sans",sans-serif;color:#1E2F55;text-align:center}
+html body .gm-k{margin:6px 0 0;font:900 .82rem "Nunito Sans",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8E2530}
+html body .gm .gm-h{margin:4px 0 4px!important;font:900 2.2rem/1.05 Fraunces,serif!important;color:#1E2F55!important;letter-spacing:-.01em}html body .gm-s{margin:0 0 18px;font-weight:800;color:#1E2F55}
+html body .gm-road{position:relative;padding:4px 0 10px;border-radius:24px;background:linear-gradient(#D3E8F8,#9CCBEE 60%,#CFE6F7)}
+html body .gm-c{position:relative;display:block;width:58%;margin:0;padding:8px 8px 14px;border:0;border-radius:18px;background:#FFFCF5;box-shadow:0 7px 0 #6C92BF,0 14px 22px -12px rgba(0,0,0,.4);text-align:center;cursor:pointer;transform:rotate(-1.5deg)}
+html body .gm-c.l{margin-left:4%}html body .gm-c.r{margin-left:38%;transform:rotate(1.5deg)}
+html body .gm-c.cur{box-shadow:0 0 0 4px #F2C94C,0 8px 0 #D2A13A,0 0 26px 6px rgba(242,201,76,.45)}
+html body .gm-ci{display:block;height:96px;border-radius:12px;overflow:hidden}html body .gm-ci img{width:100%;height:100%;object-fit:cover}
+html body .gm-c.lock .gm-ci img{filter:saturate(.75)}
+html body .gm-c b{display:block;margin-top:6px;font:900 1.3rem Fraunces,serif;color:#1E2F55}html body .gm-c small{font-weight:800;font-size:.9rem;color:#1E2F55}
+html body .gm-b{position:absolute;left:-12px;top:-12px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#1E3A6E;box-shadow:0 0 0 4px #fff;color:#fff;font:900 1.05rem "Nunito Sans",sans-serif;z-index:1}
+html body .gm-c.r .gm-b{left:auto;right:-12px}html body .gm-b.ok{background:#2E7D4F}
+html body .gm-path{display:block;width:70%;height:70px;margin:-14px auto -18px;position:relative;z-index:0}
+html body .gm-d{padding:0 0 28px;text-align:left}
+html body .gm-ban{position:relative;padding:14px 18px 16px;background:#5A7AA6 center/cover no-repeat;color:#fff;border-radius:0 0 22px 22px;overflow:hidden}
+html body .gm-ban::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(25,40,80,.75),rgba(25,40,80,.25))}
+html body .gm-ban>*{position:relative}html body .gm-ban h2{margin:6px 0 2px;font:900 2.3rem/1 Fraunces,serif;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+html body .gm-ban p{margin:0;font-weight:900;font-size:1.05rem}html body .gm-ban .gm-seg{max-width:250px}
+html body .gm-back{border:0;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.9);color:#1E2F55;font:900 .9rem "Nunito Sans",sans-serif;cursor:pointer}
+html body .gm-rows{display:flex;flex-direction:column;gap:12px;margin:-6px 12px 16px;position:relative}
+html body .gm-r{display:flex;align-items:center;gap:10px;padding:12px 10px;border-radius:20px;background:#FFFCF5;box-shadow:0 5px 0 #DCCFB3,0 10px 18px -12px rgba(0,0,0,.35)}
+html body .gm-rt{position:relative;flex:0 0 72px;height:72px;border-radius:14px;overflow:visible}html body .gm-rt img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+html body .gm-rt b{position:absolute;right:-6px;bottom:-6px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#1E3A6E;box-shadow:0 0 0 3px #fff;color:#fff;font:900 1rem "Nunito Sans",sans-serif}
+html body .gm-rt.add{display:grid;place-items:center;background:#EAF1FB;box-shadow:inset 0 0 0 2px #9DB5DA;font:900 2rem "Nunito Sans",sans-serif;color:#2D4E86}
+html body .gm-rm{flex:1 1 auto!important;min-width:0;display:flex;flex-direction:column;gap:4px}
+html body .gm-r1{display:flex;justify-content:space-between;align-items:center;gap:6px}html body .gm-rn{font:900 1.25rem Fraunces,serif;color:#1E2F55}
+html body .gm-lv{padding:3px 10px;border-radius:10px;font:900 .82rem "Nunito Sans",sans-serif;background:#E4E8EF;color:#1E2F55}html body .gm-lv.gold{background:#F7DC74}html body .gm-lv.diamond{background:#B9EAF5}html body .gm-lv.elite{background:#E7D6F7}
+html body .gm-pv{font-weight:900;font-size:.88rem;white-space:nowrap}
+html body .gm-bar{position:relative;display:block;height:9px;border-radius:99px;background:#DCE3EE}html body .gm-bar u{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#3B6FD0}
+html body .gm-bar i{position:absolute;top:-4px;width:2.5px;height:17px;background:#1E2F55;border-radius:2px}
+html body .gm-rm small{font-weight:800;font-size:.8rem;line-height:1.25;color:#2D4E86}
+html body .gm-imp{width:auto!important;white-space:nowrap;flex:0 0 auto!important;align-self:center;min-height:44px;padding:0 14px!important;border:0;border-radius:14px;background:#E6EEFB;font:900 .95rem "Nunito Sans",sans-serif;color:#2D4E86;cursor:pointer}
+html body .gm-imp.short{white-space:nowrap}
+html body .gm-cta{display:block;width:calc(100% - 24px);margin:0 12px;min-height:56px;border:0;border-radius:18px;background:linear-gradient(#3D639F,#24427E);box-shadow:0 5px 0 #1A2F5C;color:#fff;font:900 1.15rem "Nunito Sans",sans-serif;cursor:pointer}
+/* gallery-open pop */
+html body .gm-pop{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(30,47,85,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+html body .gm-pc{width:100%;max-width:380px;padding:20px 20px 16px;border-radius:28px;background:#FFFCF5;text-align:center;font-family:"Nunito Sans",sans-serif;color:#1E2F55;box-shadow:0 8px 0 #CFD8E8}
+html body .gm-pk{display:inline-block;padding:5px 14px;border-radius:99px;background:#E6EEFA;font-weight:900;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:#2D4E86}
+html body .gm-pi{display:block;height:150px;margin:14px 0 10px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 5px #fff,0 0 0 7px #F2C94C}html body .gm-pi img{width:100%;height:100%;object-fit:cover}
+html body .gm-pc h2{margin:6px 0;font:900 1.8rem Fraunces,serif}html body .gm-pc p{margin:0 0 14px;font-weight:700;color:#34497A}
+html body .gm-gold{width:100%;min-height:56px;border:0;border-radius:99px;background:linear-gradient(#FBE28A,#F3C04A);box-shadow:inset 0 0 0 1.5px #D9A02A,0 5px 0 #C0861E;font:900 1.1rem "Nunito Sans",sans-serif;color:#1E2F55;cursor:pointer}
+html body .gm-lk2{display:block;margin:10px auto 0;text-decoration:underline}
+'''
+i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
+open(p, 'w').write(s); print('galmap ok')
