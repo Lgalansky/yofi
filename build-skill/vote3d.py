@@ -3,7 +3,7 @@
 #  - A white heart at the bottom of each photo; on your pick it turns into a gold circle with a ✓.
 #  - The VS badge reads in gold italic, as in the opening.
 #  - Tap animation: the picked photo only straightens (a small swing past level, then level) with a warm flash and the
-#    gold ✓; no size change. The other photo stays as it is.
+#    heart beats (it always stays a heart); no size change. The other photo stays as it is.
 # Usage: python3 build-skill/vote3d.py in.html out.html   (preview: after firstvote.py)
 import sys
 src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
@@ -21,7 +21,7 @@ JS = r'''
   document.addEventListener('click', e => { try { const c = e.target.closest && e.target.closest('#judge #jcard .tot-c'); if (!c || e.target.closest('.jrep')) return;
     const card = c.closest('#jcard'); if (card.querySelector('.vt-me')) return;
     card.querySelectorAll('.tot-c').forEach(x => x.classList.add(x === c ? 'vt-me' : 'vt-not'));
-    const h = c.querySelector('.vt-ht'); if (h) h.innerHTML = TICK; } catch (err) {} }, true);
+  } catch (err) {} }, true);
   dress();
 })();
 '''
@@ -44,10 +44,10 @@ html body #shell #jcard .tot-c[data-i]{overflow:visible!important}html body #she
 html body #shell #judge #jcard{margin-bottom:30px}
 html body #shell #jcard .tot-c .vt-ht{position:absolute;left:50%;bottom:-24px;z-index:3;transform:translateX(-50%);width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.6rem;line-height:1;box-shadow:0 6px 14px -6px rgba(0,0,0,.45);pointer-events:none;transition:background .2s}
 html body #shell #jcard .tot-c.vt-me[data-i]{z-index:2;rotate:0deg;animation:vtPick .5s cubic-bezier(.3,1.5,.5,1)}
-html body #shell #jcard .tot-c.vt-me .vt-ht{background:#F2C94C;animation:vtPop .4s cubic-bezier(.3,1.8,.5,1)}
+html body #shell #jcard .tot-c.vt-me .vt-ht{animation:vtBeat .55s ease-out}
 html body #shell #jcard .tot-c.vt-me::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;background:radial-gradient(circle at 50% 60%,rgba(255,230,140,.55),transparent 65%);animation:vtFlash .6s ease-out both;pointer-events:none}
 @keyframes vtPick{0%{rotate:var(--r)}60%{rotate:calc(var(--r) * -.4)}100%{rotate:0deg}}
-@keyframes vtPop{from{transform:translateX(-50%) scale(.5)}}@keyframes vtFlash{from{opacity:1}to{opacity:0}}
+@keyframes vtBeat{30%{transform:translateX(-50%) scale(1.25)}60%{transform:translateX(-50%) scale(.95)}}@keyframes vtFlash{from{opacity:1}to{opacity:0}}
 @media (prefers-reduced-motion:reduce){html body #shell #jcard .tot-c,html body #shell #jcard .tot-c *{animation:none!important;transition:none!important}}
 '''
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]

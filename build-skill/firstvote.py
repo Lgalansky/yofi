@@ -86,7 +86,7 @@ JS = r'''
     if (busy) return; busy = true; const P = CUR;
     const pc = Math.round(28 + Math.random() * 44), pcs = i ? [100 - pc, pc] : [pc, 100 - pc];
     picks.push(sm(i ? P.b : P.a));
-    root.querySelectorAll('.fv-ph').forEach((b, j) => { b.classList.add('shown'); b.querySelector('.fv-pc').textContent = pcs[j] + '%'; if (j === i) { b.classList.add('me'); b.querySelector('.fv-ht').innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1E2F55" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; } });
+    root.querySelectorAll('.fv-ph').forEach((b, j) => { b.classList.add('shown'); b.querySelector('.fv-pc').textContent = pcs[j] + '%'; if (j === i) b.classList.add('me'); });
     $('#fvPill').innerHTML = `${pc}% picked this too`; $('#fvSmp').classList.add('on');
     S.fvV = Math.min(GOAL, (S.fvV || 0) + 1); save();
     const n = S.fvV, seg = root.querySelectorAll('.fv-bar i')[n - 1]; if (seg) seg.classList.add('on', 'pop');
@@ -298,8 +298,8 @@ html body #landing #fvEarn{margin-bottom:12px}
 #fv .fv-ph.shown img{filter:brightness(.55) saturate(.9)}#fv .fv-ph.shown .fv-pc{opacity:1;transform:none}
 #fv .fv-ph.me .fv-im{box-shadow:0 0 0 7px #F2C94C,0 14px 24px -12px rgba(20,30,60,.6)}
 #fv .fv-ht{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.9rem;box-shadow:0 6px 14px -6px rgba(0,0,0,.4);transition:background .2s}
-#fv .fv-ph.me .fv-ht{background:#F2C94C;animation:fvPop .4s cubic-bezier(.3,1.8,.5,1)}
-@keyframes fvPop{from{transform:translateX(-50%) scale(.5)}}
+#fv .fv-ph.me .fv-ht{animation:fvBeat .55s ease-out}
+@keyframes fvBeat{30%{transform:translateX(-50%) scale(1.25)}60%{transform:translateX(-50%) scale(.95)}}
 #fv .fv-vs{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2F5597,#1E3A6E);box-shadow:0 0 0 4px #fff,0 6px 14px -6px rgba(0,0,0,.5);display:grid;place-items:center;font:italic 900 1.35rem "Nunito Sans",sans-serif;color:#F2C94C;z-index:2;pointer-events:none}
 #fv .fv-pillw{display:flex;flex-direction:column;align-items:center;margin:14px 0 6px;min-height:68px}
 #fv .fv-pill{display:inline-flex;align-items:center;gap:8px;padding:10px 26px;border-radius:999px;background:#1E3A6E;box-shadow:0 0 0 3px rgba(255,255,255,.85);color:#fff;font:900 1.2rem "Nunito Sans",sans-serif}
