@@ -77,8 +77,8 @@ html body #shell #judge #eaCard.ea-zero .ea-go{{opacity:.55;filter:saturate(.6);
 {P} > .wallet > #wCash > svg{{width:22px!important;height:16px!important}}
 {P} > .wallet > #wCash .gplus{{width:20px!important;height:20px!important;flex:0 0 20px!important}}
 {P} > .top .wm{{font-size:1.8rem!important}}
-/* 2× chips hang under the coin pill instead of stretching it */
-{P} > .wallet > #gemPill > #x2pChip,{P} > .wallet > #gemPill > #x2Chip{{position:absolute!important;left:50%!important;top:calc(100% - 7px)!important;transform:translateX(-50%)!important;margin:0!important;padding:1px 7px!important;font-size:.66rem!important;line-height:1.3!important;white-space:nowrap!important;z-index:3;display:inline-flex!important;gap:4px;align-items:center}}
+/* 2× chips sit as a small badge on the coin pill's top-right corner */
+{P} > .wallet > #gemPill > #x2pChip,{P} > .wallet > #gemPill > #x2Chip{{position:absolute!important;left:auto!important;right:8px!important;top:-10px!important;transform:none!important;box-shadow:0 0 0 2px #FBF3E2!important;border-radius:99px!important;margin:0!important;padding:1px 7px!important;font-size:.66rem!important;line-height:1.3!important;white-space:nowrap!important;z-index:3;display:inline-flex!important;gap:4px;align-items:center}}
 /* bigger photos */
 html body #shell #judge #jcard{{padding:0 6px!important;column-gap:16px!important}}
 /* gallery strip icon */

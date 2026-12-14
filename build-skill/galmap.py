@@ -35,6 +35,10 @@ R("s: frLine || `<em>${per} ${C()}</em> every vote`, go: `Collect", "s: frLine |
 R("    let g = null; try { g = vgGoal(); } catch (e) {}",
   "    if (n) return { k: 'earn', cls: '', fan, t: frT || word, s: frLine || `<em>${per} ${C()}</em> per vote`, go: `Collect<small>+0 ${C()}</small>`, gc: '', act: () => toast('Coins land here each time someone picks your photo.') };\n    let g = null; try { g = vgGoal(); } catch (e) {}")
 
+# a photo you won in a raid: say so plainly (the app's word swap turned "captured" into "raided", which read as a loss)
+R("const frT = fr ? `📸 <u>${esc(alName(fr))}</u> captured!` : '', frLine = fr ? `<span class=\"ea-from\">from @${esc((fr.card && fr.card.from) || 'a player')}</span>` : '';",
+  "const frT = fr ? `🎉 You won <u>${esc(alName(fr))}</u>` : '', frLine = fr ? `<span class=\"ea-from\">from @${esc((fr.card && fr.card.from) || 'a player')} · yours now</span>` : '';")
+
 # the vote pill says what a vote earns
 R('''const TAP = '<em aria-hidden="true">👆</em> Tap a photo to vote';''', '''const TAP = 'Tap a photo to earn <i class="gm-coin" aria-hidden="true"></i> 5';''')
 
