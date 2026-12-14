@@ -1296,3 +1296,9 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 
 ### Update: bigger gallery strip
 - The Paris/gallery strip above the menu is 25% bigger: taller thumbs (55px), larger title, icon and badges (vlayout.py).
+
+### Update: "See it" for won photos + cleaner gallery tab
+- Won-photo banner: "🎉 You won *Pip* · from @leo" now has a navy **See it** button (free action) that opens the photo's Improve screen, instead of a greyed "Collect +0". Once coins build up it switches back to Collect.
+- Gallery map: full-width blue background, bigger cards, and a thick road that sweeps out the side of each card into the next (as in the reference).
+- Gallery detail: full-width Paris banner, tighter rows, smaller coin icon, one-line captions ("80 · Diamond + 3 coins").
+- Test hook `__gmWonTest()` marks the newest photo as won from @leo.

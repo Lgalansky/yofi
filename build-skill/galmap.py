@@ -33,11 +33,11 @@ R("room = nav.getBoundingClientRect().top - jc.getBoundingClientRect().top - 22"
 #  (user: "the yellow bar should never disappear, your coins are always earning"); adding and improving live in the gallery strip
 R("s: frLine || `<em>${per} ${C()}</em> every vote`, go: `Collect", "s: frLine || `<em>${per} ${C()}</em> per vote`, go: `Collect")
 R("    let g = null; try { g = vgGoal(); } catch (e) {}",
-  "    if (n) return { k: 'earn', cls: '', fan, t: frT || word, s: frLine || `<em>${per} ${C()}</em> per vote`, go: `Collect<small>+0 ${C()}</small>`, gc: '', act: () => toast('Coins land here each time someone picks your photo.') };\n    let g = null; try { g = vgGoal(); } catch (e) {}")
+  "    if (n && fr) return { k: 'earn', cls: '', fan, t: frT, s: frLine, go: 'See it', gc: 'navy', act: () => { S.cur = fr.id; TU_GAL = false; save(); go('studio'); } };\n    if (n) return { k: 'earn', cls: '', fan, t: frT || word, s: frLine || `<em>${per} ${C()}</em> per vote`, go: `Collect<small>+0 ${C()}</small>`, gc: '', act: () => toast('Coins land here each time someone picks your photo.') };\n    let g = null; try { g = vgGoal(); } catch (e) {}")
 
 # a photo you won in a raid: say so plainly (the app's word swap turned "captured" into "raided", which read as a loss)
 R("const frT = fr ? `📸 <u>${esc(alName(fr))}</u> captured!` : '', frLine = fr ? `<span class=\"ea-from\">from @${esc((fr.card && fr.card.from) || 'a player')}</span>` : '';",
-  "const frT = fr ? `🎉 You won <u>${esc(alName(fr))}</u>` : '', frLine = fr ? `<span class=\"ea-from\">from @${esc((fr.card && fr.card.from) || 'a player')} · yours now</span>` : '';")
+  "const frT = fr ? `🎉 You won <u>${esc(alName(fr))}</u>` : '', frLine = fr ? `<span class=\"ea-from\">from @${esc((fr.card && fr.card.from) || 'a player')}</span>` : '';")
 
 # the vote pill says what a vote earns
 R('''const TAP = '<em aria-hidden="true">👆</em> Tap a photo to vote';''', '''const TAP = 'Tap a photo to earn <i class="gm-coin" aria-hidden="true"></i> 5';''')
@@ -84,6 +84,7 @@ JS = r'''
     el.querySelectorAll('[data-add]').forEach(b => b.onclick = e => { e.stopPropagation(); const f = document.getElementById('file'); if (f) f.click(); });
     el.querySelector('[data-open]').onclick = () => openGal(r.g.id);
     el.querySelectorAll('.gm-th:not(.add)').forEach(b => b.onclick = () => openGal(r.g.id)); }
+  window.__gmOpenPhoto = id => { const st = state(); const r = st.rows.find(x => x.list.some(p => p.id === id)); GM.flash = id; openGal(r ? r.g.id : null); };
   window.__gmTop = () => { const el = document.getElementById('gmV'); return el && el.style.display !== 'none' && el.getClientRects().length ? el.getBoundingClientRect().top - 70 : 0; };
   // ---------- gallery tab ----------
   const GM = { view: 'map' };
@@ -100,11 +101,11 @@ JS = r'''
       <div class="gm-road">${st.rows.map((r, i) => { const prev = st.rows[i - 1];
         const sub = r.done ? 'Complete' : r.open ? `${r.ok}/4 at 70+ · Open` : `Finish ${prev ? prev.g.nm : ''}`;
         const bdg = r.done ? '<span class="gm-b ok">✓</span>' : r.open ? `<span class="gm-b">${i + 1}</span>` : '<span class="gm-b lk"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#fff"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#fff" stroke-width="2.4"/></svg></span>';
-        return `${i ? `<svg class="gm-path ${i % 2 ? 'r' : 'l'}" viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true"><path d="${i % 2 ? 'M40 0 C 40 70, 170 40, 170 120' : 'M160 0 C 160 70, 30 40, 30 120'}" fill="none" stroke="#6C92BF" stroke-width="26"/><path d="${i % 2 ? 'M40 0 C 40 70, 170 40, 170 120' : 'M160 0 C 160 70, 30 40, 30 120'}" fill="none" stroke="#E6B65A" stroke-width="20"/><path d="${i % 2 ? 'M40 0 C 40 70, 170 40, 170 120' : 'M160 0 C 160 70, 30 40, 30 120'}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 9"/></svg>` : ''}
+        return `${i ? `<svg class="gm-path ${i % 2 ? 'r' : 'l'}" viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true"><path d="${i % 2 ? 'M100 14 C 168 14, 174 58, 174 120' : 'M100 14 C 32 14, 26 58, 26 120'}" fill="none" stroke="#6C92BF" stroke-width="34" vector-effect="non-scaling-stroke"/><path d="${i % 2 ? 'M100 14 C 168 14, 174 58, 174 120' : 'M100 14 C 32 14, 26 58, 26 120'}" fill="none" stroke="#E6B65A" stroke-width="27" vector-effect="non-scaling-stroke"/><path d="${i % 2 ? 'M100 14 C 168 14, 174 58, 174 120' : 'M100 14 C 32 14, 26 58, 26 120'}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="12 10" vector-effect="non-scaling-stroke"/></svg>` : ''}
           <button class="gm-c ${i % 2 ? 'r' : 'l'} ${r.cur ? 'cur' : ''} ${r.open ? '' : 'lock'}" data-g="${r.g.id}">${bdg}<span class="gm-ci"><img src="${r.g.img}" alt=""></span><b>${r.g.nm}</b><small>${sub}</small></button>`; }).join('')}</div></div>`; }
   function bindMap(g, st) { g.querySelectorAll('.gm-c').forEach(b => b.onclick = () => { const r = st.rows.find(x => x.g.id === b.dataset.g);
     if (!r.open) { toast(`Get all 4 photos in ${st.rows[r.i - 1].g.nm} to 70+ to open ${r.g.nm}.`); return; } GM.view = r.g.id; renderGalleries(); g.scrollTop = 0; window.scrollTo(0, 0); }); }
-  const nextTxt = v => v >= 90 ? 'Top level reached' : v >= 80 ? `90 · Elite + ${PER(90)} coins per vote` : v >= 70 ? `80 · Diamond + ${PER(80)} coins per vote` : `70 · Gold + ${PER(70)} coins per vote`;
+  const nextTxt = v => v >= 90 ? 'Top level reached' : v >= 80 ? `90 · Elite + ${PER(90)} coins` : v >= 70 ? `80 · Diamond + ${PER(80)} coins` : `70 · Gold + ${PER(70)} coins`;
   // Improve you can't afford says how many coins to vote for (the app's rule), in a short form that fits the row
   const impBtn = p => { let c = 0; try { c = fixCost(p) || 0; } catch (e) {} const g = Math.floor(S.gems || 0);
     return c && g < c ? `<button class="gm-imp short" data-vote2>Need ${c - g} ${COIN}</button>` : `<button class="gm-imp" data-imp="${p.id}">Improve</button>`; };
@@ -113,14 +114,16 @@ JS = r'''
     const rows = [0, 1, 2, 3].map(i => { const p = r.list[i];
       if (!p) return `<div class="gm-r gm-emp"><span class="gm-rt gm-add">+</span><div class="gm-rm"><b class="gm-rn">Add a photo</b><small>Every photo earns coins when people vote</small></div><button class="gm-imp" data-add>Add</button></div>`;
       const v = p.s.total, lv = LV(v);
-      return `<div class="gm-r" data-fix><span class="gm-rt"><img src="${p.src}" alt=""><b>${v}</b></span><div class="gm-rm"><div class="gm-r1"><b class="gm-rn">${esc(alName(p))}</b><span class="gm-lv ${lv.toLowerCase()}">${lv}</span></div>
+      const nw = GM.flash === p.id, won = p.card && p.card.from;
+      return `<div class="gm-r${nw ? ' gm-new' : ''}" data-fix><span class="gm-rt"><img src="${p.src}" alt=""><b>${v}</b></span><div class="gm-rm"><div class="gm-r1"><b class="gm-rn">${esc(alName(p))}</b><span class="gm-lv ${lv.toLowerCase()}">${lv}</span></div>
         <span class="gm-pv">${COIN} ${PER(v)} coin${PER(v) > 1 ? 's' : ''} per vote</span>
-        <span class="gm-bar"><u style="width:${pos(v)}%"></u><i style="left:40%"></i><i style="left:60%"></i><i style="left:80%"></i></span><small>${p.heldBy ? 'Raided · back soon' : nextTxt(v)}</small></div>
+        <span class="gm-bar"><u style="width:${pos(v)}%"></u><i style="left:40%"></i><i style="left:60%"></i><i style="left:80%"></i></span><small>${p.heldBy ? 'Raided · back soon' : (nw && won ? `Won from @${esc(won)} · ` : '') + nextTxt(v)}</small></div>
         ${v < 100 && !p.heldBy ? impBtn(p) : ''}</div>`; }).join('');
     return `<div class="gm gm-d"><div class="gm-ban" style="background-image:url('${r.g.img}')"><button class="gm-back" data-back>‹ Gallery map</button><h2>${r.g.nm}</h2>
         <p>${r.ok}/4 at 70+${r.done ? ' · Complete' : nx ? ` · Unlock ${nx.nm}` : ''}</p><div class="gm-seg">${segs(r)}</div></div>
       <div class="gm-rows">${rows}</div><button class="gm-cta" data-vote>Vote to earn coins</button></div>`; }
-  function bindDetail(g, r) { g.querySelector('[data-back]').onclick = () => { GM.view = 'map'; renderGalleries(); g.scrollTop = 0; };
+  function bindDetail(g, r) { const nw = g.querySelector('.gm-new'); if (nw) { setTimeout(() => nw.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80); GM.flash = null; }
+    g.querySelector('[data-back]').onclick = () => { GM.view = 'map'; renderGalleries(); g.scrollTop = 0; };
     g.querySelector('[data-vote]').onclick = () => go('judge');
     g.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const f = document.getElementById('file'); if (f) f.click(); });
     g.querySelectorAll('[data-vote2]').forEach(b => b.onclick = () => go('judge'));
@@ -134,6 +137,7 @@ JS = r'''
     if (S.gmOpen == null) { S.gmOpen = o; save(); } else if (o > S.gmOpen) { S.gmOpen = o; save(); if (!document.getElementById('fv')) celebrate(o); } } catch (e) {} }, 300);
   // the opening's first five votes happen in Paris too
   try { const bg = document.getElementById('fvBg'); if (bg) bg.style.backgroundImage = `url("${G[0].img}")`; } catch (e) {}
+  window.__gmWonTest = () => { const p = (S.photos || []).filter(x => x.s).slice(-1)[0]; if (!p) return; p.card = { from: 'leo', until: Date.now() + 864e5 }; S.capAt = {}; S.vgJar = 0; save(); };
   window.__gmTest = (n, v) => { // test hook: n sample photos at score v
     for (let i = 0; i < n; i++) { const x = SEED[i % SEED.length]; S.photos.push({ id: uid(), src: x.src, orig: x.src, cat: 'pets', at: Date.now() + i, s: { total: v, light: v, comp: v, colour: v, subject: v, tech: v }, start: v, enh: 0, nmAsk: 1 }); } save(); };
 })();
@@ -199,6 +203,8 @@ html body .gm-ban::before{content:"";position:absolute;inset:0;background:linear
 html body .gm-ban>*{position:relative}html body .gm-ban h2{margin:6px 0 2px;font:900 2.3rem/1 Fraunces,serif;text-shadow:0 2px 8px rgba(0,0,0,.35)}
 html body .gm-ban p{margin:0;font-weight:900;font-size:1.05rem}html body .gm-ban .gm-seg{max-width:250px}
 html body .gm-back{border:0;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.9);color:#1E2F55;font:900 .9rem "Nunito Sans",sans-serif;cursor:pointer}
+html body .gm-r.gm-new{box-shadow:inset 0 0 0 3px #F2C94C,0 0 0 4px rgba(242,201,76,.35),0 10px 22px -10px rgba(200,154,58,.8)!important;animation:gmNew 1.4s ease-in-out 3}
+@keyframes gmNew{50%{transform:scale(1.025)}}
 html body .gm-rows{display:flex;flex-direction:column;gap:12px;margin:-6px 12px 16px;position:relative}
 html body .gm-r{display:flex;align-items:center;gap:10px;padding:12px 10px;border-radius:20px;background:#FFFCF5;box-shadow:0 5px 0 #DCCFB3,0 10px 18px -12px rgba(0,0,0,.35)}
 html body .gm-rt{position:relative;flex:0 0 72px;height:72px;border-radius:14px;overflow:visible}html body .gm-rt img{width:100%;height:100%;object-fit:cover;border-radius:14px}

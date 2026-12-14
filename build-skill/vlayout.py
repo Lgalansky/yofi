@@ -69,6 +69,7 @@ html body #shell #judge #eaCard .ea-coin{{display:inline-block;width:20px;height
 html body #shell #judge #eaCard .ea-coin::after{{content:"★";position:absolute;inset:0;display:grid;place-items:center;font-size:11px;line-height:20px;text-align:center;color:#C9780E}}
 html body #shell #judge #eaCard .ea-go{{flex:0 0 100px!important;width:100px!important;min-height:62px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px;border-radius:18px!important;background:linear-gradient(#FBE28A,#F0BC45)!important;box-shadow:inset 0 0 0 1.5px #D9A02A,0 4px 0 #C0861E!important;color:#1E2F55!important;font:900 1.15rem/1 "Nunito Sans",sans-serif!important;padding:0!important;margin:0!important}}
 html body #shell #judge #eaCard .ea-go small{{font:900 1rem/1 "Nunito Sans",sans-serif!important;color:#1E2F55!important;display:inline-flex;align-items:center;gap:4px}}
+html body #shell #judge #eaCard .ea-go.navy{{background:#2D4E86!important;box-shadow:inset 0 0 0 1.5px #1E3A6E,0 4px 0 #1E3A6E!important;color:#fff!important}}
 html body #shell #judge #eaCard.ea-zero .ea-go{{opacity:.55;filter:saturate(.6);animation:none!important}}
 /* cash and coins pills the same width */
 {P} > .wallet{{right:54px!important;gap:5px!important}}
@@ -84,6 +85,23 @@ html body #shell #judge #jcard{{padding:0 6px!important;column-gap:16px!importan
 /* gallery strip icon */
 html body .gm-ic{{flex:0 0 auto;display:grid;place-items:center;width:44px;height:52px;margin:-6px -2px -6px -4px}}
 html body .gm-ic.ph{{width:42px;height:42px;margin:0;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #F2C94C}}html body .gm-ic.ph img{{width:100%;height:100%;object-fit:cover}}
+/* gallery tab: full-bleed map and banner, cleaner rows (matches the reference) */
+html body #studio .gm-road{{margin:0 -28px;border-radius:0;padding:10px 14px 24px}}
+html body #studio .gm-d .gm-ban{{margin:-8px -14px 0;border-radius:0;padding:16px 22px 30px}}
+html body #studio .gm-d .gm-ban h2{{font-size:2.6rem}}
+html body #studio .gm-path{{width:100%;height:150px;margin:-84px 0 -40px;z-index:0}}
+html body #studio .gm-c{{z-index:1;width:60%}}html body #studio .gm-c.r{{margin-left:36%}}html body #studio .gm-ci{{height:112px}}
+html body #studio .gm-r.gm-emp small{{white-space:normal}}
+html body #studio .gm-rows{{margin:-14px -6px 16px;gap:10px}}
+html body #studio .gm-r{{padding:12px 10px;gap:12px}}
+html body #studio .gm-rm{{gap:5px}}
+html body #studio .gm-rn{{font-size:1.2rem;line-height:1.1}}
+html body #studio .gm-lv{{font-size:.76rem;padding:2px 9px}}
+html body #studio .gm-pv{{font-size:.85rem;display:flex;align-items:center;gap:5px;white-space:nowrap}}
+html body #studio .gm-pv .gm-coin{{width:17px!important;height:17px!important;flex:0 0 17px}}
+html body #studio .gm-bar{{height:8px}}html body #studio .gm-bar i{{top:-4px;height:16px;width:2px}}
+html body #studio .gm-rm small{{font-size:.72rem;white-space:nowrap;overflow:visible}}
+html body #studio .gm-imp{{min-height:40px;padding:0 12px!important;font-size:.9rem}}
 /* gallery strip 25% bigger */
 html body #shell .gm-v{{gap:12px;padding:10px 10px 10px 16px;border-radius:24px}}
 html body #shell .gm-v1{{min-width:80px}}html body #shell .gm-v1 b{{font-size:1.42rem}}html body #shell .gm-v1 em{{font-size:.95rem}}
