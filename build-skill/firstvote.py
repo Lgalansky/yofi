@@ -57,21 +57,33 @@ JS = r'''
   }
   // ---------- 1-2: vote ----------
   function start() { picks = []; S.fvV = S.fvV || 0; shell(); voteView(); }
-  function voteView() {
+  function voteView() { // built once; later votes swap only the photos and the words
     const n = Math.min(S.fvV || 0, GOAL), P = PAIRS[n % PAIRS.length];
-    root.querySelector('#fvBg').style.backgroundImage = SCN[P.k] ? `url("${SCN[P.k]}")` : '';
+    root.querySelector('#fvBg').style.backgroundImage = SCN[PAIRS[0].k] ? `url("${SCN[PAIRS[0].k]}")` : '';
     root.querySelector('#fvMain').innerHTML = `<div class="fv-vote">
-      <span class="fv-chip">${IC(P.k)} ${CN(P.k).toUpperCase()}</span><h1 class="fv-h">${P.t}</h1>
-      <div class="fv-pair">${[P.a, P.b].map((id, i) => `<button class="fv-ph ${i ? 'r' : 'l'}" data-i="${i}" aria-label="Vote for this photo"><span class="fv-im"><img src="${sm(id)}" alt=""><b class="fv-pc"></b></span><span class="fv-ht" aria-hidden="true">❤️</span></button>`).join('')}<span class="fv-vs" aria-hidden="true">VS</span></div>
-      <div class="fv-pillw"><span class="fv-pill" id="fvPill"><em aria-hidden="true">👆</em> Tap a photo to vote</span><small class="fv-smp" id="fvSmp">Sample result</small></div>
+      <span class="fv-chip" id="fvChip"></span><h1 class="fv-h" id="fvH1"></h1>
+      <div class="fv-pair">${[0, 1].map(i => `<button class="fv-ph ${i ? 'r' : 'l'}" data-i="${i}" aria-label="Vote for this photo"><span class="fv-im"><img alt=""><b class="fv-pc"></b></span><span class="fv-ht" aria-hidden="true">❤️</span></button>`).join('')}<span class="fv-vs" aria-hidden="true">VS</span></div>
+      <div class="fv-pillw"><span class="fv-pill" id="fvPill"></span><small class="fv-smp" id="fvSmp">Sample result</small></div>
       ${giftCard(n)}</div>`;
-    root.querySelectorAll('.fv-ph').forEach(b => b.onclick = () => vote(+b.dataset.i, P));
+    root.querySelectorAll('.fv-ph').forEach(b => b.onclick = () => vote(+b.dataset.i));
+    fill(P, false);
+  }
+  let CUR = null;
+  function fill(P, anim) {
+    CUR = P;
+    const set = () => { $('#fvChip').textContent = `${IC(P.k)} ${CN(P.k).toUpperCase()}`; $('#fvH1').textContent = P.t; };
+    if (anim) { ['#fvChip', '#fvH1'].forEach(q => { const e = $(q); e.classList.remove('sw'); void e.offsetWidth; e.classList.add('sw'); }); setTimeout(set, 160); } else set();
+    root.querySelectorAll('.fv-ph').forEach((b, i) => {
+      const go = () => { b.classList.remove('shown', 'me', 'out'); b.querySelector('.fv-pc').textContent = ''; b.querySelector('.fv-ht').innerHTML = '❤️'; b.querySelector('img').src = sm(i ? P.b : P.a);
+        if (anim) { b.classList.remove('in'); void b.offsetWidth; b.classList.add('in'); } };
+      if (anim) { b.classList.add('out'); setTimeout(go, 230); } else go(); });
+    const pl = $('#fvPill'); pl.innerHTML = '<em aria-hidden="true">👆</em> Tap a photo to vote'; $('#fvSmp').classList.remove('on');
   }
   const giftCard = n => `<div class="fv-gift" id="fvGift"><span class="fv-box" aria-hidden="true">🎁</span><div class="fv-gt"><div class="fv-g1"><b>Welcome gift</b><em id="fvN">${n} / ${GOAL}</em></div>
       <div class="fv-bar">${Array.from({ length: GOAL }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>
       <div class="fv-g2"><span id="fvLeft">${n ? `${GOAL - n} more votes for` : `${GOAL} votes for`}</span><span class="fv-gc">${COIN}<b>${GIFT} coins</b></span></div></div></div>`;
-  function vote(i, P) {
-    if (busy) return; busy = true;
+  function vote(i) {
+    if (busy) return; busy = true; const P = CUR;
     const pc = Math.round(28 + Math.random() * 44), pcs = i ? [100 - pc, pc] : [pc, 100 - pc];
     picks.push(sm(i ? P.b : P.a));
     root.querySelectorAll('.fv-ph').forEach((b, j) => { b.classList.add('shown'); b.querySelector('.fv-pc').textContent = pcs[j] + '%'; if (j === i) { b.classList.add('me'); b.querySelector('.fv-ht').innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1E2F55" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; } });
@@ -79,7 +91,7 @@ JS = r'''
     S.fvV = Math.min(GOAL, (S.fvV || 0) + 1); save();
     const n = S.fvV, seg = root.querySelectorAll('.fv-bar i')[n - 1]; if (seg) seg.classList.add('on', 'pop');
     $('#fvN').textContent = `${n} / ${GOAL}`; $('#fvLeft').textContent = n < GOAL ? `${GOAL - n} more vote${GOAL - n > 1 ? 's' : ''} for` : 'Gift unlocked!';
-    setTimeout(() => { busy = false; if (n >= GOAL) gift(); else { const m = root.querySelector('.fv-vote'); m.classList.add('out'); setTimeout(voteView, 260); } }, 1500);
+    setTimeout(() => { busy = false; if (n >= GOAL) gift(); else fill(PAIRS[n % PAIRS.length], true); }, 1500);
   }
   function gift() {
     busy = true; S.gems = (S.gems || 0) + GIFT; S.fvStage = 'gift'; S.firstGift = 0; save();
@@ -256,6 +268,11 @@ html.fv-on body{overflow:hidden}
 #fv .fv-rs{width:46px;height:46px;border:0;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 6px 14px -6px rgba(0,0,0,.35);cursor:pointer}
 #fv .fv-main{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column}
 #fv .fv-vote{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:4px 14px calc(14px + env(safe-area-inset-bottom,0));animation:fvIn .3s ease-out both}
+#fv .fv-ph.out .fv-im,#fv .fv-ph.out .fv-ht{animation:fvPhOut .23s ease-in both}
+#fv .fv-ph.in .fv-im{animation:fvPhIn .42s cubic-bezier(.3,1.4,.5,1) both}#fv .fv-ph.in .fv-ht{animation:fvHtIn .4s .18s cubic-bezier(.3,1.8,.5,1) both}
+#fv .fv-ph.r.in .fv-im{animation-delay:.06s}
+@keyframes fvPhOut{to{opacity:0;transform:scale(.88)}}@keyframes fvPhIn{from{opacity:0;transform:translateY(18px) scale(.9)}}@keyframes fvHtIn{from{opacity:0;transform:translateX(-50%) scale(.4)}}
+#fv .fv-chip.sw,#fv .fv-h.sw{animation:fvSw .32s ease-in-out}@keyframes fvSw{50%{opacity:0;transform:translateY(-4px)}}
 #fv .fv-vote.out{animation:fvOut .26s ease-in both}
 @keyframes fvIn{from{opacity:0;transform:translateY(10px)}}@keyframes fvOut{to{opacity:0;transform:translateY(-8px)}}
 #fv .fv-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 18px;border-radius:999px;background:#2D4E86;box-shadow:0 0 0 2px #fff;color:#fff;font:900 .9rem "Nunito Sans",sans-serif;letter-spacing:.14em}
