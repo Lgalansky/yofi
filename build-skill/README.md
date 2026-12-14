@@ -1309,3 +1309,11 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 
 ### Fix: See it slid the screen sideways
 - Highlighting the won photo used scrollIntoView, which also scrolled the side-by-side panes and left the Gallery half off screen with Games showing. Replaced with gmReveal(), which only scrolls the shelf and the gallery pane. `__gmWonTest(k)` now marks the newest k photos as won.
+
+## dayback.py — first login of the day (preview: after vlayout.py)
+`python3 build-skill/dayback.py p6.html p7.html` — the preview is now published from p7.
+- Shows once per calendar day, the first time the player opens the app on a new day (on the Vote screen). It replaces the old "While you were away" celebrate pop.
+- **Raided** (one of your photos is held): "Maya raided *Milo*!" (the app's word swap turns "captured" into "raided"), purple frame with gold lock and level, a live "Free return in hh:mm:ss" timer, a navy **Win Milo back** button (the existing free win-back battle, 3 tries a day) and a "Wait and keep voting" link. Overnight coins are added automatically and shown on a strip, so the pop keeps to two actions.
+- **Not raided**: "While you were away", top three photos fanned with the leader in gold, "*Milo* led with N votes", votes | coins totals, a row per photo (votes × coins per vote) and a gold **Collect N coins** button.
+- Overnight votes are **simulated** (hours away, up to 12, and each photo's score).
+- Test hook: `__dayTest(false)` / `__dayTest(true)` (true holds your best photo with Maya).
