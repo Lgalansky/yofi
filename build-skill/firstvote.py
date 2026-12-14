@@ -244,6 +244,11 @@ JS = r'''
   setInterval(() => { try { const L = S.fvLive; if (!L || L.told || Date.now() - L.at < 90000 || root) return; const p = S.photos.find(x => x.id === L.pid); L.told = 1; save(); if (p) toast(`🎉 ${alName(p)} just got its first 10 votes!`); } catch (e) {} }, 3000);
   // "Keep voting" before adding a photo: the app's own Add photo comes back into this flow
   document.addEventListener('change', e => { if (e.target && e.target.id === 'file' && S.fvStage === 'gift' && !(S.photos || []).length && !window.__sampleURL) { const f = e.target.files && e.target.files[0]; if (!f) return; e.stopImmediatePropagation(); e.stopPropagation(); e.target.value = ''; intake(f); } }, true);
+  // landing page: "Start earning" takes you to voting (user request)
+  const earn = () => { if (!(S.photos || []).length && !(S.user && !S.user.guest) && S.fvStage !== 'gift' && S.fvStage !== 'done') { S.fvStage = 0; save(); start(); return; } close(); };
+  setInterval(() => { try { const l = document.getElementById('landing'); if (!l || l.style.display === 'none') return; const b = l.querySelector('#obPick'); if (!b || l.querySelector('#fvEarn')) return;
+    b.insertAdjacentHTML('beforebegin', '<button class="btn block ob-go" id="fvEarn"><span aria-hidden="true">🪙</span> Start earning</button>'); b.classList.add('fv-sec'); b.innerHTML = '📷 Choose your photo';
+    l.querySelector('#fvEarn').onclick = earn; } catch (e) {} }, 400);
   window.__fvStart = () => { S.fvStage = 0; S.fvV = 0; save(); start(); };
   if (isNew()) start();
 })();
@@ -254,6 +259,8 @@ i = s.index(a); s = s[:i] + JS + s[i:]
 
 CSS = r'''
 html.fv-on body{overflow:hidden}
+html body #landing #obPick.fv-sec{margin-top:0;background:transparent!important;color:#2D4E86!important;box-shadow:inset 0 0 0 2px #2D4E86!important;min-height:52px}
+html body #landing #fvEarn{margin-bottom:12px}
 #fv{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;overflow:hidden;background:#BFD7EA;font-family:"Nunito Sans",sans-serif;color:#1E2F55;padding-top:env(safe-area-inset-top,0)}
 #fv .fv-bg{position:absolute;inset:0;background:#BFD7EA center/cover no-repeat;transition:background-image .3s}
 #fv .fv-top{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:18px 16px 4px}
