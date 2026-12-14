@@ -106,7 +106,7 @@ JS = r'''
   const pos = v => Math.max(0, Math.min(100, (v - 50) * 2));
   function detail(r, st) { const nx = G[r.i + 1];
     const rows = [0, 1, 2, 3].map(i => { const p = r.list[i];
-      if (!p) return `<div class="gm-r empty"><span class="gm-rt add">+</span><div class="gm-rm"><b class="gm-rn">Add a photo</b><small>Every photo earns coins when people vote</small></div><button class="gm-imp" data-add>Add</button></div>`;
+      if (!p) return `<div class="gm-r gm-emp"><span class="gm-rt gm-add">+</span><div class="gm-rm"><b class="gm-rn">Add a photo</b><small>Every photo earns coins when people vote</small></div><button class="gm-imp" data-add>Add</button></div>`;
       const v = p.s.total, lv = LV(v);
       return `<div class="gm-r" data-fix><span class="gm-rt"><img src="${p.src}" alt=""><b>${v}</b></span><div class="gm-rm"><div class="gm-r1"><b class="gm-rn">${esc(alName(p))}</b><span class="gm-lv ${lv.toLowerCase()}">${lv}</span></div>
         <span class="gm-pv">${COIN} ${PER(v)} coin${PER(v) > 1 ? 's' : ''} per vote</span>
@@ -198,7 +198,7 @@ html body .gm-rows{display:flex;flex-direction:column;gap:12px;margin:-6px 12px 
 html body .gm-r{display:flex;align-items:center;gap:10px;padding:12px 10px;border-radius:20px;background:#FFFCF5;box-shadow:0 5px 0 #DCCFB3,0 10px 18px -12px rgba(0,0,0,.35)}
 html body .gm-rt{position:relative;flex:0 0 72px;height:72px;border-radius:14px;overflow:visible}html body .gm-rt img{width:100%;height:100%;object-fit:cover;border-radius:14px}
 html body .gm-rt b{position:absolute;right:-6px;bottom:-6px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#1E3A6E;box-shadow:0 0 0 3px #fff;color:#fff;font:900 1rem "Nunito Sans",sans-serif}
-html body .gm-rt.add{display:grid;place-items:center;background:#EAF1FB;box-shadow:inset 0 0 0 2px #9DB5DA;font:900 2rem "Nunito Sans",sans-serif;color:#2D4E86}
+html body .gm-rt.gm-add{display:grid;place-items:center;background:#EAF1FB;box-shadow:inset 0 0 0 2px #9DB5DA;font:900 2rem "Nunito Sans",sans-serif;color:#2D4E86}
 html body .gm-rm{flex:1 1 auto!important;min-width:0;display:flex;flex-direction:column;gap:4px}
 html body .gm-r1{display:flex;justify-content:space-between;align-items:center;gap:6px}html body .gm-rn{font:900 1.25rem Fraunces,serif;color:#1E2F55}
 html body .gm-lv{padding:3px 10px;border-radius:10px;font:900 .82rem "Nunito Sans",sans-serif;background:#E4E8EF;color:#1E2F55}html body .gm-lv.gold{background:#F7DC74}html body .gm-lv.diamond{background:#B9EAF5}html body .gm-lv.elite{background:#E7D6F7}
@@ -208,6 +208,8 @@ html body .gm-bar i{position:absolute;top:-4px;width:2.5px;height:17px;backgroun
 html body .gm-rm small{font-weight:800;font-size:.8rem;line-height:1.25;color:#2D4E86}
 html body .gm-imp{width:auto!important;white-space:nowrap;flex:0 0 auto!important;align-self:center;min-height:44px;padding:0 14px!important;border:0;border-radius:14px;background:#E6EEFB;font:900 .95rem "Nunito Sans",sans-serif;color:#2D4E86;cursor:pointer}
 html body .gm-imp.short{white-space:nowrap}
+html body .gm-r.gm-emp{min-height:0!important;padding:12px 10px!important;text-align:left!important}
+html body .gm-r.gm-emp .gm-rm{text-align:left!important}html body .gm-r.gm-emp .gm-rn{font-size:1.15rem}
 html body .gm-cta{display:block;width:calc(100% - 24px);margin:0 12px;min-height:56px;border:0;border-radius:18px;background:linear-gradient(#3D639F,#24427E);box-shadow:0 5px 0 #1A2F5C;color:#fff;font:900 1.15rem "Nunito Sans",sans-serif;cursor:pointer}
 /* gallery-open pop */
 html body .gm-pop{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(30,47,85,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
