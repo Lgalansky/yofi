@@ -55,7 +55,7 @@ JS = r'''
   GAL.BASE = 1; GAL.MULT = [[90, 4], [80, 3], [70, 2], [0, 1]];
   const LV = v => v >= 90 ? 'Elite' : v >= 80 ? 'Diamond' : v >= 70 ? 'Gold' : 'Silver';
   const PER = v => GAL.BASE * galMult(v);
-  const COIN = '<i class="gm-coin" aria-hidden="true"></i>';
+  const COIN = '<i class="gm-coin" aria-hidden="true"></i>', PARIS_BAN = '__PBAN__', SANTO_CARD = '__SCARD__', CAMERA = '__CAM__';
   const mine = () => (S.photos || []).filter(p => p.s && !p.card).slice().sort((a, b) => (a.at || 0) - (b.at || 0));
   function state() { const ph = mine(); let open = 0; const rows = G.map((g, i) => { const list = ph.slice(i * 4, i * 4 + 4); const ok = list.filter(p => p.s.total >= 70 && !p.heldBy).length; return { g, i, list, ok, done: list.length === 4 && ok === 4 }; });
     while (open < G.length - 1 && rows[open].done) open++; rows.forEach(r => { r.open = r.i <= open; r.cur = r.i === open; }); return { rows, open, cur: rows[open] }; }
@@ -115,26 +115,32 @@ JS = r'''
   function bindMap(g, st) { const nw = g.querySelector('.gm-wt.gm-new'); if (nw) { setTimeout(() => gmReveal(nw), 80); GM.flash = null; }
     g.querySelectorAll('.gm-c').forEach(b => b.onclick = () => { const r = st.rows.find(x => x.g.id === b.dataset.g);
     if (!r.open) { toast(`Get all 4 photos in ${st.rows[r.i - 1].g.nm} to 70+ to open ${r.g.nm}.`); return; } GM.view = r.g.id; renderGalleries(); g.scrollTop = 0; window.scrollTo(0, 0); }); }
-  const nextTxt = v => v >= 90 ? 'Top level reached' : v >= 80 ? `90 · Elite + ${PER(90)} coins` : v >= 70 ? `80 · Diamond + ${PER(80)} coins` : `70 · Gold + ${PER(70)} coins`;
+  const nextTxt = v => v >= 90 ? 'Top level reached' : v >= 80 ? `Elite at 90 · ${PER(90)} coins/vote` : v >= 70 ? `Diamond at 80 · ${PER(80)} coins/vote` : `Gold at 70 · ${PER(70)} coins/vote`;
   // Improve you can't afford says how many coins to vote for (the app's rule), in a short form that fits the row
   const impBtn = p => { let c = 0; try { c = fixCost(p) || 0; } catch (e) {} const g = Math.floor(S.gems || 0);
-    return c && g < c ? `<button class="gm-imp short" data-vote2>Need ${c - g} ${COIN}</button>` : `<button class="gm-imp" data-imp="${p.id}">Improve</button>`; };
+    return c && g < c ? `<button class="gm-imp short" data-vote2>Need ${c - g} ${COIN}</button>` : `<button class="gm-imp" data-imp="${p.id}">↑ Improve</button>`; };
   const pos = v => Math.max(0, Math.min(100, (v - 50) * 2));
-  function detail(r, st) { const nx = G[r.i + 1];
-    const rows = [0, 1, 2, 3].map(i => { const p = r.list[i];
-      if (!p) return `<div class="gm-r gm-emp"><span class="gm-rt gm-add">+</span><div class="gm-rm"><b class="gm-rn">Add a photo</b><small>Every photo earns coins when people vote</small></div><button class="gm-imp" data-add>Add</button></div>`;
-      const v = p.s.total, lv = LV(v);
+  function detail(r, st) { const nx = G[r.i + 1], ok = r.ok, open = 4 - r.list.length;
+    const rows = r.list.map(p => { const v = p.s.total, lv = LV(v);
       const nw = GM.flash === p.id, won = p.card && p.card.from;
       return `<div class="gm-r${nw ? ' gm-new' : ''}" data-fix><span class="gm-rt"><img src="${p.src}" alt=""><b>${v}</b></span><div class="gm-rm"><div class="gm-r1"><b class="gm-rn">${esc(alName(p))}</b><span class="gm-lv ${lv.toLowerCase()}">${lv}</span></div>
         <span class="gm-pv">${COIN} ${PER(v)} coin${PER(v) > 1 ? 's' : ''} per vote</span>
         <span class="gm-bar"><u style="width:${pos(v)}%"></u><i style="left:40%"></i><i style="left:60%"></i><i style="left:80%"></i></span><small>${p.heldBy ? 'Raided · back soon' : (nw && won ? `Won from @${esc(won)} · ` : '') + nextTxt(v)}</small></div>
         ${v < 100 && !p.heldBy ? impBtn(p) : ''}</div>`; }).join('');
-    return `<div class="gm gm-d"><div class="gm-ban" style="background-image:url('${r.g.img}')"><button class="gm-back" data-back>‹ Gallery map</button><h2>${r.g.nm}</h2>
-        <p>${r.ok}/4 at 70+${r.done ? ' · Complete' : nx ? ` · Unlock ${nx.nm}` : ''}</p><div class="gm-seg">${segs(r)}</div></div>
-      <div class="gm-rows">${rows}</div><button class="gm-cta" data-vote>Vote to earn coins</button></div>`; }
+    // one card under the photos: what gets you to the next gallery
+    const low = r.list.filter(p => p.s.total < 70 && !p.heldBy).sort((a, b) => b.s.total - a.s.total)[0], left = 4 - ok;
+    let promo;
+    if (r.done || !nx) promo = `<div class="gm-pro done"><span class="gm-pph"><img src="${CAMERA}" alt=""></span><div class="gm-pt"><h3>${r.done ? `${r.g.nm} complete!` : 'Top gallery'}</h3><p>Every vote on your photos earns you coins.</p><button class="gm-gbtn" data-vote>Vote to earn coins</button></div></div>`;
+    else if (open > 0) promo = `<div class="gm-pro"><span class="gm-pph"><img src="${CAMERA}" alt=""></span><div class="gm-pt"><h3>${left === 1 ? 'One photo' : `${left} photos`} to go!</h3><p>Reach 70 to unlock ${nx.nm}.</p><button class="gm-gbtn" data-add>+ Add photo</button></div></div>`;
+    else promo = `<div class="gm-pro"><span class="gm-pph"><img src="${low.src}" alt=""></span><div class="gm-pt"><h3>${left === 1 ? 'One photo' : `${left} photos`} to go!</h3><p>Get ${esc(alName(low))} to 70 to unlock ${nx.nm}.</p><button class="gm-gbtn" data-imp="${low.id}">↑ Improve ${esc(alName(low))}</button></div></div>`;
+    const ban = r.g.id === 'paris' ? PARIS_BAN : r.g.img, nxImg = nx ? (nx.id === 'santorini' ? SANTO_CARD : nx.img) : '';
+    return `<div class="gm gm-d"><div class="gm-ban big" style="background-image:url('${ban}')"><button class="gm-back" data-back>‹ Gallery map</button><h2>${r.g.nm}</h2>
+        <p>${ok}/4 photos at 70+</p><div class="gm-seg ck">${[0, 1, 2, 3].map(i => { const q = r.list[i]; return `<i class="${q ? (q.s.total >= 70 ? 'ok' : 'lo') : ''}">${q && q.s.total >= 70 ? '✓' : ''}</i>`; }).join('')}</div>
+        ${nx ? `<span class="gm-nx${r.done ? ' open' : ''}"><img src="${nxImg}" alt=""><b>${nx.nm}</b>${r.done ? '' : '<i aria-hidden="true">🔒</i>'}</span>` : ''}</div>
+      <div class="gm-rows">${rows}</div>${promo}</div>`; }
   function bindDetail(g, r) { const nw = g.querySelector('.gm-new'); if (nw) { setTimeout(() => gmReveal(nw), 80); GM.flash = null; }
     g.querySelector('[data-back]').onclick = () => { GM.view = 'map'; renderGalleries(); g.scrollTop = 0; };
-    g.querySelector('[data-vote]').onclick = () => go('judge');
+    g.querySelectorAll('[data-vote]').forEach(b => b.onclick = () => go('judge'));
     g.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const f = document.getElementById('file'); if (f) f.click(); });
     g.querySelectorAll('[data-vote2]').forEach(b => b.onclick = () => go('judge'));
     g.querySelectorAll('[data-imp]').forEach(b => b.onclick = () => { S.cur = b.dataset.imp; TU_GAL = false; save(); go('studio'); }); }
@@ -152,7 +158,7 @@ JS = r'''
     for (let i = 0; i < n; i++) { const x = SEED[i % SEED.length]; S.photos.push({ id: uid(), src: x.src, orig: x.src, cat: 'pets', at: Date.now() + i, s: { total: v, light: v, comp: v, colour: v, subject: v, tech: v }, start: v, enh: 0, nmAsk: 1 }); } save(); };
 })();
 '''
-JS = JS.replace('__PARIS__', b64('paris.jpg')).replace('__SANTO__', b64('santorini.jpg'))
+JS = JS.replace('__PBAN__', b64('paris_banner.jpg')).replace('__SCARD__', b64('santo_card.jpg')).replace('__CAM__', b64('camera.jpg')).replace('__PARIS__', b64('paris.jpg')).replace('__SANTO__', b64('santorini.jpg'))
 a = "  shownGems = S.gems;\n})();\n})();"
 assert s.count(a) == 1
 i = s.index(a); s = s[:i] + JS + s[i:]
@@ -250,6 +256,21 @@ html body .gm-pi{display:block;height:150px;margin:14px 0 10px;border-radius:16p
 html body .gm-pc h2{margin:6px 0;font:900 1.8rem Fraunces,serif}html body .gm-pc p{margin:0 0 14px;font-weight:700;color:#34497A}
 html body .gm-gold{width:100%;min-height:56px;border:0;border-radius:99px;background:linear-gradient(#FBE28A,#F3C04A);box-shadow:inset 0 0 0 1.5px #D9A02A,0 5px 0 #C0861E;font:900 1.1rem "Nunito Sans",sans-serif;color:#1E2F55;cursor:pointer}
 html body .gm-lk2{display:block;margin:10px auto 0;text-decoration:underline}
+
+/* gallery detail, take 2 (user mock-up): painted banner, ticked bars, next-gallery card, one promo card */
+html body #studio .gm-d .gm-ban.big{min-height:232px;padding:16px 22px 34px;background-size:cover;background-position:center}
+html body #studio .gm-d .gm-ban.big::before{background:linear-gradient(90deg,rgba(15,45,110,.55),rgba(15,45,110,.15) 55%,rgba(0,0,0,0))}
+html body #studio .gm-d .gm-ban.big h2{font-size:3rem;margin:12px 0 2px;text-shadow:0 3px 10px rgba(0,0,0,.35)}
+html body #studio .gm-d .gm-ban.big p{font-size:1.05rem;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+html body .gm-seg.ck{max-width:215px;gap:6px}html body .gm-seg.ck i{height:20px;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:.8rem;color:#1E2F55;background:#E3E8F0}html body .gm-seg.ck i.ok{background:linear-gradient(#FFE066,#F0B83A)}html body .gm-seg.ck i.lo{background:#9FB0CD}
+html body .gm-nx{position:absolute!important;right:14px;top:58px;width:112px;padding:7px 7px 6px;border-radius:10px;background:#fff;box-shadow:0 10px 20px -8px rgba(0,0,0,.5);transform:rotate(7deg);text-align:center}
+html body .gm-nx img{width:100%;height:96px;object-fit:cover;border-radius:6px;display:block}html body .gm-nx b{display:block;margin-top:3px;font:italic 800 .85rem "Nunito Sans",sans-serif;color:#1E2F55}
+html body .gm-nx i{position:absolute;right:-6px;top:-8px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(#FFE58A,#E0A82E);box-shadow:0 0 0 2px #fff;font-style:normal;font-size:.95rem}
+html body #studio .gm-imp:not(.short){background:linear-gradient(#2F63C8,#1E46A0)!important;box-shadow:0 4px 0 #142F6E!important;color:#fff!important;min-height:46px;padding:0 14px!important;border-radius:16px!important;font-size:1rem!important}
+html body .gm-pro{display:flex;align-items:center;gap:12px;margin:4px 6px 18px;padding:16px 14px;border-radius:24px;background:linear-gradient(#34508F,#22386E);box-shadow:0 6px 0 #18295A,0 14px 22px -12px rgba(0,0,0,.5);text-align:left}
+html body .gm-pph{flex:0 0 108px;height:116px;padding:6px 6px 14px;border-radius:6px;background:#fff;transform:rotate(-6deg);box-shadow:0 8px 14px -6px rgba(0,0,0,.5)}html body .gm-pph img{width:100%;height:100%;object-fit:cover;border-radius:3px;display:block}
+html body .gm-pt{flex:1;min-width:0}html body .gm-pt h3{margin:0;font:900 1.45rem/1.1 Fraunces,serif;color:#fff}html body .gm-pt p{margin:4px 0 10px;font-weight:800;font-size:.9rem;color:#E4ECFA}
+html body .gm-gbtn{display:block;width:100%;min-height:50px;border:0;border-radius:18px;background:linear-gradient(#FFE58A,#F0BC45);box-shadow:inset 0 0 0 2px #D9A02A,0 4px 0 #C0861E;color:#1E2F55;font:900 1.15rem "Nunito Sans",sans-serif;cursor:pointer}
 '''
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
 open(p, 'w').write(s); print('galmap ok')

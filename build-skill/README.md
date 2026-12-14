@@ -1333,3 +1333,7 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - **Update:** Rivals screens and the daily pop use a bright painted Paris backdrop (building and flowers left, Eiffel Tower right, blue sky into cream), cut from the concept art (art/bg_left.png, art/bg_right.png). Main buttons are gold with "· Free" in the label (user decision: Win back · Free, Start raid · Free, Back to rivals).
 - **Update:** History rows open that rival's gallery; the photo thumbnail on a row starts a raid on it (or Win back if it's your held photo). Rival galleries are fixed per rival so names and levels never shift. Older saves with Emma/Leo/Zara move to Sophie/James/Zoe. Rival lines: Revenge (they lead), Tiebreaker (tied).
 - **Fix:** the Raid tile while voting opened the old blue raid wall (raidStart). It now gives a bonus raid (+1 today) and opens Rivals with "Bonus raid! Pick a rival to raid".
+
+### Update: gallery page from the user mock-up (galmap.py)
+- Painted Paris banner (cut from the mock-up, art/paris_banner.jpg), "3/4 photos at 70+", ticked gold bars, a tilted Santorini card with a lock for the next gallery.
+- Photo rows: solid blue **↑ Improve**, captions "Elite at 90 · 4 coins/vote". Empty "Add a photo" rows are gone; one navy card under the photos says what unlocks the next gallery: "One photo to go! Reach 70 to unlock Santorini" with a gold **+ Add photo** (or **↑ Improve Milo** when all 4 slots are filled, or **Vote to earn coins** when complete).
