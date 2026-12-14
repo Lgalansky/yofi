@@ -67,7 +67,7 @@ JS = r'''
     let el = document.getElementById('gmV'); if (!on) { if (el) el.style.display = 'none'; return; }
     const st = state(), r = st.cur, nx = G[r.i + 1], sig = JSON.stringify([r.i, r.list.map(p => [p.id, p.s.total, p.src.length])]);
     if (!el) { el = document.createElement('div'); el.id = 'gmV'; el.className = 'gm-v'; document.getElementById('shell').appendChild(el); }
-    el.style.display = ''; const nav = document.querySelector('#shell > nav.seg, #shell > .seg'); if (nav) el.style.bottom = (document.getElementById('shell').getBoundingClientRect().bottom - nav.getBoundingClientRect().top + 30) + 'px';
+    el.style.display = ''; const nav = document.querySelector('#shell > nav.seg, #shell > .seg'); if (nav) el.style.bottom = (document.getElementById('shell').getBoundingClientRect().bottom - nav.getBoundingClientRect().top + 20) + 'px';
     if (el.dataset.sig === sig) return; el.dataset.sig = sig;
     el.innerHTML = `<div class="gm-v1"><b>${r.g.nm}</b><em>${r.ok}/4 at 70+</em></div>
       <div class="gm-v2">${[0, 1, 2, 3].map(i => thumb(r.list[i])).join('')}</div><button class="gm-go" data-open aria-label="Open the ${r.g.nm} gallery${nx ? `, unlock ${nx.nm}` : ''}">›</button>`;
@@ -154,7 +154,18 @@ html body #shell > .top .a18-pill,html body #shell > .top #ptitle,html body #she
 html body #shell > .top #avatar{margin-left:auto!important}
 html body #shell > .wallet{position:absolute!important;top:calc(env(safe-area-inset-top,0px) + 32px)!important;right:62px!important;left:auto!important;width:auto!important;margin:0!important;z-index:5;gap:6px!important;display:flex!important}
 html body #shell > .wallet > *{flex:0 0 auto!important;width:auto!important;min-width:0!important;padding-left:12px!important;padding-right:12px!important}
-html body #panes[data-at="judge"]{margin-top:-38px!important}
+/* user: bottom menu at 75% height, top bar 20% shorter */
+html body #shell#shell > .top{padding-top:26px!important;padding-bottom:9px!important;min-height:0!important}
+html body #shell#shell > .top .wm{font-size:1.75rem!important;padding-top:2px!important;padding-bottom:4px!important}
+html body #shell#shell > .top #avatar{width:32px!important;height:32px!important}
+html body #shell#shell > .wallet{top:calc(env(safe-area-inset-top,0px) + 25px)!important}
+html body #shell#shell > .wallet > .wb{height:32px!important;min-height:0!important}
+html body #panes[data-at="judge"]{margin-top:-30px!important}
+html body #shell#shell > .seg{padding:5px 8px 6px!important;height:auto!important}
+html body #shell#shell > .seg > button:not(#segGallery){min-height:42px!important;height:42px!important}
+html body #shell#shell > .seg > button:not(#segGallery) svg{width:28px!important;height:22px!important;flex:0 0 auto!important;transform:none!important}
+html body #shell#shell > .seg > button:not(#segGallery){gap:1px!important;padding-top:0!important;padding-bottom:0!important;line-height:1.05!important}
+html body #shell#shell > .seg > #segGallery{min-height:63px!important;height:63px!important;width:63px!important;flex-basis:63px!important}
 html body #shell > .wallet > #wCash,html body #shell > .wallet > #gemPill{width:auto!important;min-width:max-content!important;gap:6px!important}
 html body #shell > .wallet > .wb > *{flex:0 0 auto!important}
 html body #shell #panes #judge .tot-h{margin-top:16px!important}
