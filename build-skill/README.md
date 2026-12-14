@@ -1284,3 +1284,4 @@ Cream header tray with a red 3D "Yofi" wordmark, cream cash and coin pills with 
 ```bash
 python3 build-skill/vlayout.py skill-preview.html skill-preview.html   # preview: after galmap.py
 ```
+Update (user: top bar "not the right height"): the header is now a compact 52px row as in the mock-up (10px above, logo, pills and avatar centred on one line), instead of 67px with empty space above the logo.

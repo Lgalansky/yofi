@@ -37,6 +37,9 @@ i = s.index(a); s = s[:i] + JS + s[i:]
 P = "html body #shell#shell#shell"
 CSS = f'''
 /* header tray */
+{P} > .top{{padding-top:calc(env(safe-area-inset-top,0px) + 10px)!important;padding-bottom:10px!important;align-items:center!important}}
+{P} > .wallet{{top:calc(env(safe-area-inset-top,0px) + 6px)!important}}
+{P} > .top .wm{{padding-top:0!important;padding-bottom:2px!important}}
 {P} > .top{{background:#FBF3E2!important;border-radius:0 0 26px 26px;box-shadow:0 6px 14px -10px rgba(60,40,10,.35)}}
 {P} > .top .wm{{font:900 2.05rem/1 Fraunces,serif!important;color:#C8232C!important;-webkit-text-stroke:2.5px #fff;paint-order:stroke fill;text-shadow:0 3px 0 #7E1218,0 4px 6px rgba(0,0,0,.25)!important;letter-spacing:-.02em}}
 {P} > .wallet > .wb{{background:#FFF8E8!important;box-shadow:inset 0 0 0 2px #E8CF94,0 3px 0 #E0C58A!important;border-radius:999px!important;color:#1E2F55!important}}
