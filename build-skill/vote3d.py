@@ -4,6 +4,9 @@
 #  - Result: no "So close!" / "Missed it" / "Good eye!" box. Your pick stays bright with a navy fade at the bottom behind its percentage; the other photo gets a navy tint
 #    all over (as in the user's recording); under the photos a
 #    navy pill reads "Tap a photo to vote", then "55% picked this too".
+#  - While a special tile is waiting to be opened, the hearts hide and a copy of the VS badge sits above the tile.
+#  - Bug fix: a celebration pop with no photo (the coin milestone pop before your first photo) showed a broken
+#    "Your photo" image; it now shows a coin pile.
 #  - The VS badge reads in gold italic, as in the opening.
 #  - Tap animation: the picked photo only straightens (a small swing past level, then level) with a warm flash and the
 #    heart beats (it always stays a heart); no size change. The other photo stays as it is.
@@ -18,7 +21,9 @@ JS = r'''
   const TICK = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1E2F55" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const reset = c => { c.classList.remove('vt-me', 'vt-not'); const h = c.querySelector('.vt-ht'); if (h) h.innerHTML = '❤️'; };
   const TAP = '<em aria-hidden="true">👆</em> Tap a photo to vote';
-  function pill(card) { let w = card.nextElementSibling; if (!w || !w.classList.contains('vt-pillw')) { card.insertAdjacentHTML('afterend', `<div class="vt-pillw"><span class="vt-pill">${TAP}</span></div>`); w = card.nextElementSibling; } return w.querySelector('.vt-pill'); }
+  function pill(card) { const all = document.querySelectorAll('#judge .vt-pillw'); for (let i = 1; i < all.length; i++) all[i].remove(); let w = all[0];
+    if (!w) { w = document.createElement('div'); w.className = 'vt-pillw'; w.innerHTML = `<span class="vt-pill">${TAP}</span>`; }
+    if (card.nextElementSibling !== w) card.after(w); return w.querySelector('.vt-pill'); } // one pill, always right under the photos
   function dress() { const card = document.querySelector('#judge #jcard'); if (!card) return; const pl = pill(card); let fresh = false;
     card.querySelectorAll('.tot-c').forEach(c => { if (!c.querySelector('.vt-ht')) c.insertAdjacentHTML('beforeend', '<span class="vt-ht" aria-hidden="true">❤️</span>');
       const im = c.querySelector('img'), u = im ? im.getAttribute('src') : ''; if (c.__vtSrc !== u) { c.__vtSrc = u; reset(c); fresh = true; } });
@@ -30,6 +35,16 @@ JS = r'''
     const show = () => { const b = c.querySelector('.tot-r b'), pc = b && (b.dataset.to || parseInt(b.textContent, 10)); if (pc) pill(card).textContent = `${pc}% picked this too`; };
     setTimeout(show, 120); setTimeout(show, 600);
   } catch (err) {} }, true);
+  // a celebration pop with no photo to show (e.g. the coin pop before your first photo) shows a coin pile, not a broken image
+  const PILE = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><defs><radialGradient id="g" cx=".35" cy=".3"><stop offset="0" stop-color="#FFEFB0"/><stop offset=".55" stop-color="#F4BE36"/><stop offset="1" stop-color="#C98A12"/></radialGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF7E3"/><stop offset="1" stop-color="#F6E2B0"/></linearGradient></defs><rect width="300" height="400" fill="url(#b)"/>' + [[150, 300], [95, 315], [205, 315], [122, 255], [178, 255], [150, 205]].map(([x, y]) => `<ellipse cx="${x}" cy="${y + 10}" rx="52" ry="16" fill="#B8780B" opacity=".35"/><circle cx="${x}" cy="${y}" r="48" fill="url(#g)" stroke="#B8780B" stroke-width="4"/><text x="${x}" y="${y + 17}" font-size="48" text-anchor="middle" fill="#C9780E" font-family="sans-serif">★</text>`).join('') + '</svg>');
+  try { const _cel = celebrate; celebrate = function (o) { if (o && !o.src) o = Object.assign({}, o, { src: PILE }); return _cel.apply(this, [o].concat([].slice.call(arguments, 1))); }; } catch (e) {}
+  // special tile: hide the hearts until it's opened, and keep a VS badge above it
+  setInterval(() => { try { const sh = document.getElementById('shell'); if (!sh) return; const t = document.getElementById('vfTile'), on = !!t && !t.classList.contains('open');
+    sh.classList.toggle('vt-sp', !!t); let v2 = document.getElementById('vtVs2');
+    if (!t) { if (v2) v2.remove(); return; }
+    const vs = document.querySelector('#jcard .tot-vs'); if (!vs) return; const a = vs.getBoundingClientRect(), o = sh.getBoundingClientRect();
+    if (!v2) { v2 = document.createElement('span'); v2.id = 'vtVs2'; v2.setAttribute('aria-hidden', 'true'); v2.textContent = 'VS'; sh.appendChild(v2); }
+    Object.assign(v2.style, { left: a.left - o.left + 'px', top: a.top - o.top + 'px', width: a.width + 'px', height: a.height + 'px' }); } catch (e) {} }, 250);
   dress();
 })();
 '''
@@ -59,6 +74,8 @@ html body #shell #jcard .tot-r b{display:block;font:900 2.3rem/1 Fraunces,serif!
 html body #shell #judge .vt-pillw{display:flex;justify-content:center;margin:4px 0 6px}
 html body #shell #judge .vt-pill{display:inline-flex;align-items:center;gap:8px;padding:9px 24px;border-radius:999px;background:#1E3A6E;box-shadow:0 0 0 3px rgba(255,255,255,.85);color:#fff;font:900 1.08rem "Nunito Sans",sans-serif;white-space:nowrap}
 html body #shell #judge .vt-pill em{font-style:normal}
+html body #shell.vt-sp #jcard .vt-ht{opacity:0;transition:opacity .2s}
+#vtVs2{position:absolute;z-index:61;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2F5597,#1E3A6E);box-shadow:0 0 0 4px #fff,0 6px 14px -6px rgba(0,0,0,.5);font:italic 900 1.15rem "Nunito Sans",sans-serif;color:#F2C94C;pointer-events:none}
 /* hearts and the tap animation */
 html body #shell #jcard .tot-c[data-i]:active{transform:none!important}
 html body #shell #jcard .tot-c[data-i]{--r:-2deg;transition:transform .15s,box-shadow .2s,opacity .3s,rotate .35s,scale .35s,translate .35s;-webkit-tap-highlight-color:transparent}

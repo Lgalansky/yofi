@@ -1,13 +1,15 @@
 # Skill preview: vote-first opening (user's brief, Dec 2026).
 #  1. A new player opens straight into voting: full-screen scene, "Who's cuter?" pair, hearts, "Tap a photo to vote".
 #     After each vote the crowd split shows ("36% picked this too", "Sample result"). A "Welcome gift" card fills 0/5.
-#  2. Fifth vote: 50 coins fly to the coin pill, then "How would your photo do?" with the five photos you picked,
-#     gold "Add my photo" and "Keep voting". No registration or upload before this.
-#  3. Add my photo -> your photo with the category the AI suggests ("Category 🐾 Pets ▾", tap to change) -> Score my photo.
-#  4. Score reveal -> "Improve with my 50 coins" -> pick a touch-up -> improved score.
-#  5. "Enter Milo in the Pets competition" -> sign-up pop: "Your photo is ready to compete! 🏆", Continue with Apple /
-#     Google / email, "Maybe later — keep voting" (user decision: 4 options here as an exception), with the 18+ tick.
-#  6. "Milo is live!" · Pets Competition · "We'll let you know when you receive your first 10 votes." · Keep voting.
+#  2-6 (rebuilt Dec 14 from the user's screens): pop cards over the blurred vote screen.
+#  2. Fifth vote: 50 coins fly to the pill, then "Your first frame is open!" (+50 coins, the five photos you picked,
+#     gold "Choose a photo", "Try with Milo" with a sample puppy, "Keep voting").
+#  3. "Meet Milo": suggested category dropdown, "Change photo", gold "Score my photo", "Keep voting".
+#  4. "Milo's score" 63 / 100 with Light / Colour / Detail, gold "Improve photo · 50", "Enter original for free",
+#     "Change category". Improving spends the 50 coins on lighting, colour and detail together: "Up 13 points!" with a
+#     Before / After toggle and gold "Enter improved photo".
+#  5. "Ready to compete!" (DEMO ENTRY): Apple / Google / email, "Maybe later · Keep voting", with the 18+ tick.
+#  6. "Milo is live!" with the Pets competition pill, a First milestone 0 / 10 votes bar, gold "Keep voting", "My gallery".
 #  Simulated: the crowd percentages, the AI category guess (colour heuristic), Apple/Google sign-in, the 10-vote alert.
 # Usage: python3 build-skill/firstvote.py in.html out.html   (preview: run after tutimp.py)
 import sys
@@ -102,37 +104,46 @@ JS = r'''
     setTimeout(() => setCoins(S.gems, true), 650);
     setTimeout(() => { busy = false; giftPop(); }, 1700);
   }
+  // ---------- 2-6: pop cards over the blurred vote screen (the user's screens) ----------
+  const MILO = 'kitten';
+  function pop(html, cls) { root.querySelectorAll('.fv-pop').forEach(x => x.remove()); const m = root.querySelector('.fv-vote'); if (m) m.classList.add('blur');
+    const d = el(`<div class="fv-pop" role="dialog" aria-modal="true"><div class="fv-card ${cls || ''}">${html}</div></div>`); root.appendChild(d); return d; }
+  const chip = () => `<span class="fv-cc">${COIN}<b class="fv-ccn">${S.gems || 0}</b></span>`;
+  const head = (mid) => `<div class="fv-hd">${chip()}<span class="fv-lab">${mid}</span><button class="fv-x2" data-x aria-label="Close">✕</button></div>`;
+  const keep = () => { S.fvStage = S.fvStage === 'done' ? 'done' : 'gift'; save(); close(); };
+  const wire = (d) => { d.querySelectorAll('[data-x],[data-keep]').forEach(b => b.onclick = keep); };
   function giftPop() {
     const ph = (picks.length ? picks : PAIRS.map(x => sm(x.a))).slice(-5);
-    const pop = el(`<div class="fv-pop" role="dialog" aria-modal="true" aria-labelledby="fvPt"><div class="fv-card">
-      <button class="fv-x" id="fvX" aria-label="Close">✕</button>
+    const d = pop(`<button class="fv-x2 tr" data-x aria-label="Close">✕</button>
       <span class="fv-plus">${COIN} +${GIFT} coins</span>
       <div class="fv-fan">${ph.map((u, i) => `<img src="${u}" alt="" style="--r:${[-9, -4, 0, 4, 9][i] || 0}deg;--y:${[10, 4, 0, 4, 10][i] || 0}px">`).join('')}</div>
-      <h2 id="fvPt">How would<br>your photo do?</h2>
-      <p>You’ve made five picks. Try a photo of your own or keep voting.</p>
-      <button class="fv-gold" id="fvAdd"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 8.5h3l1.6-2.2h6.8L17 8.5h3v10.5H4z" fill="none" stroke="#1E2F55" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.4" fill="none" stroke="#1E2F55" stroke-width="2.2"/></svg> Add my photo</button>
-      <button class="fv-link" id="fvKeep">Keep voting</button>
-      <small>Preview only. Your photo stays on this device.</small></div></div>`);
-    root.appendChild(pop);
-    const keep = () => { pop.remove(); close(); };
-    pop.querySelector('#fvX').onclick = keep; pop.querySelector('#fvKeep').onclick = keep;
-    pop.querySelector('#fvAdd').onclick = () => pickFile();
+      <h2>Your first<br>frame is open!</h2>
+      <p>Choose a photo to see its score and try a touch-up.</p>
+      <button class="fv-gold" id="fvAdd"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 8.5h3l1.6-2.2h6.8L17 8.5h3v10.5H4z" fill="none" stroke="#1E2F55" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.4" fill="none" stroke="#1E2F55" stroke-width="2.2"/></svg> Choose a photo</button>
+      <button class="fv-sec" id="fvMilo"><img src="${sm(MILO)}" alt=""> Try with Milo</button>
+      <button class="fv-link" data-keep>Keep voting</button>
+      <small>Your photos stay on this device.</small>`);
+    wire(d); d.querySelector('#fvAdd').onclick = pickFile;
+    d.querySelector('#fvMilo').onclick = async () => { const im = new Image(); im.src = sm(MILO); await im.decode().catch(() => {}); fromImg(im, 'pets', 'Milo'); };
   }
-  // ---------- 3: your photo + the AI's category ----------
+  // ---------- your photo + the AI's category ----------
   let picker = null;
   function pickFile() { if (!picker) { picker = el('<input type="file" accept="image/*" class="sr" tabindex="-1" aria-hidden="true">'); document.body.appendChild(picker); picker.onchange = () => { const f = picker.files && picker.files[0]; picker.value = ''; if (f) intake(f); }; } picker.click(); }
   async function intake(f) {
     if (!/^image\//.test(f.type || 'image/')) { toast('That file isn’t an image. Pick a JPG, PNG or HEIC.'); return; }
     let img; try { const url = URL.createObjectURL(f); img = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = url; }); } catch (e) { toast('This photo couldn’t be opened. Try a JPG or PNG.'); return; }
-    // crop to the app's portrait range (0.74 to 0.9 wide per 1 tall), centred
-    const w0 = img.naturalWidth, h0 = img.naturalHeight, r = w0 / h0, R1 = CFG.MAX_RATIO || .9, R0 = .74;
+    fromImg(img);
+  }
+  function fromImg(img, cat, nm) {
+    // crop to the app's portrait range, centred
+    const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height, r = w0 / h0, R1 = CFG.MAX_RATIO || .9, R0 = .74;
     let sw = w0, sh = h0; if (r > R1) sw = Math.round(h0 * R1); else if (r < R0) sh = Math.round(w0 / R0);
     const cv = document.createElement('canvas'); cv.width = sw; cv.height = sh; cv.getContext('2d').drawImage(img, (w0 - sw) / 2, (h0 - sh) / 2, sw, sh, 0, 0, sw, sh);
     const id = toID(cv, 960), src = toURL(id);
-    file0 = { id, src, cat: guess(id) };
-    if (!root) { shell(); }
-    root.querySelector('.fv-pop') && root.querySelector('.fv-pop').remove();
-    catView();
+    file0 = { id, src, cat: cat || guess(id) };
+    P = { id: uid(), src, orig: src, cat: file0.cat, nmAsk: 1, at: Date.now() }; P.nm = nm || alName(P);
+    if (!root) { shell(); voteView(); }
+    catPop();
   }
   function guess(id) { // simulated AI: what fills the picture
     try { const d = id.data, W = id.width, H = id.height; let n = 0, sky = 0, grn = 0, flw = 0;
@@ -141,102 +152,112 @@ JS = r'''
       if (flw / n > .06 || grn / n > .32) return 'fitness'; if (sky / n > .14) return grn / n > .14 ? 'night' : 'travel'; } catch (e) {}
     return 'pets';
   }
-  function pane(html) { const k = (P && P.cat) || (file0 && file0.cat), bg = root.querySelector('#fvBg'); if (k && SCN[k] && bg) bg.style.backgroundImage = `url("${SCN[k]}")`; const m = root.querySelector('#fvMain'); m.innerHTML = `<div class="fv-pane">${html}</div>`; return m.firstChild; }
-  function catView() {
-    const cat = file0.cat;
-    const pn = pane(`<h1 class="fv-ph1">Your photo</h1>
-      <div class="fv-frame"><img src="${file0.src}" alt="Your photo"></div>
-      <label class="fv-cat"><span>Category</span><span class="fv-sel"><b id="fvCv">${IC(cat)} ${CN(cat)}</b><em aria-hidden="true">▾</em>
-        <select id="fvCs" aria-label="Category">${GAL.PATH.map(k => `<option value="${k}" ${k === cat ? 'selected' : ''}>${IC(k)} ${CN(k)}</option>`).join('')}</select></span></label>
-      <p class="fv-ai">✨ Picked by AI · tap to change</p>
-      <button class="fv-navy" id="fvScore">Score my photo</button>`);
-    const sel = pn.querySelector('#fvCs'); sel.onchange = () => { file0.cat = sel.value; pn.querySelector('#fvCv').textContent = `${IC(sel.value)} ${CN(sel.value)}`; pn.querySelector('.fv-ai').textContent = 'Category set'; };
-    pn.querySelector('#fvScore').onclick = scoreView;
-  }
-  // ---------- 4: score, improve with the 50 coins, improved score ----------
-  const PART = [['light', 'Lighting'], ['comp', 'Composition'], ['colour', 'Colour'], ['tech', 'Sharpness']];
-  async function scoreView() {
-    const s = capUpload(Engine.score(Engine.analyze(file0.id)));
-    if (!S.user) S.user = { h: 'guest' + Math.floor(1000 + Math.random() * 9000), guest: 1 };
-    P = { id: uid(), src: file0.src, orig: file0.src, s, start: s.total, enh: 0, q: s.total >= CFG.QUALIFY, at: Date.now(), nmAsk: 1, cat: file0.cat };
-    S.photos.unshift(P); S.cur = P.id; S.lastCat = P.cat; P.nm = alName(P); S.upDay = todayKey(); save();
+  function catPop() {
     const nm = esc(P.nm);
-    const pn = pane(`<div class="fv-frame scan"><img src="${P.src}" alt=""><i class="fv-sw"></i></div><p class="fv-scan" id="fvScan">Checking lighting…</p>`);
-    const msgs = ['Checking lighting…', 'Reading composition…', 'Measuring colour…', 'Testing sharpness…']; let k = 0;
-    const iv = setInterval(() => { const m = pn.querySelector('#fvScan'); if (m) m.textContent = msgs[++k % msgs.length]; }, 450);
-    await sleep(1900); clearInterval(iv); if (!root) return;
-    const v = P.s.total, gap = CFG.QUALIFY - v;
-    const pn2 = pane(`<p class="fv-k">${IC(P.cat)} ${CN(P.cat)}</p><h1 class="fv-ph1"><i class="fv-nm">${nm}</i> scored</h1>
-      <div class="fv-sc"><div class="fv-frame sm"><img src="${P.src}" alt=""></div><b class="fv-big" id="fvBig">0</b></div>
-      <div class="fv-parts">${PART.map(([k, l]) => `<div><span>${l}</span><i><u style="--w:${P.s[k]}%"></u></i><b>${P.s[k]}</b></div>`).join('')}</div>
-      <p class="fv-tier">${gap > 0 ? `${gap} points from 🥇 Gold` : '🥇 Gold'}</p>
-      <button class="fv-gold" id="fvImp">✨ Improve with my ${GIFT} coins</button>`);
-    countUp(pn2.querySelector('#fvBig'), 0, v, 900);
-    pn2.querySelector('#fvImp').onclick = improveView;
+    const d = pop(`${head('<em class="fv-spk">✦</em> YOFI')}<h2>Meet ${nm}</h2>
+      <div class="fv-ph2"><img src="${P.src}" alt="${nm}"></div>
+      <div class="fv-row"><span>Suggested category</span><button class="fv-lk" id="fvChg">Change photo</button></div>
+      <label class="fv-dd"><span id="fvCv">${IC(P.cat)} ${CN(P.cat)}</span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="#1E2F55" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <select id="fvCs" aria-label="Category">${GAL.PATH.map(k => `<option value="${k}" ${k === P.cat ? 'selected' : ''}>${IC(k)} ${CN(k)}</option>`).join('')}</select></label>
+      <button class="fv-gold" id="fvScore">${P.v0 ? 'Save category' : 'Score my photo'}</button>
+      <button class="fv-link" data-keep>Keep voting</button>`);
+    wire(d); const sel = d.querySelector('#fvCs');
+    sel.onchange = () => { P.cat = sel.value; d.querySelector('#fvCv').textContent = `${IC(P.cat)} ${CN(P.cat)}`; if (P.s) save(); };
+    d.querySelector('#fvChg').onclick = pickFile;
+    d.querySelector('#fvScore').onclick = () => P.v0 ? upPop() : scorePop();
   }
+  // ---------- score, improve with the 50 coins ----------
+  const BARS = [['light', 'Light'], ['colour', 'Colour'], ['tech', 'Detail']];
+  const badge = v => `<span class="fv-bdg"><b>${v}</b> / 100</span>`;
   function countUp(b, a, z, ms) { const t0 = performance.now(); const tick = t => { const k = Math.min(1, (t - t0) / ms); b.textContent = Math.round(a + (z - a) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
-  function improveView() {
-    const opts = im2Opts(P).filter(o => !o.max); let o = opts.slice().sort((a, b) => b.gain - a.gain)[0];
-    const nm = esc(P.nm);
-    const pn = pane(`<h1 class="fv-ph1">Improve <i class="fv-nm">${nm}</i></h1><p class="fv-sub">Pick a touch-up. Each one raises the score.</p>
-      <div class="fv-frame"><img id="fvPv" src="${P.src}" alt=""></div>
-      <div class="fv-opts">${opts.map(x => `<button class="fv-o ${x === o ? 'on' : ''}" data-k="${x.k}"><span>${esc(x.t)}</span><b>+${x.gain}</b></button>`).join('')}</div>
-      <button class="fv-gold" id="fvGo"></button>`);
-    const paint = () => { pn.querySelector('#fvGo').innerHTML = `${esc(o.t)} · ${o.price} ${COIN}`; pn.querySelector('#fvPv').style.filter = o.f && o.f !== 'none' ? o.f : ''; pn.querySelectorAll('.fv-o').forEach(b => b.classList.toggle('on', b.dataset.k === o.k)); };
-    pn.querySelectorAll('.fv-o').forEach(b => b.onclick = () => { o = opts.find(x => x.k === b.dataset.k); paint(); }); paint();
-    pn.querySelector('#fvGo').onclick = () => {
-      if (S.gems < o.price) { toast(`You need ${o.price - S.gems} more coins.`); return; }
-      const v0 = P.s.total; S.gems -= o.price; setCoins(S.gems, true); P.ed = P.ed || {}; P.ed[o.k] = (P.ed[o.k] || 0) + 1;
-      P.s = im2Raise(P.s, o.part, o.gain); P.enh = (P.enh || 0) + 1; P.tu1 = 1; P.q = P.s.total >= CFG.QUALIFY; save();
-      const b = pn.querySelector('#fvGo'); b.disabled = true; b.textContent = 'Touching up…';
-      im2Bake(P, o, () => { save(); if (root) doneView(v0); });
-    };
+  async function scorePop() {
+    const first = !P.s;
+    if (first) { const s = capUpload(Engine.score(Engine.analyze(file0.id)));
+      if (!S.user) S.user = { h: 'guest' + Math.floor(1000 + Math.random() * 9000), guest: 1 };
+      Object.assign(P, { s, start: s.total, enh: 0, q: s.total >= CFG.QUALIFY }); S.photos.unshift(P); S.cur = P.id; S.lastCat = P.cat; S.upDay = todayKey(); save(); }
+    const nm = esc(P.nm), v = P.s.total;
+    const d = pop(`${head(`${IC(P.cat)} ${CN(P.cat).toUpperCase()}`)}<h2>${nm}’s score</h2>
+      <div class="fv-ph2 ${first ? 'scan' : ''}"><img src="${P.orig}" alt=""><i class="fv-sw"></i>${badge(first ? 0 : v)}</div>
+      <div class="fv-bars">${BARS.map(([k, l]) => `<div><span>${l}</span><b>${P.s[k]}</b><i><u style="--w:${P.s[k]}%"></u></i></div>`).join('')}</div>
+      <p>Use your welcome gift to try a better edit.</p>
+      <button class="fv-gold" id="fvImp">Improve photo · ${COIN} ${GIFT}</button>
+      <button class="fv-link" id="fvOrig">Enter original for free</button>
+      <button class="fv-link" id="fvCat2">Change category</button>`);
+    wire(d);
+    if (first) setTimeout(() => { const ph = d.querySelector('.fv-ph2'); if (ph) ph.classList.remove('scan'); countUp(d.querySelector('.fv-bdg b'), 0, v, 900); }, 1400);
+    d.querySelector('#fvImp').onclick = improve;
+    d.querySelector('#fvOrig').onclick = () => signPop();
+    d.querySelector('#fvCat2').onclick = catPop;
   }
-  function doneView(v0) {
-    const v = P.s.total, nm = esc(P.nm), t = galTier(v);
-    const pn = pane(`<h1 class="fv-ph1"><i class="fv-nm">${nm}</i> went up!</h1>
-      <div class="fv-frame up"><img src="${P.src}" alt=""><i class="fv-sw go"></i></div>
-      <div class="fv-up"><b class="fv-big" id="fvBig">${v0}</b><span class="fv-plus2">+${v - v0} points</span></div>
-      <p class="fv-tier">${t ? `${t === 'Gold' ? '🥇' : '💎'} ${t}!` : `${CFG.QUALIFY - v} points from 🥇 Gold`}</p>
-      <button class="fv-navy" id="fvEnter">🏆 Enter the competition</button>`);
-    setTimeout(() => countUp(pn.querySelector('#fvBig'), v0, v, 800), 500);
-    pn.querySelector('#fvEnter').onclick = signPop;
+  function improve() {
+    if ((S.gems || 0) < GIFT) { toast(`You need ${GIFT - (S.gems || 0)} more coins.`); return; }
+    const opts = im2Opts(P).filter(o => !o.max), pick = [];
+    BARS.forEach(([part]) => { const o = opts.filter(x => x.part === part).sort((a, b) => b.gain - a.gain)[0]; if (o) pick.push(o); });
+    if (!pick.length) pick.push(opts.sort((a, b) => b.gain - a.gain)[0]);
+    const v0 = P.s.total; S.gems -= GIFT; P.ed = P.ed || {};
+    pick.forEach(o => { P.ed[o.k] = (P.ed[o.k] || 0) + 1; P.s = im2Raise(P.s, o.part, o.gain); });
+    P.enh = (P.enh || 0) + 1; P.tu1 = 1; P.q = P.s.total >= CFG.QUALIFY; P.v0 = v0; save();
+    root.querySelectorAll('.fv-ccn').forEach(b => countUp(b, GIFT, S.gems, 600));
+    const b = root.querySelector('#fvImp'); if (b) { b.disabled = true; b.textContent = 'Touching up…'; }
+    const ph = root.querySelector('.fv-ph2'); if (ph) ph.classList.add('scan');
+    const next = i => { if (i >= pick.length) { save(); if (root) upPop(); return; } im2Bake(P, pick[i], () => next(i + 1)); };
+    next(0);
   }
-  // ---------- 5: sign-up, 6: live ----------
+  function upPop() {
+    const nm = esc(P.nm), v0 = P.v0 || P.start, v = P.s.total;
+    const d = pop(`${head(`${IC(P.cat)} ${CN(P.cat).toUpperCase()}`)}<h2>Up ${v - v0} point${v - v0 === 1 ? '' : 's'}!</h2>
+      <div class="fv-ph2 up"><img id="fvBA" src="${P.src}" alt=""><i class="fv-sw go"></i>${badge(v0)}</div>
+      <div class="fv-seg" role="tablist"><button role="tab" data-b="0">Before · ${v0}</button><button role="tab" class="on" data-b="1">After · ${v}</button></div>
+      <p>Improved lighting, colour and detail for ${GIFT} coins.</p>
+      <button class="fv-gold" id="fvEnt">Enter improved photo</button>
+      <button class="fv-link" id="fvCat3">Change category</button>`);
+    wire(d); setTimeout(() => countUp(d.querySelector('.fv-bdg b'), v0, v, 800), 400);
+    d.querySelectorAll('.fv-seg button').forEach(b => b.onclick = () => { const a = b.dataset.b === '1'; d.querySelectorAll('.fv-seg button').forEach(x => x.classList.toggle('on', x === b)); d.querySelector('#fvBA').src = a ? P.src : P.orig; d.querySelector('.fv-bdg b').textContent = a ? v : v0; });
+    d.querySelector('#fvEnt').onclick = () => signPop();
+    d.querySelector('#fvCat3').onclick = catPop;
+  }
+  // ---------- sign-up, then live ----------
   function signPop() {
-    const pop = el(`<div class="fv-pop" role="dialog" aria-modal="true" aria-labelledby="fvSt"><div class="fv-card su">
-      <h2 id="fvSt">Your photo is ready to compete! 🏆</h2>
-      <p>Create your free account to enter your photo and discover how many people vote for you.</p>
+    const nm = esc(P.nm), v = P.s.total;
+    const d = pop(`<button class="fv-x2 tr" data-x aria-label="Close">✕</button><span class="fv-demo">DEMO ENTRY</span>
+      <div class="fv-mini"><img src="${P.src}" alt=""><b>${v}</b></div>
+      <h2>Ready to compete!</h2>
+      <p>Create your free account to enter ${nm} in ${CN(P.cat)} and see how many votes you get.</p>
       <label class="fv-18"><input type="checkbox" id="fv18"><span>I’m 18 or over</span></label><p class="fv-err" id="fvErr"></p>
-      <button class="fv-sso ap" data-v="apple"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#fff" d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8C7 7.2 5.5 8.1 4.7 9.6c-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.7 2.4 3 2.4 1.2 0 1.6-.8 3-.8s1.8.8 3 .8c1.3 0 2.1-1.2 2.9-2.3.9-1.3 1.3-2.6 1.3-2.7-.1 0-2.7-1-2.7-4zM14.1 5.6c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg> Continue with Apple</button>
-      <button class="fv-sso gg" data-v="google"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M22 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.6c-.2 1.3-1 2.4-2.1 3.1v2.6h3.4c2-1.8 3.1-4.5 3.1-7.5z"/><path fill="#34A853" d="M12 22c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.7v2.7C4.4 19.7 7.9 22 12 22z"/><path fill="#FBBC05" d="M6.2 13.6c-.2-.6-.3-1.1-.3-1.6s.1-1.1.3-1.6V7.7H2.7C2 9 1.6 10.5 1.6 12s.4 3 1.1 4.3z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.9.5 4 1.5l3-3C17.2 2.8 14.8 1.8 12 1.8 7.9 1.8 4.4 4.2 2.7 7.7l3.5 2.7C7 7.8 9.3 5.9 12 5.9z"/></svg> Continue with Google</button>
-      <button class="fv-sso em" data-v="email">Continue with email</button>
-      <div class="fv-emf" id="fvEm" hidden><input id="fvH" placeholder="Username" maxlength="24" autocomplete="username"><input id="fvE" type="email" placeholder="you@example.com" autocomplete="email"><button class="fv-navy" id="fvMk">Create account</button></div>
-      <button class="fv-link it" id="fvLater">Maybe later — keep voting</button></div></div>`);
-    root.appendChild(pop);
-    const err = m => { pop.querySelector('#fvErr').textContent = m; };
-    const ok18 = () => { if (pop.querySelector('#fv18').checked) return true; err('Please confirm you’re 18 or over.'); pop.querySelector('.fv-18').classList.remove('shake'); void pop.offsetWidth; pop.querySelector('.fv-18').classList.add('shake'); return false; };
-    pop.querySelectorAll('.fv-sso').forEach(b => b.onclick = () => { err(''); if (!ok18()) return;
-      if (b.dataset.v === 'email') { pop.querySelector('#fvEm').hidden = false; b.hidden = true; setTimeout(() => pop.querySelector('#fvH').focus(), 50); return; }
-      done({ h: (P.nm || 'player').toLowerCase().replace(/[^a-z]/g, '') + '.fan' + Math.floor(10 + Math.random() * 89), via: b.dataset.v }, pop); });
-    pop.querySelector('#fvMk').onclick = () => { err(''); if (!ok18()) return; const h = pop.querySelector('#fvH').value.trim().replace(/^@/, ''), em = pop.querySelector('#fvE').value.trim();
+      <button class="fv-sso ap" data-v="apple"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8C7 7.2 5.5 8.1 4.7 9.6c-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.7 2.4 3 2.4 1.2 0 1.6-.8 3-.8s1.8.8 3 .8c1.3 0 2.1-1.2 2.9-2.3.9-1.3 1.3-2.6 1.3-2.7-.1 0-2.7-1-2.7-4zM14.1 5.6c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg> Continue with Apple</button>
+      <button class="fv-sso gg" data-v="google"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#4285F4" d="M22 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.6c-.2 1.3-1 2.4-2.1 3.1v2.6h3.4c2-1.8 3.1-4.5 3.1-7.5z"/><path fill="#34A853" d="M12 22c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.7v2.7C4.4 19.7 7.9 22 12 22z"/><path fill="#FBBC05" d="M6.2 13.6c-.2-.6-.3-1.1-.3-1.6s.1-1.1.3-1.6V7.7H2.7C2 9 1.6 10.5 1.6 12s.4 3 1.1 4.3z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.9.5 4 1.5l3-3C17.2 2.8 14.8 1.8 12 1.8 7.9 1.8 4.4 4.2 2.7 7.7l3.5 2.7C7 7.8 9.3 5.9 12 5.9z"/></svg> Continue with Google</button>
+      <button class="fv-sso em" data-v="email"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="#1E2F55" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="#1E2F55" stroke-width="2"/></svg> Continue with email</button>
+      <div class="fv-emf" id="fvEm" hidden><input id="fvH" placeholder="Username" maxlength="24" autocomplete="username"><input id="fvE" type="email" placeholder="you@example.com" autocomplete="email"><button class="fv-gold" id="fvMk">Create account</button></div>
+      <small>Preview only. No account will be created and no photo will be shared.</small>
+      <button class="fv-link" id="fvLater">Maybe later · Keep voting</button>`, 'su');
+    const err = m => { d.querySelector('#fvErr').textContent = m; };
+    const ok18 = () => { if (d.querySelector('#fv18').checked) return true; err('Please confirm you’re 18 or over.'); const l = d.querySelector('.fv-18'); l.classList.remove('shake'); void l.offsetWidth; l.classList.add('shake'); return false; };
+    d.querySelector('[data-x]').onclick = () => later();
+    d.querySelectorAll('.fv-sso').forEach(b => b.onclick = () => { err(''); if (!ok18()) return;
+      if (b.dataset.v === 'email') { d.querySelector('#fvEm').hidden = false; b.hidden = true; setTimeout(() => d.querySelector('#fvH').focus(), 50); return; }
+      done({ h: (P.nm || 'player').toLowerCase().replace(/[^a-z]/g, '') + '.fan' + Math.floor(10 + Math.random() * 89), via: b.dataset.v }); });
+    d.querySelector('#fvMk').onclick = () => { err(''); if (!ok18()) return; const h = d.querySelector('#fvH').value.trim().replace(/^@/, ''), em = d.querySelector('#fvE').value.trim();
       if (!/^[a-zA-Z0-9._]{3,24}$/.test(h)) return err('Use 3 to 24 letters, numbers, dots or underscores.');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return err('Enter an email like name@example.com.');
-      done({ h, em, via: 'email' }, pop); };
-    pop.querySelector('#fvLater').onclick = () => { S.fvStage = 'done'; S.fvLater = 1; save(); pop.remove(); close(); };
+      done({ h, em, via: 'email' }); };
+    d.querySelector('#fvLater').onclick = later;
   }
-  function done(u, pop) {
-    S.user = u; S.giftEn = true; S.giftAck = true; S.onboarded = true; S.age18 = 1; S.adult = 1; S.fvStage = 'done'; S.tutDone = 1; // Keep voting goes straight to voting (the brief)
+  function later() { S.fvStage = 'done'; S.fvLater = 1; save(); close(); }
+  function done(u) {
+    S.user = u; S.giftEn = true; S.giftAck = true; S.onboarded = true; S.age18 = 1; S.adult = 1; S.fvStage = 'done'; S.tutDone = 1;
     P.live = 1; S.fvLive = { pid: P.id, at: Date.now() }; save(); try { paintAvatar(); } catch (e) {}
-    pop.remove();
-    const nm = esc(P.nm), live = el(`<div class="fv-pop" role="dialog" aria-modal="true" aria-labelledby="fvLt"><div class="fv-card live">
-      <div class="fv-lph"><img src="${P.src}" alt=""><span class="fv-dot">● LIVE</span></div>
-      <h2 id="fvLt"><i class="fv-nm">${nm}</i> is live!</h2>
-      <span class="fv-chip sm">${IC(P.cat)} ${CN(P.cat)} Competition</span>
-      <p>Your photo is now competing against other ${CN(P.cat).toLowerCase()}.<br>We’ll let you know when you receive your first 10 votes.</p>
-      <button class="fv-navy" id="fvGoV">Keep voting</button></div></div>`);
-    root.appendChild(live); try { burst(); } catch (e) {}
-    live.querySelector('#fvGoV').onclick = () => close();
+    const nm = esc(P.nm), cn = CN(P.cat);
+    const d = pop(`<button class="fv-x2 tr" data-x aria-label="Close">✕</button><span class="fv-demo">DEMO ENTRY</span>
+      <h2>${nm} is live!</h2>
+      <div class="fv-live"><img src="${P.src}" alt=""><span>${IC(P.cat)} ${cn} competition</span></div>
+      <p>${nm} scored ${P.s.total}/100 and entered the ${cn} competition.</p>
+      <div class="fv-ms"><div class="fv-ms1"><b>First milestone</b><b>0 / 10 votes</b></div><div class="fv-ms2">${'<i></i>'.repeat(10)}</div><p>We’ll let you know when your photo gets its first 10 votes.</p></div>
+      <button class="fv-gold" id="fvGoV">Keep voting</button>
+      <button class="fv-link" id="fvGal">My gallery</button>
+      <small>Demo only. No public entry, real votes or notifications.</small>`, 'live');
+    try { burst(); } catch (e) {}
+    d.querySelector('[data-x]').onclick = () => close(); d.querySelector('#fvGoV').onclick = () => close();
+    d.querySelector('#fvGal').onclick = () => { close(); setTimeout(() => { try { go('gallery'); } catch (e) {} }, 300); };
   }
   function burst() { const c = ['#F2B82E', '#2D4E86', '#8E2530', '#7FB069', '#fff']; for (let i = 0; i < 40; i++) { const f = el('<i class="fv-cf"></i>'); f.style.background = c[i % c.length]; f.style.left = 50 + (Math.random() - .5) * 20 + '%'; root.appendChild(f);
     f.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${(Math.random() - .5) * 360}px,${200 + Math.random() * 300}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }], { duration: 1400 + Math.random() * 600, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }).onfinish = () => f.remove(); } }
@@ -387,6 +408,51 @@ html body #landing #fvEarn{margin-bottom:12px}
 #fv .fv-dot{position:absolute;left:8px;top:8px;padding:3px 10px;border-radius:999px;background:#C62828;color:#fff;font:900 .74rem "Nunito Sans",sans-serif;letter-spacing:.08em;animation:fvLive 1.4s infinite}
 @keyframes fvLive{50%{opacity:.55}}
 #fv .fv-cf{position:absolute;top:30%;z-index:7;width:8px;height:12px;border-radius:2px;pointer-events:none}
+#fv .fv-vote.blur{filter:blur(6px);transition:filter .3s}
+#fv .fv-pop{background:rgba(30,47,85,.42)}
+#fv .fv-card{background:radial-gradient(120% 60% at 50% 0%,#FFF7E0,#FFFCF5 60%)}
+#fv .fv-x2{width:40px;height:40px;border:0;background:none;font:800 1.35rem "Nunito Sans",sans-serif;color:#1E2F55;cursor:pointer}
+#fv .fv-x2.tr{position:absolute;right:10px;top:10px}
+#fv .fv-hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:-4px -6px 4px}
+#fv .fv-hd .fv-x2{justify-self:end}
+#fv .fv-cc{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 5px;border-radius:999px;background:#1E3A6E;color:#fff;font:900 1.05rem "Nunito Sans",sans-serif}
+#fv .fv-cc .fv-coin{width:26px;height:26px}
+#fv .fv-lab{font:900 .9rem "Nunito Sans",sans-serif;letter-spacing:.12em;color:#2D4E86}#fv .fv-spk{font-style:normal;color:#E9A520;margin-right:4px}
+#fv .fv-ph2{position:relative;width:46%;max-width:180px;aspect-ratio:3/4;margin:6px auto 22px;border-radius:18px;padding:6px;background:#fff;box-shadow:0 10px 22px -10px rgba(30,47,85,.45)}
+#fv .fv-ph2 img{width:100%;height:100%;object-fit:cover;border-radius:13px;display:block}
+#fv .fv-ph2 .fv-sw{inset:6px;border-radius:13px}
+#fv .fv-ph2.scan .fv-sw{animation:fvSweep 1.1s linear infinite}
+#fv .fv-bdg{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);white-space:nowrap;padding:5px 16px;border-radius:999px;background:linear-gradient(#2F5597,#1E3A6E);box-shadow:0 0 0 3px #fff;color:#fff;font:800 .95rem "Nunito Sans",sans-serif}
+#fv .fv-bdg b{font:900 1.9rem/1 "Nunito Sans",sans-serif;color:#F2C94C}
+#fv .fv-row{display:flex;justify-content:space-between;align-items:center;margin:0 4px 6px;font:800 1rem "Nunito Sans",sans-serif;color:#34497A}
+#fv .fv-lk{border:0;background:none;padding:4px 0;font:800 1rem "Nunito Sans",sans-serif;color:#2D4E86;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#fv .fv-dd{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:56px;margin:0 0 14px;padding:0 16px;border-radius:18px;background:#EEF3FB;box-shadow:inset 0 0 0 2px #B9CDEB;font:900 1.2rem "Nunito Sans",sans-serif;color:#1E2F55}
+#fv .fv-dd select{position:absolute;inset:0;width:100%;opacity:0;font-size:16px;cursor:pointer}
+#fv .fv-bars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:4px 0 12px;text-align:left}
+#fv .fv-bars div{display:grid;grid-template-columns:1fr auto;gap:4px 6px;font:800 .95rem "Nunito Sans",sans-serif;color:#2D4E86}
+#fv .fv-bars b{font-weight:900;color:#1E2F55}#fv .fv-bars i{grid-column:1/-1;height:8px;border-radius:99px;background:#E1E7F2;overflow:hidden}
+#fv .fv-bars u{display:block;height:100%;width:var(--w);background:#3B6FD0;border-radius:99px;animation:fvW .9s ease-out both}
+#fv .fv-card .fv-link{margin-top:8px}
+#fv .fv-sec{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:58px;margin-top:12px;border:0;border-radius:999px;background:#EAF1FB;box-shadow:inset 0 0 0 2px #B9CDEB;font:900 1.1rem "Nunito Sans",sans-serif;color:#1E2F55;cursor:pointer}
+#fv .fv-sec img{width:38px;height:38px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #fff}
+#fv .fv-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:4px 0 12px;border-radius:999px;background:#E3EAF6}
+#fv .fv-seg button{min-height:44px;border:0;border-radius:999px;background:none;font:800 1rem "Nunito Sans",sans-serif;color:#2D4E86;cursor:pointer}
+#fv .fv-seg button.on{background:#24427E;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+#fv .fv-demo{display:inline-block;padding:6px 16px;border-radius:999px;background:#E6EEFA;font:900 .82rem "Nunito Sans",sans-serif;letter-spacing:.14em;color:#2D4E86}
+#fv .fv-mini{position:relative;width:110px;aspect-ratio:3/4;margin:16px auto 6px;padding:5px;border-radius:14px;background:#fff;transform:rotate(-3deg);box-shadow:0 10px 18px -8px rgba(0,0,0,.4)}
+#fv .fv-mini img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+#fv .fv-mini b{position:absolute;right:-22px;top:-14px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#F7DC74;box-shadow:0 0 0 4px #fff;font:900 1.4rem "Nunito Sans",sans-serif;color:#1E2F55;transform:rotate(3deg)}
+#fv .fv-card.su .fv-sso.ap{background:#121A2E}
+#fv .fv-card.su .fv-sso.gg,#fv .fv-card.su .fv-sso.em{background:#fff;color:#1E2F55;box-shadow:inset 0 0 0 2px #C9D5E8}
+#fv .fv-live{position:relative;width:52%;max-width:200px;aspect-ratio:3/4;margin:12px auto 34px;padding:6px;border-radius:18px;background:#F2C94C;transform:rotate(-2deg);box-shadow:0 12px 22px -10px rgba(0,0,0,.45)}
+#fv .fv-live img{width:100%;height:100%;object-fit:cover;border-radius:13px;border:4px solid #fff;box-sizing:border-box}
+#fv .fv-live span{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%) rotate(2deg);white-space:nowrap;padding:9px 20px;border-radius:999px;background:#1E3A6E;box-shadow:0 0 0 3px #fff;color:#fff;font:900 1.02rem "Nunito Sans",sans-serif}
+#fv .fv-ms{margin:0 0 14px;padding:14px 16px 4px;border-radius:20px;background:#EEF3FB;text-align:left}
+#fv .fv-ms1{display:flex;justify-content:space-between;font:900 1.02rem "Nunito Sans",sans-serif;color:#1E2F55}
+#fv .fv-ms2{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:10px 0}
+#fv .fv-ms2 i{height:10px;border-radius:99px;background:#CBD7EB}
+#fv .fv-ms p{margin:0 0 8px!important;max-width:none!important;text-align:left;font-size:.95rem!important}
+#fv .fv-card.live h2{margin-top:10px}
 @media (max-height:700px){#fv .fv-h{margin:4px 0 6px;font-size:1.9rem}#fv .fv-box{font-size:2.6rem}#fv .fv-pillw{margin:10px 0 4px;min-height:60px}#fv .fv-frame{width:52%}#fv .fv-fan{height:96px}#fv .fv-fan img{height:90px}}
 @media (prefers-reduced-motion:reduce){#fv *{animation:none!important;transition:none!important}}
 '''
