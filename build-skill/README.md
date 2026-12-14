@@ -1293,3 +1293,6 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - The earnings banner said "📸 Stare-down raided! from @leo" for a photo the player *won* (the app's word swap turns "captured" into "raided"). It now reads "🎉 You won *Stare-down* · from @leo · yours now" (galmap.py).
 - Real raids on the player keep their own states: "@x raided you · Get it back $1" and "Photo raided · back in Xh · Buy back".
 - The 2× coin boost chip is now a small badge on the coin pill's top-right corner instead of hanging under it (vlayout.py).
+
+### Update: bigger gallery strip
+- The Paris/gallery strip above the menu is 25% bigger: taller thumbs (55px), larger title, icon and badges (vlayout.py).

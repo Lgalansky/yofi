@@ -84,6 +84,14 @@ html body #shell #judge #jcard{{padding:0 6px!important;column-gap:16px!importan
 /* gallery strip icon */
 html body .gm-ic{{flex:0 0 auto;display:grid;place-items:center;width:44px;height:52px;margin:-6px -2px -6px -4px}}
 html body .gm-ic.ph{{width:42px;height:42px;margin:0;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #F2C94C}}html body .gm-ic.ph img{{width:100%;height:100%;object-fit:cover}}
+/* gallery strip 25% bigger */
+html body #shell .gm-v{{gap:12px;padding:10px 10px 10px 16px;border-radius:24px}}
+html body #shell .gm-v1{{min-width:80px}}html body #shell .gm-v1 b{{font-size:1.42rem}}html body #shell .gm-v1 em{{font-size:.95rem}}
+html body #shell .gm-v2{{gap:8px}}html body #shell .gm-th{{height:55px;border-radius:11px}}html body #shell .gm-th img{{border-radius:11px}}
+html body #shell .gm-th b{{min-width:28px;height:28px;font-size:.85rem}}html body #shell .gm-th.add{{font-size:1.7rem}}
+html body #shell .gm-ic{{width:54px;height:64px;margin:-8px -2px -8px -4px}}html body #shell .gm-ic svg{{width:100%;height:100%}}
+html body #shell .gm-ic.ph{{width:52px;height:52px;margin:0}}
+html body #shell .gm-go{{transform:scale(1.2)}}
 /* bottom menu: three equal tabs with colour icons */
 {P} > .seg{{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;align-items:stretch!important;padding:6px 10px 8px!important;background:#FBF3E2!important;height:auto!important;border-radius:24px 24px 0 0;box-shadow:0 -6px 14px -10px rgba(60,40,10,.3)}}
 {P} > .seg > #segJudge{{order:1}}{P} > .seg > #segGallery{{order:2}}{P} > .seg > #segStudio{{order:3}}
