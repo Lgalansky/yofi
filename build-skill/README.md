@@ -1239,3 +1239,14 @@ User feedback: card 4 ("Your score went up!") didn't say why. It is now "Improve
 ```bash
 python3 build-skill/tutimp.py index.html skill-preview.html   # after buyback.py
 ```
+
+## firstvote.py — vote-first opening (user's brief)
+A new player opens straight into voting, with no landing page, sign-up or upload. The screen is full-screen over the category's painted scene: Yofi logo, a coin pill and ↺ (start again) at the top, a "🐾 PETS" chip, "Who’s cuter?", two tilted photos with hearts and a VS badge, and "👆 Tap a photo to vote". Each vote shows the crowd split on both photos, a gold ring and ✓ on your pick, "36% picked this too" and "Sample result". The "Welcome gift" card fills 0/5 ("5 votes for 🪙 50 coins"). The five pairs are Pets, Travel ("Pick your escape"), Nature, Garden and Family.
+On the fifth vote the gift box shakes, 50 coins fly to the pill, then the pop opens: "+50 coins", a fan of the five photos you picked, "How would your photo do?", "You’ve made five picks. Try a photo of your own or keep voting.", gold "📷 Add my photo", "Keep voting", "Preview only. Your photo stays on this device." Keep voting (or ✕) goes to the app's Vote as a guest with the 50 coins; the app's own Add photo then comes back into this flow.
+Add my photo opens your photo with the category the AI suggests ("Category 🐾 Pets ▾", "✨ Picked by AI · tap to change") and navy "Score my photo". Then the scan, "*Milo* scored 60" with Lighting / Composition / Colour / Sharpness bars and "10 points from 🥇 Gold", gold "✨ Improve with my 50 coins", a choice of four touch-ups (+gain each), gold "Soften background · 50 🪙", then "*Milo* went up!" 60 → 64 with "+4 points", and navy "🏆 Enter the competition".
+Sign-up pop (user decision: four options here, as an exception to the two-action rule): "Your photo is ready to compete! 🏆 · Create your free account to enter your photo and discover how many people vote for you.", the required "I’m 18 or over" tick, Continue with Apple / Continue with Google / Continue with email (username + email fields), and "Maybe later — keep voting" (the photo stays as a guest photo, not entered). After sign-up: "*Milo* is live!" with a LIVE badge, "🐾 Pets Competition", "Your photo is now competing against other pets. We’ll let you know when you receive your first 10 votes." and navy "Keep voting", which goes to Vote. The auto tutorial no longer opens after this opening, so Keep voting lands on voting.
+Simulated: the crowd percentages, the AI category guess (a colour heuristic), Apple and Google sign-in, and the 10-vote alert (a toast about 90 seconds after going live). Saves `S.fvV`, `S.fvStage` ('gift', 'done'), `S.fvLive`. Test hook: `window.__fvStart()` replays the opening.
+
+```bash
+python3 build-skill/firstvote.py skill-preview.html skill-preview.html   # preview: after buyback.py and tutimp.py
+```
