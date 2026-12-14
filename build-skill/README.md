@@ -1285,3 +1285,4 @@ Cream header tray with a red 3D "Yofi" wordmark, cream cash and coin pills with 
 python3 build-skill/vlayout.py skill-preview.html skill-preview.html   # preview: after galmap.py
 ```
 Update (user: top bar "not the right height"): the header is now a compact 52px row as in the mock-up (10px above, logo, pills and avatar centred on one line), instead of 67px with empty space above the logo.
+Update (user: "the yellow bar should never disappear, your coins are always earning"): while you have photos, the top earnings bar always shows ("1 photo earning · 1 🪙 every vote"), with Collect when coins are waiting, and raids/buy-back when they happen. It no longer switches to "Add…" or "…can reach…" (those live in the gallery strip), and the earlier rule that hid its add/improve/raid states is removed.

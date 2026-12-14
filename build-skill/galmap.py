@@ -5,7 +5,7 @@
 #  - Vote screen: the backdrop is your newest open gallery; the pill reads "Tap a photo to earn 🪙 5"; a card at the
 #    bottom shows the gallery: "Paris · 3/4 at 70+", the four photos (score, or ✓ at 70+, or + to add), gold/navy
 #    segments, "Unlock Santorini" and "Open gallery". The top card no longer repeats "Add…/can reach…" (the gallery card
-#    covers those); it still shows earnings to collect and raids.
+#    covers those); it always shows what your photos earn, plus Collect and raids.
 #  - Gallery tab: "MY COLLECTION · Gallery map" with the winding road and cards (open, complete ✓, locked "Finish X").
 #    Tap a gallery: banner with its painting, "3/4 at 70+ · Unlock Santorini", and one row per photo: score, name,
 #    level (Silver under 70, Gold 70, Diamond 80, Elite 90), coins per vote, a bar with marks at 70/80/90, the next
@@ -28,6 +28,11 @@ def R(a, b):
 R("if (room > 90 && natural > room) jc.style.setProperty('--tch'", "if (room > 60 && natural > room) jc.style.setProperty('--tch'")
 R("room = nav.getBoundingClientRect().top - jc.getBoundingClientRect().top - 22",
   "room = ((window.__gmTop && window.__gmTop()) || nav.getBoundingClientRect().top) - jc.getBoundingClientRect().top - 22")
+
+# the earnings bar never goes away while you have photos: between collections it shows what they earn per vote
+#  (user: "the yellow bar should never disappear, your coins are always earning"); adding and improving live in the gallery strip
+R("    let g = null; try { g = vgGoal(); } catch (e) {}",
+  "    if (n) return { k: 'earn', cls: '', fan, t: frT || word, s: frLine || `<em>${per} ${C()}</em> every vote`, go: '', gc: '', act: null };\n    let g = null; try { g = vgGoal(); } catch (e) {}")
 
 # the vote pill says what a vote earns
 R('''const TAP = '<em aria-hidden="true">👆</em> Tap a photo to vote';''', '''const TAP = 'Tap a photo to earn <i class="gm-coin" aria-hidden="true"></i> 5';''')
@@ -134,8 +139,6 @@ assert s.count(a) == 1
 i = s.index(a); s = s[:i] + JS + s[i:]
 
 CSS = r'''
-/* top card: the gallery card covers adding and improving */
-html body #eaCard.blue,html body #eaCard.rose{display:none!important}
 html body .gm-coin{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:-4px;background:radial-gradient(circle at 35% 30%,#FFE9A0,#F4BE36 55%,#D08C12);box-shadow:inset 0 0 0 1.5px #E8A825,0 0 0 1px #B8780B}
 /* vote card */
 html body .gm-v{position:absolute;left:14px;right:14px;z-index:30;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:20px;background:#FFFCF2;box-shadow:inset 0 0 0 3px #F2C94C,0 5px 0 #C89A3A,0 12px 22px -12px rgba(0,0,0,.5);font-family:"Nunito Sans",sans-serif;color:#1E2F55}
