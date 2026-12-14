@@ -1317,3 +1317,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - **Not raided**: "While you were away", top three photos fanned with the leader in gold, "*Milo* led with N votes", votes | coins totals, a row per photo (votes × coins per vote) and a gold **Collect N coins** button.
 - Overnight votes are **simulated** (hours away, up to 12, and each photo's score).
 - Test hook: `__dayTest(false)` / `__dayTest(true)` (true holds your best photo with Maya).
+- Demo link: a copy with `window.__DAY_DEMO="raided"` in its head opens straight into the raided pop (it seeds a signed-in player and three photos). Published as the separate artifact "Yofi - Raided pop demo". The demo raids a photo under 70, as the real game does.
