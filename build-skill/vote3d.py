@@ -2,8 +2,8 @@
 #  - "Which is better?" in the 3D title style (Fraunces 900 navy with a white outline and glow), no frosted panel.
 #  - A white heart at the bottom of each photo; on your pick it turns into a gold circle with a ✓.
 #  - The VS badge reads in gold italic, as in the opening.
-#  - Tap animation from the user's recording: the picked photo presses in, straightens, pops up and settles a little
-#    bigger with a warm flash; the other photo stays tilted and sinks a touch.
+#  - Tap animation: the picked photo only straightens (a small swing past level, then level) with a warm flash and the
+#    gold ✓; no size change. The other photo stays as it is.
 # Usage: python3 build-skill/vote3d.py in.html out.html   (preview: after firstvote.py)
 import sys
 src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
@@ -37,16 +37,16 @@ html body #shell #judge .tot-h > p,html body #shell.scn-on #judge .tot-h > p,htm
 html body #shell #judge .tot-h .vcs{background:#FFFCF2;border-radius:999px;box-shadow:0 2px 8px -2px rgba(0,0,0,.25)}
 html body #shell #judge .tot-vs{font:italic 900 1.15rem "Nunito Sans",sans-serif!important;color:#F2C94C!important}
 /* hearts and the tap animation */
+html body #shell #jcard .tot-c[data-i]:active{transform:none!important}
 html body #shell #jcard .tot-c[data-i]{--r:-2deg;transition:transform .15s,box-shadow .2s,opacity .3s,rotate .35s,scale .35s,translate .35s;-webkit-tap-highlight-color:transparent}
 html body #shell #jcard .tot-c[data-i="1"]{--r:2deg}
 html body #shell #jcard .tot-c[data-i]{overflow:visible!important}html body #shell #jcard .tot-c > img,html body #shell #jcard .tot-c > .tot-r{border-radius:inherit}
 html body #shell #judge #jcard{margin-bottom:30px}
 html body #shell #jcard .tot-c .vt-ht{position:absolute;left:50%;bottom:-24px;z-index:3;transform:translateX(-50%);width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.6rem;line-height:1;box-shadow:0 6px 14px -6px rgba(0,0,0,.45);pointer-events:none;transition:background .2s}
-html body #shell #jcard .tot-c.vt-me[data-i]{z-index:2;rotate:0deg;scale:1.04;translate:0 -4px;animation:vtPick .5s cubic-bezier(.3,1.5,.5,1)}
-html body #shell #jcard .tot-c.vt-not[data-i]{scale:.97}
+html body #shell #jcard .tot-c.vt-me[data-i]{z-index:2;rotate:0deg;animation:vtPick .5s cubic-bezier(.3,1.5,.5,1)}
 html body #shell #jcard .tot-c.vt-me .vt-ht{background:#F2C94C;animation:vtPop .4s cubic-bezier(.3,1.8,.5,1)}
 html body #shell #jcard .tot-c.vt-me::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;background:radial-gradient(circle at 50% 60%,rgba(255,230,140,.55),transparent 65%);animation:vtFlash .6s ease-out both;pointer-events:none}
-@keyframes vtPick{0%{rotate:var(--r);scale:.96;translate:0 0}45%{rotate:0deg;scale:1.1;translate:0 -10px}100%{rotate:0deg;scale:1.04;translate:0 -4px}}
+@keyframes vtPick{0%{rotate:var(--r)}60%{rotate:calc(var(--r) * -.4)}100%{rotate:0deg}}
 @keyframes vtPop{from{transform:translateX(-50%) scale(.5)}}@keyframes vtFlash{from{opacity:1}to{opacity:0}}
 @media (prefers-reduced-motion:reduce){html body #shell #jcard .tot-c,html body #shell #jcard .tot-c *{animation:none!important;transition:none!important}}
 '''

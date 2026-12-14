@@ -288,10 +288,8 @@ html body #landing #fvEarn{margin-bottom:12px}
 #fv .fv-pair{position:relative;flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center;gap:14px;padding:6px 0 26px}
 #fv .fv-ph{--rot:-2deg;position:relative;flex:0 1 47%;height:100%;max-height:340px;padding:0;border:0;background:none;cursor:pointer;transform:rotate(var(--rot));transition:transform .35s ease;-webkit-tap-highlight-color:transparent}
 #fv .fv-ph.r{--rot:2deg}
-#fv .fv-ph:active:not(.shown){transform:rotate(var(--rot)) scale(.96)}
-#fv .fv-ph.me{z-index:1;transform:rotate(0) scale(1.04) translateY(-4px);animation:fvPick .5s cubic-bezier(.3,1.5,.5,1)}
-#fv .fv-ph.shown:not(.me){transform:rotate(var(--rot)) scale(.97)}
-@keyframes fvPick{0%{transform:rotate(var(--rot)) scale(.96)}45%{transform:rotate(0) scale(1.1) translateY(-10px)}100%{transform:rotate(0) scale(1.04) translateY(-4px)}}
+#fv .fv-ph.me{z-index:1;transform:rotate(0);animation:fvPick .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes fvPick{0%{transform:rotate(var(--rot))}60%{transform:rotate(calc(var(--rot) * -.4))}100%{transform:rotate(0)}}
 #fv .fv-ph.me .fv-im::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 50% 60%,rgba(255,230,140,.55),transparent 65%);animation:fvFlash .6s ease-out both;pointer-events:none}
 @keyframes fvFlash{from{opacity:1}to{opacity:0}}
 #fv .fv-im{position:absolute;inset:0;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 0 0 7px #fff,0 14px 24px -12px rgba(20,30,60,.6);transition:box-shadow .2s}
