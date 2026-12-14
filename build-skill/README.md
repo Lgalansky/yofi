@@ -1306,3 +1306,6 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 ### Update: Won photos shelf
 - Photos won from other players no longer go to Improve. They sit in a gold **Won photos** shelf at the top of the Gallery map: photo, name, "from @leo", coins per vote and "Yours Nh" until it goes back. They don't take a gallery slot.
 - The banner's **See it** opens the map and highlights that photo on the shelf.
+
+### Fix: See it slid the screen sideways
+- Highlighting the won photo used scrollIntoView, which also scrolled the side-by-side panes and left the Gallery half off screen with Games showing. Replaced with gmReveal(), which only scrolls the shelf and the gallery pane. `__gmWonTest(k)` now marks the newest k photos as won.

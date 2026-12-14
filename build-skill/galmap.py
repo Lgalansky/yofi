@@ -105,10 +105,14 @@ JS = r'''
         return `${i ? `<svg class="gm-path ${i % 2 ? 'r' : 'l'}" viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true"><path d="${i % 2 ? 'M100 14 C 168 14, 174 58, 174 120' : 'M100 14 C 32 14, 26 58, 26 120'}" fill="none" stroke="#6C92BF" stroke-width="34" vector-effect="non-scaling-stroke"/><path d="${i % 2 ? 'M100 14 C 168 14, 174 58, 174 120' : 'M100 14 C 32 14, 26 58, 26 120'}" fill="none" stroke="#E6B65A" stroke-width="27" vector-effect="non-scaling-stroke"/><path d="${i % 2 ? 'M100 14 C 168 14, 174 58, 174 120' : 'M100 14 C 32 14, 26 58, 26 120'}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="12 10" vector-effect="non-scaling-stroke"/></svg>` : ''}
           <button class="gm-c ${i % 2 ? 'r' : 'l'} ${r.cur ? 'cur' : ''} ${r.open ? '' : 'lock'}" data-g="${r.g.id}">${bdg}<span class="gm-ci"><img src="${r.g.img}" alt=""></span><b>${r.g.nm}</b><small>${sub}</small></button>`; }).join('')}</div></div>`; }
   // photos you won in raids: a shelf of their own, not a gallery slot (you can't improve someone else's photo)
+  // bring a highlighted item into view without scrollIntoView, which also slid the side-by-side panes sideways
+  function gmReveal(el) { try { const wl = el.closest('.gm-wl'); if (wl) wl.scrollLeft = Math.max(0, el.offsetLeft - wl.offsetLeft - (wl.clientWidth - el.offsetWidth) / 2);
+    let sc = el.parentElement; while (sc && sc !== document.body) { const o = getComputedStyle(sc).overflowY; if ((o === 'auto' || o === 'scroll') && sc.scrollHeight > sc.clientHeight) break; sc = sc.parentElement; }
+    if (sc && sc !== document.body) { const r = el.getBoundingClientRect(), b = sc.getBoundingClientRect(); sc.scrollTo({ top: sc.scrollTop + r.top - b.top - (b.height - r.height) / 2, behavior: 'smooth' }); } } catch (e) {} }
   function wonShelf() { const w = (S.photos || []).filter(p => p.s && p.card && !p.heldBy); if (!w.length) return '';
     const hrs = p => Math.max(1, Math.ceil(((p.card.until || 0) - Date.now()) / 36e5));
     return `<div class="gm-won"><div class="gm-wh"><b>Won photos</b><small>Earn coins for you until they go back</small></div><div class="gm-wl">${w.map(p => `<div class="gm-wt${GM.flash === p.id ? ' gm-new' : ''}" data-won="${p.id}"><span class="gm-wi"><img src="${p.src}" alt=""><i>🏆</i></span><b>${esc(alName(p))}</b><small>from @${esc(p.card.from || 'a player')}</small><em>${COIN} ${PER(p.s.total)} per vote</em><u>Yours ${hrs(p)}h</u></div>`).join('')}</div></div>`; }
-  function bindMap(g, st) { const nw = g.querySelector('.gm-wt.gm-new'); if (nw) { setTimeout(() => nw.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }), 80); GM.flash = null; }
+  function bindMap(g, st) { const nw = g.querySelector('.gm-wt.gm-new'); if (nw) { setTimeout(() => gmReveal(nw), 80); GM.flash = null; }
     g.querySelectorAll('.gm-c').forEach(b => b.onclick = () => { const r = st.rows.find(x => x.g.id === b.dataset.g);
     if (!r.open) { toast(`Get all 4 photos in ${st.rows[r.i - 1].g.nm} to 70+ to open ${r.g.nm}.`); return; } GM.view = r.g.id; renderGalleries(); g.scrollTop = 0; window.scrollTo(0, 0); }); }
   const nextTxt = v => v >= 90 ? 'Top level reached' : v >= 80 ? `90 · Elite + ${PER(90)} coins` : v >= 70 ? `80 · Diamond + ${PER(80)} coins` : `70 · Gold + ${PER(70)} coins`;
@@ -128,7 +132,7 @@ JS = r'''
     return `<div class="gm gm-d"><div class="gm-ban" style="background-image:url('${r.g.img}')"><button class="gm-back" data-back>‹ Gallery map</button><h2>${r.g.nm}</h2>
         <p>${r.ok}/4 at 70+${r.done ? ' · Complete' : nx ? ` · Unlock ${nx.nm}` : ''}</p><div class="gm-seg">${segs(r)}</div></div>
       <div class="gm-rows">${rows}</div><button class="gm-cta" data-vote>Vote to earn coins</button></div>`; }
-  function bindDetail(g, r) { const nw = g.querySelector('.gm-new'); if (nw) { setTimeout(() => nw.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80); GM.flash = null; }
+  function bindDetail(g, r) { const nw = g.querySelector('.gm-new'); if (nw) { setTimeout(() => gmReveal(nw), 80); GM.flash = null; }
     g.querySelector('[data-back]').onclick = () => { GM.view = 'map'; renderGalleries(); g.scrollTop = 0; };
     g.querySelector('[data-vote]').onclick = () => go('judge');
     g.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const f = document.getElementById('file'); if (f) f.click(); });
@@ -143,7 +147,7 @@ JS = r'''
     if (S.gmOpen == null) { S.gmOpen = o; save(); } else if (o > S.gmOpen) { S.gmOpen = o; save(); if (!document.getElementById('fv')) celebrate(o); } } catch (e) {} }, 300);
   // the opening's first five votes happen in Paris too
   try { const bg = document.getElementById('fvBg'); if (bg) bg.style.backgroundImage = `url("${G[0].img}")`; } catch (e) {}
-  window.__gmWonTest = () => { const p = (S.photos || []).filter(x => x.s).slice(-1)[0]; if (!p) return; p.card = { from: 'leo', until: Date.now() + 864e5 }; S.capAt = {}; S.vgJar = 0; save(); };
+  window.__gmWonTest = (k = 1) => { const ps = (S.photos || []).filter(x => x.s).slice(-k); if (!ps.length) return; ps.forEach(p => { p.card = { from: 'leo', until: Date.now() + 864e5 }; }); S.capAt = {}; S.vgJar = 0; save(); };
   window.__gmTest = (n, v) => { // test hook: n sample photos at score v
     for (let i = 0; i < n; i++) { const x = SEED[i % SEED.length]; S.photos.push({ id: uid(), src: x.src, orig: x.src, cat: 'pets', at: Date.now() + i, s: { total: v, light: v, comp: v, colour: v, subject: v, tech: v }, start: v, enh: 0, nmAsk: 1 }); } save(); };
 })();
