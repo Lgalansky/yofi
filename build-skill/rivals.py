@@ -38,9 +38,11 @@ R("const RIVALS = [{ h: 'emma', n: 'Emma' }, { h: 'maya', n: 'Maya' }, { h: 'leo
   "const RIVALS = [{ h: 'maya', n: 'Maya' }, { h: 'james', n: 'James' }, { h: 'sophie', n: 'Sophie' }, { h: 'david', n: 'David' }, { h: 'zoe', n: 'Zoe' }];")
 import base64, os
 _d = os.path.dirname(os.path.abspath(__file__))
-AVJS = 'window.__RVIMG = {' + ','.join("%s:'data:image/jpeg;base64,%s'" % (n, base64.b64encode(open(os.path.join(_d, 'art', 'av_%s.jpg' % n), 'rb').read()).decode()) for n in ['maya', 'james', 'sophie', 'david', 'zoe']) + '};'
+BGJS = "window.__RVBG = ['data:image/png;base64,%s','data:image/png;base64,%s'];" % tuple(base64.b64encode(open(os.path.join(_d, 'art', f), 'rb').read()).decode() for f in ['bg_left.png', 'bg_right.png'])
+AVJS = BGJS + 'window.__RVIMG = {' + ','.join("%s:'data:image/jpeg;base64,%s'" % (n, base64.b64encode(open(os.path.join(_d, 'art', 'av_%s.jpg' % n), 'rb').read()).decode()) for n in ['maya', 'james', 'sophie', 'david', 'zoe']) + '};'
 # daily raided pop: the rival's avatar beside the photo and the running score
 R('<em>${LVL(p.s.total)} · ${p.s.total}</em></div>', '<em>${LVL(p.s.total)} · ${p.s.total}</em>${window.__rvAv ? window.__rvAv(p.heldBy, 1) : \'\'}</div>')
+R('<button class="dp-btn navy" data-win>Win ${esc(alName(p))} back</button>', '<button class="dp-btn navy" data-win>Win ${esc(alName(p))} back · Free</button>')
 R('<div class="dp-card"><div class="dp-tm">', '<div class="dp-card">${window.__rvScore ? window.__rvScore(p.heldBy) : \'\'}<div class="dp-tm">')
 
 JS = r'''
@@ -104,7 +106,7 @@ JS = r'''
         <div class="rv-duo"><span class="rv-ph"><img src="${held.src}" alt=""><i class="rv-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5" fill="none" stroke="#7A4E00" stroke-width="2.4"/><rect x="5" y="10" width="14" height="10.5" rx="3" fill="none" stroke="#7A4E00" stroke-width="2.2"/><circle cx="12" cy="15" r="1.6" fill="#7A4E00"/></svg></i></span>${av(held.heldBy, 1)}</div>
         <div class="rv-card"><div class="rv-vs">You <b>${sc(held.heldBy).me}–${sc(held.heldBy).them}</b> ${esc(rvName(held.heldBy))}</div>
           <div class="rv-tm">Free return in <b data-rvtm="${(held.heldAt || Date.now()) + RH_MS}">--:--:--</b></div>
-          <button class="rv-btn navy" data-back="${held.id}">Win ${esc(alName(held))} back</button>
+          <button class="rv-btn navy" data-back="${held.id}">Win ${esc(alName(held))} back · Free</button>
           <button class="rv-lk" data-raid="${held.heldBy}">Raid ${esc(rvName(held.heldBy))}’s gallery</button></div></div>` :
       `<h2 class="rv-h top">Your rivals</h2><p class="rv-sub">${n ? `${n} raid${n === 1 ? '' : 's'} ready today` : 'No raids left today · back tomorrow'} · your score first</p>`;
     return `${hero}${held ? `<h3 class="rv-h3">Your rivals <small>${n} raid${n === 1 ? '' : 's'} ready</small></h3>` : ''}<div class="rv-list">${order().map(h => `<button class="rv-row${(S.photos || []).some(p => p.heldBy === h) ? ' has' : ''}" data-rv="${h}">${av(h)}<span class="rv-nm"><b>${esc(rvName(h))}</b><small>${line(h)}</small></span>${pill(h)}</button>`).join('')}</div>`; }
@@ -146,7 +148,7 @@ JS = r'''
     else if (F) card = `<div class="rv-card pk rv-res"><p class="rv-big dim">Revealing ${back ? esc(rvName(t.h)) + '’s' : 'their'} score…</p><p class="rv-pz">Your ${esc(alName(me))} scored ${me.s.total}</p></div>`;
     else card = `<div class="rv-card pk"><p class="rv-pkh">Your photos · your chance</p><div class="rv-mine">${list.map(p => `<button class="rv-m${p.id === me.id ? ' on' : ''}" data-me="${p.id}"><img src="${p.src}" alt=""><b>${esc(alName(p))}</b><small>${chance(t, p)}%</small></button>`).join('')}</div>
         <p class="rv-pz">${back ? `Beat ${esc(rvName(t.h))} to get ${pn(t.nm)} back for good` : `Win ${pn(t.nm)} for 4h · ${COIN} ${cardRate(t.sc)} per vote`}</p>
-        <button class="rv-btn navy" data-start ${back || n ? '' : 'disabled'}>${back ? 'Win it back' : n ? 'Start raid' : 'No raids left today'}</button></div>
+        <button class="rv-btn navy" data-start ${back || n ? '' : 'disabled'}>${back ? 'Win it back · Free' : n ? 'Start raid · Free' : 'No raids left today'}</button></div>
       <p class="rv-note">${back ? 'Free · doesn’t use a raid' : `Uses 1 of ${n} raid${n === 1 ? '' : 's'} left today`} · votes are simulated</p>`;
     return `${F ? '' : backTo}<h2 class="rv-h top sm">${title}</h2><div class="rv-vs solo">${av(t.h)} You <b>${sc(t.h).me}–${sc(t.h).them}</b> ${esc(rvName(t.h))}</div>${pair}${card}`; }
   const KIND = { raidedMe: l => `${pl(l.h)} raided ${pn(l.nm)}`, wonBack: l => `You won ${pn(l.nm)} back`, backLost: l => `${pl(l.h)} kept ${pn(l.nm)}`, freeBack: l => `${pn(l.nm)} came back for free`, raidWon: l => `You raided ${pn(l.nm)}`, raidLost: l => `Your raid on ${pn(l.nm)} failed` };
@@ -167,11 +169,13 @@ JS = r'''
   const _rg = renderGalleries;
   renderGalleries = function () { seed(); const g = $('#studio');
     if (RV.tab === 'photos') { const r = _rg.apply(this, arguments); const m = g.querySelector('.gm:not(.gm-d)'); if (m && !m.querySelector('.rv-tabs')) { m.insertAdjacentHTML('afterbegin', tabs()); bind(g); } return r; }
-    WALL = false; let bg = ''; try { bg = window.__GM.scene(); } catch (e) {} g.innerHTML = `<div class="gm rv" style="--rvbg:url('${bg}')">${tabs()}${RV.tab === 'history' ? historyView() : RV.tab === 'pick' && RV.h ? pickView(RV.h) : RV.tab === 'target' && RV.h ? targetView(RV.h) : rivalsView()}</div>`; bind(g); };
+    WALL = false; g.innerHTML = `<div class="gm rv rv-fun">${tabs()}${RV.tab === 'history' ? historyView() : RV.tab === 'pick' && RV.h ? pickView(RV.h) : RV.tab === 'target' && RV.h ? targetView(RV.h) : rivalsView()}</div>`; bind(g); };
   window.__rvBack = id => { const p = S.photos.find(x => x.id === id && x.heldBy); if (!p) return window.__rvOpen('rivals'); RV.mode = 'back'; RV.t = id; RV.me = null; RV.fx = null; RV.h = p.heldBy; window.__rvOpen('pick'); };
   try { stealSheet = function (o = {}) { try { closeSheet(); } catch (e) {} const co = $('#coach'); if (co) { co.classList.remove('on', 'cr'); co.innerHTML = ''; } if (o && o.back) return window.__rvBack(o.back); return window.__rvOpen('rivals'); }; } catch (e) {}
   try { raidBack = function (p) { return window.__rvBack(p && p.id); }; } catch (e) {}
   window.__hsBack = id => window.__rvBack(id); window.__rhRaidBack = window.__hsBack;
+  // paint the fun background once
+  try { const st = document.createElement('style'); const [L, Rr] = window.__RVBG; st.textContent = `html body .rv-fun,html body #dp{background:url(${L}) left -6px top -4px/auto 400px no-repeat,url(${Rr}) right -10px top 40px/auto 360px no-repeat,linear-gradient(#5D9FF2 0,#8CC2F0 38%,#CFE5F3 62%,#F8F1E4 82%) !important}`; document.head.appendChild(st); } catch (e) {}
   window.__rvOpen = tab => { RV.tab = tab || 'rivals'; AL_OPEN = null; TU_GAL = true; save(); go('studio'); try { renderGalleries(); } catch (e) {} };
   // leaving the Gallery resets it to My photos
   setInterval(() => { try { const at = $('#panes').dataset.at; if (at !== 'studio' && RV.tab !== 'photos') { RV.tab = 'photos'; RV.fx = null; RV.mode = null; } } catch (e) {} }, 700);
@@ -186,7 +190,7 @@ CSS = '''
 html body .rv-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 14px;padding:4px;border-radius:99px;background:linear-gradient(#2F5294,#1E3A6E);box-shadow:0 0 0 2px #F2C94C,0 5px 0 #C89A3A}
 html body .rv-tabs button{min-height:42px;border:0;border-radius:99px;background:none;color:#fff;font:900 1rem "Nunito Sans",sans-serif;cursor:pointer}
 html body .rv-tabs button.on{background:linear-gradient(#FFE58A,#F0BC45);color:#1E2F55;box-shadow:inset 0 0 0 1.5px #D9A02A}
-html body .gm.rv{text-align:center;margin:-8px -14px 0;padding:10px 14px 28px;min-height:100%;background:linear-gradient(rgba(248,241,228,0) 0,rgba(248,241,228,.1) 150px,#F8F1E4 330px),var(--rvbg) center top/100% auto no-repeat,#F8F1E4}
+html body .gm.rv{text-align:center;margin:-8px -14px 0;padding:10px 14px 28px;min-height:100%}
 html body .gm.rv .rv-h{text-shadow:0 0 2px #fff,0 0 14px rgba(255,255,255,.95),0 3px 0 rgba(255,255,255,.9)}
 html body .gm.rv .rv-sub,html body .gm.rv .rv-backlk{text-shadow:0 0 8px #fff}
 html body .rv-h{display:block!important;width:100%!important;text-align:center!important;margin:0 0 4px;font:900 2.1rem/1.05 Fraunces,serif;color:#1E2F55}html body .rv-h.top{margin-top:4px}
@@ -250,6 +254,9 @@ html body .rv-av.img{padding:0;overflow:hidden;background:#fff}html body .rv-av.
 html body #dp .dp-av{position:absolute;right:-118px;top:34px;width:124px;height:124px;margin:0;transform:rotate(3deg);box-shadow:0 0 0 5px #F2C94C,0 0 0 8px #fff,0 12px 22px -10px rgba(0,0,0,.5)}
 html body #dp .dp-vs{display:flex;width:max-content;margin:-30px auto 12px;padding:7px 24px}
 #dp::before{background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,0) 55%,rgba(251,243,226,.45))!important}
+html body .rv-btn.navy,html body #dp .dp-btn.navy{background:linear-gradient(#FFE58A,#F0BC45)!important;box-shadow:inset 0 0 0 2px #D9A02A,0 5px 0 #C0861E!important;color:#3A2600!important;font-family:Fraunces,serif!important;font-weight:900!important}
+html body #dp::before{display:none}
+html body .rv-fun .rv-h,html body #dp .dp-h{text-shadow:0 0 3px #fff,0 0 16px #fff,0 3px 0 #fff!important}
 html body .rv-note{margin:16px 0 0;padding:12px 14px;border-radius:18px;background:#FFFCF2;box-shadow:inset 0 0 0 2px #F2C94C;font-weight:800;color:#1E2F55;text-align:center}
 '''
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
