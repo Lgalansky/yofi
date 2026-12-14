@@ -58,9 +58,13 @@ JS = r'''
   const pn = nm => `<i class="rv-pn">${esc(nm)}</i>`, pl = h => `<b class="rv-pl">${esc(rvName(h))}</b>`;
   function sc(h) { S.rv = S.rv || {}; return S.rv[h] = S.rv[h] || { me: 0, them: 0 }; }
   function log(h, k, nm, meWin) { const r = sc(h); if (meWin === true) r.me++; else if (meWin === false) r.them++; S.rvLog = [{ t: Date.now(), h, k, nm, me: r.me, them: r.them }].concat(S.rvLog || []).slice(0, 40); save(); }
-  function seed() { if (S.rvLog) return; const H = 36e5, now = Date.now();
+  // older saves used Emma, Leo and Zara: move them to the new rivals
+  function migrate() { if (S.rvMig) return; const M = { emma: 'sophie', leo: 'james', zara: 'zoe' };
+    (S.rvLog || []).forEach(l => { if (M[l.h]) l.h = M[l.h]; }); if (S.rv) Object.keys(M).forEach(o => { if (S.rv[o]) { S.rv[M[o]] = S.rv[o]; delete S.rv[o]; } });
+    (S.photos || []).forEach(p => { if (M[p.heldBy]) p.heldBy = M[p.heldBy]; if (p.card && M[p.card.from]) p.card.from = M[p.card.from]; }); S.rvMig = 1; save(); }
+  function seed() { migrate(); if (S.rvLog) return; const H = 36e5, now = Date.now(), P = (h, i) => { const x = photosOf(h)[i] || {}; return { nm: x.nm || 'Photo', key: x.key, src: x.src }; };
     S.rv = { maya: { me: 1, them: 1 }, james: { me: 3, them: 1 }, sophie: { me: 2, them: 2 }, david: { me: 4, them: 2 }, zoe: { me: 0, them: 0 } };
-    S.rvLog = [{ t: now - 26 * H, h: 'james', k: 'raidWon', nm: 'Sunny', me: 3, them: 1 }, { t: now - 30 * H, h: 'sophie', k: 'raidLost', nm: 'Poppy', me: 2, them: 2 }, { t: now - 40 * H, h: 'david', k: 'raidWon', nm: 'Maple', me: 4, them: 2 }, { t: now - 50 * H, h: 'maya', k: 'raidWon', nm: 'Biscuit', me: 1, them: 1 }];
+    S.rvLog = [{ t: now - 26 * H, h: 'james', k: 'raidWon', ...P('james', 0), me: 3, them: 1 }, { t: now - 30 * H, h: 'sophie', k: 'raidLost', ...P('sophie', 1), me: 2, them: 2 }, { t: now - 40 * H, h: 'david', k: 'raidWon', ...P('david', 0), me: 4, them: 2 }, { t: now - 50 * H, h: 'maya', k: 'raidWon', ...P('maya', 1), me: 1, them: 1 }];
     const held = (S.photos || []).find(p => p.heldBy); if (held) log(held.heldBy, 'raidedMe', alName(held), false); else save(); }
   // watch your photos: one taken by a rival, or back for free after 24 hours
   let HELD = null;
@@ -88,7 +92,7 @@ JS = r'''
     stlDay().n++; save(); const roll = Math.max(40, Math.min(99, t.sc + Math.floor(Math.random() * (2 * SPREAD + 1)) - SPREAD));
     const rv = RIVALS.find(r => r.h === t.h) || { h: t.h, n: rvName(t.h) }, el = raidShell(); raidFight(el, me, { src: t.src, sc: roll, nm: t.nm, cat: t.cat, h: t.h, key: t.key, rvT: 1 }, rv); }
   // a rival's four photos
-  function photosOf(h) { const mine = new Set(S.photos.flatMap(x => [x.src, x.orig, x.seedSrc])), pool = SEED.filter(x => x.src && !mine.has(x.src)); if (!pool.length) return [];
+  function photosOf(h) { const pool = SEED.filter(x => x.src); if (!pool.length) return []; // fixed per rival, so names and levels never shift
     const base = [64, 74, 84, 91], out = [], used = new Set(); let k = hsh(h);
     for (let i = 0; i < 4 && used.size < pool.length; i++) { let x; do { x = pool[k++ % pool.length]; } while (used.has(x.id)); used.add(x.id);
       out.push({ key: h + ':' + x.id, src: x.src, nm: x.title || 'Photo', cat: x.cat, sc: base[i] + hsh(h + i) % 5, h }); }
@@ -98,7 +102,7 @@ JS = r'''
   const left = () => { try { return stlLeft(); } catch (e) { return 0; } };
   const pill = h => { const r = sc(h); return `<span class="rv-sc">${r.me}–${r.them}</span>`; };
   const line = h => { const held = (S.photos || []).find(p => p.heldBy === h), r = sc(h);
-    return held ? `Has ${pn(alName(held))}` : !r.me && !r.them ? 'New rival' : r.me > r.them ? 'You lead' : r.me < r.them ? 'They lead' : 'Tied'; };
+    return held ? `Has ${pn(alName(held))}` : !r.me && !r.them ? 'New rival' : r.me > r.them ? 'You lead' : r.me < r.them ? 'Revenge' : 'Tiebreaker'; };
   const order = () => RIVALS.map(r => r.h).sort((a, b) => (+!!(S.photos || []).find(p => p.heldBy === b) - +!!(S.photos || []).find(p => p.heldBy === a)));
   function tabs() { return `<div class="rv-tabs">${[['photos', 'My photos'], ['rivals', 'Rivals'], ['history', 'History']].map(([k, t]) => `<button class="${RV.tab === k || (k === 'rivals' && (RV.tab === 'target' || RV.tab === 'pick')) ? 'on' : ''}" data-rvt="${k}">${t}</button>`).join('')}</div>`; }
   function rivalsView() { const held = (S.photos || []).find(p => p.heldBy && p.s), n = left();
@@ -126,6 +130,7 @@ JS = r'''
     if (won) { if (back) { t.back.heldBy = null; t.back.heldAt = null; if (S.awayNews && S.awayNews.st) S.awayNews.st = null; log(t.h, 'wonBack', t.nm, true); S.rvLog[0].pid = t.back.id; }
       else { S.photos.push({ id: uid(), src: t.src, orig: t.src, cat: t.cat, nm: t.nm, nmAsk: 1, enh: 0, at: Date.now(), card: { from: t.h, until: Date.now() + WIN_MS }, s: { light: t.sc, comp: t.sc, colour: t.sc, tech: t.sc, total: t.sc } }); S.stlTaken = (S.stlTaken || []).concat(t.key); log(t.h, 'raidWon', t.nm, true); } }
     else log(t.h, back ? 'backLost' : 'raidLost', t.nm, false);
+    if (!back) { S.rvLog[0].key = t.key; S.rvLog[0].src = t.src; } else S.rvLog[0].pid = t.back.id;
     HELD = (S.photos || []).filter(p => p.heldBy).map(p => p.id + ':' + p.heldBy); save();
     RV.fx = { t, me, roll, won, stage: 1 }; renderGalleries();
     setTimeout(() => { if (!RV.fx) return; RV.fx.stage = 2; renderGalleries(); }, 1400);
@@ -152,8 +157,12 @@ JS = r'''
       <p class="rv-note">${back ? 'Free · doesn’t use a raid' : `Uses 1 of ${n} raid${n === 1 ? '' : 's'} left today`} · votes are simulated</p>`;
     return `${F ? '' : backTo}<h2 class="rv-h top sm">${title}</h2><div class="rv-vs solo">${av(t.h)} You <b>${sc(t.h).me}–${sc(t.h).them}</b> ${esc(rvName(t.h))}</div>${pair}${card}`; }
   const KIND = { raidedMe: l => `${pl(l.h)} raided ${pn(l.nm)}`, wonBack: l => `You won ${pn(l.nm)} back`, backLost: l => `${pl(l.h)} kept ${pn(l.nm)}`, freeBack: l => `${pn(l.nm)} came back for free`, raidWon: l => `You raided ${pn(l.nm)}`, raidLost: l => `Your raid on ${pn(l.nm)} failed` };
+  // the photo in a history line: yours (held or back) or one of the rival's
+  function histPhoto(l) { const mine = (S.photos || []).find(p => (l.pid && p.id === l.pid) || (!p.card && alName(p) === l.nm && (l.k === 'raidedMe' || l.k === 'wonBack' || l.k === 'backLost' || l.k === 'freeBack')));
+    if (mine) return { src: mine.src, mine }; const all = photosOf(l.h), t = (l.key && all.find(x => x.key === l.key)) || all.find(x => x.nm === l.nm); return t ? { src: t.src, t } : (l.src ? { src: l.src, gone: 1 } : null); }
   function historyView() { const L = S.rvLog || [];
-    return `<h2 class="rv-h top">History</h2><p class="rv-sub">Your score shown first</p><div class="rv-list">${L.length ? L.map(l => `<div class="rv-row hist">${av(l.h)}<span class="rv-nm"><b>${(KIND[l.k] || (() => ''))(l)}</b><small>${esc(rvName(l.h))} · ${ago(l.t)}</small></span><span class="rv-sc">${l.me}–${l.them}</span></div>`).join('') : '<p class="rv-sub">No raids yet.</p>'}</div>
+    return `<h2 class="rv-h top">History</h2><p class="rv-sub">Tap a rival for their gallery · tap a photo to raid</p><div class="rv-list">${L.length ? L.map((l, i) => { const ph = histPhoto(l);
+      return `<div class="rv-row hist" data-rv="${l.h}" role="button" tabindex="0">${av(l.h)}<span class="rv-nm"><b>${(KIND[l.k] || (() => ''))(l)}</b><small>${esc(rvName(l.h))} · ${ago(l.t)}</small></span>${ph ? `<button class="rv-hth" data-hp="${i}" aria-label="Raid for ${esc(l.nm)}"><img src="${ph.src}" alt=""><i>⚔</i></button>` : ''}<span class="rv-sc">${l.me}–${l.them}</span></div>`; }).join('') : '<p class="rv-sub">No raids yet.</p>'}</div>
       <button class="rv-lk" data-rvt="rivals">See rivals</button>`; }
   let TM = null;
   function tick() { document.querySelectorAll('[data-rvtm]').forEach(e => { const ms = Math.max(0, +e.dataset.rvtm - Date.now()), h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4), s2 = Math.floor(ms % 6e4 / 1e3); e.textContent = [h, m, s2].map(x => String(x).padStart(2, '0')).join(':'); }); }
@@ -164,6 +173,10 @@ JS = r'''
       if (again && F.t.back) { RV.tab = 'pick'; } else if (again && left()) { RV.tab = 'target'; RV.mode = null; } else { RV.tab = 'rivals'; RV.mode = null; } renderGalleries(); g.scrollTop = 0; });
     g.querySelectorAll('[data-tk]').forEach(b => b.onclick = () => { if (!left()) { toast('No raids left today · back tomorrow'); return; } const t = photosOf(RV.h).find(x => x.key === b.dataset.tk); if (t) { RV.tab = 'pick'; RV.mode = null; RV.t = t.key; RV.me = null; RV.fx = null; renderGalleries(); g.scrollTop = 0; } });
     g.querySelectorAll('[data-me]').forEach(b => b.onclick = () => { RV.me = b.dataset.me; renderGalleries(); });
+    g.querySelectorAll('[data-hp]').forEach(b => b.onclick = e => { e.stopPropagation(); const l = (S.rvLog || [])[+b.dataset.hp], ph = l && histPhoto(l); if (!ph) return; RV.h = l.h; if (ph.gone) { toast(`${l.nm} is already yours`); RV.tab = 'target'; renderGalleries(); return; } RV.fx = null; RV.me = null;
+      if (ph.mine) { if (ph.mine.heldBy) { RV.tab = 'pick'; RV.mode = 'back'; RV.t = ph.mine.id; } else { toast(`${alName(ph.mine)} is already yours`); return; } }
+      else { const t = ph.t, taken = (S.stlTaken || []).includes(t.key); if (t.sc >= 90) { toast(`${t.nm} is protected`); RV.tab = 'target'; } else if (taken) { toast(`${t.nm} is already yours`); RV.tab = 'target'; } else if (!left()) { toast('No raids left today · back tomorrow'); RV.tab = 'target'; } else { RV.tab = 'pick'; RV.mode = null; RV.t = t.key; } }
+      renderGalleries(); g.scrollTop = 0; });
     g.querySelectorAll('[data-start]').forEach(b => b.onclick = () => { const t = curT(), me = S.photos.find(x => x.id === RV.me); if (t && me) fight(t, me); });
     clearInterval(TM); tick(); TM = setInterval(tick, 1000); }
   const _rg = renderGalleries;
@@ -257,6 +270,11 @@ html body #dp .dp-vs{display:flex;width:max-content;margin:-30px auto 12px;paddi
 html body .rv-btn.navy,html body #dp .dp-btn.navy{background:linear-gradient(#FFE58A,#F0BC45)!important;box-shadow:inset 0 0 0 2px #D9A02A,0 5px 0 #C0861E!important;color:#3A2600!important;font-family:Fraunces,serif!important;font-weight:900!important}
 html body #dp::before{display:none}
 html body .rv-fun .rv-h,html body #dp .dp-h{text-shadow:0 0 3px #fff,0 0 16px #fff,0 3px 0 #fff!important}
+html body .rv-row.hist{cursor:pointer}
+html body .rv-r.gm-emp small,html body .rv-sub{white-space:normal}
+html body .rv-hth{position:relative;flex:0 0 auto;width:54px;height:54px;padding:0;border:0;border-radius:12px;background:none;cursor:pointer;box-shadow:0 0 0 2.5px #fff,0 3px 8px -3px rgba(0,0,0,.45)}
+html body .rv-hth img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
+html body .rv-hth i{position:absolute;right:-7px;bottom:-7px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#FFE58A,#E0A82E);box-shadow:0 0 0 2px #fff;font-style:normal;font-size:.75rem}
 html body .rv-note{margin:16px 0 0;padding:12px 14px;border-radius:18px;background:#FFFCF2;box-shadow:inset 0 0 0 2px #F2C94C;font-weight:800;color:#1E2F55;text-align:center}
 '''
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
