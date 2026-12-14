@@ -31,8 +31,9 @@ R("room = nav.getBoundingClientRect().top - jc.getBoundingClientRect().top - 22"
 
 # the earnings bar never goes away while you have photos: between collections it shows what they earn per vote
 #  (user: "the yellow bar should never disappear, your coins are always earning"); adding and improving live in the gallery strip
+R("s: frLine || `<em>${per} ${C()}</em> every vote`, go: `Collect", "s: frLine || `<em>${per} ${C()}</em> per vote`, go: `Collect")
 R("    let g = null; try { g = vgGoal(); } catch (e) {}",
-  "    if (n) return { k: 'earn', cls: '', fan, t: frT || word, s: frLine || `<em>${per} ${C()}</em> every vote`, go: '', gc: '', act: null };\n    let g = null; try { g = vgGoal(); } catch (e) {}")
+  "    if (n) return { k: 'earn', cls: '', fan, t: frT || word, s: frLine || `<em>${per} ${C()}</em> per vote`, go: `Collect<small>+0 ${C()}</small>`, gc: '', act: () => toast('Coins land here each time someone picks your photo.') };\n    let g = null; try { g = vgGoal(); } catch (e) {}")
 
 # the vote pill says what a vote earns
 R('''const TAP = '<em aria-hidden="true">👆</em> Tap a photo to vote';''', '''const TAP = 'Tap a photo to earn <i class="gm-coin" aria-hidden="true"></i> 5';''')
