@@ -1302,3 +1302,7 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - Gallery map: full-width blue background, bigger cards, and a thick road that sweeps out the side of each card into the next (as in the reference).
 - Gallery detail: full-width Paris banner, tighter rows, smaller coin icon, one-line captions ("80 · Diamond + 3 coins").
 - Test hook `__gmWonTest()` marks the newest photo as won from @leo.
+
+### Update: Won photos shelf
+- Photos won from other players no longer go to Improve. They sit in a gold **Won photos** shelf at the top of the Gallery map: photo, name, "from @leo", coins per vote and "Yours Nh" until it goes back. They don't take a gallery slot.
+- The banner's **See it** opens the map and highlights that photo on the shelf.
