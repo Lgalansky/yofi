@@ -1253,3 +1253,10 @@ Simulated: the crowd percentages, the AI category guess (a colour heuristic), Ap
 ```bash
 python3 build-skill/firstvote.py skill-preview.html skill-preview.html   # preview: after buyback.py and tutimp.py
 ```
+
+## vote3d.py — the Vote screen gets the opening's look (user request)
+"Which is better?" uses the 3D title style (Fraunces 900 navy with a white outline and glow) with no frosted panel; the category line keeps a white glow so it reads over any scene, and the streak pill gets its own cream background. The VS badge reads in gold italic. Each photo has a white ❤️ circle overlapping its bottom edge. Tapping a photo plays the tap animation from the user's recording: it presses in, straightens, pops up and settles a little bigger with a warm flash, and its heart turns into a gold circle with a ✓; the other photo stays tilted and sinks a touch. The app's own result ("So close! 45% picked this one too", +5 coins) still shows as before. Hearts reset when the next pair loads.
+
+```bash
+python3 build-skill/vote3d.py skill-preview.html skill-preview.html   # preview: after firstvote.py
+```
