@@ -1,6 +1,8 @@
 # Skill preview: the app's Vote screen gets the opening's look (user request, Dec 2026).
 #  - "Which is better?" in the 3D title style (Fraunces 900 navy with a white outline and glow), no frosted panel.
 #  - A white heart at the bottom of each photo; on your pick it turns into a gold circle with a ✓.
+#  - Result: no "So close!" / "Missed it" / "Good eye!" box. Each photo darkens and shows only its percentage; under the photos a
+#    navy pill reads "Tap a photo to vote", then "55% picked this too".
 #  - The VS badge reads in gold italic, as in the opening.
 #  - Tap animation: the picked photo only straightens (a small swing past level, then level) with a warm flash and the
 #    heart beats (it always stays a heart); no size change. The other photo stays as it is.
@@ -14,13 +16,18 @@ JS = r'''
 (() => {
   const TICK = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1E2F55" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const reset = c => { c.classList.remove('vt-me', 'vt-not'); const h = c.querySelector('.vt-ht'); if (h) h.innerHTML = '❤️'; };
-  function dress() { const card = document.querySelector('#judge #jcard'); if (!card) return;
+  const TAP = '<em aria-hidden="true">👆</em> Tap a photo to vote';
+  function pill(card) { let w = card.nextElementSibling; if (!w || !w.classList.contains('vt-pillw')) { card.insertAdjacentHTML('afterend', `<div class="vt-pillw"><span class="vt-pill">${TAP}</span></div>`); w = card.nextElementSibling; } return w.querySelector('.vt-pill'); }
+  function dress() { const card = document.querySelector('#judge #jcard'); if (!card) return; const pl = pill(card); let fresh = false;
     card.querySelectorAll('.tot-c').forEach(c => { if (!c.querySelector('.vt-ht')) c.insertAdjacentHTML('beforeend', '<span class="vt-ht" aria-hidden="true">❤️</span>');
-      const im = c.querySelector('img'), u = im ? im.getAttribute('src') : ''; if (c.__vtSrc !== u) { c.__vtSrc = u; reset(c); } }); }
+      const im = c.querySelector('img'), u = im ? im.getAttribute('src') : ''; if (c.__vtSrc !== u) { c.__vtSrc = u; reset(c); fresh = true; } });
+    if (fresh && !card.querySelector('.vt-me')) pl.innerHTML = TAP; }
   new MutationObserver(() => { try { dress(); } catch (e) {} }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
   document.addEventListener('click', e => { try { const c = e.target.closest && e.target.closest('#judge #jcard .tot-c'); if (!c || e.target.closest('.jrep')) return;
     const card = c.closest('#jcard'); if (card.querySelector('.vt-me')) return;
     card.querySelectorAll('.tot-c').forEach(x => x.classList.add(x === c ? 'vt-me' : 'vt-not'));
+    const show = () => { const b = c.querySelector('.tot-r b'), pc = b && (b.dataset.to || parseInt(b.textContent, 10)); if (pc) pill(card).textContent = `${pc}% picked this too`; };
+    setTimeout(show, 120); setTimeout(show, 600);
   } catch (err) {} }, true);
   dress();
 })();
@@ -36,6 +43,18 @@ html body #shell #judge .tot-h .vch h2,html body #shell.scn-on #judge .tot-h .vc
 html body #shell #judge .tot-h > p,html body #shell.scn-on #judge .tot-h > p,html body #shell.scn-on #judge .tot-h > p *{font-weight:800!important;color:#1E2F55!important;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 8px #fff!important}
 html body #shell #judge .tot-h .vcs{background:#FFFCF2;border-radius:999px;box-shadow:0 2px 8px -2px rgba(0,0,0,.25)}
 html body #shell #judge .tot-vs{font:italic 900 1.15rem "Nunito Sans",sans-serif!important;color:#F2C94C!important}
+/* result: only the percentage on each photo, the line in a pill under the photos (user request) */
+html body #shell #jcard .tot-c.mine img,html body #shell #jcard .tot-c.other img{filter:brightness(.55) saturate(.9);transition:filter .3s}
+html body #shell #jcard .tot-r .tot-v,html body #shell #jcard .tot-r small,html body #shell #jcard .tot-miss{display:none!important}
+html body #shell #jcard .tot-c.mine .tot-r,html body #shell #jcard .tot-c.other .tot-r{display:block!important;animation:vtPc .35s ease-out both}
+@keyframes vtPc{from{opacity:0;transform:translateY(8px)}}
+html body #shell #jcard .tot-c.other{opacity:1!important}
+html body #shell #jcard .tot-vs{z-index:4!important}
+html body #shell #jcard .tot-r{position:absolute!important;left:0!important;right:0!important;top:auto!important;bottom:16%!important;width:auto!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-align:center!important}
+html body #shell #jcard .tot-r b{display:block;font:900 2.3rem/1 Fraunces,serif!important;color:#fff!important;text-shadow:0 2px 10px rgba(0,0,0,.35)!important}
+html body #shell #judge .vt-pillw{display:flex;justify-content:center;margin:4px 0 6px}
+html body #shell #judge .vt-pill{display:inline-flex;align-items:center;gap:8px;padding:9px 24px;border-radius:999px;background:#1E3A6E;box-shadow:0 0 0 3px rgba(255,255,255,.85);color:#fff;font:900 1.08rem "Nunito Sans",sans-serif;white-space:nowrap}
+html body #shell #judge .vt-pill em{font-style:normal}
 /* hearts and the tap animation */
 html body #shell #jcard .tot-c[data-i]:active{transform:none!important}
 html body #shell #jcard .tot-c[data-i]{--r:-2deg;transition:transform .15s,box-shadow .2s,opacity .3s,rotate .35s,scale .35s,translate .35s;-webkit-tap-highlight-color:transparent}
