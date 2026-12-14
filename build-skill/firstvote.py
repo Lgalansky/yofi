@@ -19,6 +19,12 @@ def R(a, b):
     global s
     assert s.count(a) == 1, (a[:80], s.count(a)); s = s.replace(a, b)
 
+# no flash: a new player's landing page stays hidden until the opening has mounted (user report: old colours flashed first)
+assert s.count('</head>') == 1
+s = s.replace('</head>', """<script>(function(){var h=document.documentElement;try{var d=JSON.parse(localStorage.getItem('yofi.proto.v1')||'null');if(!d||(!(d.photos||[]).length&&!(d.user&&!d.user.guest)&&!d.fvStage))h.classList.add('fv-boot');}catch(e){h.classList.add('fv-boot');}setTimeout(function(){h.classList.remove('fv-boot');},8000);})();</script>
+<style>html.fv-boot body>*:not(#fv){visibility:hidden!important}html.fv-boot,html.fv-boot body{background:#BFD7EA!important}</style>
+</head>""")
+
 # let the opening use the painted vote scenes
 R("  const NM = { pets: 'Dog Park', travel: 'Riviera Harbour',",
   "  window.__SCN = SCN;\n  const NM = { pets: 'Dog Park', travel: 'Riviera Harbour',")
@@ -48,7 +54,7 @@ JS = r'''
         <span class="fv-coins" aria-label="Coins">${COIN}<b id="fvC">${S.gems || 0}</b></span>
         <button class="fv-rs" id="fvRs" aria-label="Start again"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4 3.5v4.5h4.5" fill="none" stroke="#2D4E86" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></header>
       <div class="fv-main" id="fvMain"></div></div>`);
-    document.body.appendChild(root); document.documentElement.classList.add('fv-on');
+    document.body.appendChild(root); document.documentElement.classList.add('fv-on'); document.documentElement.classList.remove('fv-boot');
     S.tutDone = 1; save(); // the opening replaces the auto tutorial: Keep voting goes straight to voting (the brief)
     root.querySelector('#fvRs').onclick = () => { S.fvStage = 0; try { resetPrototype(); } catch (e) {} setTimeout(() => { try { if (isNew()) start(); } catch (e) {} }, 1500); };
   }
@@ -76,7 +82,7 @@ JS = r'''
     const set = () => { $('#fvChip').textContent = `${IC(P.k)} ${CN(P.k).toUpperCase()}`; $('#fvH1').textContent = P.t; };
     if (anim) { ['#fvChip', '#fvH1'].forEach(q => { const e = $(q); e.classList.remove('sw'); void e.offsetWidth; e.classList.add('sw'); }); setTimeout(set, 160); } else set();
     root.querySelectorAll('.fv-ph').forEach((b, i) => {
-      const go = () => { b.classList.remove('shown', 'me', 'out'); b.querySelector('.fv-pc').textContent = ''; b.querySelector('.fv-ht').innerHTML = '❤️'; b.querySelector('img').src = sm(i ? P.b : P.a);
+      const go = () => { b.classList.remove('shown', 'me', 'out'); b.querySelectorAll('.fv-earn').forEach(x => x.remove()); b.querySelector('.fv-pc').textContent = ''; b.querySelector('.fv-ht').innerHTML = '❤️'; b.querySelector('img').src = sm(i ? P.b : P.a);
         if (anim) { b.classList.remove('in'); void b.offsetWidth; b.classList.add('in'); } };
       if (anim) { b.classList.add('out'); setTimeout(go, 230); } else go(); });
     const pl = $('#fvPill'); pl.innerHTML = '<em aria-hidden="true">👆</em> Tap a photo to vote'; $('#fvSmp').classList.remove('on');
@@ -90,11 +96,18 @@ JS = r'''
     picks.push(sm(i ? P.b : P.a));
     root.querySelectorAll('.fv-ph').forEach((b, j) => { b.classList.add('shown'); b.querySelector('.fv-pc').textContent = pcs[j] + '%'; if (j === i) b.classList.add('me'); });
     $('#fvPill').innerHTML = `${pc}% picked this too`; $('#fvSmp').classList.add('on');
-    S.fvV = Math.min(GOAL, (S.fvV || 0) + 1); save();
+    S.fvV = Math.min(GOAL, (S.fvV || 0) + 1); S.gems = (S.gems || 0) + PER; save(); voteCoins(root.querySelectorAll('.fv-ph')[i]);
     const n = S.fvV, seg = root.querySelectorAll('.fv-bar i')[n - 1]; if (seg) seg.classList.add('on', 'pop');
     $('#fvN').textContent = `${n} / ${GOAL}`; $('#fvLeft').textContent = n < GOAL ? `${GOAL - n} more vote${GOAL - n > 1 ? 's' : ''} for` : 'Gift unlocked!';
     setTimeout(() => { busy = false; if (n >= GOAL) gift(); else fill(PAIRS[n % PAIRS.length], true); }, 1500);
   }
+  const PER = 5; // every vote earns 5 coins, as in the app's voting
+  function voteCoins(card) { try { const im = card.querySelector('.fv-im'), c = root.querySelector('.fv-coins'), a = im.getBoundingClientRect(), b = c.getBoundingClientRect();
+    const t = el(`<span class="fv-earn">+${PER} ${COIN}</span>`); im.appendChild(t);
+    for (let k = 0; k < 4; k++) { const f = el('<i class="fv-coin fv-fly"></i>'); root.appendChild(f); const x0 = a.left + a.width / 2 - 11, y0 = a.top + a.height * .3;
+      f.style.left = x0 + 'px'; f.style.top = y0 + 'px';
+      f.animate([{ transform: 'translate(0,0) scale(.6)', opacity: 0 }, { transform: `translate(${(Math.random() - .5) * 70}px,-40px) scale(1.1)`, opacity: 1, offset: .3 }, { transform: `translate(${b.left + 10 - x0}px,${b.top + 6 - y0}px) scale(.8)`, opacity: 1 }], { duration: 800, delay: 150 + k * 80, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }).onfinish = () => { f.remove(); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }; }
+    setTimeout(() => setCoins(S.gems, true), 700); } catch (e) {} }
   function gift() {
     busy = true; S.gems = (S.gems || 0) + GIFT; S.fvStage = 'gift'; S.firstGift = 0; save();
     const g = root.querySelector('.fv-box'), c = root.querySelector('.fv-coins'), a = g.getBoundingClientRect(), b = c.getBoundingClientRect();
@@ -271,7 +284,7 @@ JS = r'''
     b.insertAdjacentHTML('beforebegin', '<button class="btn block ob-go" id="fvEarn"><span aria-hidden="true">🪙</span> Start earning</button>'); b.classList.add('fv-sec'); b.innerHTML = '📷 Choose your photo';
     l.querySelector('#fvEarn').onclick = earn; } catch (e) {} }, 400);
   window.__fvStart = () => { S.fvStage = 0; S.fvV = 0; save(); start(); };
-  if (isNew()) start();
+  if (isNew()) start(); else document.documentElement.classList.remove('fv-boot');
 })();
 '''
 a = "  shownGems = S.gems;\n})();\n})();"
@@ -321,7 +334,7 @@ html body #landing #fvEarn{margin-bottom:12px}
 #fv .fv-ph.shown:not(.me) img{filter:saturate(.6)}
 #fv .fv-ph.me .fv-im::before{background:linear-gradient(to top,rgba(22,38,80,.88) 0%,rgba(22,38,80,.45) 34%,rgba(22,38,80,0) 60%)}#fv .fv-ph.shown .fv-pc{opacity:1;transform:none}
 #fv .fv-ph.me .fv-im{box-shadow:0 0 0 7px #F2C94C,0 14px 24px -12px rgba(20,30,60,.6)}
-#fv .fv-ht{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.9rem;box-shadow:0 6px 14px -6px rgba(0,0,0,.4);transition:background .2s}
+#fv .fv-ht{z-index:3;position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.9rem;box-shadow:0 6px 14px -6px rgba(0,0,0,.4);transition:background .2s}
 #fv .fv-ph.me .fv-ht{animation:fvBeat .55s ease-out}
 @keyframes fvBeat{30%{transform:translateX(-50%) scale(1.25)}60%{transform:translateX(-50%) scale(.95)}}
 #fv .fv-vs{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2F5597,#1E3A6E);box-shadow:0 0 0 4px #fff,0 6px 14px -6px rgba(0,0,0,.5);display:grid;place-items:center;font:italic 900 1.35rem "Nunito Sans",sans-serif;color:#F2C94C;z-index:2;pointer-events:none}
@@ -408,6 +421,9 @@ html body #landing #fvEarn{margin-bottom:12px}
 #fv .fv-dot{position:absolute;left:8px;top:8px;padding:3px 10px;border-radius:999px;background:#C62828;color:#fff;font:900 .74rem "Nunito Sans",sans-serif;letter-spacing:.08em;animation:fvLive 1.4s infinite}
 @keyframes fvLive{50%{opacity:.55}}
 #fv .fv-cf{position:absolute;top:30%;z-index:7;width:8px;height:12px;border-radius:2px;pointer-events:none}
+#fv .fv-earn{position:absolute;left:50%;top:24%;z-index:3;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:#2E7D4F;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 6px 14px -6px rgba(0,0,0,.5);color:#fff;font:900 1.35rem "Nunito Sans",sans-serif;animation:fvEarn 1.2s ease-out both}
+#fv .fv-earn .fv-coin{width:22px;height:22px}
+@keyframes fvEarn{0%{opacity:0;transform:translateX(-50%) scale(.4)}15%{opacity:1;transform:translateX(-50%) scale(1.1)}25%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-14px)}}
 #fv .fv-vote.blur{filter:blur(6px);transition:filter .3s}
 #fv .fv-pop{background:rgba(30,47,85,.42)}
 #fv .fv-card{background:radial-gradient(120% 60% at 50% 0%,#FFF7E0,#FFFCF5 60%)}
