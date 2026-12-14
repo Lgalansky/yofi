@@ -25,6 +25,7 @@ def R(a, b):
     assert s.count(a) == 1, (a[:80], s.count(a)); s = s.replace(a, b)
 
 # the vote photos' height also leaves room for the gallery card
+R("if (room > 90 && natural > room) jc.style.setProperty('--tch'", "if (room > 60 && natural > room) jc.style.setProperty('--tch'")
 R("room = nav.getBoundingClientRect().top - jc.getBoundingClientRect().top - 22",
   "room = ((window.__gmTop && window.__gmTop()) || nav.getBoundingClientRect().top) - jc.getBoundingClientRect().top - 22")
 
@@ -66,15 +67,14 @@ JS = r'''
     let el = document.getElementById('gmV'); if (!on) { if (el) el.style.display = 'none'; return; }
     const st = state(), r = st.cur, nx = G[r.i + 1], sig = JSON.stringify([r.i, r.list.map(p => [p.id, p.s.total, p.src.length])]);
     if (!el) { el = document.createElement('div'); el.id = 'gmV'; el.className = 'gm-v'; document.getElementById('shell').appendChild(el); }
-    el.style.display = ''; const nav = document.querySelector('#shell > nav.seg, #shell > .seg'); if (nav) el.style.bottom = (document.getElementById('shell').getBoundingClientRect().bottom - nav.getBoundingClientRect().top + 8) + 'px';
+    el.style.display = ''; const nav = document.querySelector('#shell > nav.seg, #shell > .seg'); if (nav) el.style.bottom = (document.getElementById('shell').getBoundingClientRect().bottom - nav.getBoundingClientRect().top + 30) + 'px';
     if (el.dataset.sig === sig) return; el.dataset.sig = sig;
     el.innerHTML = `<div class="gm-v1"><b>${r.g.nm}</b><em>${r.ok}/4 at 70+</em></div>
-      <div class="gm-v2">${[0, 1, 2, 3].map(i => thumb(r.list[i])).join('')}</div><div class="gm-seg">${segs(r)}</div>
-      <div class="gm-v3"><span>${nx ? `Unlock ${nx.nm}` : 'Last gallery'}</span><button class="gm-lk" data-open>Open gallery</button></div>`;
+      <div class="gm-v2">${[0, 1, 2, 3].map(i => thumb(r.list[i])).join('')}</div><button class="gm-go" data-open aria-label="Open the ${r.g.nm} gallery${nx ? `, unlock ${nx.nm}` : ''}">›</button>`;
     el.querySelectorAll('[data-add]').forEach(b => b.onclick = e => { e.stopPropagation(); const f = document.getElementById('file'); if (f) f.click(); });
     el.querySelector('[data-open]').onclick = () => openGal(r.g.id);
     el.querySelectorAll('.gm-th:not(.add)').forEach(b => b.onclick = () => openGal(r.g.id)); }
-  window.__gmTop = () => { const el = document.getElementById('gmV'); return el && el.style.display !== 'none' && el.getClientRects().length ? el.getBoundingClientRect().top - 74 : 0; };
+  window.__gmTop = () => { const el = document.getElementById('gmV'); return el && el.style.display !== 'none' && el.getClientRects().length ? el.getBoundingClientRect().top - 70 : 0; };
   // ---------- gallery tab ----------
   const GM = { view: 'map' };
   const openGal = id => { GM.view = id || 'map'; AL_OPEN = null; TU_GAL = true; save(); go('studio'); };
@@ -138,16 +138,27 @@ CSS = r'''
 html body #eaCard.blue,html body #eaCard.rose{display:none!important}
 html body .gm-coin{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:-4px;background:radial-gradient(circle at 35% 30%,#FFE9A0,#F4BE36 55%,#D08C12);box-shadow:inset 0 0 0 1.5px #E8A825,0 0 0 1px #B8780B}
 /* vote card */
-html body .gm-v{position:absolute;left:14px;right:14px;z-index:30;padding:12px 16px 12px;border-radius:24px;background:#FFFCF2;box-shadow:inset 0 0 0 4px #F2C94C,0 8px 0 #C89A3A,0 16px 26px -14px rgba(0,0,0,.5);font-family:"Nunito Sans",sans-serif;color:#1E2F55}
-html body .gm-v1{display:flex;justify-content:space-between;align-items:baseline}html body .gm-v1 b{font:900 1.45rem Fraunces,serif}html body .gm-v1 em{font-style:normal;font-weight:900;color:#2D4E86}
-html body .gm-v2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 6px}
-html body .gm-th{position:relative;display:block;height:54px;border:0;padding:0;border-radius:10px;overflow:visible;background:#EDF1F8;cursor:pointer}
-html body .gm-th img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
-html body .gm-th b{position:absolute;right:-4px;bottom:-6px;min-width:30px;height:30px;padding:0 4px;border-radius:99px;display:grid;place-items:center;background:#1E3A6E;box-shadow:0 0 0 2.5px #fff;color:#fff;font:900 .9rem "Nunito Sans",sans-serif}
-html body .gm-th.add{display:grid;place-items:center;box-shadow:inset 0 0 0 2px #9DB5DA;font:900 1.6rem "Nunito Sans",sans-serif;color:#2D4E86;background:#EAF1FB}
+html body .gm-v{position:absolute;left:14px;right:14px;z-index:30;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:20px;background:#FFFCF2;box-shadow:inset 0 0 0 3px #F2C94C,0 5px 0 #C89A3A,0 12px 22px -12px rgba(0,0,0,.5);font-family:"Nunito Sans",sans-serif;color:#1E2F55}
+html body .gm-v1{display:flex;flex-direction:column;min-width:66px}html body .gm-v1 b{font:900 1.15rem/1.1 Fraunces,serif}html body .gm-v1 em{font-style:normal;font-weight:900;font-size:.8rem;color:#2D4E86;white-space:nowrap}
+html body .gm-v2{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+html body .gm-th{position:relative;display:block;height:44px;border:0;padding:0;border-radius:9px;overflow:visible;background:#EDF1F8;cursor:pointer}
+html body .gm-th img{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block}
+html body .gm-th b{position:absolute;right:-4px;bottom:-5px;min-width:24px;height:24px;padding:0 3px;border-radius:99px;display:grid;place-items:center;background:#1E3A6E;box-shadow:0 0 0 2px #fff;color:#fff;font:900 .74rem "Nunito Sans",sans-serif}
+html body .gm-th b.ok{background:#2E7D4F}
+html body .gm-th.add{display:grid;place-items:center;box-shadow:inset 0 0 0 2px #9DB5DA;font:900 1.4rem "Nunito Sans",sans-serif;color:#2D4E86;background:#EAF1FB}
+html body .gm-go{flex:0 0 auto;width:34px;height:44px;border:0;border-radius:10px;background:none;font:900 1.8rem/1 "Nunito Sans",sans-serif;color:#2D4E86;cursor:pointer}
 html body .gm-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0 8px}
 html body .gm-seg i{height:10px;border-radius:99px;background:#D6DEEA}html body .gm-seg i.lo{background:#4B6290}html body .gm-seg i.ok{background:linear-gradient(#F8D774,#EDB83F)}
-html body .gm-v3{display:flex;justify-content:space-between;align-items:center;font-weight:900}
+/* vote screen: top bar on one line, no line under the title */
+html body #shell > .top .a18-pill,html body #shell > .top #ptitle,html body #shell > .top #sFlame{display:none!important}
+html body #shell > .top #avatar{margin-left:auto!important}
+html body #shell > .wallet{position:absolute!important;top:calc(env(safe-area-inset-top,0px) + 32px)!important;right:62px!important;left:auto!important;width:auto!important;margin:0!important;z-index:5;gap:6px!important;display:flex!important}
+html body #shell > .wallet > *{flex:0 0 auto!important;width:auto!important;min-width:0!important;padding-left:12px!important;padding-right:12px!important}
+html body #panes[data-at="judge"]{margin-top:-38px!important}
+html body #shell > .wallet > #wCash,html body #shell > .wallet > #gemPill{width:auto!important;min-width:max-content!important;gap:6px!important}
+html body #shell > .wallet > .wb > *{flex:0 0 auto!important}
+html body #shell #panes #judge .tot-h{margin-top:16px!important}
+html body #judge .tot-h > p{display:none!important}
 html body .gm-lk,html body .gm-lk2{border:0;background:none;padding:6px 0;font:900 1rem "Nunito Sans",sans-serif;color:#2D5BB8;cursor:pointer}
 /* gallery tab */
 .gm{padding:6px 14px 28px;font-family:"Nunito Sans",sans-serif;color:#1E2F55;text-align:center}
@@ -163,7 +174,7 @@ html body .gm-c b{display:block;margin-top:6px;font:900 1.3rem Fraunces,serif;co
 html body .gm-b{position:absolute;left:-12px;top:-12px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#1E3A6E;box-shadow:0 0 0 4px #fff;color:#fff;font:900 1.05rem "Nunito Sans",sans-serif;z-index:1}
 html body .gm-c.r .gm-b{left:auto;right:-12px}html body .gm-b.ok{background:#2E7D4F}
 html body .gm-path{display:block;width:70%;height:70px;margin:-14px auto -18px;position:relative;z-index:0}
-html body .gm-d{padding:0 0 28px;text-align:left}
+html body .gm-d{padding:8px 0 28px;text-align:left}
 html body .gm-ban{position:relative;padding:14px 18px 16px;background:#5A7AA6 center/cover no-repeat;color:#fff;border-radius:0 0 22px 22px;overflow:hidden}
 html body .gm-ban::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(25,40,80,.75),rgba(25,40,80,.25))}
 html body .gm-ban>*{position:relative}html body .gm-ban h2{margin:6px 0 2px;font:900 2.3rem/1 Fraunces,serif;text-shadow:0 2px 8px rgba(0,0,0,.35)}
@@ -177,7 +188,7 @@ html body .gm-rt.add{display:grid;place-items:center;background:#EAF1FB;box-shad
 html body .gm-rm{flex:1 1 auto!important;min-width:0;display:flex;flex-direction:column;gap:4px}
 html body .gm-r1{display:flex;justify-content:space-between;align-items:center;gap:6px}html body .gm-rn{font:900 1.25rem Fraunces,serif;color:#1E2F55}
 html body .gm-lv{padding:3px 10px;border-radius:10px;font:900 .82rem "Nunito Sans",sans-serif;background:#E4E8EF;color:#1E2F55}html body .gm-lv.gold{background:#F7DC74}html body .gm-lv.diamond{background:#B9EAF5}html body .gm-lv.elite{background:#E7D6F7}
-html body .gm-pv{font-weight:900;font-size:.88rem;white-space:nowrap}
+html body .gm-pv{font-weight:900;font-size:.88rem;line-height:1.2}
 html body .gm-bar{position:relative;display:block;height:9px;border-radius:99px;background:#DCE3EE}html body .gm-bar u{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#3B6FD0}
 html body .gm-bar i{position:absolute;top:-4px;width:2.5px;height:17px;background:#1E2F55;border-radius:2px}
 html body .gm-rm small{font-weight:800;font-size:.8rem;line-height:1.25;color:#2D4E86}

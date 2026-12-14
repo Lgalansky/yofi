@@ -1275,3 +1275,4 @@ Art: Paris and Santorini are placeholder paintings (small Canva images, `build-s
 ```bash
 python3 build-skill/galmap.py skill-preview.html skill-preview.html   # preview: after vote3d.py
 ```
+Update (user: "crowded", then "that bar" = the top card with earnings and raids stays): the gallery card on Vote is now a slim strip ("Paris · 0/4 at 70+", four small photos with score or ✓ or +, ›) sitting above the Games button; the top bar is one line (Yofi, cash, coins, avatar; the 18+ badge, flame and page title are hidden); the "Best Pet · tap your pick" line under the title is gone. The vote photos shrink to fit when the top card shows, even on a 375×667 phone. Gallery tab and Games keep the one-line top bar too.
