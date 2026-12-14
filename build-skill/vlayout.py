@@ -1,0 +1,68 @@
+# Skill preview: Vote screen layout from the user's mock-up (Dec 14 evening, "Use this layout").
+#  - Top: a cream header tray. Red 3D "Yofi" wordmark, cream cash and coin pills with gold edges (gold star coin),
+#    navy avatar with a gold ring. When the earnings card ("1 photo earning · Collect") shows, it sits inside the tray.
+#  - Bigger vote photos (narrower side margins).
+#  - Paris strip: a gold Eiffel Tower icon on the left (other galleries show their painting in a round frame).
+#  - Bottom menu: three equal tabs (Vote, Games, Gallery) with big colour icons ⚖️ 🏆 🖼️ and bold navy labels; the
+#    open tab sits in a light-blue pill with a blue bar under its label. The round floating Games button is gone.
+# Usage: python3 build-skill/vlayout.py in.html out.html   (preview: after galmap.py)
+import sys
+src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
+s = open(src).read()
+def R(a, b):
+    global s
+    assert s.count(a) == 1, (a[:80], s.count(a)); s = s.replace(a, b)
+
+# the gallery strip sits just above the (no longer bumped) menu
+R("nav.getBoundingClientRect().top + 20) + 'px';", "nav.getBoundingClientRect().top + 10) + 'px';")
+# gallery strip: an icon for the gallery on the left
+R("    el.innerHTML = `<div class=\"gm-v1\">", "    el.innerHTML = `${galIcon(r.g)}<div class=\"gm-v1\">")
+R("  function card() {", """  const EIFFEL = '<svg viewBox="0 0 48 64" width="40" height="54" aria-hidden="true"><defs><linearGradient id="gmEf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#D99A1E"/></linearGradient></defs><path d="M24 2l2 10h-4zM21 12h6l2 14h-10zM18 26h12l3 10H15zM14 36h20l1 4H13zM15 40h18l6 20h-8c-1-6-4-10-7-10s-6 4-7 10H9z" fill="url(#gmEf)" stroke="#A86A0C" stroke-width="1.4" stroke-linejoin="round"/><circle cx="9" cy="58" r="3.4" fill="#F49AB8"/><circle cx="40" cy="56" r="3.4" fill="#F49AB8"/><circle cx="38" cy="50" r="2.4" fill="#FFC4D6"/></svg>';
+  const galIcon = g => g.id === 'paris' ? `<span class="gm-ic">${EIFFEL}</span>` : `<span class="gm-ic ph"><img src="${g.img}" alt=""></span>`;
+  function card() {""")
+
+JS = r'''
+// ---- Vote layout from the user's mock-up (vlayout.py) ----
+(() => {
+  const IC = { segJudge: '⚖️', segStudio: '🖼️' };
+  function dress() { Object.keys(IC).forEach(id => { const b = document.getElementById(id); if (b && !b.querySelector('.vx-ic')) b.insertAdjacentHTML('afterbegin', `<span class="vx-ic" aria-hidden="true">${IC[id]}</span>`); });
+    const c = document.getElementById('gemPill'); if (c && !c.querySelector('.vx-coin')) c.insertAdjacentHTML('afterbegin', '<i class="vx-coin" aria-hidden="true"></i>'); }
+  dress(); setInterval(() => { try { dress(); } catch (e) {} }, 1000);
+})();
+'''
+a = "  shownGems = S.gems;\n})();\n})();"
+assert s.count(a) == 1
+i = s.index(a); s = s[:i] + JS + s[i:]
+
+P = "html body #shell#shell#shell"
+CSS = f'''
+/* header tray */
+{P} > .top{{background:#FBF3E2!important;border-radius:0 0 26px 26px;box-shadow:0 6px 14px -10px rgba(60,40,10,.35)}}
+{P} > .top .wm{{font:900 2.05rem/1 Fraunces,serif!important;color:#C8232C!important;-webkit-text-stroke:2.5px #fff;paint-order:stroke fill;text-shadow:0 3px 0 #7E1218,0 4px 6px rgba(0,0,0,.25)!important;letter-spacing:-.02em}}
+{P} > .wallet > .wb{{background:#FFF8E8!important;box-shadow:inset 0 0 0 2px #E8CF94,0 3px 0 #E0C58A!important;border-radius:999px!important;color:#1E2F55!important}}
+{P} > .wallet > .wb b{{font:900 1.05rem "Nunito Sans",sans-serif!important;color:#1E2F55!important}}
+{P} > .wallet > #gemPill > svg{{display:none!important}}
+.vx-coin{{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;flex:0 0 auto;background:radial-gradient(circle at 35% 30%,#FFE9A0,#F4BE36 55%,#D08C12);box-shadow:inset 0 0 0 1.5px #E8A825,0 0 0 1px #B8780B;font-style:normal}}
+.vx-coin::after{{content:"★";font-size:.7rem;line-height:1;color:#C9780E;font-family:sans-serif}}
+{P} > .top #avatar{{background:#1E3A6E!important;color:#fff!important;box-shadow:0 0 0 3px #E9B949,0 3px 6px rgba(0,0,0,.25)!important}}
+html body #shell #judge #eaCard{{position:relative}}
+html body #shell:has(#judge #eaCard) > .top{{border-radius:0!important;box-shadow:none!important}}
+html body #shell #judge #eaCard::before{{content:"";position:absolute;left:-16px;right:-16px;top:-46px;bottom:-12px;z-index:-1;background:#FBF3E2;border-radius:0 0 28px 28px;box-shadow:0 8px 16px -10px rgba(60,40,10,.35);pointer-events:none}}
+/* bigger photos */
+html body #shell #judge #jcard{{padding:0 6px!important;column-gap:16px!important}}
+/* gallery strip icon */
+html body .gm-ic{{flex:0 0 auto;display:grid;place-items:center;width:44px;height:52px;margin:-6px -2px -6px -4px}}
+html body .gm-ic.ph{{width:42px;height:42px;margin:0;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #F2C94C}}html body .gm-ic.ph img{{width:100%;height:100%;object-fit:cover}}
+/* bottom menu: three equal tabs with colour icons */
+{P} > .seg{{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;align-items:stretch!important;padding:6px 10px 8px!important;background:#FBF3E2!important;height:auto!important;border-radius:24px 24px 0 0;box-shadow:0 -6px 14px -10px rgba(60,40,10,.3)}}
+{P} > .seg > #segJudge{{order:1}}{P} > .seg > #segGallery{{order:2}}{P} > .seg > #segStudio{{order:3}}
+{P} > .seg > #segCompete,{P} > .seg > .segpair{{display:none!important}}
+{P} > .seg > button,{P} > .seg > #segGallery{{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;width:auto!important;height:68px!important;min-height:0!important;margin:0!important;padding:4px 0 8px!important;border:0!important;border-radius:22px!important;background:none!important;box-shadow:none!important;transform:none!important;flex:none!important;color:#1E2F55!important;font:900 1rem "Nunito Sans",sans-serif!important;animation:none!important}}
+{P} > .seg > button > svg{{display:none!important}}
+{P} > .seg > button .vx-ic,{P} > .seg > #segGallery .gb-ic{{display:block!important;font-size:30px!important;line-height:1!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2));transform:none!important;margin:0!important;width:auto!important;height:auto!important;background:none!important}}
+{P} > .seg > button span:not(.vx-ic):not(.gb-ic),{P} > .seg > #segGallery .gb-lb{{display:block!important;font:900 1rem/1.1 "Nunito Sans",sans-serif!important;color:#1E2F55!important;position:static!important;transform:none!important}}
+{P} > .seg > button[aria-pressed="true"]{{background:#E4EDFB!important;box-shadow:inset 0 0 0 2px #C9D9F2,0 4px 0 #C9D9F2!important}}
+{P} > .seg > button[aria-pressed="true"]::after{{content:"";position:absolute;left:22%;right:22%;bottom:5px;height:4px;border-radius:99px;background:#2D6BD0}}
+'''
+i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
+open(p, 'w').write(s); print('vlayout ok')

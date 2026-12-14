@@ -1277,3 +1277,10 @@ python3 build-skill/galmap.py skill-preview.html skill-preview.html   # preview:
 ```
 Update (user: "crowded", then "that bar" = the top card with earnings and raids stays): the gallery card on Vote is now a slim strip ("Paris · 0/4 at 70+", four small photos with score or ✓ or +, ›) sitting above the Games button; the top bar is one line (Yofi, cash, coins, avatar; the 18+ badge, flame and page title are hidden); the "Best Pet · tap your pick" line under the title is gone. The vote photos shrink to fit when the top card shows, even on a 375×667 phone. Gallery tab and Games keep the one-line top bar too.
 Update (user): bottom menu at 75% of its height (70 → 53px; Vote and Gallery buttons 42px, the Games button 63px) and the top bar 20% shorter (84 → 67px; wordmark, avatar and wallet pills scaled to match).
+
+## vlayout.py — Vote layout from the user's mock-up (Dec 14, "Use this layout")
+Cream header tray with a red 3D "Yofi" wordmark, cream cash and coin pills with gold edges (gold star coin) and a navy avatar with a gold ring; the earnings card sits inside the tray when it shows. Bigger vote photos. The gallery strip has a gold Eiffel Tower icon for Paris (other galleries: their painting in a round frame). The bottom menu is three equal tabs (Vote ⚖️, Games 🏆, Gallery 🖼️) with bold navy labels; the open tab is a light-blue pill with a blue bar under the label; the round floating Games button is gone.
+
+```bash
+python3 build-skill/vlayout.py skill-preview.html skill-preview.html   # preview: after galmap.py
+```
