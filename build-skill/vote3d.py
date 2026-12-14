@@ -1,7 +1,8 @@
 # Skill preview: the app's Vote screen gets the opening's look (user request, Dec 2026).
 #  - "Which is better?" in the 3D title style (Fraunces 900 navy with a white outline and glow), no frosted panel.
 #  - A white heart at the bottom of each photo; on your pick it turns into a gold circle with a ✓.
-#  - Result: no "So close!" / "Missed it" / "Good eye!" box. Each photo darkens and shows only its percentage; under the photos a
+#  - Result: no "So close!" / "Missed it" / "Good eye!" box. Your pick stays bright with a navy fade at the bottom behind its percentage; the other photo gets a navy tint
+#    all over (as in the user's recording); under the photos a
 #    navy pill reads "Tap a photo to vote", then "55% picked this too".
 #  - The VS badge reads in gold italic, as in the opening.
 #  - Tap animation: the picked photo only straightens (a small swing past level, then level) with a warm flash and the
@@ -44,7 +45,10 @@ html body #shell #judge .tot-h > p,html body #shell.scn-on #judge .tot-h > p,htm
 html body #shell #judge .tot-h .vcs{background:#FFFCF2;border-radius:999px;box-shadow:0 2px 8px -2px rgba(0,0,0,.25)}
 html body #shell #judge .tot-vs{font:italic 900 1.15rem "Nunito Sans",sans-serif!important;color:#F2C94C!important}
 /* result: only the percentage on each photo, the line in a pill under the photos (user request) */
-html body #shell #jcard .tot-c.mine img,html body #shell #jcard .tot-c.other img{filter:brightness(.55) saturate(.9);transition:filter .3s}
+html body #shell #jcard .tot-c.mine::before,html body #shell #jcard .tot-c.other::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;background:linear-gradient(to top,rgba(22,38,80,.9) 0%,rgba(22,38,80,.55) 40%,rgba(22,38,80,.4) 100%);animation:vtFade .3s both}
+html body #shell #jcard .tot-c.mine::before{background:linear-gradient(to top,rgba(22,38,80,.88) 0%,rgba(22,38,80,.45) 34%,rgba(22,38,80,0) 60%)}
+html body #shell #jcard .tot-c.other img{filter:saturate(.6);transition:filter .3s}
+@keyframes vtFade{from{opacity:0}}
 html body #shell #jcard .tot-r .tot-v,html body #shell #jcard .tot-r small,html body #shell #jcard .tot-miss{display:none!important}
 html body #shell #jcard .tot-c.mine .tot-r,html body #shell #jcard .tot-c.other .tot-r{display:block!important;animation:vtPc .35s ease-out both}
 @keyframes vtPc{from{opacity:0;transform:translateY(8px)}}
