@@ -21,6 +21,8 @@ R("  function card() {", """  const EIFFEL = '<svg viewBox="0 0 48 64" width="40
   const galIcon = g => g.id === 'paris' ? `<span class="gm-ic">${EIFFEL}</span>` : `<span class="gm-ic ph"><img src="${g.img}" alt=""></span>`;
   function card() {""")
 
+# coins fly to the coin on the balance pill (the old svg icon is hidden)
+R("const gi0 = pill.querySelector('svg'), ir = gi0 ? gi0.getBoundingClientRect() : pr;", "const gi0 = pill.querySelector('.vx-coin') || pill.querySelector('svg'), ir0 = gi0 ? gi0.getBoundingClientRect() : null, ir = ir0 && ir0.width ? ir0 : pr;")
 JS = r'''
 // ---- Vote layout from the user's mock-up (vlayout.py) ----
 (() => {

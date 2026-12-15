@@ -34,6 +34,8 @@ JS = r'''
     const card = c.closest('#jcard'); if (card.querySelector('.vt-me')) return;
     card.querySelectorAll('.tot-c').forEach(x => x.classList.add(x === c ? 'vt-me' : 'vt-not'));
     const hh = c.querySelector('.vt-ht'); if (hh) hh.innerHTML = TICK;
+    // every vote pays 5 coins, flying from the photo you picked to the coin balance
+    S.gems = (S.gems || 0) + 5; save(); setTimeout(() => { try { gemExplosion(5, { mid: 1, from: c }); } catch (e2) { try { paintGems(); } catch (e3) {} } }, 150);
     const show = () => { const b = c.querySelector('.tot-r b'), pc = b && (b.dataset.to || parseInt(b.textContent, 10)); if (pc) pill(card).textContent = `${pc}% picked this too`; };
     setTimeout(show, 120); setTimeout(show, 600);
   } catch (err) {} }, true);
