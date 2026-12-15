@@ -1,0 +1,210 @@
+# Skill preview: Photo Pairs, a memory game (user's concept screens, Dec 15).
+#  - Games tab, top: "Photo Pairs" with two cards: Coin Challenge (free, once a day: 3 pairs in 4 turns -> 25 coins)
+#    and Cash Duel ($1 entry, $1.80 to the winner: 6 pairs in 10 turns, same board as your rival's run).
+#  - Challenges for you: rivals send Photo Pairs challenges. They show at the top of Games ("Sophie challenged you ·
+#    beat 5 pairs in 9 turns", green Play · $1, ✕ to decline) and as a red number on the Games tab.
+#  - While voting, a Photo Pairs tile can turn up in place of a photo (every 10 votes, while today's free Coin Challenge
+#    is unplayed): tap it to play for coins.
+#  - The board: 4-second peek ("Memorise · 3s"), then "Flip two cards"; two flips make one turn; pairs stay face up.
+#    Most pairs wins, then fewest turns; a draw refunds both entries. Rival runs are simulated.
+#  - Test hooks: __ppCoin(), __ppDuel('maya'), __ppInvite().
+# Usage: python3 build-skill/pairs.py in.html out.html   (preview: after album.py)
+import sys
+src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
+s = open(src).read()
+
+JS = r'''
+// ---- Photo Pairs ----
+(() => {
+  const IMG = window.__ALBIMG || {}, IDS = Object.keys(IMG), COIN_REWARD = 25, FEE = 1, PRIZE = 1.8, KEY = 'pp';
+  const COIN = '<i class="gm-coin" aria-hidden="true"></i>';
+  const PAW = `<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#F6D87A"><ellipse cx="20" cy="27" rx="9.5" ry="7.5"/><circle cx="10" cy="16" r="4"/><circle cx="16" cy="10" r="4"/><circle cx="24" cy="10" r="4"/><circle cx="30" cy="16" r="4"/></g></svg>`;
+  const today = () => new Date().toDateString(), money = v => '$' + v.toFixed(2);
+  const av = (h, big) => (window.__rvAv ? window.__rvAv(h, big).replace(/dp-av/, 'pp-av') : '');
+  const YOU = () => `<span class="rv-av pp-you">${(S.user && S.user.h || 'Y').charAt(0).toUpperCase()}</span>`;
+  function P() { let a = S[KEY]; if (!a) a = S[KEY] = { day: '', coinDone: 0, inbox: [], last: 0, tileV: 0 }; if (a.day !== today()) { a.day = today(); a.coinDone = 0; } return a; }
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // a rival's run on the same board (simulated): mostly 4 to 6 pairs
+  function botRun(pairs, turns) { const r = Math.random(); return r < .42 ? { p: pairs, t: Math.min(turns, pairs + 1 + Math.floor(Math.random() * (turns - pairs))) } : r < .8 ? { p: pairs - 1, t: turns } : { p: pairs - 2, t: turns }; }
+  // ---- the overlay ----
+  let G = null;
+  function shell(html) { let d = document.getElementById('pp'); if (!d) { d = document.createElement('div'); d.id = 'pp'; d.className = 'rv-fun'; document.getElementById('shell').appendChild(d); }
+    const sh = $('#shell').getBoundingClientRect(), pill = $('#gemPill'), nav = document.querySelector('#shell > nav.seg');
+    d.style.top = (pill ? pill.getBoundingClientRect().bottom - sh.top + 10 : 60) + 'px'; d.style.bottom = (nav ? sh.bottom - nav.getBoundingClientRect().top : 80) + 'px';
+    d.innerHTML = `<div class="pp-in">${html}</div>`; d.scrollTop = 0; return d; }
+  function close() { const d = document.getElementById('pp'); if (d) d.remove(); clearTimeout(G && G.tm); G = null; }
+  // ---- setup screens ----
+  function duelSetup(h, inv) { const r = RIVALS.find(x => x.h === h) || RIVALS[0]; h = r.h;
+    const bal = S.cash || 0, ok = bal >= FEE;
+    const d = shell(`<h2 class="rv-h top">Pick your challenger</h2><div class="rv-card pp-card">
+        ${inv ? '' : `<div class="pp-pick">${RIVALS.map(x => `<button class="${x.h === h ? 'on' : ''}" data-h="${x.h}">${av(x.h)}<b>${esc(x.n)}</b></button>`).join('')}</div>`}
+        <div class="pp-vsr">${YOU()}<span class="rv-x">VS</span>${av(h, 1)}</div><p class="pp-nm"><b>You</b><b>${esc(r.n)}</b></p>
+        <p class="pp-p">${inv ? `${esc(r.n)} scored <b>${inv.p} pairs in ${inv.t} turns</b>. Beat it on the same board.` : `Play ${esc(r.n)}’s run on the same board.`}</p>
+        <p class="pp-rules">6 pairs · 10 turns · 4-second peek</p><p class="pp-p sm">Most pairs wins, then fewest turns. A draw refunds both entries.</p>
+        <div class="pp-stake"><div><small>Entry each</small><b>${money(FEE)}</b></div><i></i><div><small>Winner gets</small><b>${money(PRIZE)}</b></div><i></i><div><small>Net win</small><b>+${money(PRIZE - FEE)}</b></div></div>
+        <p class="pp-p sm">Your balance · ${money(bal)}</p>
+        <button class="pp-btn green" data-go ${ok ? '' : 'disabled'}>${ok ? `Start duel · ${money(FEE)}` : 'Add cash to play'}</button><button class="rv-lk" data-back>Back to games</button></div>`);
+    d.querySelectorAll('[data-h]').forEach(b => b.onclick = () => duelSetup(b.dataset.h));
+    d.querySelector('[data-back]').onclick = close;
+    d.querySelector('[data-go]').onclick = () => { if ((S.cash || 0) < FEE) return; S.cash = +((S.cash || 0) - FEE).toFixed(2); save(); try { paintWallet(); } catch (e) {}
+      if (inv) { const a = P(); a.inbox = a.inbox.filter(x => x.id !== inv.id); save(); paintBadge(); }
+      board({ mode: 'duel', h, pairs: 6, turns: 10, bot: inv ? { p: inv.p, t: inv.t } : botRun(6, 10) }); }; }
+  // ---- the board ----
+  function board(o) { const ids = shuffle(IDS.slice()).slice(0, o.pairs), deck = shuffle(ids.concat(ids));
+    G = { ...o, deck, up: [], got: new Set(), turns: o.turns, used: 0, pick: [], lock: true };
+    const cols = o.pairs === 3 ? 3 : 3, r = o.mode === 'duel' ? (RIVALS.find(x => x.h === o.h) || {}) : null;
+    const top = o.mode === 'duel' ? `<div class="pp-score">${YOU()}<b>You</b><span><em data-me>0</em> – <em>?</em></span><b>${esc(r.n)}</b>${av(o.h)}</div>`
+      : `<div class="pp-score ppcc"><b>Coin Challenge</b><span>${COIN} ${COIN_REWARD}</span></div>`;
+    const d = shell(`${top}<div class="pp-msg" data-msg>Memorise · 4s</div><div class="pp-grid c${cols}${o.pairs === 3 ? ' small' : ''}">${deck.map((id, i) => `<button class="pp-c up" data-i="${i}"><span class="pp-f back">${PAW}</span><span class="pp-f front"><img src="${IMG[id]}" alt=""></span></button>`).join('')}</div>
+      <div class="pp-meter"><div><b data-pr>0 / ${o.pairs} pairs</b><span class="pp-dots" data-pd>${'<i></i>'.repeat(o.pairs)}</span></div><i></i><div><b data-tl>${o.turns} turns left</b><span class="pp-dots on" data-td>${'<i></i>'.repeat(o.turns)}</span></div></div>
+      <div class="pp-foot"><span>${o.mode === 'duel' ? `Prize · ${money(PRIZE)}` : `Win ${COIN_REWARD} coins`}</span><button class="rv-lk" data-quit>Leave round</button></div>`);
+    d.querySelector('[data-quit]').onclick = () => { if (G && G.mode === 'duel' && !G.over) { if (!confirmLeave()) return; } close(); };
+    let n = 4; const msg = d.querySelector('[data-msg]');
+    const peek = () => { if (!G) return; if (n > 0) { msg.textContent = `Memorise · ${n}s`; n--; G.tm = setTimeout(peek, 1000); return; }
+      d.querySelectorAll('.pp-c').forEach(c => c.classList.remove('up')); msg.textContent = 'Flip two cards'; G.lock = false; };
+    peek();
+    d.querySelectorAll('.pp-c').forEach(c => c.onclick = () => flip(+c.dataset.i)); }
+  function confirmLeave() { toast('Finish the round · your entry is in'); return false; }
+  function flip(i) { if (!G || G.lock || G.over) return; const d = document.getElementById('pp'), c = d.querySelector(`.pp-c[data-i="${i}"]`);
+    if (!c || c.classList.contains('up')) return; c.classList.add('up'); G.pick.push(i);
+    if (G.pick.length < 2) return;
+    const [a, b] = G.pick; G.pick = []; G.used++; G.turns--; const match = G.deck[a] === G.deck[b];
+    if (match) { G.got.add(G.deck[a]); [a, b].forEach(k => d.querySelector(`.pp-c[data-i="${k}"]`).classList.add('got')); }
+    else { G.lock = true; setTimeout(() => { if (!G) return; [a, b].forEach(k => d.querySelector(`.pp-c[data-i="${k}"]`).classList.remove('up')); G.lock = false; }, 750); }
+    meter(d);
+    if (G.got.size === G.pairs || G.turns <= 0) { G.over = true; G.lock = true; setTimeout(finish, 900); } }
+  function meter(d) { const n = G.got.size; d.querySelector('[data-pr]').textContent = `${n} / ${G.pairs} pairs`; d.querySelector('[data-tl]').textContent = `${G.turns} turn${G.turns === 1 ? '' : 's'} left`;
+    d.querySelectorAll('[data-pd] i').forEach((x, k) => x.classList.toggle('on', k < n)); d.querySelectorAll('[data-td] i').forEach((x, k) => x.classList.toggle('off', k >= G.turns));
+    const me = d.querySelector('[data-me]'); if (me) me.textContent = n; const msg = d.querySelector('[data-msg]'); if (msg && !G.over) msg.textContent = G.turns === 1 ? 'Last turn!' : 'Flip two cards'; }
+  // ---- results ----
+  function finish() { const o = G, me = { p: o.got.size, t: o.used };
+    if (o.mode === 'coin') { const win = me.p === o.pairs; const a = P(); a.coinDone = 1; save(); paintBadge();
+      const d = shell(`<span class="pp-tag">COIN CHALLENGE</span><h2 class="rv-h top">${win ? 'Board cleared!' : 'So close!'}</h2><div class="rv-card pp-card">
+          <div class="pp-big">${win ? `${COIN}<b>+${COIN_REWARD}</b>` : `<b>${me.p} / ${o.pairs}</b>`}</div>
+          <p class="pp-p">${win ? `All ${o.pairs} pairs in ${me.t} turn${me.t === 1 ? '' : 's'}.` : `${me.p} of ${o.pairs} pairs. A new free board tomorrow.`}</p>
+          <button class="pp-btn ${win ? 'gold' : 'green'}" data-a>${win ? `Collect ${COIN_REWARD} coins` : `Try a Cash Duel · ${money(FEE)}`}</button><button class="rv-lk" data-back>Back to games</button></div>`);
+      d.querySelector('[data-back]').onclick = () => { close(); goGames(); };
+      d.querySelector('[data-a]').onclick = e => { if (win) { S.gems = (S.gems || 0) + COIN_REWARD; save(); try { gemExplosion(COIN_REWARD, { mid: 1, from: e.currentTarget }); } catch (e2) { try { paintGems(); } catch (e3) {} } close(); goGames(); } else duelSetup(RIVALS[0].h); };
+      return; }
+    const b = o.bot, r = RIVALS.find(x => x.h === o.h) || { n: 'Rival' }, res = me.p > b.p || (me.p === b.p && me.t < b.t) ? 1 : me.p === b.p && me.t === b.t ? 0 : -1;
+    if (res === 1) S.cash = +((S.cash || 0) + PRIZE).toFixed(2); if (res === 0) S.cash = +((S.cash || 0) + FEE).toFixed(2); save(); try { paintWallet(); } catch (e) {}
+    const net = res === 1 ? PRIZE - FEE : res === 0 ? 0 : -FEE;
+    const d = shell(`<span class="pp-tag">PHOTO PAIRS · CASH DUEL</span><h2 class="rv-h top">${res === 1 ? 'You win!' : res === 0 ? 'A draw!' : `${esc(r.n)} wins!`}</h2><div class="rv-card pp-card">
+        <div class="pp-res"><div class="${res === 1 ? 'w' : ''}">${YOU()}<b>You</b><span>${me.p} pairs</span><span>${me.t} turns</span></div><div class="${res === -1 ? 'w' : ''}">${av(o.h, 1)}<b>${esc(r.n)}</b><span>${b.p} pairs</span><span>${b.t} turns</span></div></div>
+        <p class="pp-p">${res === 0 ? 'Same pairs, same turns. Both entries refunded.' : me.p !== b.p ? `${res === 1 ? 'You' : esc(r.n)} matched more pairs.` : `Same pairs · ${res === 1 ? 'you' : esc(r.n)} used fewer turns.`}</p>
+        <p class="pp-net">Your result · ${net > 0 ? '+' : net < 0 ? '−' : ''}${money(Math.abs(net))}</p><p class="pp-p sm">Your balance · ${money(S.cash || 0)}</p>
+        <button class="pp-btn green" data-re>Rematch · ${money(FEE)}</button><button class="rv-lk" data-back>Back to games</button></div>`);
+    d.querySelector('[data-back]').onclick = () => { close(); goGames(); }; d.querySelector('[data-re]').onclick = () => duelSetup(o.h); }
+  function goGames() { try { go('gallery'); } catch (e) {} }
+  // ---- challenges for you ----
+  function invite() { const a = P(), used = new Set(a.inbox.map(x => x.h)), pool = RIVALS.filter(x => !used.has(x.h)); if (!pool.length) return;
+    const r = pool[Math.floor(Math.random() * pool.length)], run = botRun(6, 10); a.inbox.push({ id: uid(), h: r.h, p: run.p, t: run.t, at: Date.now() }); a.last = Date.now(); save(); paintBadge(); }
+  function paintBadge() { const b = document.getElementById('segGallery'); if (!b) return; const n = P().inbox.length + (P().coinDone ? 0 : 1); let i = b.querySelector('.pp-badge');
+    if (!n) { if (i) i.remove(); return; } if (!i) { i = document.createElement('i'); i.className = 'pp-badge'; b.appendChild(i); } i.textContent = n; }
+  const left = t => { const h = Math.max(1, Math.ceil((t + 24 * 36e5 - Date.now()) / 36e5)); return `${h}h left`; };
+  function section() { const a = P();
+    const inv = a.inbox.length ? `<h3 class="pp-h3">Challenges for you <small>${a.inbox.length}</small></h3>${a.inbox.map(x => { const r = RIVALS.find(y => y.h === x.h) || { n: x.h };
+        return `<div class="pp-inv">${av(x.h)}<span><b>${esc(r.n)} challenged you</b><small class="pp-g">🐾 Photo Pairs</small><small>Beat ${x.p} pairs in ${x.t} turns · ${left(x.at)}</small></span><button class="pp-mini green" data-acc="${x.id}">Play · ${money(FEE)}</button><button class="pp-x" data-dec="${x.id}" aria-label="Decline">✕</button></div>`; }).join('')}` : '';
+    return `${inv}<h2 class="pp-title">Photo Pairs</h2><p class="pp-sub">Two flips make one turn.</p>
+      <div class="pp-game ppcc"><div><span class="pp-k">FREE · DAILY</span><h3>Coin Challenge</h3><p>3 pairs in 4 turns</p></div><span class="pp-art">${['biscuit', 'biscuit'].map(i => `<img src="${IMG[i]}" alt="">`).join('')}${COIN}</span>
+        <button class="pp-btn gold" data-coin ${a.coinDone ? 'disabled' : ''}>${a.coinDone ? 'New board tomorrow' : `Play for ${COIN} ${COIN_REWARD} coins`}</button></div>
+      <div class="pp-game ppcd"><div><span class="pp-k">1 VS 1</span><h3>Cash Duel</h3><p>6 pairs in 10 turns<br><b>${money(FEE)} entry · ${money(PRIZE)} prize</b></p></div><span class="pp-art r">${av(RIVALS[0].h, 1)}<span class="rv-x">VS</span></span>
+        <button class="pp-btn green" data-duel>Choose challenger</button></div>`; }
+  function mount() { const g = document.getElementById('gallery'); if (!g || !S.user) return; let sec = document.getElementById('ppSec');
+    if (!sec || !g.contains(sec)) { sec = document.createElement('div'); sec.id = 'ppSec'; g.insertBefore(sec, g.firstChild); sec.dataset.k = ''; }
+    const k = JSON.stringify([P().coinDone, P().inbox.map(x => x.id), Math.floor(Date.now() / 36e5)]); if (sec.dataset.k === k) return; sec.dataset.k = k; sec.innerHTML = section();
+    const cb = sec.querySelector('[data-coin]'); if (cb) cb.onclick = () => { if (!P().coinDone) board({ mode: 'coin', pairs: 3, turns: 4 }); };
+    sec.querySelector('[data-duel]').onclick = () => duelSetup(RIVALS[0].h);
+    sec.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { const x = P().inbox.find(y => y.id === b.dataset.acc); if (x) duelSetup(x.h, x); });
+    sec.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { const a = P(); a.inbox = a.inbox.filter(y => y.id !== b.dataset.dec); save(); paintBadge(); mount(); }); }
+  // ---- the vote tile ----
+  function tile() { if (document.getElementById('ppTile') || P().coinDone) return; const cards = document.querySelectorAll('#jcard button.tot-c'); if (cards.length < 2) return;
+    const host = cards[1], sh = $('#shell'), o = sh.getBoundingClientRect(), r = host.getBoundingClientRect(), t = document.createElement('button'); t.id = 'ppTile';
+    t.style.left = (r.left - o.left) + 'px'; t.style.top = (r.top - o.top) + 'px'; t.style.width = r.width + 'px'; t.style.height = r.height + 'px';
+    t.innerHTML = `<span class="pp-tg">${PAW}<b>Photo Pairs</b><small>Match 3 pairs in 4 turns</small><em>${COIN} Win ${COIN_REWARD}</em><u>Tap to play</u></span>`;
+    sh.appendChild(t); requestAnimationFrame(() => t.classList.add('on'));
+    t.onclick = () => { t.remove(); board({ mode: 'coin', pairs: 3, turns: 4 }); };
+    setTimeout(() => { if (t.isConnected) { t.classList.remove('on'); setTimeout(() => t.remove(), 300); } }, 12000); }
+  setInterval(() => { try { if (!S || !S.user) return; const a = P(), at = $('#panes').dataset.at;
+    if (at === 'gallery') mount(); paintBadge();
+    if (!a.inbox.length && Date.now() - (a.last || 0) > 20 * 6e4 && (S.votes || 0) >= 3) invite();
+    const v = S.votes || 0; if (at === 'judge' && !a.coinDone && v - (a.tileV || 0) >= 10 && !document.getElementById('pp') && !document.getElementById('fv') && !$('#sheet').classList.contains('on')) { a.tileV = v; save(); setTimeout(tile, 700); }
+    if (at !== 'judge') { const t = document.getElementById('ppTile'); if (t) t.remove(); } } catch (e) {} }, 700);
+  window.__ppCoin = () => board({ mode: 'coin', pairs: 3, turns: 4 });
+  window.__ppDuel = h => duelSetup(h || RIVALS[0].h);
+  window.__ppInvite = () => invite(); window.__ppTile = () => { P().coinDone = 0; tile(); };
+})();
+'''
+a = "  shownGems = S.gems;\n})();\n})();"
+assert s.count(a) == 1
+i = s.index(a); s = s[:i] + JS + s[i:]
+
+CSS = '''
+/* Photo Pairs */
+#pp{position:absolute;left:0;right:0;z-index:58;overflow:hidden auto;font-family:"Nunito Sans",sans-serif;color:#1E2F55;animation:dpIn .25s ease-out both}
+#pp .pp-in{min-height:100%;box-sizing:border-box;padding:12px 14px 16px;display:flex;flex-direction:column;align-items:center;text-align:center}
+#pp .rv-h{margin:6px 0 10px}
+html body .pp-card{width:100%;box-sizing:border-box;margin:0!important;padding:14px!important}
+html body .pp-pick{display:flex;justify-content:space-between;gap:4px;margin:0 0 12px}html body .pp-pick button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border:0;border-radius:14px;background:none;cursor:pointer;font:900 .8rem "Nunito Sans",sans-serif;color:#1E2F55}
+html body .pp-pick button .rv-av{width:44px;height:44px;position:static!important;margin:0!important;transform:none!important}html body .pp-pick button.on{background:#FFF1C2;box-shadow:inset 0 0 0 2.5px #F2C94C}
+html body .pp-vsr{display:flex;align-items:center;justify-content:center;gap:4px}html body .pp-vsr .rv-av{position:static!important;width:84px!important;height:84px!important;margin:0!important;transform:none!important;font-size:2.4rem}
+html body .pp-you{background:linear-gradient(150deg,#5C9BF0,#2D4E86);color:#fff}
+html body .pp-nm{display:flex;justify-content:center;gap:96px;margin:4px 0 6px;font:900 1.2rem Fraunces,serif}
+html body .pp-p{margin:6px 4px;font-weight:800;font-size:1rem;line-height:1.3;font-family:"Nunito Sans",sans-serif!important}html body .pp-p.sm{font-size:.9rem;color:#2D4E86}
+html body .pp-rules{margin:8px 0;padding:8px;border-radius:14px;background:#EFE8FB;color:#4A2A86;font-weight:900}
+html body .pp-stake{display:flex;align-items:center;justify-content:space-around;margin:10px 0 4px;padding:10px 6px;border-radius:18px;background:linear-gradient(#2A4A8C,#16306A);color:#fff}
+html body .pp-stake small{display:block;font-weight:800;font-size:.8rem}html body .pp-stake b{font:900 1.45rem Fraunces,serif;color:#FFE066}html body .pp-stake i{width:1.5px;height:40px;background:rgba(255,255,255,.3)}
+html body .pp-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;margin:10px 0 0;border:0;border-radius:20px;font:900 1.25rem "Nunito Sans",sans-serif;cursor:pointer}
+html body .pp-btn.green{background:linear-gradient(#3BB273,#22874F);box-shadow:0 5px 0 #17643A;color:#fff}
+html body .pp-btn.gold{background:linear-gradient(#FFE58A,#F0BC45);box-shadow:inset 0 0 0 2px #D9A02A,0 5px 0 #C0861E;color:#1E2F55}
+html body .pp-btn[disabled]{background:#C9D1DF!important;box-shadow:none!important;color:#5E6E8C!important}html body .pp-btn .gm-coin{width:22px;height:22px}
+html body .pp-score{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;padding:6px 10px;border-radius:99px;background:linear-gradient(#2A4A8C,#16306A);box-shadow:0 0 0 2px #F2C94C;color:#fff;font-weight:900}
+html body .pp-score .rv-av{position:static!important;width:40px;height:40px;margin:0!important;transform:none!important;font-size:1.1rem}html body .pp-score span{flex:1;font:900 1.6rem Fraunces,serif;color:#FFE066}html body .pp-score em{font-style:normal}
+html body .pp-score.ppcc{justify-content:space-between;padding:10px 18px}html body .pp-score.ppcc span{flex:0;display:flex;align-items:center;gap:6px;white-space:nowrap}html body .pp-score.ppcc .gm-coin{width:24px;height:24px}
+html body .pp-msg{margin:12px 0 10px;padding:7px 26px;border-radius:99px;background:linear-gradient(#8A5AD6,#5E33A8);box-shadow:0 4px 0 #3E1E7A;color:#fff;font-weight:900;font-size:1.15rem}
+html body .pp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:84%;margin:0 auto}html body .pp-grid.small{width:92%;margin-top:20px}
+html body .pp-c{position:relative;aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;perspective:600px}
+html body .pp-f{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .35s;box-shadow:0 0 0 3px #fff,0 6px 10px -5px rgba(0,0,0,.45);overflow:hidden}
+html body .pp-f.back{display:grid;place-items:center;background:linear-gradient(150deg,#4B76C8,#21458F);transform:rotateY(0)}html body .pp-f.back svg{width:52%}
+html body .pp-f.front{transform:rotateY(180deg);background:#fff}html body .pp-f.front img{width:100%;height:100%;object-fit:cover;display:block}
+html body .pp-c.up .pp-f.back{transform:rotateY(-180deg)}html body .pp-c.up .pp-f.front{transform:rotateY(0)}
+html body .pp-c.got .pp-f.front{box-shadow:0 0 0 3px #F2C94C,0 0 14px 3px rgba(242,201,76,.7)}
+html body .pp-meter{display:flex;align-items:center;justify-content:space-around;width:100%;box-sizing:border-box;margin:14px 0 8px;padding:10px;border-radius:20px;background:#FFFCF2;box-shadow:inset 0 0 0 3px #F2C94C,0 5px 0 #C89A3A}
+html body .pp-meter b{display:block;font-weight:900;font-size:1.1rem}html body .pp-meter>i{width:1.5px;height:40px;background:#E2D3A8}
+html body .pp-dots{display:flex;justify-content:center;gap:4px;margin-top:5px}html body .pp-dots i{width:12px;height:10px;border-radius:99px;background:#CBD3E2}html body .pp-dots i.on{background:#F0BC45}html body .pp-dots.on i{background:#2D6BE0}html body .pp-dots.on i.off{background:#CBD3E2}
+html body .pp-foot{display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;padding:8px 14px;border-radius:18px;background:#FFFCF2;box-shadow:inset 0 0 0 2px #F2C94C;font-weight:900}html body .pp-foot .rv-lk{margin:0}
+html body .pp-tag{margin-top:6px;padding:6px 18px;border-radius:99px;background:linear-gradient(#2F5294,#1E3A6E);box-shadow:0 0 0 2px #F2C94C;color:#fff;font-weight:900;font-size:.85rem;letter-spacing:.1em}
+html body .pp-big{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0;font:900 3rem Fraunces,serif}html body .pp-big .gm-coin{width:44px;height:44px}
+html body .pp-res{display:grid;grid-template-columns:1fr 1fr;gap:10px}html body .pp-res>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:20px;background:#E6EDFB;box-shadow:inset 0 0 0 2px #C3D2EE}
+html body .pp-res>div.w{background:#FFF4C9;box-shadow:inset 0 0 0 2.5px #F2C94C}html body .pp-res .rv-av{position:static!important;width:72px!important;height:72px!important;margin:0 0 4px!important;transform:none!important;font-size:2rem}
+html body .pp-res b{font:900 1.2rem Fraunces,serif}html body .pp-res span{font-weight:900;color:#2D4E86}
+html body .pp-net{margin:8px 0 0;font:900 1.5rem Fraunces,serif}
+html body #pp .rv-av,html body #ppSec .rv-av{flex:0 0 auto!important;aspect-ratio:1!important}
+html body .pp-score .rv-av{width:40px!important;height:40px!important}
+html body .pp-inv .rv-av{width:46px!important;height:46px!important}html body .pp-inv small{display:block}html body .pp-inv .pp-g{color:#8E2530}
+/* Games tab section */
+#ppSec{padding:4px 2px 14px;text-align:center;font-family:"Nunito Sans",sans-serif;color:#1E2F55}
+html body .pp-title{margin:6px 0 0;font:900 2.2rem Fraunces,serif;color:#1E2F55}html body .pp-sub{display:inline-block;margin:4px 0 12px;padding:4px 16px;border-radius:99px;background:#FFFCF2;font-weight:900}
+html body .pp-game{position:relative;margin:0 0 14px;padding:14px;border-radius:24px;text-align:left;color:#fff;box-shadow:inset 0 0 0 3px #F2C94C,0 6px 0 #C89A3A,0 14px 22px -12px rgba(0,0,0,.5);overflow:hidden}
+html body .pp-game.ppcc{background:linear-gradient(150deg,#4C8BE0,#1F3E8E)}html body .pp-game.ppcd{background:linear-gradient(150deg,#8F55D6,#4A2490)}
+html body .pp-k{display:inline-block;padding:3px 12px;border-radius:99px;background:rgba(10,25,70,.55);font-weight:900;font-size:.78rem;letter-spacing:.1em}
+html body .pp-game h3{margin:6px 0 2px;font:900 1.7rem Fraunces,serif;color:#fff}html body .pp-game p{margin:0;font-weight:800;font-size:1rem;color:#fff}html body .pp-game p b{color:#FFE066}
+html body .pp-art{position:absolute;right:14px;top:16px;width:110px;height:96px}html body .pp-art img{position:absolute;width:62px;height:76px;object-fit:cover;border-radius:9px;box-shadow:0 0 0 3px #fff}html body .pp-art img:first-child{left:4px;top:6px;transform:rotate(-10deg)}html body .pp-art img:nth-child(2){left:40px;top:2px;transform:rotate(8deg)}
+html body .pp-art .gm-coin{position:absolute;left:30px;bottom:-2px;width:34px;height:34px}
+html body .pp-art.r .rv-av{position:absolute!important;right:4px;top:0;width:86px!important;height:86px!important;margin:0!important;transform:none!important}html body .pp-art.r .rv-x{position:absolute;left:0;bottom:-4px;margin:0;width:42px;height:42px}
+html body .pp-h3{display:flex;align-items:center;gap:8px;margin:4px 4px 8px;font:900 1.2rem Fraunces,serif;text-align:left}html body .pp-h3 small{display:grid;place-items:center;min-width:24px;height:24px;border-radius:99px;background:#D93B3B;color:#fff;font:900 .85rem "Nunito Sans",sans-serif}
+html body .pp-inv{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px;border-radius:20px;background:#FFFCF5;box-shadow:inset 0 0 0 2px #F2DFA6,0 4px 0 #DCC48A;text-align:left}
+html body .pp-inv .rv-av{position:static!important;width:46px;height:46px;margin:0!important;transform:none!important}html body .pp-inv>span{flex:1;min-width:0}html body .pp-inv b{display:block;font:900 1rem Fraunces,serif}html body .pp-inv small{font-weight:800;font-size:.8rem;color:#2D4E86}
+html body .pp-mini{flex:0 0 auto;min-height:40px;padding:0 12px;border:0;border-radius:14px;font:900 .95rem "Nunito Sans",sans-serif;cursor:pointer}html body .pp-mini.green{background:linear-gradient(#3BB273,#22874F);box-shadow:0 3px 0 #17643A;color:#fff}
+html body .pp-x{flex:0 0 auto;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:#E8ECF3;color:#5E6E8C;font-weight:900;cursor:pointer}
+.pp-badge{position:absolute;top:2px;right:22%;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:99px;background:#D93B3B;box-shadow:0 0 0 2px #fff;color:#fff;font:900 .75rem/20px "Nunito Sans",sans-serif;font-style:normal;text-align:center}
+#segGallery{position:relative}
+/* the vote tile */
+#ppTile{position:absolute;z-index:32;padding:6px;border:0;border-radius:22px;background:linear-gradient(150deg,#4C8BE0,#1F3E8E);box-shadow:0 0 0 4px #F2C94C,0 0 30px 6px rgba(242,201,76,.55);cursor:pointer;transform:scale(.6) rotate(-6deg);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .25s}
+#ppTile.on{transform:none;opacity:1}
+#ppTile .pp-tg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:100%;border-radius:16px;border:2px dashed rgba(255,255,255,.4);color:#fff;font-family:"Nunito Sans",sans-serif}
+#ppTile svg{width:64px}#ppTile b{font:900 1.35rem Fraunces,serif}#ppTile small{font-weight:800;font-size:.85rem;padding:0 6px}#ppTile em{display:flex;align-items:center;gap:5px;font-style:normal;font-weight:900;color:#FFE066}#ppTile em .gm-coin{width:20px;height:20px}
+#ppTile u{margin-top:4px;padding:6px 14px;border-radius:99px;background:linear-gradient(#FFE58A,#F0BC45);color:#1E2F55;font-weight:900;text-decoration:none;animation:rvQ .7s ease-in-out infinite alternate}
+'''
+i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
+open(p, 'w').write(s); print('pairs ok')

@@ -1347,3 +1347,11 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - Test hooks: `__albPack()`, `__albSet(n)`.
 - **Fix:** "Shield Milo" looped: shields were offered for 70+ photos, which can't be raided, so the shield was refunded at once and "New shield!" opened again. Shields are now only offered for photos under 70. The Album chip hides while a sheet or pop is open.
 - **Update:** the Vote screen Album chip only shows when there is something to do: a pack to fill today, or a finished album to collect. Once today's pack is opened it disappears until tomorrow.
+
+## pairs.py — Photo Pairs memory game (preview: after album.py; the preview now publishes from p10)
+`python3 build-skill/pairs.py p9.html p10.html`
+- **Games tab** (top): Photo Pairs · Coin Challenge (free once a day, 3 pairs in 4 turns → 25 coins, gold) and Cash Duel ($1 entry, $1.80 prize, 6 pairs in 10 turns, green).
+- **Challenges for you**: rivals send Photo Pairs challenges ("David challenged you · beat 4 pairs in 10 turns · 24h left", green Play · $1, ✕ to decline). Shown at the top of Games and as a red number on the Games tab (also counts today's unplayed free board). A new challenge arrives about every 20 minutes when the inbox is empty (simulated).
+- **Vote tile**: every 10 votes, while today's free board is unplayed, a Photo Pairs tile covers one photo for 12 seconds ("Match 3 pairs in 4 turns · Win 25 · Tap to play").
+- Board: 4-second peek, then flip two; matched pairs stay up with a gold glow; pairs/turns meters. Duel vs a rival's simulated run on the same board; most pairs wins, then fewest turns; draw refunds. Result shows both runs, net result and balance, Rematch · $1.
+- Test hooks: `__ppCoin()`, `__ppDuel('maya')`, `__ppInvite()`, `__ppTile()`.
