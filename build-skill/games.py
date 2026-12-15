@@ -38,26 +38,34 @@ JS = r'''
     const hp = hero ? (best(hero.k) || {}).src : '', [p1, p2] = h2hImgs(), alb = window.__ALBIMG || {};
     const koSvg = (G().querySelector('[data-c2r="sprint"] .c4-ti') || {}).innerHTML || '🏆';
     const ko = price('[data-c2r="sprint"]', /Entry (\$\d+)/, '$2'), sd = price('[data-c2r="sd"]', /Entry (\$\d+)/, '$1'), cr = price('[data-c2r="crowd"]', /(\$\d+)\s*$/, '$2'), st = price('[data-c2r="streak"]', /(\$\d+)\s*$/, '$2');
-    return `<div class="gx">
-      <div class="gx-top"><h1>Games</h1><button class="gx-my" data-gx="my">My games${n ? `<i>${n}</i>` : ''}</button></div>
-      ${hero ? `<div class="gx-sec"><h2>Jackpot Duels</h2><button class="gx-lk" data-gx="jps">All ${jp.length} categories ›</button></div>
-      <button class="gx-hero" data-gxk="${hero.k}"><span class="gx-hp">${hp ? `<img class="a" src="${hp}" alt="">` : ''}<img class="b" src="${hero.img}" alt=""><i class="gx-ros">★</i></span>
-        <span class="gx-ht"><b>${CW[hero.k] || hero.k} Jackpot</b><strong>${hero.amt}</strong><small>${hero.on ? 'Pays at midnight' : 'Get a photo ready · pays at midnight'}</small><em>View duel ›</em></span></button>` : ''}
-      <div class="gx-sec"><h2>Quick Duels</h2><button class="gx-lk" data-gx="friend">👥 Challenge a friend ›</button></div>
+    const GMS = window.__GM ? window.__GM.state() : null, lvl = GMS ? GMS.open : 4, NM = window.__GM ? window.__GM.G.map(g => g.nm) : ['Paris', 'Santorini', 'Sunlit Coast', 'Meadow Days', 'Alpine Glow'];
+    const BLK = [{ at: 1, nm: 'Head-to-head duels', sub: 'Photo, Pairs and Judge Duel', html: `      <div class="gx-sec"><h2>Quick Duels</h2><button class="gx-lk" data-gx="friend">👥 Challenge a friend ›</button></div>
       <div class="gx-q3">
         <button data-gx="h2h"><span class="gx-qi pd"><img src="${p1}" alt=""><b>VS</b><img src="${p2}" alt=""></span><b>Photo Duel</b><em>From $1</em></button>
         <button data-gx="pp"><span class="gx-qi pr"><i>★</i><i>★</i></span><b>Pairs Duel</b><em>$1 entry</em></button>
         <button data-gx="qs"><span class="gx-qi jd"><img src="${RV('james')}" alt=""><b>VS</b><img src="${RV('sophie')}" alt=""></span><b>Judge Duel</b><em>From $2</em></button></div>
-      <div class="gx-sec"><h2>Sit and go Tournaments</h2></div>
+` },
+      { at: 2, nm: 'Jackpot Duels', sub: 'A jackpot in every category', html: `      ${hero ? `<div class="gx-sec"><h2>Jackpot Duels</h2><button class="gx-lk" data-gx="jps">All ${jp.length} categories ›</button></div>
+      <button class="gx-hero" data-gxk="${hero.k}"><span class="gx-hp">${hp ? `<img class="a" src="${hp}" alt="">` : ''}<img class="b" src="${hero.img}" alt=""><i class="gx-ros">★</i></span>
+        <span class="gx-ht"><b>${CW[hero.k] || hero.k} Jackpot</b><strong>${hero.amt}</strong><small>${hero.on ? 'Pays at midnight' : 'Get a photo ready · pays at midnight'}</small><em>View duel ›</em></span></button>` : ''}
+` },
+      { at: 3, nm: 'Sit and go Tournaments', sub: 'Photo Knockout and Showdown', html: `      <div class="gx-sec"><h2>Sit and go Tournaments</h2></div>
       <div class="gx-t2">
         <button data-gx="sprint"><span class="gx-ti">${koSvg}</span><b>Photo Knockout</b><em>16 photos · ${ko}</em></button>
         <button data-gx="sd"><span class="gx-ti ph">${['biscuit', 'cloud', 'teddy'].map(k => alb[k] ? `<img src="${alb[k]}" alt="">` : '').join('')}</span><b>Showdown</b><em>5 photos · ${sd}</em></button></div>
-      <div class="gx-sec"><h2>Hourly Championships</h2></div>
+` },
+      { at: 4, nm: 'Hourly Championships', sub: 'Crowd and Streak', html: `      <div class="gx-sec"><h2>Hourly Championships</h2></div>
       <div class="gx-t2 hr">
         <button data-gx="crowd"><span class="gx-ti em">👥</span><b>Crowd Championship</b><em>Hourly · ${cr}</em></button>
         <button data-gx="streak"><span class="gx-ti em">🔥</span><b>Streak Championship</b><em>Hourly · ${st}</em></button></div>
+` }];
+    const first = lvl < 1 && GMS ? `<div class="gx-first"><span class="gx-fl">🔒</span><div><b>Your first cash games open at ${NM[1]}</b><small>${GMS.rows[0].ok} of 2 ${NM[0]} photos at 70</small><span class="gx-fb"><i style="width:${Math.min(100, GMS.rows[0].ok * 50)}%"></i></span></div><button class="gx-nav2" data-gx="map">See the map</button></div>` : '';
+    const SECS = first + BLK.filter(x => lvl >= x.at).map(x => x.html).join('') + (BLK.some(x => lvl < x.at) ? `<div class="gx-sec"><h2>Coming up</h2></div>` + BLK.filter(x => lvl < x.at).map(x => `<button class="gx-lock" data-gx="map"><span class="gx-li">🔒</span><span class="gx-lt"><b>${x.nm}</b><small>${x.sub} · opens at ${NM[x.at]}</small></span><i>›</i></button>`).join('') : '');
+    return `<div class="gx">
+      <div class="gx-top"><h1>Games</h1><button class="gx-my" data-gx="my">My games${n ? `<i>${n}</i>` : ''}</button></div>
+      ${SECS}
     </div>`; }
-  const ACT = { h2h: () => fire('[data-c2r="h2h"]') || fire('[data-c2r="need"]'), pp: () => fire('[data-c2r="ppduel"]'), qs: () => qsSheet(), sprint: () => fire('[data-c2r="sprint"]'), sd: () => fire('[data-c2r="sd"]'), crowd: () => fire('[data-c2r="crowd"]'), streak: () => fire('[data-c2r="streak"]'), friend: () => window.__dxFriend && window.__dxFriend(), my: () => mySheet(), jps: () => jpSheet() };
+  const ACT = { h2h: () => fire('[data-c2r="h2h"]') || fire('[data-c2r="need"]'), pp: () => fire('[data-c2r="ppduel"]'), qs: () => qsSheet(), sprint: () => fire('[data-c2r="sprint"]'), sd: () => fire('[data-c2r="sd"]'), crowd: () => fire('[data-c2r="crowd"]'), streak: () => fire('[data-c2r="streak"]'), friend: () => window.__dxFriend && window.__dxFriend(), my: () => mySheet(), jps: () => jpSheet(), map: () => { try { window.__rvOpen('photos'); } catch (e) {} } };
   ACT.h2h = () => { const e = orig('[data-c2r="h2h"]') || orig('[data-c2r="need"]'); if (e) e.click(); else h2hSheet(); };
   function bind(root) { root.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => ACT[b.dataset.gx] && ACT[b.dataset.gx]()); root.querySelectorAll('[data-gxk]').forEach(b => b.onclick = () => { try { closeSheet(); } catch (e) {} fire(`[data-lgk="${b.dataset.gxk}"]`); }); }
   let busy = false;
@@ -76,7 +84,7 @@ JS = r'''
   function mySheet() { const D = read(), L = D.inv;
     const b = page('My games', sec(`Challenges waiting${L.length ? ` <em>${L.length}</em>` : ''}`) + (L.length ? L.map(x => `<div class="gx-ch">${x.img ? `<img src="${x.img}" alt="">` : '<span class="gx-av">?</span>'}<span class="gx-ct"><b><span class="gx-pl">${esc(x.who)}</span> challenged you</b><small>${x.game}${x.left ? ' · ' + esc(x.left) : ''}</small><button class="gx-play" data-acc="${x.id}">${esc(x.price)}</button></span><button class="gx-x" data-dec="${x.dec}" aria-label="Decline">✕</button></div>`).join('')
       : `<div class="gx-empty"><b>No challenges waiting</b><small>When a rival challenges you, it shows here.</small><button class="gx-nav" data-fr>Challenge a friend</button></div>`));
-    b.querySelectorAll('[data-acc]').forEach(x => x.onclick = () => { closeSheet(); const o = G().querySelector(`#ppSec [data-acc="${x.dataset.acc}"]`); if (o) o.click(); });
+    b.querySelectorAll('[data-acc]').forEach(x => x.onclick = () => { const G0 = window.__GM && window.__GM.state(); if (G0 && G0.open < 1) { toast(`Duels open at ${window.__GM.G[1].nm}: get 2 ${window.__GM.G[0].nm} photos to 70`); return; } closeSheet(); const o = G().querySelector(`#ppSec [data-acc="${x.dataset.acc}"]`); if (o) o.click(); });
     b.querySelectorAll('[data-dec]').forEach(x => x.onclick = () => { const o = G().querySelector(`#ppSec [data-dec="${x.dataset.dec}"]`); if (o) o.click(); setTimeout(mySheet, 60); });
     const f = b.querySelector('[data-fr]'); if (f) f.onclick = () => window.__dxFriend && window.__dxFriend(); }
   function jpSheet() { const D = read(), L = D.jp, on = L.filter(x => x.on), off = L.filter(x => !x.on);
@@ -96,6 +104,17 @@ html body #gallery.gx-on > :not(.gx){display:none !important}html body #gallery 
 
 html body #gallery .gx :is(small,em,button,span,i,p),html body #sheetBody .gx-pg :is(small,em,button,span,i,p){font-family:'Nunito Sans',sans-serif !important}
 html body #gallery .gx .gx-ht b,html body #gallery .gx .gx-ht strong,html body #sheetBody .gx-pg .gx-jr strong{font-family:Fraunces,serif !important}
+html body #gallery .gx-first{display:flex;align-items:center;gap:10px;border:3px solid #F2C14E;border-radius:22px;background:linear-gradient(180deg,#2F63C9,#1E3F8A);color:#fff;padding:12px;margin:2px 0 6px}
+html body #gallery .gx-fl{font-size:1.8rem}
+html body #gallery .gx-first div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+html body #gallery .gx-first b{font:900 1.12rem/1.15 Fraunces,serif !important;color:#fff !important}
+html body #gallery .gx-first small{font:800 .88rem 'Nunito Sans',sans-serif !important;color:#fff !important}
+html body #gallery .gx-fb{display:block;height:8px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden}html body #gallery .gx-fb i{display:block;height:100%;background:#FFD54A}
+html body #gallery .gx-nav2{border:0;border-radius:999px;background:#fff;color:#14213D;font:900 .9rem 'Nunito Sans',sans-serif !important;padding:9px 12px;white-space:nowrap}
+html body #gallery .gx-lock{display:grid;grid-template-columns:40px 1fr 14px;align-items:center;gap:10px;width:100%;border:2px dashed #C9B98F;border-radius:18px;background:#F4EEE2;padding:10px 12px;margin:0 0 8px;color:#6B6455;text-align:left}
+html body #gallery .gx-li{font-size:1.5rem}
+html body #gallery .gx-lt{display:flex;flex-direction:column}html body #gallery .gx-lt b{font:900 1.1rem Fraunces,serif !important;color:#4E4A40 !important}html body #gallery .gx-lt small{font:800 .85rem 'Nunito Sans',sans-serif !important;color:#6B6455 !important}
+html body #gallery .gx-lock i{font-style:normal;font:900 1.2rem 'Nunito Sans'}
 '''
 
 a = "  shownGems = S.gems;\n})();\n})();"

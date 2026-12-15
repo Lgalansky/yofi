@@ -57,9 +57,11 @@ JS = r'''
   const PER = v => GAL.BASE * galMult(v);
   const COIN = '<i class="gm-coin" aria-hidden="true"></i>', PARIS_BAN = '__PBAN__', BANS = { paris: '__BANP__', santorini: '__BANS__' }, SANTO_CARD = '__SCARD__', CAMERA = '__CAM__';
   const mine = () => (S.photos || []).filter(p => p.s && !p.card).slice().sort((a, b) => (a.at || 0) - (b.at || 0));
-  function state() { const ph = mine(); let open = 0; const rows = G.map((g, i) => { const list = ph.slice(i * 4, i * 4 + 4); const ok = list.filter(p => p.s.total >= 70 && !p.heldBy).length; return { g, i, list, ok, done: list.length === 4 && ok === 4 }; });
-    while (open < G.length - 1 && rows[open].done) open++; rows.forEach(r => { r.open = r.i <= open; r.cur = r.i === open; }); return { rows, open, cur: rows[open] }; }
-  window.__GM = { state, G, scene: () => G[state().open].img };
+  function state() { const ph = mine(); let open = 0; const rows = G.map((g, i) => { const list = ph.slice(i * 4, i * 4 + 4); const ok = list.filter(p => p.s.total >= 70 && !p.heldBy).length; return { g, i, list, ok, done: list.length === 4 && ok === 4, opens: ok >= 2 }; });
+    while (open < G.length - 1 && rows[open].opens) open++; rows.forEach(r => { r.open = r.i <= open; r.cur = r.i === open; }); return { rows, open, cur: rows[open] }; }
+  const UNL = ['Raids, rivals and coin bonuses', 'Photo, Pairs and Judge Duels', 'Jackpot Duels', 'Sit and go tournaments', 'Hourly Championships and the Finals'];
+  const POPU = ['', 'Head-to-head duels are open: Photo Duel, Pairs Duel and Judge Duel.', 'Jackpot Duels are open: a jackpot in every category, paid out every day.', 'Sit and go tournaments are open: Photo Knockout and Showdown.', 'Hourly Championships are open, and so is the Finals qualifier.'];
+  window.__GM = { state, G, UNL, scene: () => G[state().open].img };
   // backdrop: every vote scene shows your newest open gallery
   let lastImg = null;
   function backdrop() { const img = G[state().open].img; Object.keys(SC).forEach(k => { SC[k] = img; }); const sh = document.getElementById('shell');
@@ -75,11 +77,11 @@ JS = r'''
   const segs = r => [0, 1, 2, 3].map(i => { const p = r.list[i]; return `<i class="${p ? (p.s.total >= 70 ? 'ok' : 'lo') : ''}"></i>`; }).join('');
   function card() { const j = document.getElementById('judge'); if (!j || !S.user) return; const at = document.getElementById('panes'); const on = at && at.dataset.at === 'judge';
     let el = document.getElementById('gmV'); if (!on) { if (el) el.style.display = 'none'; return; }
-    const st = state(), r = st.cur, nx = G[r.i + 1], sig = JSON.stringify([r.i, r.list.map(p => [p.id, p.s.total, p.src.length])]);
+    const st = state(), r = st.rows.find(x => x.open && !x.done && x.list.length < 4) || st.rows.find(x => x.open && !x.done) || st.cur, nx = G[r.i + 1], sig = JSON.stringify([r.i, r.opens, r.list.map(p => [p.id, p.s.total, p.src.length])]);
     if (!el) { el = document.createElement('div'); el.id = 'gmV'; el.className = 'gm-v'; document.getElementById('shell').appendChild(el); }
     el.style.display = ''; const nav = document.querySelector('#shell > nav.seg, #shell > .seg'); if (nav) el.style.bottom = (document.getElementById('shell').getBoundingClientRect().bottom - nav.getBoundingClientRect().top + 20) + 'px';
     if (el.dataset.sig === sig) return; el.dataset.sig = sig;
-    el.innerHTML = `<div class="gm-v1"><b>${r.g.nm}</b><em>${r.ok}/4 at 70+</em></div>
+    el.innerHTML = `<div class="gm-v1"><b>${r.g.nm}</b><em>${st.rows[r.i + 1] && !r.opens ? `${r.ok}/2 → ${st.rows[r.i + 1].g.nm}` : `${r.ok}/4 at 70+`}</em></div>
       <div class="gm-v2">${[0, 1, 2, 3].map(i => thumb(r.list[i])).join('')}</div><button class="gm-go" data-open aria-label="Open the ${r.g.nm} gallery${nx ? `, unlock ${nx.nm}` : ''}">›</button>`;
     el.querySelectorAll('[data-add]').forEach(b => b.onclick = e => { e.stopPropagation(); const f = document.getElementById('file'); if (f) f.click(); });
     el.querySelector('[data-open]').onclick = () => openGal(r.g.id);
@@ -107,10 +109,12 @@ JS = r'''
         const slots = [0, 1, 2, 3].map(k => { const p = r.list[k];
           if (p) { const v = p.s.total, ok = v >= 70 && !p.heldBy; return `<span class="gm-ms"><img src="${p.src}" alt=""><em class="${ok ? 'ok' : ''}">${ok ? '✓ ' : ''}${v}</em></span>`; }
           return r.open ? '<span class="gm-ms add">+</span>' : `<span class="gm-ms ph">${pic}</span>`; }).join('');
+        const nxr = st.rows[i + 1];
         const foot = r.done ? `<div class="gm-mf"><span>All 4 photos at 70+ · complete</span><button class="gm-mv" data-g="${r.g.id}">View photos ›</button></div>`
-          : r.open ? `<div class="gm-mf"><span>${r.ok} of 4 photos at 70+</span><button class="gm-mv" data-g="${r.g.id}">View photos ›</button></div>`
-          : `<div class="gm-mf lk"><span>Get all 4 ${prev ? prev.g.nm : ''} photos to 70+ to unlock</span></div>`;
-        return `${i ? road(i) : ''}<div class="gm-mc ${r.open ? '' : 'lock'} ${r.cur ? 'cur' : ''}" data-g="${r.g.id}">${bdg}<div class="gm-mb" style="background-image:url('${ban}')"><b>${r.g.nm}</b></div><div class="gm-mss">${slots}</div>${foot}</div>`; }).join('')}</div></div>`; }
+          : r.open ? `<div class="gm-mf"><span>${nxr && !r.opens ? `${r.ok} of 2 at 70+ to open ${nxr.g.nm}` : `${r.ok} of 4 at 70+ to complete`}</span><button class="gm-mv" data-g="${r.g.id}">View photos ›</button></div>`
+          : `<div class="gm-mf lk"><span>2 ${prev ? prev.g.nm : ''} photos at 70+ open ${r.g.nm}</span></div>`;
+        const unl = `<div class="gm-ul ${r.open ? 'on' : ''}">${r.open ? '🔓' : '🔒'} ${UNL[i] || ''}</div>`;
+        return `${i ? road(i) : ''}<div class="gm-mc ${r.open ? '' : 'lock'} ${r.cur ? 'cur' : ''}" data-g="${r.g.id}">${bdg}<div class="gm-mb" style="background-image:url('${ban}')"><b>${r.g.nm}</b></div>${unl}<div class="gm-mss">${slots}</div>${foot}</div>`; }).join('')}</div></div>`; }
   // photos you won in raids: a shelf of their own, not a gallery slot (you can't improve someone else's photo)
   // bring a highlighted item into view without scrollIntoView, which also slid the side-by-side panes sideways
   function gmReveal(el) { try { const wl = el.closest('.gm-wl'); if (wl) wl.scrollLeft = Math.max(0, el.offsetLeft - wl.offsetLeft - (wl.clientWidth - el.offsetWidth) / 2);
@@ -121,7 +125,7 @@ JS = r'''
     return `<div class="gm-won"><div class="gm-wh"><b>Won photos</b><small>Earn coins for you until they go back</small></div><div class="gm-wl">${w.map(p => `<div class="gm-wt${GM.flash === p.id ? ' gm-new' : ''}" data-won="${p.id}"><span class="gm-wi"><img src="${p.src}" alt=""><i>🏆</i></span><b>${esc(alName(p))}</b><small>from @${esc(p.card.from || 'a player')}</small><em>${COIN} ${PER(p.s.total)} per vote</em><u>Yours ${hrs(p)}h</u></div>`).join('')}</div></div>`; }
   function bindMap(g, st) { const nw = g.querySelector('.gm-wt.gm-new'); if (nw) { setTimeout(() => gmReveal(nw), 80); GM.flash = null; }
     g.querySelectorAll('.gm-mc[data-g]').forEach(b => b.onclick = () => { const r = st.rows.find(x => x.g.id === b.dataset.g);
-    if (!r.open) { toast(`Get all 4 photos in ${st.rows[r.i - 1].g.nm} to 70+ to open ${r.g.nm}.`); return; } GM.view = r.g.id; renderGalleries(); g.scrollTop = 0; window.scrollTo(0, 0); }); }
+    if (!r.open) { toast(`Get 2 photos in ${st.rows[r.i - 1].g.nm} to 70+ to open ${r.g.nm}.`); return; } GM.view = r.g.id; renderGalleries(); g.scrollTop = 0; window.scrollTo(0, 0); }); }
   const nextTxt = v => v >= 90 ? 'Top level reached' : v >= 80 ? `Elite at 90 · ${PER(90)} coins/vote` : v >= 70 ? `Diamond at 80 · ${PER(80)} coins/vote` : `Gold at 70 · ${PER(70)} coins/vote`;
   // Improve you can't afford says how many coins to vote for (the app's rule), in a short form that fits the row
   const impBtn = p => { let c = 0; try { c = fixCost(p) || 0; } catch (e) {} const g = Math.floor(S.gems || 0);
@@ -135,11 +139,11 @@ JS = r'''
         <span class="gm-bar"><u style="width:${pos(v)}%"></u><i style="left:40%"></i><i style="left:60%"></i><i style="left:80%"></i></span><small>${p.heldBy ? 'Raided · back soon' : (nw && won ? `Won from @${esc(won)} · ` : '') + nextTxt(v)}</small></div>
         ${v < 100 && !p.heldBy ? impBtn(p) : ''}</div>`; }).join('');
     // one card under the photos: what gets you to the next gallery
-    const low = r.list.filter(p => p.s.total < 70 && !p.heldBy).sort((a, b) => b.s.total - a.s.total)[0], left = 4 - ok;
+    const low = r.list.filter(p => p.s.total < 70 && !p.heldBy).sort((a, b) => b.s.total - a.s.total)[0], left = r.opens ? 4 - ok : 2 - ok, goal = r.opens ? `complete ${r.g.nm}` : `open ${nx ? nx.nm : ''}`;
     let promo;
-    if (r.done || !nx) promo = `<div class="gm-pro done"><span class="gm-pph"><img src="${CAMERA}" alt=""></span><div class="gm-pt"><h3>${r.done ? `${r.g.nm} complete!` : 'Top gallery'}</h3><p>Every vote on your photos earns you coins.</p><button class="gm-gbtn" data-vote>Vote to earn coins</button></div></div>`;
-    else if (open > 0) promo = `<div class="gm-pro"><span class="gm-pph"><img src="${CAMERA}" alt=""></span><div class="gm-pt"><h3>${left === 1 ? 'One photo' : `${left} photos`} to go!</h3><p>Reach 70 to unlock ${nx.nm}.</p><button class="gm-gbtn" data-add>+ Add photo</button></div></div>`;
-    else promo = `<div class="gm-pro"><span class="gm-pph"><img src="${low.src}" alt=""></span><div class="gm-pt"><h3>${left === 1 ? 'One photo' : `${left} photos`} to go!</h3><p>Get ${esc(alName(low))} to 70 to unlock ${nx.nm}.</p><button class="gm-gbtn" data-imp="${low.id}">↑ Improve ${esc(alName(low))}</button></div></div>`;
+    if (r.done || !nx || (r.opens && !low && r.list.length === 4)) promo = `<div class="gm-pro done"><span class="gm-pph"><img src="${CAMERA}" alt=""></span><div class="gm-pt"><h3>${r.done ? `${r.g.nm} complete!` : 'Top gallery'}</h3><p>Every vote on your photos earns you coins.</p><button class="gm-gbtn" data-vote>Vote to earn coins</button></div></div>`;
+    else if (open > 0) promo = `<div class="gm-pro"><span class="gm-pph"><img src="${CAMERA}" alt=""></span><div class="gm-pt"><h3>${left === 1 ? 'One photo' : `${left} photos`} to go!</h3><p>Reach 70 to ${goal}.</p><button class="gm-gbtn" data-add>+ Add photo</button></div></div>`;
+    else promo = `<div class="gm-pro"><span class="gm-pph"><img src="${low.src}" alt=""></span><div class="gm-pt"><h3>${left === 1 ? 'One photo' : `${left} photos`} to go!</h3><p>Get ${esc(alName(low))} to 70 to ${goal}.</p><button class="gm-gbtn" data-imp="${low.id}">↑ Improve ${esc(alName(low))}</button></div></div>`;
     const ban = r.g.id === 'paris' ? PARIS_BAN : r.g.img, nxImg = nx ? (nx.id === 'santorini' ? SANTO_CARD : nx.img) : '';
     return `<div class="gm gm-d"><div class="gm-ban big" style="background-image:url('${ban}')"><button class="gm-back" data-back>‹ Gallery map</button><h2>${r.g.nm}</h2>
         <p>${ok}/4 photos at 70+</p><div class="gm-seg ck">${[0, 1, 2, 3].map(i => { const q = r.list[i]; return `<i class="${q ? (q.s.total >= 70 ? 'ok' : 'lo') : ''}">${q && q.s.total >= 70 ? '✓' : ''}</i>`; }).join('')}</div>
@@ -153,9 +157,9 @@ JS = r'''
     g.querySelectorAll('[data-imp]').forEach(b => b.onclick = () => { S.cur = b.dataset.imp; TU_GAL = false; save(); go('studio'); }); }
   // ---------- a gallery opens ----------
   function celebrate(i) { const g = G[i]; if (!g) return; const d = document.createElement('div'); d.className = 'gm-pop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-    d.innerHTML = `<div class="gm-pc"><span class="gm-pk">New gallery</span><span class="gm-pi"><img src="${g.img}" alt=""></span><h2>${g.nm} is open!</h2><p>All four photos in ${G[i - 1].nm} reached 70. ${g.nm} is your new voting backdrop.</p>
-      <button class="gm-gold" data-v>Vote in ${g.nm}</button><button class="gm-lk2" data-m>See the map</button></div>`;
-    document.body.appendChild(d); d.querySelector('[data-v]').onclick = () => { d.remove(); go('judge'); }; d.querySelector('[data-m]').onclick = () => { d.remove(); openGal('map'); }; }
+    d.innerHTML = `<div class="gm-pc"><span class="gm-pk">New gallery</span><span class="gm-pi"><img src="${g.img}" alt=""></span><h2>${g.nm} is open!</h2><p>Two photos in ${G[i - 1].nm} reached 70. <b>${POPU[i] || ''}</b></p>
+      <button class="gm-gold" data-v>${i >= 1 ? 'See your new games' : `Vote in ${g.nm}`}</button><button class="gm-lk2" data-m>See the map</button></div>`;
+    document.body.appendChild(d); d.querySelector('[data-v]').onclick = () => { d.remove(); if (i >= 1) { try { document.getElementById('segGallery').click(); } catch (e) { go('judge'); } } else go('judge'); }; d.querySelector('[data-m]').onclick = () => { d.remove(); openGal('map'); }; }
   setInterval(() => { try { if (!S || !S.user) return; backdrop(); card(); const o = state().open;
     if (S.gmOpen == null) { S.gmOpen = o; save(); } else if (o > S.gmOpen) { S.gmOpen = o; save(); if (!document.getElementById('fv')) celebrate(o); } } catch (e) {} }, 300);
   // the opening's first five votes happen in Paris too
@@ -283,6 +287,7 @@ html body .gm-gbtn{display:block;width:100%;min-height:50px;border:0;border-radi
 html body #studio .gm-m{padding-bottom:20px;background:linear-gradient(#F8F1E4 0,#F8F1E4 120px,#CFE3F5 260px,#B9D6F0 100%);margin:-8px -14px 0;padding:10px 14px 24px}
 html body .gm-m .gm-h{margin:2px 0 0;font-size:2rem}html body .gm-m .gm-s{margin:0 0 10px;font-size:.92rem;font-weight:900;color:#1E2F55}
 html body .gm-ml{display:flex;flex-direction:column;padding:6px 6px 0 8px}
+html body .gm-ul{margin:6px 4px 2px;font:800 .86rem 'Nunito Sans',sans-serif;color:#5A6B8C}html body .gm-ul.on{color:#14213D}
 html body .gm-mc{position:relative;box-sizing:border-box;width:100%;padding:8px 8px 0;border-radius:24px;background:#FFFCF4;box-shadow:inset 0 0 0 4px #F2C94C,0 6px 0 #D9A93A,0 14px 24px -12px rgba(0,0,0,.35);cursor:pointer;text-align:left}
 html body .gm-mc.lock{box-shadow:inset 0 0 0 4px #9DB9E2,0 6px 0 #7E9DCB,0 14px 24px -12px rgba(0,0,0,.3);cursor:default}
 html body .gm-mbd{position:absolute;left:-6px;top:-10px;z-index:2;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#1E3A6E;box-shadow:0 0 0 4px #fff,0 4px 8px rgba(0,0,0,.25);color:#fff;font:900 1.4rem Fraunces,serif}
