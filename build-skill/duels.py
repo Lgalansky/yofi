@@ -129,6 +129,23 @@ JS = r'''
           openInvite({ th: cat, stake, photo: me }); } });
     document.querySelectorAll('#sheetBody [data-dxcur]').forEach(b => b.onclick = () => { FX.cur = b.dataset.dxcur; FX.st = 0; friendSheet(); });
   }
+  // Photo Duel when no photo is at 70 yet: show the duel, the button takes you to Improve
+  function gate() { const m = S.photos.filter(p => p.s && !p.heldBy).sort((a, b) => b.s.total - a.s.total)[0]; if (!m) return false;
+    const h = rival('h2h'), cat = m.cat || 'any', rs = battleRival(cat).src, need = CFG.QUALIFY, win = f => money(+(2 * f * (1 - KING_FEE)).toFixed(2)).replace('.00', '');
+    open(DX({ cls: 'dxk-pd', title: 'Photo Duel', q: 'Whose photo will win the vote?', rv: h,
+      left: side('me sq', `<img src="${m.src}" alt=""><i class="dx-sc">${m.s.total}</i>`, 'You', `<span class="dx-name">${esc(alName(m))}</span>`),
+      right: side('them sq', `<img src="${rs}" alt="">`, esc(rvName(h)), `<button class="dx-chg" data-dxrv>Change rival <span>⌄</span></button>`),
+      rec: recTxt(h), hic: '📷', tag: '🕑 ~2 min', steps: ['Enter one photo each.', 'Voters pick their favourite.', 'The photo with more votes wins.'],
+      stakes: [1, 5, 10].map(v => ({ v, lab: '$' + v, sub: 'Win ' + win(v), lock: true })), sel: 0,
+      bal: `<b class="dx-pn">${esc(alName(m))}</b> scores <b>${m.s.total}</b>. Photo Duels need <b>${need}+</b>.`,
+      goCls: 'gold', go: `Improve ${esc(alName(m))} to ${need} <span class="dx-ch">›</span>`,
+      rules: `Photo Duels open once one of your photos scores ${need} or more. Improve your photo, then come back and pick your entry. You and your rival each enter one photo; after 15 votes the photo with more votes wins the prize.` }),
+      { rv: h, onRival: x => { if (window.__dvSet) window.__dvSet('h2h', x); gate(); }, onPick: () => toast(`Get ${alName(m)} to ${need} to pick an entry`),
+        onGo: () => { closeSheet(); window.__needGo(); } });
+    return true; }
+  window.__dxGate = gate;
+  try { const _h2 = h2hSheet; h2hSheet = function () { if (!fighters().length && gate()) return; return _h2.apply(this, arguments); }; } catch (e) {}
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#gallery [data-c2r="need"]'); if (!b || fighters().length || !gate) return; if (!S.photos.some(p => p.s && !p.heldBy)) return; e.stopImmediatePropagation(); e.preventDefault(); gate(); }, true);
   window.__dxFriend = friendSheet;
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#gallery [data-c2r="friend"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); friendSheet(); }, true);
   // close the sheet resets the full-screen class
@@ -239,7 +256,7 @@ html body #pp.dxp .pp-in{padding:10px 14px 18px !important}
 @media (max-width:380px){html body .dx-fr{width:118px !important;height:118px !important}html body .dx-fig.sq .dx-fr{width:126px !important;height:134px !important}html body .dx-top h2{font-size:1.75rem !important}}
 html body #sheet.dxs .fullbar,html body #sheet.dxs .grab{display:none !important}
 html body #sheet.dxs{background:#FBF4E8 !important}
-html body .dxk-fr .dx-top h2{font-size:1.62rem !important}html body .dxk-fr .dx-go{font-size:1.2rem !important}html body #sheetBody .dx-rtx,html body #sheetBody .dx-foot,html body #sheetBody .dx-rules{font-family:'Nunito Sans',sans-serif !important}html body .dx-go .dx-coin{width:22px !important;height:22px !important}html body .dx-top{padding:0 34px !important}
+html body .dxk-fr .dx-top h2{font-size:1.62rem !important}html body #sheetBody .dx-rib b{color:#fff !important}html body .dx-pn{color:#8E2530 !important;font-style:italic !important}html body .dxk-fr .dx-go{font-size:1.2rem !important}html body #sheetBody .dx-rtx,html body #sheetBody .dx-foot,html body #sheetBody .dx-rules{font-family:'Nunito Sans',sans-serif !important}html body .dx-go .dx-coin{width:22px !important;height:22px !important}html body .dx-top{padding:0 34px !important}
 
 '''
 
