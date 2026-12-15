@@ -261,15 +261,16 @@ JS = r'''
     P.live = 1; S.fvLive = { pid: P.id, at: Date.now() }; save(); try { paintAvatar(); } catch (e) {}
     const nm = esc(P.nm), cn = CN(P.cat);
     const d = pop(`<button class="fv-x2 tr" data-x aria-label="Close">✕</button><span class="fv-demo">DEMO ENTRY</span>
-      <h2>${nm} is live!</h2>
-      <div class="fv-live"><img src="${P.src}" alt=""><span>${IC(P.cat)} ${cn} competition</span></div>
-      <p>${nm} scored ${P.s.total}/100 and entered the ${cn} competition.</p>
-      ${(() => { const v = P.s.total, L = [['Silver', 0, 1], ['Gold', 70, 2], ['Diamond', 80, 3], ['Elite', 90, 4]], cur = L.filter(x => v >= x[1]).pop();
-        return `<div class="fv-how"><h4>How ${nm} earns you coins</h4><p class="fv-hl">Every vote on ${nm} pays you. The higher the score, the more you earn.</p>
-          <div class="fv-lad">${L.map(x => `<span class="${x === cur ? 'on' : ''}"><b>${x[0]}</b><small>${x[1] ? x[1] + '+' : 'Start'}</small><em><i class="gm-coin"></i>${x[2]}</em></span>`).join('')}</div>
-          <h4>Keep ${nm} safe</h4><ul class="fv-safe"><li><b>🛡️</b><span>Rivals can raid photos under 90. Reach <b>90</b> and ${nm} can’t be taken.</span></li><li><b>🗳️</b><span>Earn <b>shields</b> by voting. A shield blocks one raid.</span></li></ul></div>`; })()}
+      <h2 class="fv-lvh">${nm} is live! <span>🎉</span></h2>
+      <div class="fv-live"><i class="fv-livebdg">● LIVE</i><img src="${P.src}" alt=""><span>${IC(P.cat)} ${cn} competition</span><b class="fv-sp s1">✦</b><b class="fv-sp s2">✦</b><b class="fv-sp s3">✦</b></div>
+      ${(() => { const v = P.s.total, L = [['🥈', 'Silver', 0, 1], ['🥇', 'Gold', 70, 2], ['💎', 'Diamond', 80, 3], ['👑', 'Elite', 90, 4]], ci = L.reduce((a, x, k) => v >= x[2] ? k : a, 0), nx = L[ci + 1];
+        return `<p class="fv-lvs">Scored <b>${v}</b> · every vote on ${nm} pays you coins</p>
+        <div class="fv-stairs">${L.map((x, k) => `<span class="st${k} ${k === ci ? 'on' : k < ci ? 'past' : ''}">${k === ci ? `<i class="fv-here"><img src="${P.src}" alt=""></i>` : ''}<em>${x[0]}</em><b><i class="gm-coin"></i>${x[3]}</b><small>${x[2] ? x[2] + '+' : x[1]}</small></span>`).join('')}</div>
+        <p class="fv-nx">${nx ? `Reach <b>${nx[2]}</b> → <b>${nx[3]} coins</b> a vote` : 'Top level · 4 coins a vote'}</p>
+        <div class="fv-safe2"><span><i>🛡️</i><b>Reach 90</b><small>raid-proof</small></span><span><i>🗳️</i><b>Vote</b><small>earn shields</small></span></div>`; })()}
       <button class="fv-gold" id="fvGoV">Keep voting</button>
       <button class="fv-link" id="fvGal">My gallery</button>`, 'live');
+    try { const card = d.querySelector('.fv-card') || d.firstElementChild || d; for (let k = 0; k < 36; k++) { const c = document.createElement('i'); c.className = 'fv-cf'; c.style.left = (Math.random() * 100) + '%'; c.style.background = ['#F2C94C', '#2D4E86', '#E0443E', '#3BB273', '#9C6BE0'][k % 5]; c.style.animationDelay = (Math.random() * .6) + 's'; card.appendChild(c); setTimeout(() => c.remove(), 3000); } } catch (e) {}
     try { burst(); } catch (e) {}
     d.querySelector('[data-x]').onclick = () => close(); d.querySelector('#fvGoV').onclick = () => close();
     d.querySelector('#fvGal').onclick = () => { close(); setTimeout(() => { try { go('gallery'); } catch (e) {} }, 300); };
@@ -481,6 +482,31 @@ html body #landing #fvEarn{margin-bottom:12px}
 #fv .fv-card.live h2{margin-top:10px}
 @media (max-height:700px){#fv .fv-h{margin:4px 0 6px;font-size:1.9rem}#fv .fv-box{font-size:2.6rem}#fv .fv-pillw{margin:10px 0 4px;min-height:60px}#fv .fv-frame{width:52%}#fv .fv-fan{height:96px}#fv .fv-fan img{height:90px}}
 @media (prefers-reduced-motion:reduce){#fv *{animation:none!important;transition:none!important}}
+
+/* live card: more fun */
+#fv .fv-card.live{position:relative;overflow:hidden}
+#fv .fv-lvh{animation:fvBounce .7s cubic-bezier(.3,1.7,.5,1) both}#fv .fv-lvh span{display:inline-block;animation:fvWig 1.2s ease-in-out .6s 2}
+@keyframes fvBounce{from{transform:scale(.5);opacity:0}}@keyframes fvWig{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+#fv .fv-live{animation:fvPop .6s cubic-bezier(.3,1.6,.5,1) .15s both;box-shadow:0 0 0 0 rgba(242,201,76,.6),0 12px 22px -10px rgba(0,0,0,.45)!important}
+@keyframes fvPop{from{transform:rotate(-12deg) scale(.4);opacity:0}}
+#fv .fv-livebdg{position:absolute;left:-10px;top:-10px;z-index:2;padding:3px 9px;border-radius:99px;background:#E0443E;box-shadow:0 0 0 2px #fff;color:#fff;font:900 .72rem "Nunito Sans",sans-serif;font-style:normal;letter-spacing:.06em;animation:fvPulse 1.1s ease-in-out infinite}
+@keyframes fvPulse{50%{transform:scale(1.12)}}
+#fv .fv-sp{position:absolute;color:#F2C94C;font-size:1.3rem;text-shadow:0 0 6px #fff;animation:fvTw 1.6s ease-in-out infinite}#fv .fv-sp.s1{right:-16px;top:8px}#fv .fv-sp.s2{left:-18px;top:44%;animation-delay:.5s;font-size:1rem}#fv .fv-sp.s3{right:-12px;bottom:36px;animation-delay:1s;font-size:.9rem}
+@keyframes fvTw{50%{transform:scale(.4) rotate(45deg);opacity:.4}}
+#fv .fv-lvs{margin:0 0 2px!important;font-size:.92rem!important}
+#fv .fv-stairs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-items:end;height:124px;margin:22px 2px 6px}
+#fv .fv-stairs span{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;padding:6px 2px 4px;border-radius:12px 12px 6px 6px;background:linear-gradient(#EEF3FB,#DCE6F6);box-shadow:inset 0 0 0 1.5px #C9D7EE;animation:fvRise .5s cubic-bezier(.3,1.5,.5,1) both}
+#fv .fv-stairs .st0{height:70px;animation-delay:.3s}#fv .fv-stairs .st1{height:84px;animation-delay:.4s}#fv .fv-stairs .st2{height:100px;animation-delay:.5s}#fv .fv-stairs .st3{height:116px;animation-delay:.6s}
+@keyframes fvRise{from{transform:scaleY(.2);transform-origin:bottom;opacity:0}}
+#fv .fv-stairs span.on{background:linear-gradient(#FFF1C2,#F6D47A);box-shadow:inset 0 0 0 2.5px #E0A82E,0 0 16px 2px rgba(242,201,76,.6)}#fv .fv-stairs span.past{opacity:.75}
+#fv .fv-stairs em{font-style:normal;font-size:1.25rem;line-height:1}#fv .fv-stairs b{display:flex;align-items:center;gap:3px;font:900 1rem "Nunito Sans",sans-serif;color:#1E2F55}#fv .fv-stairs b .gm-coin{width:14px;height:14px}#fv .fv-stairs small{font-weight:900;font-size:.7rem;color:#2D4E86}
+#fv .fv-here{position:absolute;top:-30px;left:50%;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 2.5px #fff,0 0 0 4px #E0A82E;overflow:hidden;animation:fvHop 1s ease-in-out infinite}#fv .fv-here img{width:100%;height:100%;object-fit:cover;border:0!important;border-radius:50%}
+@keyframes fvHop{50%{transform:translate(-50%,-5px)}}
+#fv .fv-nx{margin:2px 0 8px!important;font-size:.9rem!important;color:#8E5A00}
+#fv .fv-safe2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}#fv .fv-safe2 span{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:8px 10px;border-radius:16px;background:#EEF3FB;text-align:left}
+#fv .fv-safe2 i{grid-row:1/3;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(#3C64A8,#22447F);font-style:normal;font-size:1.1rem;animation:fvPulse 2s ease-in-out infinite}#fv .fv-safe2 span:last-child i{background:linear-gradient(#8A5AD6,#5E33A8);animation-delay:1s}
+#fv .fv-safe2 b{font:900 .95rem "Nunito Sans",sans-serif;color:#1E2F55}#fv .fv-safe2 small{font-weight:800;font-size:.78rem;color:#2D4E86}
+#fv .fv-cf{position:absolute;top:-12px;width:9px;height:13px;border-radius:2px;pointer-events:none;animation:fvCf 2.2s ease-in forwards;z-index:5}@keyframes fvCf{to{transform:translateY(560px) rotate(720deg);opacity:0}}
 '''
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
 open(p, 'w').write(s); print('firstvote ok')
