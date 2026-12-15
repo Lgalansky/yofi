@@ -74,7 +74,7 @@ JS = r'''
         rec: recTxt(h), hic: '📷', tag: '🕑 ~2 min', steps: ['Enter one photo each.', 'Voters pick their favourite.', 'The photo with more votes wins.'],
         stakes: stk(o), sel: o.sel, go: `Enter duel · ${priceOf(o)} <span class="dx-ch">›</span>`,
         rules: 'You and your rival each enter one photo. Voters see the two side by side and pick one. After 15 votes the photo with more votes wins the prize. Your entry is taken when the duel starts; the winner is paid straight to your cash balance.' }),
-        { rv: h, onRival, onPick: o.onPick, onGo: o.onGo, onMe: () => { if (F.length < 2) return; const i = F.indexOf(me); window.__h2hMe = F[(i + 1) % F.length].id; h2hSheet(); } });
+        { rv: h, onRival, onPick: o.onPick, onGo: () => { window.__dxO = { h, n: rvName(h) }; o.onGo(); }, onMe: () => { if (F.length < 2) return; const i = F.indexOf(me); window.__h2hMe = F[(i + 1) % F.length].id; h2hSheet(); } });
     } else {
       const lab = s => ((s || '').match(/<b>([^<]*)<\/b>/) || [])[1] || '?';
       const acc = v => v === '?' ? 'New judge' : `${v} accuracy`;
@@ -85,7 +85,7 @@ JS = r'''
         hic: '<span class="dx-two">🐶🐱</span>', tag: '🕑 ~30 sec', steps: ['You both see the same 10 pairs.', 'Pick the crowd’s favourite each time.', 'Get more picks right to win.', 'Tied? The faster player wins.'],
         stakes: stk(o), sel: o.sel, go: `Enter duel · $${o.sel} <span class="dx-ch">›</span>`,
         rules: 'You both judge the same 10 photo pairs. A pick is right when it matches the photo most voters chose. The player with more right picks wins the prize; if you tie, the faster player wins.' }),
-        { rv: h, onRival, onPick: o.onPick, onGo: o.onGo });
+        { rv: h, onRival, onPick: o.onPick, onGo: () => { window.__dxJ = h; o.onGo(); } });
     } }; } catch (e) {}
   // Pairs Duel (setup screen lives in its own overlay)
   window.__dxPairs = (h, inv, k) => { let L = k.MET(); if (!L.length && window.__rvFind) { window.__rvFind(); L = k.MET(); }
@@ -256,10 +256,13 @@ html body #pp.dxp .pp-in{padding:10px 14px 18px !important}
 @media (max-width:380px){html body .dx-fr{width:118px !important;height:118px !important}html body .dx-fig.sq .dx-fr{width:126px !important;height:134px !important}html body .dx-top h2{font-size:1.75rem !important}}
 html body #sheet.dxs .fullbar,html body #sheet.dxs .grab{display:none !important}
 html body #sheet.dxs{background:#FBF4E8 !important}
-html body .dxk-fr .dx-top h2{font-size:1.62rem !important}html body #sheetBody .dx-rib b{color:#fff !important}html body .dx-pn{color:#8E2530 !important;font-style:italic !important}html body .dxk-fr .dx-go{font-size:1.2rem !important}html body #sheetBody .dx-rtx,html body #sheetBody .dx-foot,html body #sheetBody .dx-rules{font-family:'Nunito Sans',sans-serif !important}html body .dx-go .dx-coin{width:22px !important;height:22px !important}html body .dx-top{padding:0 34px !important}
+html body .dxk-fr .dx-top h2{font-size:1.62rem !important}html body #sheetBody .dx-rib b{color:#fff !important}html body #sheetBody:has(.kg2-top) .dp-chg{display:none !important}html body .dx-pn{color:#8E2530 !important;font-style:italic !important}html body .dxk-fr .dx-go{font-size:1.2rem !important}html body #sheetBody .dx-rtx,html body #sheetBody .dx-foot,html body #sheetBody .dx-rules{font-family:'Nunito Sans',sans-serif !important}html body .dx-go .dx-coin{width:22px !important;height:22px !important}html body .dx-top{padding:0 34px !important}
 
 '''
 
+# the rival you picked is the one you play
+R("o = OPP[Math.floor(Math.random() * OPP.length)], rv = battleRival(cat), N = 15;", "o = window.__dxO || OPP[Math.floor(Math.random() * OPP.length)], rv = battleRival(cat), N = 15; window.__dxO = null;")
+R("O = qsOpp(id), c = $('#coach')", "O = Object.assign({}, qsOpp(id), window.__dxJ && !pr ? { h: window.__dxJ } : {}), c = $('#coach')")
 a = "  shownGems = S.gems;\n})();\n})();"
 R(a, JS + a)
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
