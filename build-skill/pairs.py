@@ -127,24 +127,41 @@ JS = r'''
     sec.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { const x = P().inbox.find(y => y.id === b.dataset.acc); if (x) duelSetup(x.h, x); });
     sec.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { const a = P(); a.inbox = a.inbox.filter(y => y.id !== b.dataset.dec); save(); paintBadge(); mount(); }); }
   // ---- the vote tile ----
-  function tile() { if (document.getElementById('ppTile') || P().coinDone) return; const cards = document.querySelectorAll('#jcard button.tot-c'); if (cards.length < 2) return;
-    const host = cards[1], sh = $('#shell'), o = sh.getBoundingClientRect(), r = host.getBoundingClientRect(), t = document.createElement('button'); t.id = 'ppTile';
-    t.style.left = (r.left - o.left) + 'px'; t.style.top = (r.top - o.top) + 'px'; t.style.width = r.width + 'px'; t.style.height = r.height + 'px';
-    t.innerHTML = `<span class="pp-tg">${PAW}<b>Photo Pairs</b><small>Match 3 pairs in 4 turns</small><em>${COIN} Win ${COIN_REWARD}</em><u>Tap to play</u></span>`;
-    sh.appendChild(t); requestAnimationFrame(() => t.classList.add('on'));
-    t.onclick = () => { t.remove(); board({ mode: 'coin', pairs: 3, turns: 4 }); };
-    setTimeout(() => { if (t.isConnected) { t.classList.remove('on'); setTimeout(() => t.remove(), 300); } }, 12000); }
+  // the vote tile, in the style of the Raid tile: it takes the photo's place straight away (the photo is never shown)
+  function tileArt() { const im = IMG.teddy || IMG.biscuit || '';
+    return `<svg class="pp-ta" viewBox="0 0 200 170" aria-hidden="true"><defs><linearGradient id="ppg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B8DEF"/><stop offset="1" stop-color="#1E3F96"/></linearGradient><clipPath id="ppc"><rect x="0" y="0" width="76" height="100" rx="10"/></clipPath></defs>
+      <g transform="translate(26 40) rotate(-14)"><rect width="76" height="100" rx="10" fill="#FFF8E4"/><rect x="5" y="5" width="66" height="90" rx="7" fill="url(#ppg1)"/><g fill="#F6D87A" transform="translate(38 52)"><ellipse cx="0" cy="8" rx="13" ry="10"/><circle cx="-13" cy="-7" r="5.5"/><circle cx="-5" cy="-15" r="5.5"/><circle cx="5" cy="-15" r="5.5"/><circle cx="13" cy="-7" r="5.5"/></g></g>
+      <g transform="translate(98 28) rotate(12)"><rect width="76" height="100" rx="10" fill="#FFE58A"/><g transform="translate(5 5)"><g clip-path="url(#ppc)" transform="scale(.868 .9)"><image href="${im}" width="76" height="100" preserveAspectRatio="xMidYMid slice"/></g></g></g>
+      <g><circle cx="100" cy="132" r="22" fill="#F4BE36" stroke="#B8780B" stroke-width="3"/><circle cx="100" cy="132" r="15" fill="none" stroke="#B8780B" stroke-width="2" opacity=".6"/><text x="100" y="140" text-anchor="middle" font-family="Fraunces,serif" font-weight="900" font-size="21" fill="#8A5A08">Y</text></g>
+      <g fill="#fff"><path d="M176 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M22 120l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" opacity=".85"/><path d="M160 150l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" opacity=".7"/></g></svg>`; }
+  let TFOLLOW = 0;
+  function tile() { if (document.getElementById('ppTile') || P().coinDone) return false; const cards = document.querySelectorAll('#jcard button.tot-c'); if (cards.length < 2) return false;
+    const sh = $('#shell'), t = document.createElement('button'), cv = document.createElement('div'); t.id = 'ppTile'; cv.id = 'ppCover';
+    t.innerHTML = `<span class="pp-tf">${tileArt()}<b>PAIRS</b><small>Match 3 pairs · win ${COIN_REWARD}</small></span>`;
+    cv.innerHTML = '<span>✨ Play the special photo first</span>';
+    sh.appendChild(t); sh.appendChild(cv); document.body.classList.add('pp-tiling');
+    const put = (n, el, pad) => { const o = sh.getBoundingClientRect(), r = el.getBoundingClientRect(); n.style.left = (r.left - o.left - pad) + 'px'; n.style.top = (r.top - o.top - pad) + 'px'; n.style.width = (r.width + 2 * pad) + 'px'; n.style.height = (r.height + 2 * pad) + 'px'; };
+    const id = ++TFOLLOW, follow = () => { if (id !== TFOLLOW || !t.isConnected) return; const c = document.querySelectorAll('#jcard button.tot-c'); if (c.length >= 2) { put(t, c[1], 0); put(cv, c[0], 0); } requestAnimationFrame(follow); }; follow();
+    requestAnimationFrame(() => t.classList.add('on'));
+    cv.onclick = e => { e.stopPropagation(); toast('Tap the Photo Pairs card first'); };
+    t.onclick = () => { tileEnd(); board({ mode: 'coin', pairs: 3, turns: 4 }); };
+    return true; }
+  function tileEnd() { TFOLLOW++; ['ppTile', 'ppCover'].forEach(k => { const n = document.getElementById(k); if (n) n.remove(); }); document.body.classList.remove('pp-tiling'); }
+  // a tile is due: hide the next photo before it shows, then put the tile in its place
+  let DUE = false;
+  setInterval(() => { try { if (!S || !S.user) return; const a = P(), v = S.votes || 0, at = $('#panes').dataset.at;
+    if (!DUE && at === 'judge' && !a.coinDone && v - (a.tileV || 0) >= 10 && !document.getElementById('pp') && !document.getElementById('fv') && !$('#sheet').classList.contains('on')) { DUE = true; a.tileV = v; save(); document.body.classList.add('pp-tiling'); }
+    if (DUE && at === 'judge' && !document.getElementById('vfTile')) { if (tile()) DUE = false; } } catch (e) {} }, 60);
   setInterval(() => { try { if (!S || !S.user) return; const a = P(), at = $('#panes').dataset.at;
     if (at === 'gallery') mount(); paintBadge();
     if (!a.inbox.length && Date.now() - (a.last || 0) > 20 * 6e4 && (S.votes || 0) >= 3) invite();
-    const v = S.votes || 0; if (at === 'judge' && !a.coinDone && v - (a.tileV || 0) >= 10 && !document.getElementById('pp') && !document.getElementById('fv') && !$('#sheet').classList.contains('on')) { a.tileV = v; save(); setTimeout(tile, 700); }
-    if (at !== 'judge') { const t = document.getElementById('ppTile'); if (t) t.remove(); } } catch (e) {} }, 700);
+    if (at !== 'judge' && document.getElementById('ppTile')) tileEnd(); } catch (e) {} }, 700);
   document.addEventListener('click', ev => { const a = ev.target.closest('[data-c2r="ppduel"]'); if (a) { ev.preventDefault(); ev.stopPropagation(); duelSetup(RIVALS[0].h); return; }
     const b = ev.target.closest('[data-cnpp]'); if (b && !b.disabled) { ev.preventDefault(); try { closeSheet(); } catch (e) {} setTimeout(() => board({ mode: 'coin', pairs: 3, turns: 4 }), 250); } }, true);
   window.__ppDone = () => !!P().coinDone;
   window.__ppCoin = () => board({ mode: 'coin', pairs: 3, turns: 4 });
   window.__ppDuel = h => duelSetup(h || RIVALS[0].h);
-  window.__ppInvite = () => invite(); window.__ppTile = () => { P().coinDone = 0; tile(); };
+  window.__ppInvite = () => invite(); window.__ppTile = () => { P().coinDone = 0; document.body.classList.add('pp-tiling'); tile(); };
 })();
 '''
 a = "  shownGems = S.gems;\n})();\n})();"
@@ -214,12 +231,17 @@ html body .pp-mini{flex:0 0 auto;min-height:40px;padding:0 12px;border:0;border-
 html body .pp-x{flex:0 0 auto;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:#E8ECF3;color:#5E6E8C;font-weight:900;cursor:pointer}
 .pp-badge{position:absolute;top:2px;right:22%;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:99px;background:#D93B3B;box-shadow:0 0 0 2px #fff;color:#fff;font:900 .75rem/20px "Nunito Sans",sans-serif;font-style:normal;text-align:center}
 #segGallery{position:relative}
-/* the vote tile */
-#ppTile{position:absolute;z-index:32;padding:6px;border:0;border-radius:22px;background:linear-gradient(150deg,#4C8BE0,#1F3E8E);box-shadow:0 0 0 4px #F2C94C,0 0 30px 6px rgba(242,201,76,.55);cursor:pointer;transform:scale(.6) rotate(-6deg);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .25s}
-#ppTile.on{transform:none;opacity:1}
-#ppTile .pp-tg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:100%;border-radius:16px;border:2px dashed rgba(255,255,255,.4);color:#fff;font-family:"Nunito Sans",sans-serif}
-#ppTile svg{width:64px}#ppTile b{font:900 1.35rem Fraunces,serif}#ppTile small{font-weight:800;font-size:.85rem;padding:0 6px}#ppTile em{display:flex;align-items:center;gap:5px;font-style:normal;font-weight:900;color:#FFE066}#ppTile em .gm-coin{width:20px;height:20px}
-#ppTile u{margin-top:4px;padding:6px 14px;border-radius:99px;background:linear-gradient(#FFE58A,#F0BC45);color:#1E2F55;font-weight:900;text-decoration:none;animation:rvQ .7s ease-in-out infinite alternate}
+/* the vote tile: Raid-tile style */
+body.pp-tiling #jcard button.tot-c:nth-of-type(2),body.pp-tiling #jcard button.tot-c+button.tot-c{opacity:0!important}
+#ppTile{position:absolute;z-index:32;padding:0;border:0;border-radius:22px;background:radial-gradient(circle at 50% 40%,#16255E,#070D2A 75%);box-shadow:0 0 0 3px #fff,0 10px 22px -10px rgba(0,0,0,.6);cursor:pointer;overflow:hidden;opacity:0;transform:scale(.85);transition:transform .3s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+#ppTile.on{opacity:1;transform:none}
+#ppTile .pp-tf{position:absolute;inset:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:16px;box-shadow:inset 0 0 0 3px #3D8BFF,inset 0 0 14px 4px rgba(61,139,255,.75),0 0 18px 3px rgba(61,139,255,.6);animation:ppGlow 1.6s ease-in-out infinite alternate}
+@keyframes ppGlow{to{box-shadow:inset 0 0 0 3px #6FB0FF,inset 0 0 20px 6px rgba(111,176,255,.9),0 0 26px 6px rgba(111,176,255,.75)}}
+#ppTile .pp-ta{width:88%;height:auto;margin-top:-6%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+#ppTile b{margin-top:2%;font:900 2.4rem/1 "Nunito Sans",sans-serif;letter-spacing:.03em;color:#fff;text-shadow:0 3px 0 #0A1640,0 0 12px rgba(111,176,255,.8)}
+#ppTile small{margin-top:4px;font:800 .82rem "Nunito Sans",sans-serif;color:#BFD6FF}
+#ppCover{position:absolute;z-index:31;display:flex;align-items:flex-end;justify-content:center;padding:0 0 12%;box-sizing:border-box;border-radius:22px;background:rgba(20,30,60,.35);cursor:not-allowed}
+#ppCover span{margin:0 6px;padding:10px 14px;border-radius:99px;background:rgba(255,252,242,.95);box-shadow:0 4px 10px rgba(0,0,0,.2);font:900 .92rem "Nunito Sans",sans-serif;color:#1E2F55;text-align:center}
 '''
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
 open(p, 'w').write(s); print('pairs ok')
