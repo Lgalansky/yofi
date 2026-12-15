@@ -281,26 +281,26 @@ html body .gm-gbtn{display:block;width:100%;min-height:50px;border:0;border-radi
 
 /* gallery map, take 3 (user mock-up): one card per destination, banner, 4 photo slots with scores, short roads */
 html body #studio .gm-m{padding-bottom:20px;background:linear-gradient(#F8F1E4 0,#F8F1E4 120px,#CFE3F5 260px,#B9D6F0 100%);margin:-8px -14px 0;padding:10px 14px 24px}
-html body .gm-m .gm-h{margin:4px 0 2px;font-size:2.3rem}html body .gm-m .gm-s{margin:0 0 16px;font-weight:900;color:#1E2F55}
-html body .gm-ml{display:flex;flex-direction:column}
-html body .gm-mc{position:relative;padding:10px 10px 0;border-radius:24px;background:#FFFCF4;box-shadow:inset 0 0 0 4px #F2C94C,0 6px 0 #D9A93A,0 14px 24px -12px rgba(0,0,0,.35);cursor:pointer;text-align:left}
+html body .gm-m .gm-h{margin:2px 0 0;font-size:2rem}html body .gm-m .gm-s{margin:0 0 10px;font-size:.92rem;font-weight:900;color:#1E2F55}
+html body .gm-ml{display:flex;flex-direction:column;padding:6px 6px 0 8px}
+html body .gm-mc{position:relative;box-sizing:border-box;width:100%;padding:8px 8px 0;border-radius:24px;background:#FFFCF4;box-shadow:inset 0 0 0 4px #F2C94C,0 6px 0 #D9A93A,0 14px 24px -12px rgba(0,0,0,.35);cursor:pointer;text-align:left}
 html body .gm-mc.lock{box-shadow:inset 0 0 0 4px #9DB9E2,0 6px 0 #7E9DCB,0 14px 24px -12px rgba(0,0,0,.3);cursor:default}
-html body .gm-mbd{position:absolute;left:-8px;top:-12px;z-index:2;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:#1E3A6E;box-shadow:0 0 0 4px #fff,0 4px 8px rgba(0,0,0,.25);color:#fff;font:900 1.4rem Fraunces,serif}
+html body .gm-mbd{position:absolute;left:-6px;top:-10px;z-index:2;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#1E3A6E;box-shadow:0 0 0 4px #fff,0 4px 8px rgba(0,0,0,.25);color:#fff;font:900 1.4rem Fraunces,serif}
 html body .gm-mbd.ok{background:#2E9B5E}
-html body .gm-mb{position:relative;height:86px;border-radius:14px;background-size:cover;background-position:center;overflow:hidden}
+html body .gm-mb{position:relative;height:66px;border-radius:14px;background-size:cover;background-position:center;overflow:hidden}
 html body .gm-mb::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,250,240,.75),rgba(255,250,240,0) 55%)}
-html body .gm-mb b{position:absolute;left:44px;top:50%;transform:translateY(-50%);font:900 2.2rem Fraunces,serif;color:#14234A;text-shadow:0 2px 0 rgba(255,255,255,.7)}
-html body .gm-mss{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0 6px}
-html body .gm-ms{position:relative;display:block;aspect-ratio:1/1.05;border-radius:10px;box-shadow:0 0 0 2px #fff,0 3px 6px -3px rgba(0,0,0,.35);margin-bottom:16px}
+html body .gm-mb b{position:absolute;left:46px;top:50%;transform:translateY(-50%);font:900 1.75rem Fraunces,serif;color:#14234A;text-shadow:0 2px 0 rgba(255,255,255,.7)}
+html body .gm-mss{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 2px 4px}
+html body .gm-ms{position:relative;display:block;min-width:0;width:100%;aspect-ratio:1/1;border-radius:10px;box-shadow:0 0 0 2px #fff,0 3px 6px -3px rgba(0,0,0,.35);margin-bottom:16px}
 html body .gm-ms img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
-html body .gm-ms em{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);padding:2px 10px;border-radius:99px;background:#1E3A6E;color:#fff;font:900 .9rem "Nunito Sans",sans-serif;font-style:normal;white-space:nowrap;box-shadow:0 0 0 2px #fff}
+html body .gm-ms em{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);padding:1px 8px;border-radius:99px;background:#1E3A6E;color:#fff;font:900 .9rem "Nunito Sans",sans-serif;font-style:normal;white-space:nowrap;box-shadow:0 0 0 2px #fff}
 html body .gm-ms em.ok{background:#2E8B57}
-html body .gm-ms.add,html body .gm-ms.ph{display:grid;place-items:center;border:2.5px dashed #8FAEDC;background:#E6EEFA;box-shadow:none;color:#3E64A8;font:900 1.8rem "Nunito Sans",sans-serif;box-sizing:border-box}
+html body .gm-ms.add,html body .gm-ms.ph{display:grid;place-items:center;font-size:1.5rem!important;border:2.5px dashed #8FAEDC;background:#E6EEFA;box-shadow:none;color:#3E64A8;font:900 1.8rem "Nunito Sans",sans-serif;box-sizing:border-box}
 html body .gm-ms.ph{margin-bottom:8px}
-html body .gm-mf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -10px;padding:10px 12px 12px;border-top:1.5px solid #EFE4CC}
+html body .gm-mf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -8px;padding:6px 12px 10px;border-top:1.5px solid #EFE4CC}
 html body .gm-mf span{font-weight:900;font-size:.95rem;color:#1E2F55}html body .gm-mf.lk{justify-content:center;border-top:0;padding-top:4px}html body .gm-mf.lk span{text-align:center}
-html body .gm-mv{flex:0 0 auto;min-height:40px;padding:0 16px;border:0;border-radius:99px;background:linear-gradient(#FFE58A,#F0BC45);box-shadow:inset 0 0 0 2px #D9A02A,0 3px 0 #C0861E;color:#1E2F55;font:900 1rem "Nunito Sans",sans-serif;cursor:pointer}
-html body .gm-mr{display:block;width:100%;height:46px;margin:-2px 0}
+html body .gm-mv{flex:0 0 auto;min-height:36px;padding:0 16px;border:0;border-radius:99px;background:linear-gradient(#FFE58A,#F0BC45);box-shadow:inset 0 0 0 2px #D9A02A,0 3px 0 #C0861E;color:#1E2F55;font:900 1rem "Nunito Sans",sans-serif;cursor:pointer}
+html body .gm-mr{display:block;width:100%;height:30px;margin:-2px 0}
 '''
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
 open(p, 'w').write(s); print('galmap ok')

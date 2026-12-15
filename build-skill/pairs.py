@@ -12,6 +12,16 @@
 import sys
 src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
 s = open(src).read()
+def R(a, b):
+    global s
+    assert s.count(a) == 1, (a[:80], s.count(a)); s = s.replace(a, b)
+
+# Cash Duel sits in Games under Live now, formatted like the other live games
+R("          if (best) cards.push(card('friend',", "          cards.push(card('ppduel', `<span class=\"ln-pair\"><img src=\"${(window.__ALBIMG || {}).teddy || ''}\" alt=\"\"><i class=\"ln-vs\">🐾</i><img src=\"${(window.__ALBIMG || {}).teddy || ''}\" alt=\"\"></span>`, '🐾 Photo Pairs', '$1.80', '6 pairs in 10 turns · vs a rival', 'Play · $1'));\n          if (best) cards.push(card('friend',")
+# Coin Challenge sits in the coin balance sheet, formatted like the other practice rows
+R("<h3 class=\"cn-h\">🎯 Practise for coins <small>same games, coins not cash</small></h3>${sug === 'qs' ? qs + h2h : h2h + qs}",
+  "<h3 class=\"cn-h\">🎯 Practise for coins <small>same games, coins not cash</small></h3>${(() => { const dn = window.__ppDone && window.__ppDone(); return `<div class=\"cn-gm\"><span class=\"cn-ic\">🐾</span><span class=\"cn-tx\"><b>Photo Pairs · daily</b><small>3 pairs in 4 turns · win 25 🟡</small></span><button class=\"cn-go${dn ? ' need' : ''}\" data-cnpp ${dn ? 'disabled' : ''}>${dn ? 'Tomorrow' : 'Free'}</button></div>`; })()}${sug === 'qs' ? qs + h2h : h2h + qs}")
+R("Play the same games for cash: <b>Photo Duel $1 · Judge Duel $2</b>", "Play the same games for cash: <b>Photo Duel $1 · Judge Duel $2 · Photo Pairs $1</b>")
 
 JS = r'''
 // ---- Photo Pairs ----
@@ -99,13 +109,13 @@ JS = r'''
   // ---- challenges for you ----
   function invite() { const a = P(), used = new Set(a.inbox.map(x => x.h)), pool = RIVALS.filter(x => !used.has(x.h)); if (!pool.length) return;
     const r = pool[Math.floor(Math.random() * pool.length)], run = botRun(6, 10); a.inbox.push({ id: uid(), h: r.h, p: run.p, t: run.t, at: Date.now() }); a.last = Date.now(); save(); paintBadge(); }
-  function paintBadge() { const b = document.getElementById('segGallery'); if (!b) return; const n = P().inbox.length + (P().coinDone ? 0 : 1); let i = b.querySelector('.pp-badge');
+  function paintBadge() { const b = document.getElementById('segGallery'); if (!b) return; const n = P().inbox.length; let i = b.querySelector('.pp-badge');
     if (!n) { if (i) i.remove(); return; } if (!i) { i = document.createElement('i'); i.className = 'pp-badge'; b.appendChild(i); } i.textContent = n; }
   const left = t => { const h = Math.max(1, Math.ceil((t + 24 * 36e5 - Date.now()) / 36e5)); return `${h}h left`; };
   function section() { const a = P();
-    const inv = a.inbox.length ? `<h3 class="pp-h3">Challenges for you <small>${a.inbox.length}</small></h3>${a.inbox.map(x => { const r = RIVALS.find(y => y.h === x.h) || { n: x.h };
+    const inv = a.inbox.length ? `<h3 class="pp-h3" style="margin-top:10px">Challenges for you <small>${a.inbox.length}</small></h3>${a.inbox.map(x => { const r = RIVALS.find(y => y.h === x.h) || { n: x.h };
         return `<div class="pp-inv">${av(x.h)}<span><b>${esc(r.n)} challenged you</b><small class="pp-g">🐾 Photo Pairs</small><small>Beat ${x.p} pairs in ${x.t} turns · ${left(x.at)}</small></span><button class="pp-mini green" data-acc="${x.id}">Play · ${money(FEE)}</button><button class="pp-x" data-dec="${x.id}" aria-label="Decline">✕</button></div>`; }).join('')}` : '';
-    return `${inv}<h2 class="pp-title">Photo Pairs</h2><p class="pp-sub">Two flips make one turn.</p>
+    return inv; return `${inv}<h2 class="pp-title">Photo Pairs</h2><p class="pp-sub">Two flips make one turn.</p>
       <div class="pp-game ppcc"><div><span class="pp-k">FREE · DAILY</span><h3>Coin Challenge</h3><p>3 pairs in 4 turns</p></div><span class="pp-art">${['biscuit', 'biscuit'].map(i => `<img src="${IMG[i]}" alt="">`).join('')}${COIN}</span>
         <button class="pp-btn gold" data-coin ${a.coinDone ? 'disabled' : ''}>${a.coinDone ? 'New board tomorrow' : `Play for ${COIN} ${COIN_REWARD} coins`}</button></div>
       <div class="pp-game ppcd"><div><span class="pp-k">1 VS 1</span><h3>Cash Duel</h3><p>6 pairs in 10 turns<br><b>${money(FEE)} entry · ${money(PRIZE)} prize</b></p></div><span class="pp-art r">${av(RIVALS[0].h, 1)}<span class="rv-x">VS</span></span>
@@ -113,8 +123,7 @@ JS = r'''
   function mount() { const g = document.getElementById('gallery'); if (!g || !S.user) return; let sec = document.getElementById('ppSec');
     if (!sec || !g.contains(sec)) { sec = document.createElement('div'); sec.id = 'ppSec'; g.insertBefore(sec, g.firstChild); sec.dataset.k = ''; }
     const k = JSON.stringify([P().coinDone, P().inbox.map(x => x.id), Math.floor(Date.now() / 36e5)]); if (sec.dataset.k === k) return; sec.dataset.k = k; sec.innerHTML = section();
-    const cb = sec.querySelector('[data-coin]'); if (cb) cb.onclick = () => { if (!P().coinDone) board({ mode: 'coin', pairs: 3, turns: 4 }); };
-    sec.querySelector('[data-duel]').onclick = () => duelSetup(RIVALS[0].h);
+    const cb = sec.querySelector('[data-coin]'); const dd = sec.querySelector('[data-duel]'); if (dd) dd.onclick = () => duelSetup(RIVALS[0].h); if (cb) cb.onclick = () => { if (!P().coinDone) board({ mode: 'coin', pairs: 3, turns: 4 }); };
     sec.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { const x = P().inbox.find(y => y.id === b.dataset.acc); if (x) duelSetup(x.h, x); });
     sec.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { const a = P(); a.inbox = a.inbox.filter(y => y.id !== b.dataset.dec); save(); paintBadge(); mount(); }); }
   // ---- the vote tile ----
@@ -130,6 +139,9 @@ JS = r'''
     if (!a.inbox.length && Date.now() - (a.last || 0) > 20 * 6e4 && (S.votes || 0) >= 3) invite();
     const v = S.votes || 0; if (at === 'judge' && !a.coinDone && v - (a.tileV || 0) >= 10 && !document.getElementById('pp') && !document.getElementById('fv') && !$('#sheet').classList.contains('on')) { a.tileV = v; save(); setTimeout(tile, 700); }
     if (at !== 'judge') { const t = document.getElementById('ppTile'); if (t) t.remove(); } } catch (e) {} }, 700);
+  document.addEventListener('click', ev => { const a = ev.target.closest('[data-c2r="ppduel"]'); if (a) { ev.preventDefault(); ev.stopPropagation(); duelSetup(RIVALS[0].h); return; }
+    const b = ev.target.closest('[data-cnpp]'); if (b && !b.disabled) { ev.preventDefault(); try { closeSheet(); } catch (e) {} setTimeout(() => board({ mode: 'coin', pairs: 3, turns: 4 }), 250); } }, true);
+  window.__ppDone = () => !!P().coinDone;
   window.__ppCoin = () => board({ mode: 'coin', pairs: 3, turns: 4 });
   window.__ppDuel = h => duelSetup(h || RIVALS[0].h);
   window.__ppInvite = () => invite(); window.__ppTile = () => { P().coinDone = 0; tile(); };
