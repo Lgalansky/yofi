@@ -44,21 +44,22 @@ JS = r'''
     d.innerHTML = `<div class="pp-in">${html}</div>`; d.scrollTop = 0; return d; }
   function close() { const d = document.getElementById('pp'); if (d) d.remove(); clearTimeout(G && G.tm); G = null; }
   // ---- setup screens ----
-  function duelSetup(h, inv) { const r = RIVALS.find(x => x.h === h) || RIVALS[0]; h = r.h;
+  const MET = () => { const m = window.__rvMet ? window.__rvMet() : RIVALS.map(x => x.h); return RIVALS.filter(x => m.includes(x.h)); };
+  function duelSetup(h, inv) { let L = MET(); if (!L.length && window.__rvFind) { window.__rvFind(); L = MET(); } const r = RIVALS.find(x => x.h === h && (inv || L.some(y => y.h === h))) || L[0] || RIVALS[0]; h = r.h;
     const bal = S.cash || 0, ok = bal >= FEE;
     const d = shell(`<h2 class="rv-h top">Pick your challenger</h2><div class="rv-card pp-card">
-        ${inv ? '' : `<div class="pp-pick">${RIVALS.map(x => `<button class="${x.h === h ? 'on' : ''}" data-h="${x.h}">${av(x.h)}<b>${esc(x.n)}</b></button>`).join('')}</div>`}
+        ${inv ? '' : `<div class="pp-pick dv-pick">${MET().map(x => `<button class="${x.h === h ? 'on' : ''}" data-h="${x.h}">${av(x.h)}<b>${esc(x.n)}</b></button>`).join('')}<button data-h="+"><span class="rv-av rv-plus">+</span><b>New</b></button></div>`}
         <div class="pp-vsr">${YOU()}<span class="rv-x">VS</span>${av(h, 1)}</div><p class="pp-nm"><b>You</b><b>${esc(r.n)}</b></p>
         <p class="pp-p">${inv ? `${esc(r.n)} scored <b>${inv.p} pairs in ${inv.t} turns</b>. Beat it on the same board.` : `Play ${esc(r.n)}’s run on the same board.`}</p>
         <p class="pp-rules">6 pairs · 10 turns · 4-second peek</p><p class="pp-p sm">Most pairs wins, then fewest turns. A draw refunds both entries.</p>
         <div class="pp-stake"><div><small>Entry each</small><b>${money(FEE)}</b></div><i></i><div><small>Winner gets</small><b>${money(PRIZE)}</b></div><i></i><div><small>Net win</small><b>+${money(PRIZE - FEE)}</b></div></div>
         <p class="pp-p sm">Your balance · ${money(bal)}</p>
         <button class="pp-btn green" data-go ${ok ? '' : 'disabled'}>${ok ? `Start duel · ${money(FEE)}` : 'Add cash to play'}</button><button class="rv-lk" data-back>Back to games</button></div>`);
-    d.querySelectorAll('[data-h]').forEach(b => b.onclick = () => duelSetup(b.dataset.h));
+    d.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { let k = b.dataset.h; if (k === '+') { k = window.__rvFind && window.__rvFind(); if (!k) return; } duelSetup(k); });
     d.querySelector('[data-back]').onclick = close;
     d.querySelector('[data-go]').onclick = () => { if ((S.cash || 0) < FEE) return; S.cash = +((S.cash || 0) - FEE).toFixed(2); save(); try { paintWallet(); } catch (e) {}
       if (inv) { const a = P(); a.inbox = a.inbox.filter(x => x.id !== inv.id); save(); paintBadge(); }
-      board({ mode: 'duel', h, pairs: 6, turns: 10, bot: inv ? { p: inv.p, t: inv.t } : botRun(6, 10) }); }; }
+      if (window.__rvMeet) window.__rvMeet(h); board({ mode: 'duel', h, pairs: 6, turns: 10, bot: inv ? { p: inv.p, t: inv.t } : botRun(6, 10) }); }; }
   // ---- the board ----
   function board(o) { const ids = shuffle(IDS.slice()).slice(0, o.pairs), deck = shuffle(ids.concat(ids));
     G = { ...o, deck, up: [], got: new Set(), turns: o.turns, used: 0, pick: [], lock: true };
@@ -94,7 +95,7 @@ JS = r'''
           <p class="pp-p">${win ? `All ${o.pairs} pairs in ${me.t} turn${me.t === 1 ? '' : 's'}.` : `${me.p} of ${o.pairs} pairs. A new free board tomorrow.`}</p>
           <button class="pp-btn ${win ? 'gold' : 'green'}" data-a>${win ? `Collect ${COIN_REWARD} coins` : `Try a Cash Duel · ${money(FEE)}`}</button><button class="rv-lk" data-back>Back to games</button></div>`);
       d.querySelector('[data-back]').onclick = () => { close(); goGames(); };
-      d.querySelector('[data-a]').onclick = e => { if (win) { S.gems = (S.gems || 0) + COIN_REWARD; save(); try { gemExplosion(COIN_REWARD, { mid: 1, from: e.currentTarget }); } catch (e2) { try { paintGems(); } catch (e3) {} } close(); goGames(); } else duelSetup(RIVALS[0].h); };
+      d.querySelector('[data-a]').onclick = e => { if (win) { S.gems = (S.gems || 0) + COIN_REWARD; save(); try { gemExplosion(COIN_REWARD, { mid: 1, from: e.currentTarget }); } catch (e2) { try { paintGems(); } catch (e3) {} } close(); goGames(); } else duelSetup(); };
       return; }
     const b = o.bot, r = RIVALS.find(x => x.h === o.h) || { n: 'Rival' }, res = me.p > b.p || (me.p === b.p && me.t < b.t) ? 1 : me.p === b.p && me.t === b.t ? 0 : -1;
     if (res === 1) S.cash = +((S.cash || 0) + PRIZE).toFixed(2); if (res === 0) S.cash = +((S.cash || 0) + FEE).toFixed(2); save(); try { paintWallet(); } catch (e) {}
@@ -128,7 +129,7 @@ JS = r'''
   function mount() { const g = document.getElementById('gallery'); if (!g || !S.user) return; let sec = document.getElementById('ppSec');
     if (!sec || !g.contains(sec)) { sec = document.createElement('div'); sec.id = 'ppSec'; g.insertBefore(sec, g.firstChild); sec.dataset.k = ''; }
     const k = JSON.stringify([P().coinDone, P().inbox.map(x => x.id), Math.floor(Date.now() / 36e5)]); if (sec.dataset.k === k) return; sec.dataset.k = k; sec.innerHTML = section();
-    const cb = sec.querySelector('[data-coin]'); const dd = sec.querySelector('[data-duel]'); if (dd) dd.onclick = () => duelSetup(RIVALS[0].h); if (cb) cb.onclick = () => { if (!P().coinDone) board({ mode: 'coin', pairs: 3, turns: 4 }); };
+    const cb = sec.querySelector('[data-coin]'); const dd = sec.querySelector('[data-duel]'); if (dd) dd.onclick = () => duelSetup(); if (cb) cb.onclick = () => { if (!P().coinDone) board({ mode: 'coin', pairs: 3, turns: 4 }); };
     sec.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { const x = P().inbox.find(y => y.id === b.dataset.acc); if (!x) return;
       if (x.kind === 'photo') { const a = P(); a.inbox = a.inbox.filter(y => y.id !== x.id); save(); paintBadge(); const h2 = document.querySelector('#gallery [data-c2r="h2h"]'); if (h2) h2.click(); else toast('Add a photo to play a Photo Duel'); mount(); return; }
       duelSetup(x.h, x); });
@@ -163,11 +164,11 @@ JS = r'''
     if (at === 'gallery') mount(); paintBadge();
     if (!a.inbox.length && Date.now() - (a.last || 0) > 20 * 6e4 && (S.votes || 0) >= 3) invite();
     if (at !== 'judge' && document.getElementById('ppTile')) tileEnd(); } catch (e) {} }, 700);
-  document.addEventListener('click', ev => { const a = ev.target.closest('[data-c2r="ppduel"]'); if (a) { ev.preventDefault(); ev.stopPropagation(); duelSetup(RIVALS[0].h); return; }
+  document.addEventListener('click', ev => { const a = ev.target.closest('[data-c2r="ppduel"]'); if (a) { ev.preventDefault(); ev.stopPropagation(); duelSetup(); return; }
     const b = ev.target.closest('[data-cnpp]'); if (b && !b.disabled) { ev.preventDefault(); try { closeSheet(); } catch (e) {} setTimeout(() => board({ mode: 'coin', pairs: 3, turns: 4 }), 250); } }, true);
   window.__ppDone = () => !!P().coinDone;
   window.__ppCoin = () => board({ mode: 'coin', pairs: 3, turns: 4 });
-  window.__ppDuel = h => duelSetup(h || RIVALS[0].h);
+  window.__ppDuel = h => duelSetup(h);
   window.__ppInvite = k => { invite(); if (k) { const a = P(); a.inbox[a.inbox.length - 1].kind = k; a.inbox[a.inbox.length - 1].hrs = k === 'photo' ? 12 : 24; save(); } }; window.__ppTile = () => { P().coinDone = 0; document.body.classList.add('pp-tiling'); tile(); };
 })();
 '''

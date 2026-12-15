@@ -28,7 +28,7 @@ JS = r'''
 (() => {
   const IC = { segJudge: '⚖️', segStudio: '🖼️' };
   function dress() { Object.keys(IC).forEach(id => { const b = document.getElementById(id); if (b && !b.querySelector('.vx-ic')) b.insertAdjacentHTML('afterbegin', `<span class="vx-ic" aria-hidden="true">${IC[id]}</span>`); });
-    const ea = document.getElementById('eaCard'); if (ea) { const g = ea.querySelector('.ea-go'); ea.classList.toggle('ea-zero', !!g && /\+0\b/.test(g.textContent)); }
+    const ea = document.getElementById('eaCard'); if (ea) { const g = ea.querySelector('.ea-go'); const z = !!g && /\+0\b/.test(g.textContent); if (ea.classList.contains('ea-zero') !== z) { ea.classList.toggle('ea-zero', z); setTimeout(() => { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, 30); } }
     const c = document.getElementById('gemPill'); if (c && !c.querySelector('.vx-coin')) c.insertAdjacentHTML('afterbegin', '<i class="vx-coin" aria-hidden="true"></i>'); }
   dress(); setInterval(() => { try { dress(); } catch (e) {} }, 1000);
 })();
@@ -72,6 +72,7 @@ html body #shell #judge #eaCard .ea-coin::after{{content:"★";position:absolute
 html body #shell #judge #eaCard .ea-go{{flex:0 0 100px!important;width:100px!important;min-height:62px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px;border-radius:18px!important;background:linear-gradient(#FBE28A,#F0BC45)!important;box-shadow:inset 0 0 0 1.5px #D9A02A,0 4px 0 #C0861E!important;color:#1E2F55!important;font:900 1.15rem/1 "Nunito Sans",sans-serif!important;padding:0!important;margin:0!important}}
 html body #shell #judge #eaCard .ea-go small{{font:900 1rem/1 "Nunito Sans",sans-serif!important;color:#1E2F55!important;display:inline-flex;align-items:center;gap:4px}}
 html body #shell #judge #eaCard .ea-go.navy{{background:#2D4E86!important;box-shadow:inset 0 0 0 1.5px #1E3A6E,0 4px 0 #1E3A6E!important;color:#fff!important}}
+html body #shell #judge #eaCard.ea-zero{{display:none!important}}
 html body #shell #judge #eaCard.ea-zero .ea-go{{opacity:.55;filter:saturate(.6);animation:none!important}}
 /* cash and coins pills the same width */
 {P} > .wallet{{right:54px!important;gap:5px!important}}

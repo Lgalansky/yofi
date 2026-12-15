@@ -71,7 +71,7 @@ JS = r'''
   const ago = t => { const m = Math.max(1, Math.round((Date.now() - t) / 6e4)); return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`; };
   const pn = nm => `<i class="rv-pn">${esc(nm)}</i>`, pl = h => `<b class="rv-pl">${esc(rvName(h))}</b>`;
   function sc(h) { S.rv = S.rv || {}; return S.rv[h] = S.rv[h] || { me: 0, them: 0 }; }
-  function log(h, k, nm, meWin) { const r = sc(h); if (meWin === true) r.me++; else if (meWin === false) r.them++; S.rvLog = [{ t: Date.now(), h, k, nm, me: r.me, them: r.them }].concat(S.rvLog || []).slice(0, 40); save(); }
+  function log(h, k, nm, meWin) { meet(h); const r = sc(h); if (meWin === true) r.me++; else if (meWin === false) r.them++; S.rvLog = [{ t: Date.now(), h, k, nm, me: r.me, them: r.them }].concat(S.rvLog || []).slice(0, 40); save(); }
   // older saves used Emma, Leo and Zara: move them to the new rivals
   function migrate() { if (S.rvMig) return; const M = { emma: 'sophie', leo: 'james', zara: 'zoe' };
     (S.rvLog || []).forEach(l => { if (M[l.h]) l.h = M[l.h]; }); if (S.rv) Object.keys(M).forEach(o => { if (S.rv[o]) { S.rv[M[o]] = S.rv[o]; delete S.rv[o]; } });
@@ -117,7 +117,13 @@ JS = r'''
   const pill = h => { const r = sc(h); return `<span class="rv-sc">${r.me}–${r.them}</span>`; };
   const line = h => { const held = (S.photos || []).find(p => p.heldBy === h), r = sc(h);
     return held ? `Has ${pn(alName(held))}` : !r.me && !r.them ? 'New rival' : r.me > r.them ? 'You lead' : r.me < r.them ? 'Revenge' : 'Tiebreaker'; };
-  const order = () => RIVALS.map(r => r.h).sort((a, b) => (+!!(S.photos || []).find(p => p.heldBy === b) - +!!(S.photos || []).find(p => p.heldBy === a)));
+  // who counts as a rival: anyone you've raided or who raided you, anyone you've played a duel with, anyone who challenged you
+  function met() { const m = new Set(S.rvMet || []); (S.rvLog || []).forEach(l => m.add(l.h)); ((S.pp && S.pp.inbox) || []).forEach(x => m.add(x.h)); (S.photos || []).forEach(p => { if (p.heldBy) m.add(p.heldBy); });
+    return RIVALS.map(r => r.h).filter(h => m.has(h)); }
+  function meet(h) { S.rvMet = S.rvMet || []; if (!S.rvMet.includes(h)) { S.rvMet.push(h); save(); } }
+  function findRival() { const m = new Set(met()), nx = RIVALS.find(r => !m.has(r.h)); if (!nx) { toast('You’ve met every rival this week'); return null; } meet(nx.h); toast(`Matched with ${nx.n} · close to your score`); return nx.h; }
+  window.__rvMet = () => met(); window.__rvMeet = h => meet(h); window.__rvFind = () => findRival();
+  const order = () => met().sort((a, b) => (+!!(S.photos || []).find(p => p.heldBy === b) - +!!(S.photos || []).find(p => p.heldBy === a)));
   function tabs() { return `<div class="rv-tabs">${[['photos', 'My photos']].concat(window.__albHTML ? [['album', 'Cards']] : [], [['rivals', 'Rivals'], ['history', 'History']]).map(([k, t]) => `<button class="${RV.tab === k || (k === 'rivals' && (RV.tab === 'target' || RV.tab === 'pick')) ? 'on' : ''}" data-rvt="${k}">${t}</button>`).join('')}</div>`; }
   function rivalsView() { const held = (S.photos || []).find(p => p.heldBy && p.s), n = left();
     const hero = held ? `<div class="rv-hero"><h2 class="rv-h">${pl(held.heldBy)} raided ${pn(alName(held))}!</h2>
@@ -127,7 +133,7 @@ JS = r'''
           <button class="rv-btn navy" data-back="${held.id}">Win ${esc(alName(held))} back · Free</button>
           <button class="rv-lk" data-raid="${held.heldBy}">Raid ${esc(rvName(held.heldBy))}’s gallery</button></div></div>` :
       `<h2 class="rv-h top">Your rivals</h2><p class="rv-sub">${n ? `${n} raid${n === 1 ? '' : 's'} ready today` : 'No raids left today · back tomorrow'} · your score first</p>`;
-    return `${hero}${held ? `<h3 class="rv-h3">Your rivals <small>${n} raid${n === 1 ? '' : 's'} ready</small></h3>` : ''}<div class="rv-list">${order().map(h => `<button class="rv-row${(S.photos || []).some(p => p.heldBy === h) ? ' has' : ''}" data-rv="${h}">${av(h)}<span class="rv-nm"><b>${esc(rvName(h))}</b><small>${line(h)}</small></span>${pill(h)}</button>`).join('')}</div>`; }
+    return `${hero}${held ? `<h3 class="rv-h3">Your rivals <small>${n} raid${n === 1 ? '' : 's'} ready</small></h3>` : ''}<div class="rv-list">${order().length ? '' : '<p class="rv-sub">No rivals yet. Raid, duel or accept a challenge to meet one.</p>'}${order().map(h => `<button class="rv-row${(S.photos || []).some(p => p.heldBy === h) ? ' has' : ''}" data-rv="${h}">${av(h)}<span class="rv-nm"><b>${esc(rvName(h))}</b><small>${line(h)}</small></span>${pill(h)}</button>`).join('')}<button class="rv-row rv-find" data-find><span class="rv-av rv-plus">+</span><span class="rv-nm"><b>Find a rival</b><small>Matched close to your score</small></span></button></div>`; }
   function targetView(h) { const list = photosOf(h), taken = S.stlTaken || [];
     return `<button class="rv-backlk" data-rvt="rivals">‹ Rivals</button><h2 class="rv-h top">Raid ${esc(rvName(h))}</h2><div class="rv-vs solo">${av(h)} You <b>${sc(h).me}–${sc(h).them}</b> ${esc(rvName(h))}</div>
       <div class="rv-list">${list.map(t => { const safe = t.sc >= 90, mine = taken.includes(t.key);
@@ -181,6 +187,7 @@ JS = r'''
   let TM = null;
   function tick() { document.querySelectorAll('[data-rvtm]').forEach(e => { const ms = Math.max(0, +e.dataset.rvtm - Date.now()), h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4), s2 = Math.floor(ms % 6e4 / 1e3); e.textContent = [h, m, s2].map(x => String(x).padStart(2, '0')).join(':'); }); }
   function bind(g) { g.querySelectorAll('[data-rvt]').forEach(b => b.onclick = () => { RV.tab = b.dataset.rvt; renderGalleries(); g.scrollTop = 0; });
+    g.querySelectorAll('[data-find]').forEach(b => b.onclick = () => { if (findRival()) renderGalleries(); });
     g.querySelectorAll('[data-rv],[data-raid]').forEach(b => b.onclick = () => { RV.tab = 'target'; RV.h = b.dataset.rv || b.dataset.raid; renderGalleries(); g.scrollTop = 0; });
     g.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { RV.tab = 'pick'; RV.mode = 'back'; RV.t = b.dataset.back; RV.me = null; RV.fx = null; renderGalleries(); g.scrollTop = 0; });
     g.querySelectorAll('[data-done],[data-done2]').forEach(b => b.onclick = () => { const F = RV.fx; RV.fx = null; const again = b.hasAttribute('data-done') && F && !F.won;
@@ -205,6 +212,16 @@ JS = r'''
   window.__hsBack = id => window.__rvBack(id); window.__rhRaidBack = window.__hsBack;
   // paint the fun background once
   try { const st = document.createElement('style'); const [L, Rr] = window.__RVBG; st.textContent = `html body .rv-fun,html body #dp{background:url(${L}) left -6px top -4px/auto 400px no-repeat,url(${Rr}) right -10px top 40px/auto 360px no-repeat,linear-gradient(#5D9FF2 0,#8CC2F0 38%,#CFE5F3 62%,#F8F1E4 82%) !important}`; document.head.appendChild(st); } catch (e) {}
+  // Photo Duel and Judge Duel: pick your rival at the top of the game sheet
+  const DV = {};
+  try { const _gs = gameSheet; gameSheet = function (o) { const kind = o && /Photo Duel/.test(o.nm || '') ? 'h2h' : o && /Judge Duel/.test(o.nm || '') ? 'qs' : null;
+      if (kind && o.lcap && /A rival/.test(o.lcap)) { const L = order(); if (!L.length) { const f = findRival(); if (f) L.push(f); } if (!L.includes(DV[kind])) DV[kind] = L[0];
+        const h = DV[kind]; if (h) { const r = sc(h); o.lcap = `${esc(rvName(h))}<small>You ${r.me}–${r.them}</small>`; o.what = (o.what || '').replace('a rival’s', `${esc(rvName(h))}’s`).replace('a rival', esc(rvName(h))); } }
+      const res = _gs.apply(this, arguments);
+      if (kind) { try { const b = $('#sheetBody'), old = b.querySelector('.dv-wrap'); if (old) old.remove();
+        b.insertAdjacentHTML('afterbegin', `<div class="dv-wrap"><p class="dv-h">Pick your rival</p><div class="pp-pick dv-pick">${order().map(x => `<button class="${x === DV[kind] ? 'on' : ''}" data-dvh="${x}">${av(x)}<b>${esc(rvName(x))}</b></button>`).join('')}<button data-dvh="+"><span class="rv-av rv-plus">+</span><b>New</b></button></div></div>`);
+        b.querySelectorAll('[data-dvh]').forEach(btn => btn.onclick = () => { let h = btn.dataset.dvh; if (h === '+') { h = findRival(); if (!h) return; } DV[kind] = h; meet(h); if (kind === 'h2h') { H2H_RV = null; h2hSheet(); } else qsSheet(); }); } catch (e) {} }
+      return res; }; } catch (e) {}
   window.__rvOpen = tab => { RV.tab = tab || 'rivals'; AL_OPEN = null; TU_GAL = true; save(); go('studio'); try { renderGalleries(); } catch (e) {} };
   // leaving the Gallery resets it to My photos
   setInterval(() => { try { const at = $('#panes').dataset.at; if (at !== 'studio' && RV.tab !== 'photos') { RV.tab = 'photos'; RV.fx = null; RV.mode = null; } } catch (e) {} }, 700);
@@ -291,6 +308,10 @@ html body .rv-r.gm-emp small,html body .rv-sub{white-space:normal}
 html body .rv-hth{position:relative;flex:0 0 auto;width:54px;height:54px;padding:0;border:0;border-radius:12px;background:none;cursor:pointer;box-shadow:0 0 0 2.5px #fff,0 3px 8px -3px rgba(0,0,0,.45)}
 html body .rv-hth img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
 html body .rv-hth i{position:absolute;right:-7px;bottom:-7px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#FFE58A,#E0A82E);box-shadow:0 0 0 2px #fff;font-style:normal;font-size:.75rem}
+html body .rv-plus{background:#E6EEFA!important;color:#2D4E86!important;box-shadow:inset 0 0 0 2.5px #8FAEDC,0 0 0 0 #fff!important;font:900 1.6rem "Nunito Sans",sans-serif!important}
+html body .rv-row.rv-find{background:#F2F6FD;box-shadow:inset 0 0 0 2px #C3D2EE,0 4px 0 #A9BCE0}
+html body .dv-wrap{margin:0 0 10px}html body .dv-h{margin:0 0 6px;font:900 1rem "Nunito Sans",sans-serif;color:#1E2F55;text-align:center}
+html body .dv-pick{overflow-x:auto;justify-content:flex-start!important;scrollbar-width:none}html body .dv-pick button{flex:0 0 62px!important}
 html body .rv-note{margin:16px 0 0;padding:12px 14px;border-radius:18px;background:#FFFCF2;box-shadow:inset 0 0 0 2px #F2C94C;font-weight:800;color:#1E2F55;text-align:center}
 '''
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
