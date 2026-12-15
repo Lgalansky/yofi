@@ -1,140 +1,135 @@
-# Gallery as a card album (Skill preview). Runs after galleries.py and keeps all of its rules
-# (rooms open in order, tier set by the lowest photo, vote earnings); only the look changes:
-# - "My gallery": category tabs, the collection title, and a binder page with clear sleeves holding your photos as cards.
-#   Card foil shows the tier: plain under 70, gold foil, holographic Diamond, silver Platinum.
-#   The fourth sleeve shows the next collection (locked, or ready to open).
-# - Tapping a card opens it big: name, score and tier, its coin rate, points to the next tier, and "Improve <name>".
-# - Photos get names (Milo, Cleo, Pip...) that you can change on the big card; names are used in pops and the vote chip.
-# Usage: python3 build-skill/album.py [in.html] [out.html]  (defaults to index.html in place)
-import sys
-src = sys.argv[1] if len(sys.argv) > 1 else 'index.html'; p = sys.argv[2] if len(sys.argv) > 2 else src
-s = open(src, encoding='utf-8').read()
-if 'function renderGalleries(' not in s: sys.exit('run galleries.py first')
-if 'function alCard(' in s: sys.exit('album already applied')
+# Skill preview: weekly photo album "Paws in Paris" (user's concept screens, Dec 15).
+#  - Gallery tab "Album" (between My photos and Rivals): 9 pet cards for the week, collected ones in gold frames,
+#    missing ones as dashed paw slots, "N / 9 cards" bar and the +100 coin reward, a live "6d 14h left" countdown.
+#  - Every vote fills today's pack: 5 votes open one pack (2 cards) a day. Shown on the Vote screen as a chip
+#    "Album 3/9 · Pack 2/5" (tap to open the album). The first card of a pack is always one you don't have.
+#  - Pack pop: "Two new cards!" (New / Spare tags), "3 of 9 collected. Come back tomorrow for another pack.",
+#    gold See my album, Close.
+#  - Spares can be traded: when a rival has a card you're missing, "Maya has Sky and needs your spare Biscuit" ->
+#    Trade with Maya -> You give / You get -> Confirm trade (simulated, no coins).
+#  - Album complete: three cards fanned, "All nine cards collected...", gold Collect 100 coins, See album.
+#  - Week resets on Monday. Test hooks: __albPack() opens a pack now, __albSet(n) sets n cards collected.
+# Usage: python3 build-skill/album.py in.html out.html   (preview: after rivals.py)
+import sys, os, base64
+src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
+s = open(src).read()
+HERE = os.path.dirname(os.path.abspath(__file__))
+def b64(n): return 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(HERE, 'art', 'album', n + '.jpg'), 'rb').read()).decode()
+CARDS = ['biscuit', 'ginger', 'finn', 'poppy', 'honey', 'teddy', 'blue', 'coco', 'sky']
+IMGJS = 'window.__ALBIMG = {' + ','.join("%s:'%s'" % (c, b64(c)) for c in CARDS) + '};'
 
 JS = r'''
-/* ---------- gallery album ---------- */
-const AL_NAMES = { pets: ['Milo', 'Cleo', 'Pip', 'Luna', 'Rex', 'Bella', 'Max', 'Daisy'], travel: ['Coast', 'Kyoto', 'Alps', 'Lisbon', 'Santorini', 'Havana'], night: ['Falls', 'Pines', 'Summit', 'Meadow', 'Aurora'],
-  selfie: ['Sunday', 'Picnic', 'Beach day', 'Birthday', 'Grandma'], fitness: ['Roses', 'Tulips', 'Orchard', 'Bloom'], food: ['Sourdough', 'Tart', 'Feast', 'Pancakes'], style: ['Loft', 'Nook', 'Kitchen', 'Snug'] };
-function alName(p) {
-  if (p.nm) return p.nm;
-  const used = S.photos.filter(x => x.cat === p.cat && x.nm).map(x => x.nm), list = AL_NAMES[p.cat] || ['Photo'];
-  p.nm = list.find(n => !used.includes(n)) || (list[0] + ' ' + (used.length + 1)); save(); return p.nm;
-}
-const alTierCls = v => (galTier(v) || 'plain').toLowerCase();
-function alCard(p, big) {
-  const v = p.s.total, t = galTier(v), x = galMult(v);
-  if (big) return `<div class="al-card big t-${alTierCls(v)}"><div class="al-in"><div class="al-top"><input class="al-nm" id="alNm" value="${esc(alName(p))}" maxlength="16" aria-label="Photo name"><span class="al-gem" aria-hidden="true">${t === 'Diamond' ? '💎' : t === 'Platinum' ? '🏆' : t === 'Gold' ? '🥇' : ''}</span><span class="al-sc"><b>${v}</b><em>${t || 'No tier yet'}</em></span></div>
-    <img src="${p.src}" alt=""><div class="al-bot"><b>${x}× coins</b><span>${GAL.BASE * x} coins per vote received</span></div></div></div>`;
-  return `<span class="al-card t-${alTierCls(v)}"><span class="al-in"><img src="${p.src}" alt=""><i class="al-tag">${v}${t ? ' · ' + t : ''}</i><span class="al-cap"><b>${esc(alName(p))}</b></span></span></span>`;
-}
-let AL_OPEN = null;
-renderGalleries = function () {
-  const st = $('#studio'); st.classList.remove('tallp');
-  const P = AL_OPEN && S.photos.find(x => x.id === AL_OPEN);
-  if (P) {
-    const v = P.s.total, nb = [70, 80, 90].find(b => v < b), x = galMult(v);
-    st.innerHTML = `<div class="gl al">${galSeg('gal')}<button class="al-back" id="alBack">‹ ${esc(galNm(P.cat))} collection</button>${alCard(P, 1)}
-      <p class="al-to"><span>${nb ? `${nb - v} point${nb - v === 1 ? '' : 's'} to ${galBand(nb)}` : 'Platinum · the top tier'}</span></p>
-      ${galNextMult(v) ? `<p class="al-why">At ${galNextMult(v).at} it earns ${galNextMult(v).x}× (${GAL.BASE * galNextMult(v).x} coins a vote)</p>` : ''}
-      <button class="btn block gl-go" id="alImp">Improve ${esc(alName(P))}</button></div>`;
-    galWire(st);
-    $('#alBack').onclick = () => { AL_OPEN = null; renderStudio(); st.scrollTop = 0; };
-    $('#alImp').onclick = () => { AL_OPEN = null; galImprove(P.id); };
-    const n = $('#alNm'); n.onchange = () => { const v2 = n.value.trim(); if (v2) { P.nm = v2; save(); } else n.value = alName(P); };
-    n.onkeydown = e => { if (e.key === 'Enter') n.blur(); };
-    return;
-  }
-  let c = S.galCat && galOpen(S.galCat) ? S.galCat : (GAL.PATH.filter(galOpen).find(x => galRoom(x).tier !== 'Platinum') || 'pets');
-  const r = galRoom(c);
-  const tabs = GAL.PATH.map(x => `<button data-gc="${x}" class="${x === c ? 'on' : galOpen(x) ? '' : 'lock'}">${esc(galNm(x))}${galOpen(x) ? '' : ' <i aria-label="locked">🔒</i>'}</button>`).join('<i class="al-bar" aria-hidden="true"></i>');
-  const sleeves = [0, 1, 2].map(i => { const p = r.ph[i];
-    return p ? `<button class="al-sl" data-alc="${p.id}" aria-label="${esc(alName(p))}, ${p.s.total}">${alCard(p)}<small>${galToday(p)} coin${galToday(p) === 1 ? '' : 's'} today</small></button>`
-      : `<button class="al-sl empty" data-gadd="${c}"><span class="al-add"><b>+</b>Add a ${esc(galNm(c).toLowerCase())} photo</span><small>Empty sleeve</small></button>`; });
-  const nx = GAL.PATH[GAL.PATH.indexOf(c) + 1], nxOpen = nx && galOpen(nx);
-  sleeves.push(nx ? `<button class="al-sl al-nx${nxOpen ? ' open' : ''}" data-gc="${nx}"><span class="al-nxi"><b>${nxOpen ? '✨' : '🔒'}</b>Next: ${esc(galNm(nx))}<em>${nxOpen ? 'Open now' : `All 3 ${esc(galNm(c))} photos at Gold (70)`}</em></span></button>` : '<span class="al-sl blank"></span>');
-  let sub, act = '';
-  if (!r.ph.length) { sub = `Add 3 ${esc(galNm(c).toLowerCase())} photos to start this collection`; act = `<button class="btn block gl-go" data-gadd="${c}">Add your first ${esc(galNm(c).toLowerCase())} photo</button>`; }
-  else if (!r.full) { sub = `${r.ph.length} of 3 photos · ${3 - r.ph.length} sleeve${3 - r.ph.length === 1 ? '' : 's'} to fill`; act = `<button class="btn block gl-go" data-gadd="${c}">Add a photo</button>`; }
-  else if (r.next) { sub = `${r.at} of 3 at ${galBand(r.next)}`; const b = r.ph.filter(p => p.s.total < r.next).sort((a, b) => b.s.total - a.s.total)[0];
-    act = `<button class="btn block gl-go" data-gimp="${b.id}"><img src="${b.src}" alt="">Improve ${esc(alName(b))} · ${b.s.total} → ${r.next}</button>`; }
-  else sub = 'All three at Platinum';
-  const opened = GAL.PATH.filter(galOpen).find(x => x !== c && !galRoom(x).ph.length);
-  if (r.tier && opened) act = `<button class="al-link" data-gc="${opened}">Open ${esc(galNm(opened))} →</button>`;
-  const day = S.photos.reduce((a, x) => a + galToday(x), 0);
-  st.innerHTML = `<div class="gl al">${galSeg('gal')}<h2 class="al-h">My gallery</h2><nav class="al-tabs" aria-label="Collections">${tabs}</nav>
-    <h3 class="al-t">${r.tier ? `${r.tier} ${esc(galNm(c))} Collection` : `${esc(galNm(c))} Collection`}</h3><p class="al-sub">${sub}</p>
-    <div class="al-book t-${(r.tier || 'none').toLowerCase()}"><i class="al-ring"></i><i class="al-ring"></i><i class="al-ring"></i><div class="al-grid">${sleeves.join('')}</div></div>
-    ${act}<p class="gl-earn">${day ? `Your photos earned <b>+${day} coins</b> from votes today` : 'Your cards earn coins every time a voter picks them'} · Gold ×2–3 · Diamond ×4–5 · Platinum ×6</p></div>`;
-  galWire(st);
-  st.querySelectorAll('[data-gc]').forEach(b => b.onclick = () => { const x = b.dataset.gc; if (!galOpen(x)) { const pv = GAL.PATH[GAL.PATH.indexOf(x) - 1]; toast(`${galNm(x)} opens when all 3 ${galNm(pv)} photos reach Gold`); return; } S.galCat = x; save(); renderStudio(); st.scrollTop = 0; });
-  st.querySelectorAll('[data-gadd]').forEach(b => b.onclick = () => galAdd(b.dataset.gadd));
-  st.querySelectorAll('[data-gimp]').forEach(b => b.onclick = () => galImprove(b.dataset.gimp));
-  st.querySelectorAll('[data-alc]').forEach(b => b.onclick = () => { AL_OPEN = b.dataset.alc; renderStudio(); st.scrollTop = 0; });
-  const tb = st.querySelector('.al-tabs .on'); if (tb) tb.scrollIntoView({ inline: 'center', block: 'nearest' });
-};
-// names in the vote chip, the Improve hint and the collection pop
-const _galPickA = galPick;
-galPick = function () { const n0 = document.querySelectorAll('.gl-pick').length; _galPickA(); const el = [...document.querySelectorAll('.gl-pick')].pop();
-  if (el && document.querySelectorAll('.gl-pick').length > n0) { const img = el.querySelector('img'), p = S.photos.find(x => x.src === img.getAttribute('src')); if (p) el.querySelector('b').textContent = `${alName(p)} was picked`; } };
-const _galImproveA = galImprove;
-galImprove = function (id) { _galImproveA(id); const p = S.photos.find(x => x.id === id); if (p && window.__sdWhy) { window.__sdWhy = window.__sdWhy.replace(/^[^·]+gallery/, esc(alName(p))); renderStudio(); } };
+// ---- weekly photo album ----
+(() => {
+  const IDS = ['biscuit', 'ginger', 'finn', 'poppy', 'honey', 'teddy', 'blue', 'coco', 'sky'];
+  const NM = { biscuit: 'Biscuit', ginger: 'Ginger', finn: 'Finn', poppy: 'Poppy', honey: 'Honey', teddy: 'Teddy', blue: 'Blue', coco: 'Coco', sky: 'Sky' };
+  const IMG = window.__ALBIMG || {}, TITLE = 'Paws in Paris', PACK_V = 5, REWARD = 100;
+  const PACK = `<svg class="al-pk" viewBox="0 0 60 74" aria-hidden="true"><rect x="5" y="5" width="50" height="64" rx="8" fill="#6B3FC4" stroke="#F2C94C" stroke-width="4"/><path d="M5 14h50M5 60h50" stroke="#F2C94C" stroke-width="2" stroke-dasharray="3 3"/><circle cx="30" cy="37" r="15" fill="#F4C842" stroke="#B8780B" stroke-width="2"/><g fill="#6B3FC4"><ellipse cx="30" cy="41.5" rx="6.2" ry="5"/><circle cx="23.8" cy="34.5" r="2.4"/><circle cx="27.8" cy="31" r="2.4"/><circle cx="32.2" cy="31" r="2.4"/><circle cx="36.2" cy="34.5" r="2.4"/></g><path d="M50 3l1.6 4 4 1.6-4 1.6L50 14l-1.6-3.8-4-1.6 4-1.6z M9 60l1.2 3 3 1.2-3 1.2L9 68l-1.2-2.6-3-1.2 3-1.2z" fill="#fff"/></svg>`;
+  const PAW = `<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor"><ellipse cx="20" cy="27" rx="9.5" ry="7.5"/><circle cx="10" cy="16" r="4"/><circle cx="16" cy="10" r="4"/><circle cx="24" cy="10" r="4"/><circle cx="30" cy="16" r="4"/></g></svg>`;
+  const COIN = '<i class="gm-coin" aria-hidden="true"></i>';
+  const today = () => new Date().toDateString();
+  const monday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
+  const wk = () => monday().toDateString();
+  function A() { let a = S.alb; if (!a || a.wk !== wk()) { a = S.alb = { wk: wk(), got: ['biscuit'], dup: {}, day: today(), pv: 0, opened: 0, claimed: 0, lastV: S.votes || 0 }; save(); }
+    if (a.day !== today()) { a.day = today(); a.pv = 0; a.opened = 0; save(); } return a; }
+  const have = id => A().got.includes(id), missing = () => IDS.filter(id => !have(id)), spares = () => Object.keys(A().dup).filter(k => A().dup[k] > 0);
+  const left = () => { const end = monday(); end.setDate(end.getDate() + 7); const ms = end - Date.now(), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5); return `${d}d ${h}h left`; };
+  const card = (id, tag, cls = '') => `<span class="al-card ${cls}">${tag ? `<u class="al-tag ${tag.toLowerCase()}">${tag}</u>` : ''}<img src="${IMG[id]}" alt=""><b>${NM[id]}</b></span>`;
+  // a rival who has one card you're missing and wants one of your spares
+  function offer() { const m = missing(), sp = spares(); if (!m.length || !sp.length) return null; const h = (RIVALS[0] || { h: 'maya' }).h; return { h, get: m[0], give: sp[0] }; }
+  function pop(html, bind) { const old = document.getElementById('alp'); if (old) old.remove(); const d = document.createElement('div'); d.id = 'alp'; d.innerHTML = `<div class="al-pop">${html}</div>`; document.getElementById('shell').appendChild(d);
+    const close = () => { d.classList.add('out'); setTimeout(() => d.remove(), 220); }; bind(d, close); return d; }
+  function openAlbum() { try { window.__rvOpen('album'); } catch (e) {} }
+  // a pack: the first card is always new while you're missing any
+  function openPack() { const a = A(), got = [], m = missing();
+    const first = m.length ? m[Math.floor(Math.random() * m.length)] : IDS[Math.floor(Math.random() * 9)]; got.push(first);
+    got.push(IDS[Math.floor(Math.random() * 9)]);
+    const res = got.map(id => { if (have(id)) { a.dup[id] = (a.dup[id] || 0) + 1; return [id, 'Spare']; } a.got.push(id); return [id, 'New']; });
+    a.opened = 1; save();
+    if (!missing().length) return complete();
+    const n = a.got.length, o = offer(), newN = res.filter(r => r[1] === 'New').length;
+    if (o && missing().length === 1) return pop(`<p class="al-k">${TITLE.toUpperCase()}</p><h3>One card to go!</h3><div class="al-two">${res.map(r => card(r[0], r[1])).join('')}</div>
+        <p class="al-t">${esc(rvName(o.h))} has ${NM[o.get]} and needs your spare ${NM[o.give]}.</p><button class="al-btn" data-tr>${(window.__rvAv && window.__rvAv(o.h)) || ''}Trade with ${esc(rvName(o.h))}</button><button class="al-lk" data-x>Maybe later</button>`,
+      (d, close) => { d.querySelector('[data-tr]').onclick = () => { close(); setTimeout(() => trade(o), 230); }; d.querySelector('[data-x]').onclick = close; });
+    return pop(`<p class="al-k">${TITLE.toUpperCase()}</p><h3>${newN === 2 ? 'Two new cards!' : newN === 1 ? 'A new card!' : 'Two spares!'}</h3><div class="al-two">${res.map(r => card(r[0], r[1])).join('')}</div>
+        <p class="al-t">${n} of 9 collected.${spares().length ? ' Spares can be traded.' : ''} Come back tomorrow for another pack.</p><button class="al-btn" data-see>See my album</button><button class="al-lk" data-x>Close</button>`,
+      (d, close) => { d.querySelector('[data-see]').onclick = () => { close(); openAlbum(); }; d.querySelector('[data-x]').onclick = close; }); }
+  function trade(o) { pop(`<span class="al-av">${(window.__rvAv && window.__rvAv(o.h, 1)) || ''}</span><h3>Trade with ${esc(rvName(o.h))}</h3>
+      <div class="al-two tr">${card(o.give, 'You give', 'give')}<i class="al-sw" aria-hidden="true">⇄</i>${card(o.get, 'You get', 'get')}</div>
+      <p class="al-t">You’ll keep one ${NM[o.give]}. ${NM[o.get]} fills ${missing().length === 1 ? 'your last space' : 'a space'}.</p><button class="al-btn" data-ok>Confirm trade</button><p class="al-note">Simulated trade · No coins needed</p><button class="al-lk" data-x>Cancel</button>`,
+    (d, close) => { d.querySelector('[data-ok]').onclick = () => { const a = A(); a.dup[o.give]--; if (!a.got.includes(o.get)) a.got.push(o.get); save(); close();
+        setTimeout(() => { if (!missing().length) complete(); else { toast(`${NM[o.get]} added to your album`); rerender(); } }, 230); }; d.querySelector('[data-x]').onclick = close; }); }
+  function complete() { const a = A(), fan = [IDS[5], IDS[8], IDS[4]];
+    return pop(`<p class="al-k">${TITLE.toUpperCase()}</p><h3>Album complete!</h3><div class="al-fan">${fan.map(id => card(id)).join('')}</div>
+        <p class="al-t">All nine cards collected. Your finished album moves to Past albums on Monday.</p>${a.claimed ? '<button class="al-btn" data-see>See album</button>' : `<button class="al-btn" data-col>${COIN}${COIN} Collect ${REWARD} coins</button><button class="al-lk" data-see>See album</button>`}`,
+      (d, close) => { const c = d.querySelector('[data-col]'); if (c) c.onclick = e => { a.claimed = 1; S.gems = (S.gems || 0) + REWARD; save(); try { gemExplosion(REWARD, { mid: 1, from: e.currentTarget }); } catch (e2) { try { paintGems(); } catch (e3) {} } close(); rerender(); };
+        d.querySelectorAll('[data-see]').forEach(b => b.onclick = () => { close(); openAlbum(); }); }); }
+  function rerender() { try { const at = $('#panes').dataset.at; if (at === 'studio') renderGalleries(); } catch (e) {} chip(); }
+  // album page
+  window.__albHTML = () => { const a = A(), n = a.got.length, o = offer(), done = !missing().length, togo = Math.max(0, PACK_V - a.pv);
+    return `<h2 class="rv-h top">${TITLE}</h2><p class="al-wk"><span aria-hidden="true">⏱</span> Weekly album · ${left()}</p>
+      <div class="al-book"><div class="al-top"><span class="al-bar"><u style="width:${Math.max(8, n / 9 * 100)}%"></u><b>${n} / 9 cards</b></span><span class="al-rw">${COIN}${COIN}<b>+${REWARD}</b></span></div>
+        <div class="al-grid">${IDS.map(id => have(id) ? `<span class="al-c got">${A().dup[id] ? `<u class="al-x">×${A().dup[id] + 1}</u>` : ''}<img src="${IMG[id]}" alt=""><b>${NM[id]}</b></span>` : `<span class="al-c">${PAW}<b>${NM[id]}</b></span>`).join('')}</div></div>
+      ${done ? (a.claimed ? '<p class="al-done">Album complete · new album on Monday</p>' : `<button class="al-cta" data-col>${PACK}<span><b>Collect ${REWARD} coins</b><small>Album complete!</small></span></button>`)
+        : o ? `<button class="al-cta" data-tr>${PACK}<span><b>Trade with ${esc(rvName(o.h))}</b><small>Your spare ${NM[o.give]} for ${NM[o.get]}</small></span></button>`
+        : `<button class="al-cta" data-vote>${PACK}<span><b>${a.opened ? 'Pack opened today' : 'Vote for a pack'}</b><small>${a.opened ? 'Next pack tomorrow' : `${togo} more vote${togo === 1 ? '' : 's'} today`}</small></span></button>`}`; };
+  window.__albBind = g => { const b = g.querySelector('[data-vote]'); if (b) b.onclick = () => go('judge');
+    const t = g.querySelector('[data-tr]'); if (t) t.onclick = () => { const o = offer(); if (o) trade(o); };
+    const c = g.querySelector('[data-col]'); if (c) c.onclick = () => complete(); };
+  // the Vote screen chip
+  function chip() { let el = document.getElementById('alChip'); const strip = document.getElementById('gmV'), at = $('#panes') && $('#panes').dataset.at;
+    if (!S.user || at !== 'judge' || !strip || strip.style.display === 'none' || document.getElementById('fv')) { if (el) el.style.display = 'none'; return; }
+    if (!el) { el = document.createElement('button'); el.id = 'alChip'; el.onclick = openAlbum; document.getElementById('shell').appendChild(el); }
+    const a = A(), done = !missing().length; el.style.display = '';
+    el.innerHTML = `${PACK}<span>Album ${a.got.length}/9</span><em>${done ? (a.claimed ? 'Complete' : 'Collect!') : a.opened ? 'Pack tomorrow' : `Pack ${a.pv}/${PACK_V}`}</em>`;
+    el.style.top = (strip.offsetTop - el.offsetHeight - 10) + 'px'; }
+  const _gt = window.__gmTop; window.__gmTop = () => { const el = document.getElementById('alChip'); if (el && el.style.display !== 'none' && el.getClientRects().length) return el.getBoundingClientRect().top - 64; return _gt ? _gt() : 0; };
+  // count votes into today's pack
+  setInterval(() => { try { if (!S || !S.user) return; const a = A(), v = S.votes || 0;
+    if (v > a.lastV) { const d = v - a.lastV; a.lastV = v; if (!a.opened) { a.pv = Math.min(PACK_V, a.pv + d); save(); if (a.pv >= PACK_V) setTimeout(openPack, 900); } else save(); }
+    else if (v < a.lastV) { a.lastV = v; save(); } chip(); } catch (e) {} }, 400);
+  window.__albPack = () => { A().opened = 0; A().pv = PACK_V; openPack(); };
+  window.__albSet = n => { const a = A(); a.got = IDS.slice(0, n); a.dup = n >= 8 ? { biscuit: 1 } : {}; a.claimed = 0; save(); rerender(); };
+})();
 '''
-i = s.index("  shownGems = S.gems;\n})();\n})();"); s = s[:i] + JS + s[i:]
+a = "  shownGems = S.gems;\n})();\n})();"
+assert s.count(a) == 1
+i = s.index(a); s = s[:i] + IMGJS + JS + s[i:]
 
-CSS = r'''
-/* gallery album */
-.al-h{text-align:center;margin:2px 16px 6px;font:900 clamp(1.9rem,9vw,2.4rem)/1.05 Fraunces,serif}
-.al-tabs{display:flex;align-items:center;justify-content:safe center;gap:4px;overflow-x:auto;padding:0 16px 4px;scrollbar-width:none}.al-tabs::-webkit-scrollbar{display:none}
-.al-tabs button{flex:none;border:0;background:none;padding:6px 8px 7px;font:600 1.05rem Fraunces,serif;color:#2D2521;cursor:pointer;border-bottom:2.5px solid transparent}
-.al-tabs button.on{color:#9E2F2A;border-bottom-color:#9E2F2A;font-weight:800}.al-tabs button.lock{color:#8C8077}.al-tabs i{font-style:normal;font-size:.8rem}
-.al-bar{flex:none;width:1px;height:18px;background:#CDBFA8}
-html.yg .al-tabs button{color:#E9E1F7}html.yg .al-tabs button.on{color:#FF7AB8;border-bottom-color:#FF7AB8}html.yg .al-tabs button.lock{color:#9A8FB3}
-.al-t{text-align:center;margin:12px 16px 0;font:900 clamp(1.45rem,7vw,1.85rem)/1.1 Fraunces,serif}
-.al-sub{text-align:center;margin:2px 16px 12px;font:600 1.02rem Fraunces,serif;opacity:.75}
-.al-book{position:relative;margin:0 12px 14px;padding:14px 12px 14px 38px;border-radius:12px;background:linear-gradient(90deg,#E6DCCB 0 24px,#D9CDB8 24px 25px,#F7F2E9 25px);box-shadow:inset 0 0 0 1px rgba(120,100,70,.18),0 18px 30px -18px rgba(60,40,20,.55),4px 0 0 -1px #EFE7D9,8px 0 0 -2px #E5DBC9}
-.al-ring{position:absolute;left:6px;width:30px;height:14px;border-radius:8px;background:linear-gradient(180deg,#FFF1B0,#D9A93E 45%,#9C6E14 70%,#E9C46A);box-shadow:0 2px 3px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.7)}
-.al-ring:nth-child(1){top:14%}.al-ring:nth-child(2){top:48%}.al-ring:nth-child(3){top:82%}
-.al-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.al-sl{position:relative;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 8px 6px;border-radius:10px;min-width:0;color:#2D2521;font-family:"Nunito Sans",sans-serif;
-  background:linear-gradient(165deg,rgba(255,255,255,.85),rgba(255,255,255,.45) 45%,rgba(255,255,255,.7));box-shadow:inset 0 0 0 1.5px rgba(196,184,160,.75),inset 0 10px 16px -12px rgba(0,0,0,.18),0 1px 0 rgba(255,255,255,.8)}
-.al-sl::after{content:"";position:absolute;inset:0;border-radius:10px;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 42%,transparent 54%);pointer-events:none}
-.al-sl small{font:600 .82rem Fraunces,serif;color:#4E433C}
-.al-sl.blank{box-shadow:inset 0 0 0 1.5px rgba(196,184,160,.5)}
-.al-card{position:relative;display:block;width:100%;border-radius:12px;padding:4px;background:linear-gradient(160deg,#EFE6D6,#D8CBB2);box-shadow:0 6px 12px -6px rgba(0,0,0,.45)}
-.al-card.t-gold{background:linear-gradient(135deg,#FFF3B0,#E7B940 25%,#B8862A 45%,#FBE39A 60%,#C99A2E 80%,#FFF1B5)}
-.al-card.t-diamond{background:linear-gradient(120deg,#BFE3FF,#E7C9FF 20%,#FFD6E8 38%,#FFF3C4 55%,#C8FFE6 72%,#BFD9FF 88%,#E7C9FF);background-size:220% 220%;animation:alholo 6s linear infinite;box-shadow:0 0 12px rgba(160,200,255,.7),0 6px 12px -6px rgba(0,0,0,.4)}
-.al-card.t-platinum{background:linear-gradient(135deg,#FFFFFF,#D9DEE6 30%,#A7B0BD 50%,#F4F6F9 68%,#C5CCD6 85%,#FFFFFF);background-size:200% 200%;animation:alholo 8s linear infinite}
-@keyframes alholo{0%{background-position:0% 50%}100%{background-position:220% 50%}}
-.al-in{position:relative;display:block;border-radius:9px;overflow:hidden;background:#FBF7EF}
-.al-tag{position:absolute;right:5px;top:5px;font-style:normal;font-size:.68rem;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(251,246,236,.94);box-shadow:inset 0 0 0 1px #D8C49E,0 2px 4px rgba(0,0,0,.2);white-space:nowrap;color:#2D2521}
-.al-in img{display:block;width:100%;aspect-ratio:4/4.3;object-fit:cover}
-.al-cap{display:block;padding:5px 6px 6px;text-align:left}
-.al-cap b{font:800 1.02rem/1 Fraunces,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.al-cap i{flex:none;font-style:normal;font-size:.68rem;font-weight:800;padding:2px 6px;border-radius:999px;background:#FBF6EC;box-shadow:inset 0 0 0 1px #D8C49E;white-space:nowrap}
-.al-sl.empty .al-add{display:grid;place-items:center;align-content:center;gap:4px;width:100%;aspect-ratio:4/5.1;border-radius:10px;border:2px dashed #CDBFA8;font:700 .82rem "Nunito Sans",sans-serif;color:#6F6258;text-align:center;padding:6px}
-.al-add b{font:400 2.2rem/1 "Nunito Sans",sans-serif;color:#2D4E86}
-.al-nx .al-nxi{display:grid;place-items:center;align-content:center;gap:4px;width:100%;aspect-ratio:4/5.1;border-radius:10px;background:linear-gradient(180deg,#EFE7D9,#E2D6C2);font:800 1rem Fraunces,serif;text-align:center;padding:8px;color:#5F534A}
-.al-nx .al-nxi b{font-size:1.5rem}.al-nx .al-nxi em{font:700 .74rem "Nunito Sans",sans-serif;font-style:normal;opacity:.85}
-.al-nx.open .al-nxi{background:linear-gradient(180deg,#FFF3C4,#F3D27A);color:#4A3204}
-.al-link{display:block;margin:2px auto 0;border:0;background:none;font:700 1.15rem Fraunces,serif;color:#2D2521;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:8px}
-html.yg .al-link{color:#fff}
-.al-back{display:block;border:0;background:none;margin:0 16px 8px;padding:4px 0;font:600 1.05rem Fraunces,serif;color:inherit;cursor:pointer}
-.al-card.big{width:auto;margin:0 16px;padding:7px;border-radius:22px}
-.al-card.big .al-in{border-radius:16px;padding:10px 10px 0}
-.al-top{display:flex;align-items:center;gap:8px;padding:2px 4px 10px}
-.al-nm{flex:1;min-width:0;border:0;background:none;font:900 clamp(1.9rem,9vw,2.5rem)/1 Fraunces,serif;color:#2D2521;padding:0;border-bottom:1.5px dashed transparent}
-.al-nm:focus{outline:none;border-bottom-color:#CDBFA8}
-.al-gem{font-size:1.4rem;opacity:.85}
-.al-sc{display:flex;flex-direction:column;align-items:flex-end;padding-left:10px;border-left:1.5px solid #E2D5BE}.al-sc b{font:900 2.3rem/1 Fraunces,serif;color:#2D2521}.al-sc em{font:600 .95rem Fraunces,serif;font-style:italic;color:#2D2521}
-.al-card.big img{border-radius:12px;aspect-ratio:1/1}
-.al-bot{display:flex;align-items:center;gap:12px;padding:12px 8px 14px}.al-bot b{font:900 1.9rem/1 Fraunces,serif;color:#2D2521;padding-right:12px;border-right:1.5px solid #E2D5BE;white-space:nowrap}.al-bot span{font:600 1rem/1.25 Fraunces,serif;color:#2D2521}
-.al-to{display:flex;align-items:center;gap:12px;margin:18px 24px 4px;font:600 1.15rem Fraunces,serif}.al-to::before,.al-to::after{content:"";flex:1;height:1px;background:#CDBFA8}
-.al-why{text-align:center;margin:0 16px 12px;font-size:.9rem;opacity:.8}
-.gl-trio .gl-fr{border-radius:12px;padding:4px;background:linear-gradient(160deg,#EFE6D6,#D8CBB2)}.gl-trio .gl-fr img{border:0;border-radius:9px}
-.gl-trio.t-diamond .gl-fr{background:linear-gradient(120deg,#BFE3FF,#E7C9FF 20%,#FFD6E8 38%,#FFF3C4 55%,#C8FFE6 72%,#BFD9FF 88%,#E7C9FF);background-size:220% 220%;animation:alholo 6s linear infinite}
-.al-sl,.al-cap b,.al-nm,.al-sc b,.al-sc em,.al-bot b,.al-bot span{color:#2D2521!important}.al-sl small{color:#4E433C!important}.al-add{color:#6F6258!important}
-@media (prefers-reduced-motion:reduce){.al-card{animation:none!important}}
+CSS = '''
+/* weekly album */
+html body .al-wk{display:inline-flex;align-items:center;gap:8px;margin:2px auto 14px;padding:6px 18px;border-radius:99px;background:linear-gradient(#2F5294,#1E3A6E);box-shadow:0 0 0 2px #F2C94C;color:#fff;font-weight:900;font-size:.95rem}
+html body .al-book{position:relative;padding:12px 12px 14px 16px;border-radius:24px;background:linear-gradient(160deg,#3A5FA6,#1E3A78);box-shadow:inset 0 0 0 3px #F2C94C,0 6px 0 #C89A3A,0 14px 24px -12px rgba(0,0,0,.5);outline:2px dashed rgba(255,255,255,.25);outline-offset:-10px}
+html body .al-top{display:flex;align-items:center;gap:10px;margin:2px 4px 12px}
+html body .al-bar{position:relative;flex:1;height:30px;border-radius:99px;background:#12245A;box-shadow:inset 0 0 0 2px #5C7BC0;overflow:hidden}html body .al-bar u{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(#8FD8FF,#3D9BE0)}html body .al-bar b{position:relative;display:block;text-align:center;line-height:30px;color:#fff;font-weight:900}
+html body .al-rw{display:flex;align-items:center;gap:0}html body .al-rw .gm-coin{width:22px;height:22px;margin-right:-6px}html body .al-rw b{margin-left:10px;font:900 1.35rem Fraunces,serif;color:#FFE066}
+html body .al-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+html body .al-c{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;aspect-ratio:1/.93;padding:6px 6px 4px;border-radius:14px;border:2.5px dashed #7F9AD4;background:#1B3270;color:#6E8CCB}
+html body .al-c svg{width:48%;height:auto;margin:auto 0 0}html body .al-c b{margin-top:auto;color:#C6D4F2;font-weight:900;font-size:.95rem}
+html body .al-c.got{border:0;background:linear-gradient(#FFE58A,#E9B23C);box-shadow:0 0 0 2px #fff;padding:5px 5px 2px}html body .al-c.got img{width:100%;flex:1;min-height:0;object-fit:cover;border-radius:9px;display:block}html body .al-c.got b{color:#1E2F55;margin-top:2px}
+html body .al-x{position:absolute;right:-6px;top:-8px;padding:2px 7px;border-radius:99px;background:#6B3FC4;box-shadow:0 0 0 2px #fff;color:#fff;font-weight:900;font-size:.75rem;text-decoration:none}
+html body .al-cta{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:16px 0 4px;padding:8px 14px;border:0;border-radius:22px;background:linear-gradient(#FFE58A,#F0BC45);box-shadow:inset 0 0 0 2px #D9A02A,0 5px 0 #C0861E;cursor:pointer;color:#1E2F55;text-align:left}
+html body .al-cta .al-pk{width:46px;height:56px;flex:0 0 auto;transform:rotate(-8deg);filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}html body .al-cta b{display:block;font:900 1.35rem/1.1 Fraunces,serif}html body .al-cta small{font-weight:900;font-size:.9rem}
+html body .al-done{margin:16px 0 0;font-weight:900;color:#1E2F55}
+#alChip{position:absolute;left:50%;transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:8px;padding:5px 16px 5px 8px;border:0;border-radius:99px;background:linear-gradient(#2A4A8C,#1A3270);box-shadow:0 0 0 2px #F2C94C,0 6px 14px -6px rgba(0,0,0,.5);color:#fff;font:900 .95rem "Nunito Sans",sans-serif;cursor:pointer;white-space:nowrap}
+#alChip .al-pk{width:26px;height:32px;margin:-8px 0;transform:rotate(-8deg)}#alChip em{font-style:normal;color:#FFE066}
+#alp{position:absolute;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(20,30,60,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:dpIn .25s ease-out both}#alp.out{animation:dpOut .22s ease-in both}
+html body .al-pop{width:100%;max-width:370px;box-sizing:border-box;padding:20px 18px 16px;border-radius:28px;background:linear-gradient(#FFFCF4,#FBF1DD);box-shadow:inset 0 0 0 3px #F2C94C,0 7px 0 #B98A35,0 24px 40px -16px rgba(0,0,0,.6);text-align:center;color:#1E2F55;font-family:"Nunito Sans",sans-serif}
+html body .al-k{margin:0;font-weight:900;font-size:.85rem;letter-spacing:.12em;color:#2D4E86}html body .al-pop h3{margin:6px 0 14px;font:900 2rem/1.05 Fraunces,serif}
+html body .al-two{display:flex;justify-content:center;gap:12px;margin:30px 0 8px}html body .al-two .al-card:first-child{transform:rotate(-4deg)}html body .al-two .al-card:last-child{transform:rotate(4deg)}
+html body .al-card{position:relative;overflow:visible!important;display:flex;flex-direction:column;width:136px;padding:5px 5px 3px;border-radius:12px;background:linear-gradient(#FFF2B8,#EDB84A);box-shadow:0 0 0 2px #fff,0 8px 14px -6px rgba(0,0,0,.4)}
+html body .al-card img{width:100%;aspect-ratio:1/1.05;object-fit:cover;border-radius:8px;display:block}html body .al-card b{font-weight:900;font-size:1.1rem;padding:2px 0}
+html body .al-tag{z-index:3;width:max-content;position:absolute;left:50%;top:-24px;transform:translateX(-50%);padding:3px 14px;border-radius:12px;background:linear-gradient(#3C64A8,#22447F);box-shadow:0 3px 0 #142F6E;color:#fff;font-weight:900;font-size:.85rem;text-decoration:none;white-space:nowrap}
+html body .al-tag.spare,html body .al-tag.you\\ give{background:linear-gradient(#8A5AD6,#5E33A8);box-shadow:0 3px 0 #3E1E7A}
+html body .al-card.give .al-tag{background:linear-gradient(#8A5AD6,#5E33A8);box-shadow:0 3px 0 #3E1E7A}
+html body .al-two.tr{align-items:center;gap:0}html body .al-two.tr .al-card:last-child{z-index:2}html body .al-two.tr .al-card:first-child{z-index:2}html body .al-two.tr .al-card{transform:none}html body .al-sw{position:relative;z-index:1;display:grid;place-items:center;width:44px;height:44px;margin:0 -10px;border-radius:50%;background:linear-gradient(#3C64A8,#22447F);box-shadow:0 0 0 3px #F2C94C;color:#fff;font-style:normal;font-size:1.3rem}
+html body .al-fan{display:flex;justify-content:center;margin:10px 0 22px}html body .al-fan .al-card{width:118px}html body .al-fan .al-card:first-child{transform:rotate(-8deg) translateY(10px);margin-right:-8px}html body .al-fan .al-card:last-child{transform:rotate(8deg) translateY(10px);margin-left:-8px}html body .al-fan .al-card:nth-child(2){z-index:1}
+html body .al-t{margin:8px 4px 14px;font-family:"Nunito Sans",sans-serif!important;font-weight:800;font-size:1.02rem;line-height:1.3}
+html body .al-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;border-radius:20px;background:linear-gradient(#FFE58A,#F0BC45);box-shadow:inset 0 0 0 2px #D9A02A,0 5px 0 #C0861E;color:#1E2F55;font:900 1.35rem Fraunces,serif;cursor:pointer}
+html body .al-btn .rv-av{width:40px;height:40px;margin-left:-6px}html body .al-btn .gm-coin{width:24px;height:24px}
+html body .al-av{display:inline-block;margin-top:-4px}html body .al-av .rv-av{position:static!important;width:92px!important;height:92px!important;margin:0!important;transform:none!important}
+html body .al-note{font-family:"Nunito Sans",sans-serif!important;margin:8px 0 0;font-weight:800;font-size:.85rem;color:#5E6E8C}
+html body .al-lk{display:block;margin:10px auto 0;border:0;background:none;padding:4px;font:900 1rem "Nunito Sans",sans-serif;color:#2D4E86;text-decoration:underline;cursor:pointer}
 '''
-i = s.rindex('</style>'); s = s[:i] + CSS + s[i:]
-open(p, 'w', encoding='utf-8').write(s); print('album ok')
+i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
+open(p, 'w').write(s); print('album ok')

@@ -1337,3 +1337,11 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 ### Update: gallery page from the user mock-up (galmap.py)
 - Painted Paris banner (cut from the mock-up, art/paris_banner.jpg), "3/4 photos at 70+", ticked gold bars, a tilted Santorini card with a lock for the next gallery.
 - Photo rows: solid blue **↑ Improve**, captions "Elite at 90 · 4 coins/vote". Empty "Add a photo" rows are gone; one navy card under the photos says what unlocks the next gallery: "One photo to go! Reach 70 to unlock Santorini" with a gold **+ Add photo** (or **↑ Improve Milo** when all 4 slots are filled, or **Vote to earn coins** when complete).
+
+## album.py — weekly photo album "Paws in Paris" (preview: after rivals.py; the preview now publishes from p9)
+`python3 build-skill/album.py p8.html p9.html`
+- Gallery tab **Album** (My photos · Album · Rivals · History): 9 pet cards (art/album/*.jpg, cut from the concept), gold frames when collected, dashed paw slots when missing, "N / 9 cards" bar, +100 reward, "Weekly album · 5d 13h left" (resets Monday).
+- Every vote fills today's pack; 5 votes open one pack (2 cards) a day. Vote screen chip "Album 1/9 · Pack 3/5" sits above the Paris strip (tap → Album). The first card in a pack is always new; the second can be a Spare (×2 badge in the grid).
+- Pops: "Two new cards!" (See my album / Close); "One card to go!" with a spare → "Maya has Sky and needs your spare Biscuit" → Trade with Maya → You give / You get → Confirm trade (simulated, no coins); "Album complete!" → Collect 100 coins / See album.
+- The album page's gold button changes with the moment: Vote for a pack (N more votes today) / Pack opened today / Trade with Maya / Collect 100 coins.
+- Test hooks: `__albPack()`, `__albSet(n)`.
