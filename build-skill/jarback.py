@@ -34,6 +34,23 @@ JS = r'''
   function pop(force) { const n = Math.floor(S.vgJar || 0); if (!force && (n < minN() || !S.user)) return false;
     if (document.querySelector('.jb-pop')) return true;
     const f = full(), ph = (() => { try { return jarPhoto(); } catch (e) { return null; } })(), nm = ph ? esc(alName(ph)) : '';
+    // a photo under 70: show what reaching 70 does to the jar, and lead to Improve
+    const Q = CFG.QUALIFY || 70, low = (S.photos || []).filter(x => x.s && !x.heldBy && !x.card).sort((x, y) => y.s.total - x.s.total).find(x => x.s.total < Q);
+    const rAt = v => { try { return GAL.BASE * galMult(v) * Math.max(.5, 1 + (v - 55) / 15); } catch (e) { return 0; } };
+    if (low && !(S.photos || []).some(x => x.s && !x.heldBy && x.s.total >= Q)) {
+      const v = low.s.total, now = rAt(v), at = rAt(Q), x = now ? Math.round(at / now * 10) / 10 : 0, nowCap = cap(), newCap = Math.max(3, Math.round(nowCap + (at - now) * 3)), ln = esc(alName(low));
+      const pct = Math.max(6, Math.min(100, (v - 50) / (Q - 50) * 100));
+      const d = document.createElement('div'); d.className = 'jb-pop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+      d.innerHTML = `<div class="jb-in2"><div class="jb-ph"><img src="${low.src}" alt=""><span class="jb-jar"><i></i><b>+${n}</b></span></div>
+        <h2>${f ? 'Your jar is full!' : `Your photos earned ${n} coins`}</h2>
+        <div class="jb-up"><div class="jb-ur"><span><i class="jb-pn">${ln}</i> <b>${v}</b></span><span>🥇 <b>${Q}</b></span></div><div class="jb-bar"><i style="width:${pct}%"></i></div>
+          <p>At ${Q}, <i class="jb-pn">${ln}</i> earns <b>${x}× more</b>. A full jar becomes <b>${newCap} coins</b>.</p></div>
+        <button class="jb-go">Improve ${ln} to ${Q}</button><button class="jb-lk">Just collect ${n} coins</button></div>`;
+      document.getElementById('shell').appendChild(d);
+      const collect = () => { try { go('judge'); } catch (e) {} setTimeout(() => { const g = document.querySelector('#eaCard .ea-go') || document.getElementById('eaCard'); if (g) g.click(); else try { jarCollect(); } catch (e) {} }, 250); };
+      d.querySelector('.jb-lk').onclick = () => { d.remove(); collect(); };
+      d.querySelector('.jb-go').onclick = () => { d.remove(); try { jarCollect(); } catch (e) {} setTimeout(() => { S.cur = low.id; try { TU_GAL = false; } catch (e) {} save(); go('studio'); try { renderStudio(); } catch (e) {} }, 300); };
+      return true; }
     const d = document.createElement('div'); d.className = 'jb-pop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
     d.innerHTML = `<div class="jb-in2"><div class="jb-ph">${ph ? `<img src="${ph.src}" alt="">` : ''}<span class="jb-jar"><i></i><b>+${n}</b></span></div>
       <h2>${f ? 'Your jar is full!' : `Your photos earned ${n} coins`}</h2>
@@ -67,6 +84,7 @@ html body .jb-in2 p{margin:0 0 14px;font:700 1rem/1.4 'Nunito Sans',sans-serif;c
 html body .jb-pn{color:#8E2530;font-weight:800;font-style:italic}
 html body .jb-go{display:block;width:100%;min-height:56px;border:0;border-radius:999px;background:linear-gradient(180deg,#FFE07A,#F2B526);color:#3A2600;font:900 1.2rem 'Nunito Sans',sans-serif;box-shadow:0 5px 0 #C98A12}
 html body .jb-lk{display:block;margin:12px auto 0;border:0;background:none;color:#2D4E86;font:800 1rem 'Nunito Sans',sans-serif;text-decoration:underline;text-underline-offset:3px}
+html body .jb-up{background:#fff;border:2px solid #EBC764;border-radius:18px;padding:10px 12px;margin:0 0 14px;text-align:left}html body .jb-ur{display:flex;justify-content:space-between;font:800 .98rem 'Nunito Sans',sans-serif;color:#14213D}html body .jb-bar{height:10px;border-radius:6px;background:#F1E7D6;margin:6px 0 8px;overflow:hidden}html body .jb-bar i{display:block;height:100%;background:linear-gradient(90deg,#F2B526,#E8A91E);border-radius:6px}html body .jb-up p{margin:0 !important;font:700 .95rem/1.35 'Nunito Sans',sans-serif !important}
 html body #eaCard.ea-full .ea-go{animation:jbPulse 1.2s ease-in-out infinite}
 @keyframes jbPulse{50%{transform:scale(1.06)}}
 html body #eaCard .jb-in{display:block;font:800 .78rem 'Nunito Sans',sans-serif;font-style:normal;color:#8A6A1E;margin-top:1px}
