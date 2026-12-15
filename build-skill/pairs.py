@@ -98,7 +98,7 @@ JS = r'''
       d.querySelector('[data-a]').onclick = e => { if (win) { S.gems = (S.gems || 0) + COIN_REWARD; save(); try { gemExplosion(COIN_REWARD, { mid: 1, from: e.currentTarget }); } catch (e2) { try { paintGems(); } catch (e3) {} } close(); goGames(); } else duelSetup(); };
       return; }
     const b = o.bot, r = RIVALS.find(x => x.h === o.h) || { n: 'Rival' }, res = me.p > b.p || (me.p === b.p && me.t < b.t) ? 1 : me.p === b.p && me.t === b.t ? 0 : -1;
-    if (res === 1) S.cash = +((S.cash || 0) + PRIZE).toFixed(2); if (res === 0) S.cash = +((S.cash || 0) + FEE).toFixed(2); save(); try { paintWallet(); } catch (e) {}
+    if (res === 1) S.cash = +((S.cash || 0) + PRIZE).toFixed(2); if (res === 0) S.cash = +((S.cash || 0) + FEE).toFixed(2); save(); try { paintWallet(); } catch (e) {} if (window.__dxRvRes) window.__dxRvRes('pairs', o.h, res);
     const net = res === 1 ? PRIZE - FEE : res === 0 ? 0 : -FEE;
     const d = shell(`<span class="pp-tag">PAIRS DUEL</span><h2 class="rv-h top">${res === 1 ? 'You win!' : res === 0 ? 'A draw!' : `${esc(r.n)} wins!`}</h2><div class="rv-card pp-card">
         <div class="pp-res"><div class="${res === 1 ? 'w' : ''}">${YOU()}<b>You</b><span>${me.p} pairs</span><span>${me.t} turns</span></div><div class="${res === -1 ? 'w' : ''}">${av(o.h, 1)}<b>${esc(r.n)}</b><span>${b.p} pairs</span><span>${b.t} turns</span></div></div>

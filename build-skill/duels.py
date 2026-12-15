@@ -146,6 +146,10 @@ JS = r'''
   window.__dxGate = gate;
   try { const _h2 = h2hSheet; h2hSheet = function () { if (!fighters().length && gate()) return; return _h2.apply(this, arguments); }; } catch (e) {}
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#gallery [data-c2r="need"]'); if (!b || fighters().length || !gate) return; if (!S.photos.some(p => p.s && !p.heldBy)) return; e.stopImmediatePropagation(); e.preventDefault(); gate(); }, true);
+  // Judge Duel result: the rival you picked, with their face
+  try { const _sd = sprDone; sprDone = function () { const h = !window.__qsPractice && window.__dxJ; window.__dxJlast = h || null; const r = _sd.apply(this, arguments);
+    if (h) setTimeout(() => { const im = (window.__RVIMG || {})[h]; if (!im) return; const q = document.querySelector('#sheetBody .pj-them .qs-av img'); if (q) { q.src = im; return; } const g = document.querySelector('#sheetBody .pj-them .c3-ring'); if (g && !g.querySelector('.dx-rimg')) g.insertAdjacentHTML('beforeend', `<img class="dx-rimg" src="${im}" alt="">`); }, 80);
+    window.__dxJlast = null; return r; }; } catch (e) {}
   window.__dxFriend = friendSheet;
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#gallery [data-c2r="friend"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); friendSheet(); }, true);
   // close the sheet resets the full-screen class
@@ -256,11 +260,15 @@ html body #pp.dxp .pp-in{padding:10px 14px 18px !important}
 @media (max-width:380px){html body .dx-fr{width:118px !important;height:118px !important}html body .dx-fig.sq .dx-fr{width:126px !important;height:134px !important}html body .dx-top h2{font-size:1.75rem !important}}
 html body #sheet.dxs .fullbar,html body #sheet.dxs .grab{display:none !important}
 html body #sheet.dxs{background:#FBF4E8 !important}
-html body .dxk-fr .dx-top h2{font-size:1.62rem !important}html body #sheetBody .dx-rib b{color:#fff !important}html body #sheetBody:has(.kg2-top) .dp-chg{display:none !important}html body .dx-pn{color:#8E2530 !important;font-style:italic !important}html body .dxk-fr .dx-go{font-size:1.2rem !important}html body #sheetBody .dx-rtx,html body #sheetBody .dx-foot,html body #sheetBody .dx-rules{font-family:'Nunito Sans',sans-serif !important}html body .dx-go .dx-coin{width:22px !important;height:22px !important}html body .dx-top{padding:0 34px !important}
+html body .dxk-fr .dx-top h2{font-size:1.62rem !important}html body #sheetBody .dx-rib b{color:#fff !important}html body #sheetBody:has(.kg2-top) .dp-chg{display:none !important}html body .c3-ring .dx-rimg{position:absolute !important;inset:8% !important;width:84% !important;height:84% !important;border-radius:50% !important;object-fit:cover !important;z-index:0 !important}html body .c3-ring:has(.dx-rimg) b{position:relative !important;z-index:1 !important;text-shadow:0 1px 4px rgba(0,0,0,.6) !important}html body .dx-pn{color:#8E2530 !important;font-style:italic !important}html body .dxk-fr .dx-go{font-size:1.2rem !important}html body #sheetBody .dx-rtx,html body #sheetBody .dx-foot,html body #sheetBody .dx-rules{font-family:'Nunito Sans',sans-serif !important}html body .dx-go .dx-coin{width:22px !important;height:22px !important}html body .dx-top{padding:0 34px !important}
 
 '''
 
 # the rival you picked is the one you play
+R("try { const O = qsOpp(id), st = window.__qsStake || 2, won = right > O.sc", "try { const O = Object.assign({}, qsOpp(id), window.__dxJlast ? { h: window.__dxJlast } : {}), st = window.__qsStake || 2, won = right > O.sc")
+R("S.cash = +((S.cash || 0) - (useT ? 0 : stake) + (won ? prize : 0)).toFixed(2); save(); paintWallet();", "S.cash = +((S.cash || 0) - (useT ? 0 : stake) + (won ? prize : 0)).toFixed(2); save(); paintWallet(); if (window.__dxRvRes) window.__dxRvRes('duel', o.h, won);")
+R("function sprDone(id, right, ms) { const O = qsOpp(id), pr = window.__qsPractice,", "function sprDone(id, right, ms) { const pr = window.__qsPractice, O = Object.assign({}, qsOpp(id), window.__dxJ && !pr ? { h: window.__dxJ } : {}),")
+R("else if (won) { S.cash = +((S.cash || 0) + pay).toFixed(2); save(); setTimeout(paintWallet, 200); }", "else if (won) { S.cash = +((S.cash || 0) + pay).toFixed(2); save(); setTimeout(paintWallet, 200); }\n  if (!pr && window.__dxJ) { if (window.__dxRvRes) window.__dxRvRes('judge', window.__dxJ, won); window.__dxJ = null; }")
 R("o = OPP[Math.floor(Math.random() * OPP.length)], rv = battleRival(cat), N = 15;", "o = window.__dxO || OPP[Math.floor(Math.random() * OPP.length)], rv = battleRival(cat), N = 15; window.__dxO = null;")
 R("O = qsOpp(id), c = $('#coach')", "O = Object.assign({}, qsOpp(id), window.__dxJ && !pr ? { h: window.__dxJ } : {}), c = $('#coach')")
 a = "  shownGems = S.gems;\n})();\n})();"
