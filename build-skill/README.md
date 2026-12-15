@@ -1345,3 +1345,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - Pops: "Two new cards!" (See my album / Close); "One card to go!" with a spare → "Maya has Sky and needs your spare Biscuit" → Trade with Maya → You give / You get → Confirm trade (simulated, no coins); "Album complete!" → Collect 100 coins / See album.
 - The album page's gold button changes with the moment: Vote for a pack (N more votes today) / Pack opened today / Trade with Maya / Collect 100 coins.
 - Test hooks: `__albPack()`, `__albSet(n)`.
+- **Fix:** "Shield Milo" looped: shields were offered for 70+ photos, which can't be raided, so the shield was refunded at once and "New shield!" opened again. Shields are now only offered for photos under 70. The Album chip hides while a sheet or pop is open.

@@ -45,6 +45,11 @@ R('<em>${LVL(p.s.total)} · ${p.s.total}</em></div>', '<em>${LVL(p.s.total)} · 
 R('<button class="dp-btn navy" data-win>Win ${esc(alName(p))} back</button>', '<button class="dp-btn navy" data-win>Win ${esc(alName(p))} back · Free</button>')
 R('<div class="dp-card"><div class="dp-tm">', '<div class="dp-card">${window.__rvScore ? window.__rvScore(p.heldBy) : \'\'}<div class="dp-tm">')
 
+# shields only go on photos a rival can raid (under 70): a shield on a 70+ photo was refunded at once, so
+# "Shield Milo" kept re-opening the "New shield!" sheet
+R("const shTarget = () => { const c = riskable().filter(p => !p.shield);", "const shTarget = () => { const c = riskable().filter(p => !p.shield && !(p.s && p.s.total >= RH_SAFE));")
+R("const target = () => riskable().filter(p => !p.shield).sort(", "const target = () => riskable().filter(p => !p.shield && !(p.s && p.s.total >= RH_SAFE)).sort(")
+
 JS = r'''
 // ---- rivals ----
 (() => {

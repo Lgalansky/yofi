@@ -78,7 +78,8 @@ JS = r'''
     const c = g.querySelector('[data-col]'); if (c) c.onclick = () => complete(); };
   // the Vote screen chip
   function chip() { let el = document.getElementById('alChip'); const strip = document.getElementById('gmV'), at = $('#panes') && $('#panes').dataset.at;
-    if (!S.user || at !== 'judge' || !strip || strip.style.display === 'none' || document.getElementById('fv')) { if (el) el.style.display = 'none'; return; }
+    const over = $('#sheet').classList.contains('on') || $('#coach').classList.contains('on') || $('#flow').classList.contains('on') || document.getElementById('dp') || document.getElementById('alp') || document.getElementById('raid');
+    if (!S.user || at !== 'judge' || !strip || strip.style.display === 'none' || document.getElementById('fv') || over) { if (el) el.style.display = 'none'; return; }
     if (!el) { el = document.createElement('button'); el.id = 'alChip'; el.onclick = openAlbum; document.getElementById('shell').appendChild(el); }
     const a = A(), done = !missing().length; el.style.display = '';
     el.innerHTML = `${PACK}<span>Album ${a.got.length}/9</span><em>${done ? (a.claimed ? 'Complete' : 'Collect!') : a.opened ? 'Pack tomorrow' : `Pack ${a.pv}/${PACK_V}`}</em>`;
