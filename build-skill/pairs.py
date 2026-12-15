@@ -55,7 +55,7 @@ JS = r'''
     const cols = o.pairs === 3 ? 3 : 3, r = o.mode === 'duel' ? (RIVALS.find(x => x.h === o.h) || {}) : null;
     const top = o.mode === 'duel' ? `<div class="pp-score">${YOU()}<b>You</b><span><em data-me>0</em> – <em>?</em></span><b>${esc(r.n)}</b>${av(o.h)}</div>`
       : `<div class="pp-score ppcc"><b>Coin Challenge</b><span>${COIN} ${COIN_REWARD}</span></div>`;
-    const d = shell(`${top}<div class="pp-msg" data-msg>Memorise · 4s</div><div class="pp-grid c${cols}${o.pairs === 3 ? ' small' : ''}">${deck.map((id, i) => `<button class="pp-c up" data-i="${i}"><span class="pp-f back">${PAW}</span><span class="pp-f front"><img src="${IMG[id]}" alt=""></span></button>`).join('')}</div>
+    const d = shell(`${top}<div class="pp-msg" data-msg>Memorise · 4s</div><div class="pp-grid c${cols}${o.pairs === 3 ? ' small' : ''}">${deck.map((id, i) => `<div class="pp-c up" role="button" tabindex="0" data-i="${i}"><span class="pp-f ppbk">${PAW}</span><span class="pp-f ppfr"><img src="${IMG[id]}" alt=""></span></div>`).join('')}</div>
       <div class="pp-meter"><div><b data-pr>0 / ${o.pairs} pairs</b><span class="pp-dots" data-pd>${'<i></i>'.repeat(o.pairs)}</span></div><i></i><div><b data-tl>${o.turns} turns left</b><span class="pp-dots on" data-td>${'<i></i>'.repeat(o.turns)}</span></div></div>
       <div class="pp-foot"><span>${o.mode === 'duel' ? `Prize · ${money(PRIZE)}` : `Win ${COIN_REWARD} coins`}</span><button class="rv-lk" data-quit>Leave round</button></div>`);
     d.querySelector('[data-quit]').onclick = () => { if (G && G.mode === 'duel' && !G.over) { if (!confirmLeave()) return; } close(); };
@@ -162,13 +162,15 @@ html body .pp-score{display:flex;align-items:center;gap:8px;width:100%;box-sizin
 html body .pp-score .rv-av{position:static!important;width:40px;height:40px;margin:0!important;transform:none!important;font-size:1.1rem}html body .pp-score span{flex:1;font:900 1.6rem Fraunces,serif;color:#FFE066}html body .pp-score em{font-style:normal}
 html body .pp-score.ppcc{justify-content:space-between;padding:10px 18px}html body .pp-score.ppcc span{flex:0;display:flex;align-items:center;gap:6px;white-space:nowrap}html body .pp-score.ppcc .gm-coin{width:24px;height:24px}
 html body .pp-msg{margin:12px 0 10px;padding:7px 26px;border-radius:99px;background:linear-gradient(#8A5AD6,#5E33A8);box-shadow:0 4px 0 #3E1E7A;color:#fff;font-weight:900;font-size:1.15rem}
-html body .pp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:84%;margin:0 auto}html body .pp-grid.small{width:92%;margin-top:20px}
-html body .pp-c{position:relative;aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;perspective:600px}
-html body .pp-f{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .35s;box-shadow:0 0 0 3px #fff,0 6px 10px -5px rgba(0,0,0,.45);overflow:hidden}
-html body .pp-f.back{display:grid;place-items:center;background:linear-gradient(150deg,#4B76C8,#21458F);transform:rotateY(0)}html body .pp-f.back svg{width:52%}
-html body .pp-f.front{transform:rotateY(180deg);background:#fff}html body .pp-f.front img{width:100%;height:100%;object-fit:cover;display:block}
-html body .pp-c.up .pp-f.back{transform:rotateY(-180deg)}html body .pp-c.up .pp-f.front{transform:rotateY(0)}
-html body .pp-c.got .pp-f.front{box-shadow:0 0 0 3px #F2C94C,0 0 14px 3px rgba(242,201,76,.7)}
+html body .pp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:80%;margin:4px auto 6px}html body .pp-grid.small{width:92%;margin-top:20px}
+html body .pp-c{position:relative;display:block;width:100%;height:0;padding-bottom:100%;cursor:pointer;perspective:700px;-webkit-tap-highlight-color:transparent}
+html body .pp-f{position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .38s ease;box-shadow:0 0 0 4px #FFFDF5,0 0 0 5px #E7D6A6,0 7px 0 3px #D7BE7E;overflow:hidden}
+html body .pp-f.ppbk{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 10px,rgba(255,255,255,0) 10px 22px),linear-gradient(150deg,#4F82D6,#21468F);transform:rotateY(0deg)}
+html body .pp-f.ppbk::after{content:"";position:absolute;left:9%;top:9%;right:9%;bottom:9%;border-radius:11px;border:2px solid rgba(255,255,255,.28)}
+html body .pp-f.ppbk svg{width:50%;height:auto;filter:drop-shadow(0 2px 0 rgba(10,30,80,.45))}
+html body .pp-f.ppfr{transform:rotateY(180deg);background:#fff}html body .pp-f.ppfr img{width:100%;height:100%;object-fit:cover;display:block}
+html body .pp-c.up .pp-f.ppbk{transform:rotateY(-180deg)}html body .pp-c.up .pp-f.ppfr{transform:rotateY(0deg)}
+html body .pp-c.got .pp-f.ppfr{box-shadow:0 0 0 3px #F2C94C,0 0 14px 3px rgba(242,201,76,.7)}
 html body .pp-meter{display:flex;align-items:center;justify-content:space-around;width:100%;box-sizing:border-box;margin:14px 0 8px;padding:10px;border-radius:20px;background:#FFFCF2;box-shadow:inset 0 0 0 3px #F2C94C,0 5px 0 #C89A3A}
 html body .pp-meter b{display:block;font-weight:900;font-size:1.1rem}html body .pp-meter>i{width:1.5px;height:40px;background:#E2D3A8}
 html body .pp-dots{display:flex;justify-content:center;gap:4px;margin-top:5px}html body .pp-dots i{width:12px;height:10px;border-radius:99px;background:#CBD3E2}html body .pp-dots i.on{background:#F0BC45}html body .pp-dots.on i{background:#2D6BE0}html body .pp-dots.on i.off{background:#CBD3E2}
@@ -182,6 +184,7 @@ html body .pp-net{margin:8px 0 0;font:900 1.5rem Fraunces,serif}
 html body #pp .rv-av,html body #ppSec .rv-av{flex:0 0 auto!important;aspect-ratio:1!important}
 html body .pp-score .rv-av{width:40px!important;height:40px!important}
 html body .pp-inv .rv-av{width:46px!important;height:46px!important}html body .pp-inv small{display:block}html body .pp-inv .pp-g{color:#8E2530}
+html body #pp.rv-fun{background-size:auto 62%,auto 56%,100% 100%!important;background-position:left -6px bottom 0,right -10px bottom 0,0 0!important}
 /* Games tab section */
 #ppSec{padding:4px 2px 14px;text-align:center;font-family:"Nunito Sans",sans-serif;color:#1E2F55}
 html body .pp-title{margin:6px 0 0;font:900 2.2rem Fraunces,serif;color:#1E2F55}html body .pp-sub{display:inline-block;margin:4px 0 12px;padding:4px 16px;border-radius:99px;background:#FFFCF2;font-weight:900}

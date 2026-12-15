@@ -1355,3 +1355,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - **Vote tile**: every 10 votes, while today's free board is unplayed, a Photo Pairs tile covers one photo for 12 seconds ("Match 3 pairs in 4 turns · Win 25 · Tap to play").
 - Board: 4-second peek, then flip two; matched pairs stay up with a gold glow; pairs/turns meters. Duel vs a rival's simulated run on the same board; most pairs wins, then fewest turns; draw refunds. Result shows both runs, net result and balance, Rematch · $1.
 - Test hooks: `__ppCoin()`, `__ppDuel('maya')`, `__ppInvite()`, `__ppTile()`.
+- **Fix:** card backs showed as small circles on the phone (the app styles a `.back` class as a round back button). Card faces now use their own classes, cards are divs (no app button styles), and backs match the concept: white frame, blue striped back with an inner line and a big gold paw. Painted backdrop runs down the whole game screen.
