@@ -264,10 +264,12 @@ JS = r'''
       <h2>${nm} is live!</h2>
       <div class="fv-live"><img src="${P.src}" alt=""><span>${IC(P.cat)} ${cn} competition</span></div>
       <p>${nm} scored ${P.s.total}/100 and entered the ${cn} competition.</p>
-      <div class="fv-ms"><div class="fv-ms1"><b>First milestone</b><b>0 / 10 votes</b></div><div class="fv-ms2">${'<i></i>'.repeat(10)}</div><p>We’ll let you know when your photo gets its first 10 votes.</p></div>
+      ${(() => { const v = P.s.total, L = [['Silver', 0, 1], ['Gold', 70, 2], ['Diamond', 80, 3], ['Elite', 90, 4]], cur = L.filter(x => v >= x[1]).pop();
+        return `<div class="fv-how"><h4>How ${nm} earns you coins</h4><p class="fv-hl">Every vote on ${nm} pays you. The higher the score, the more you earn.</p>
+          <div class="fv-lad">${L.map(x => `<span class="${x === cur ? 'on' : ''}"><b>${x[0]}</b><small>${x[1] ? x[1] + '+' : 'Start'}</small><em><i class="gm-coin"></i>${x[2]}</em></span>`).join('')}</div>
+          <h4>Keep ${nm} safe</h4><ul class="fv-safe"><li><b>🛡️</b><span>Rivals can raid photos under 90. Reach <b>90</b> and ${nm} can’t be taken.</span></li><li><b>🗳️</b><span>Earn <b>shields</b> by voting. A shield blocks one raid.</span></li></ul></div>`; })()}
       <button class="fv-gold" id="fvGoV">Keep voting</button>
-      <button class="fv-link" id="fvGal">My gallery</button>
-      <small>Demo only. No public entry, real votes or notifications.</small>`, 'live');
+      <button class="fv-link" id="fvGal">My gallery</button>`, 'live');
     try { burst(); } catch (e) {}
     d.querySelector('[data-x]').onclick = () => close(); d.querySelector('#fvGoV').onclick = () => close();
     d.querySelector('#fvGal').onclick = () => { close(); setTimeout(() => { try { go('gallery'); } catch (e) {} }, 300); };
@@ -463,9 +465,14 @@ html body #landing #fvEarn{margin-bottom:12px}
 #fv .fv-mini b{position:absolute;right:-22px;top:-14px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#F7DC74;box-shadow:0 0 0 4px #fff;font:900 1.4rem "Nunito Sans",sans-serif;color:#1E2F55;transform:rotate(3deg)}
 #fv .fv-card.su .fv-sso.ap{background:#121A2E}
 #fv .fv-card.su .fv-sso.gg,#fv .fv-card.su .fv-sso.em{background:#fff;color:#1E2F55;box-shadow:inset 0 0 0 2px #C9D5E8}
-#fv .fv-live{position:relative;width:52%;max-width:200px;aspect-ratio:3/4;margin:12px auto 34px;padding:6px;border-radius:18px;background:#F2C94C;transform:rotate(-2deg);box-shadow:0 12px 22px -10px rgba(0,0,0,.45)}
+#fv .fv-live{position:relative;width:44%;max-width:170px;aspect-ratio:4/5;margin:8px auto 30px;padding:6px;border-radius:18px;background:#F2C94C;transform:rotate(-2deg);box-shadow:0 12px 22px -10px rgba(0,0,0,.45)}
 #fv .fv-live img{width:100%;height:100%;object-fit:cover;border-radius:13px;border:4px solid #fff;box-sizing:border-box}
 #fv .fv-live span{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%) rotate(2deg);white-space:nowrap;padding:9px 20px;border-radius:999px;background:#1E3A6E;box-shadow:0 0 0 3px #fff;color:#fff;font:900 1.02rem "Nunito Sans",sans-serif}
+#fv .fv-how{margin:0 0 12px;padding:12px 14px;border-radius:20px;background:#EEF3FB;text-align:left}
+#fv .fv-how h4{margin:0 0 4px;font:900 1.05rem Fraunces,serif;color:#1E2F55}#fv .fv-how h4+p,#fv .fv-hl{margin:0 0 8px!important;max-width:none!important;text-align:left;font-size:.88rem!important;line-height:1.3}
+#fv .fv-lad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}#fv .fv-lad span{display:flex;flex-direction:column;align-items:center;padding:6px 2px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px #D3DEF0}
+#fv .fv-lad span.on{background:#FFF1C2;box-shadow:inset 0 0 0 2.5px #F2C94C}#fv .fv-lad b{font:900 .85rem "Nunito Sans",sans-serif;color:#1E2F55}#fv .fv-lad small{font-weight:800;font-size:.72rem;color:#2D4E86}#fv .fv-lad em{display:flex;align-items:center;gap:3px;font:900 1rem "Nunito Sans",sans-serif;font-style:normal;color:#1E2F55}#fv .fv-lad .gm-coin{width:15px;height:15px}
+#fv .fv-safe{margin:0;padding:0;list-style:none}#fv .fv-safe li{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-weight:800;font-size:.88rem;line-height:1.3;color:#1E2F55}#fv .fv-safe li>b{flex:0 0 auto}
 #fv .fv-ms{margin:0 0 14px;padding:14px 16px 4px;border-radius:20px;background:#EEF3FB;text-align:left}
 #fv .fv-ms1{display:flex;justify-content:space-between;font:900 1.02rem "Nunito Sans",sans-serif;color:#1E2F55}
 #fv .fv-ms2{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:10px 0}

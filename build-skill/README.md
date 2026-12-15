@@ -1360,3 +1360,5 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 ### Update: gallery map, take 3 (user mock-up, galmap.py)
 - One card per destination: number badge (lock when closed, ✓ when complete), painted banner with the name (Paris and Santorini banners cut from the mock-up: art/ban_paris.jpg, art/ban_santorini.jpg), 4 photo slots with score chips (green ✓ at 70+, navy below), + slots while open, picture placeholders while locked.
 - Footer: "3 of 4 photos at 70+" with gold **View photos ›**; locked: "Get all 4 Paris photos to 70+ to unlock". Short winding road between cards, sky fading in behind.
+- **Update:** "Milo is live!" now explains earning and safety instead of the 10-vote milestone: a coin ladder (Silver 1 · Gold 70+ 2 · Diamond 80+ 3 · Elite 90+ 4 per vote, current level highlighted) and "Keep Milo safe" (rivals can raid photos under 90; earn shields by voting, a shield blocks one raid). The "we'll let you know" and "Demo only" lines are gone.
+- **Rule change:** photos are now safe from raids at **90** (was 70): RH_SAFE = 90, and every "can't be raided" message says 90 (rivals.py).

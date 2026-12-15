@@ -20,6 +20,15 @@ def R(a, b):
     assert s.count(a) == 1, (a[:80], s.count(a)); s = s.replace(a, b)
 
 R("const RH_MS = 48 * 36e5", "const RH_MS = 24 * 36e5")
+# photos are safe from raids at 90 (Elite), not 70
+R("RH_SAFE = 70, BB_COST", "RH_SAFE = 90, BB_COST")
+for a_, b_ in [("${t0 ? pay + ' coins per vote' : '<i class=\"rh-shi\"></i>can’t be raided'}", "${pay} coins per vote"),
+               ("'Reach 70 · <i class=\"rh-shi\"></i>can’t be raided'", "'Reach 90 · <i class=\"rh-shi\"></i>can’t be raided'"),
+               ("🥇 <b>Gold</b> · <i class=\"rh-shi\"></i>can’t be raided", "🥇 <b>Gold</b> · more coins a vote"),
+               ("to <b>70</b> · <i class=\"rh-shi\"></i>can’t be raided", "to <b>90</b> · <i class=\"rh-shi\"></i>can’t be raided"),
+               ("'70+ · can’t be raided'", "'90+ · can’t be raided'"), ("photos at 70+ can’t be raided", "photos at 90+ can’t be raided"),
+               ("Your photos are all 70+, so they can’t be raided", "Your photos are all 90+, so they can’t be raided"), ("Get it to 70 and it can’t be raided", "Get it to 90 and it can’t be raided")]:
+    s = s.replace(a_, b_)
 R("go: 'Buy back', gc: '', act: () => { try { window.__bbBuy(held.id); } catch (e) {} } };",
   "go: 'Win back', gc: 'navy', act: () => { try { window.__rvOpen('rivals'); } catch (e) {} } };")
 # daily pop: Win back goes to the Rivals tab
