@@ -156,7 +156,7 @@ JS = r'''
   window.__dxFriend = friendSheet;
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#gallery [data-c2r="friend"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); friendSheet(); }, true);
   // close the sheet resets the full-screen class
-  const unDx = () => { const sh = document.getElementById('sheet'); if (sh && sh.classList.contains('dxs') && (!sh.classList.contains('on') || !document.querySelector('#sheetBody .dx'))) sh.classList.remove('dxs'); };
+  const unDx = () => { const sh = document.getElementById('sheet'); if (sh && sh.classList.contains('dxs') && (!sh.classList.contains('on') || !document.querySelector('#sheetBody .dx, #sheetBody .gx-pg'))) sh.classList.remove('dxs'); };
   new MutationObserver(unDx).observe(document.getElementById('sheet'), { attributes: true, attributeFilter: ['class'] }); new MutationObserver(unDx).observe(document.getElementById('sheetBody'), { childList: true });
   window.__dxTest = k => k === 'h2h' ? h2hSheet() : k === 'qs' ? qsSheet() : k === 'fr' ? friendSheet() : null;
 })();

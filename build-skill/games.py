@@ -1,132 +1,104 @@
-# Skill preview: every cash game uses one screen, and the list is cut to 4 games.
-# The game screen has the same 5 blocks every time:
-#   1. icon + name, and one line saying what it is
-#   2. green prize box: what you can win + when
-#   3. the match: always a VS picture (rival on the left, you on the right)
-#   4. stake chips (each says what it wins), or one locked chip when the stake is fixed
-#   5. one big green "Play · $2" button + one small link
-# Games: Daily jackpot, Head-to-head (with "Challenge a friend instead"; incoming friend
-# challenges use the same screen with Accept / Decline), Quick Sprint, Tournaments (Showdown,
-# Big Cup, Sprint, Crowd Championship). Champion is cut: the jackpot ribbon holder plays that role.
-# usage: python3 build-skill/games.py in.html out.html
+# Skill preview: new Games screen layout (user's mock-up, Dec 15).
+#  - Header: "Games" + navy "My games" button with a red count of challenges waiting (no Bonus drop-down:
+#    the balance drop-down already covers it).
+#  - Jackpot Duels: one big hero card (your best ready category) with "View duel", and "All 7 categories ›"
+#    opening a Jackpot Duels page (Ready to play / Get a photo ready, amount on the right, "How stars work").
+#  - Quick Duels: three tiles (Photo Duel from $1, Pairs Duel $1 entry, Judge Duel from $2) + "Challenge a friend ›".
+#  - Sit and go Tournaments (Photo Knockout, Showdown) and Hourly Championships (Crowd, Streak) as 2-up tiles.
+#  - My games: only challenges waiting (Play / ✕). The old "Challenges for you" cards leave the Games screen.
+#  - Every tile opens exactly what the old card opened (the old cards stay in the page, hidden, and are tapped for you).
+#  - Test hooks: __gxMy(), __gxJps().
+# Usage: python3 build-skill/games.py in.html out.html   (preview: after duels.py)
 import sys
 src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
-s = open(src, encoding='utf-8').read()
-
-def rep(a, b):
+s = open(src).read()
+def R(a, b):
     global s
-    assert s.count(a) == 1, a
-    s = s.replace(a, b)
+    assert s.count(a) == 1, (a[:80], s.count(a)); s = s.replace(a, b)
 
-# rivals in matches never use your photos, and the rival shown on the game screen is the one you play
-rep("function battleRival(cat) {\n  const pool = SEED.filter(x => x.cat === BATTLE_POOL[cat]);",
-    "function battleRival(cat) {\n  if (window.__rvNext) { const r = SEED.find(x => x.src === window.__rvNext); window.__rvNext = null; if (r) return r; }\n  const mineS = new Set(S.photos.flatMap(p => [p.src, p.orig])), pool = SEED.filter(x => x.cat === BATTLE_POOL[cat] && !mineS.has(x.src));")
-
-# the jackpot screen follows the same pattern: one line under the name, "Play · $2"
-rep("<button class=\"pj-x\" data-shclose aria-label=\"Close\">✕</button></div>\n    <div class=\"pj-pot\"><b id=\"pjPot\">",
-    "<button class=\"pj-x\" data-shclose aria-label=\"Close\">✕</button></div><p class=\"gs-what\">Win stars, share tonight’s pot · voters pick</p>\n    <div class=\"pj-pot\"><small class=\"gs-pl\">Jackpot</small><b id=\"pjPot\">")
-rep("${iHold ? 'Defend your ribbon' : rematch ? 'Rematch' : 'Challenge'} · ${cash ? (free ? 'Free 🎟️' : '$' + LG_FEE) : LG_COIN + ' 🟡'}",
-    "${iHold ? 'Defend' : rematch ? 'Rematch' : 'Play'} · ${cash ? (free ? 'Free 🎟️' : '$' + LG_FEE) : LG_COIN + ' 🟡'}")
-
-rep("const tPay = (k, n = T_N) => { const c0 = tCfg();", "const tPay = (k, n = T_N) => { const f2 = (S.tour && !S.tour.seen && S.tour.fee) || T_FEE; if (f2 === 2 && !(tCfg() && tCfg().gem)) return k === 'win' ? 25 : k === 'final' ? 2.2 : 0; const c0 = tCfg();")
-rep("if (!window.__tSlot) window.__tSlot = { gtd: 25, gem: false }; tTier(1);", "if (!window.__tSlot) window.__tSlot = { gtd: 25, gem: false }; tTier(window.__tSlot && window.__tSlot.gem ? 1 : 2);")
 JS = r'''
-// ---- one game screen for every cash game ----
-const gsPh = (src, sc) => `<span class="pj-ph"><img src="${src}" alt="">${sc != null ? `<i class="pj-sc">${sc}</i>` : ''}</span>`;
-const gsRing = (v, lab, cls) => `<span class="pj-ph gs-rg"><span class="c3-ring ${cls}" style="--p:${v}"><b>${lab}</b></span></span>`;
-const gsTile = (ic, t) => `<span class="pj-ph gs-tl"><span>${ic}</span><b>${t}</b></span>`;
-function gameSheet(o) {
-  const chips = o.fixed ? `<div class="sk-row gs-fix"><button role="radio" aria-checked="true" disabled><b>${o.fixed}</b><small>${o.fixedSub || ''}</small></button></div>`
-    : o.stakes ? `<div class="sk-row" role="radiogroup" aria-label="Entry">${o.stakes.map(x => `<button role="radio" aria-checked="${x.v === o.sel}" data-gst="${x.v}" class="${x.lock ? 'lock' : ''}"><b>$${x.v}</b><small>${x.sub}</small></button>`).join('')}</div>` : '';
-  openSheet(`<div class="pj gs">
-    <div class="pj-top"><span class="pj-t">${o.ic} ${o.nm}</span><button class="pj-x" data-shclose aria-label="Close">✕</button></div><p class="gs-what">${o.what}</p>
-    <div class="pj-pot"><small class="gs-pl">${o.pl}</small><b>${o.prize}</b><span>${o.chip}</span></div>
-    <div class="pj-vs"><figure class="pj-them">${o.left}<figcaption>${o.lcap}</figcaption></figure><span class="pj-x2">VS</span><figure class="pj-me">${o.right}<figcaption>${o.rcap}</figcaption></figure></div>
-    ${chips}<button class="btn block pj-go" id="gsGo">${o.go}</button>${o.link ? `<button class="link pj-how" id="gsLink">${o.link}</button>` : ''}</div>`);
-  document.querySelectorAll('#sheetBody [data-gst]').forEach(b => b.onclick = () => o.onPick(+b.dataset.gst));
-  $('#gsGo').onclick = o.onGo; if ($('#gsLink')) $('#gsLink').onclick = o.onLink;
-}
-const gsNeedPhoto = () => { toast(`Get a photo to ${CFG.QUALIFY}+ to play`); try { closeSheet(); } catch (e) {} TU_GAL = true; go('studio'); renderStudio(); };
-const gsHow = t => () => toast(t);
-// Head-to-head (friend challenges fold in here)
-let H2H_ST = 1, H2H_RV = null;
-function h2hSheet() { const me = fighters()[0]; if (!me) { gsNeedPhoto(); return; } const cat = me.cat || 'any';
-  if (!H2H_RV || S.photos.some(p => p.src === H2H_RV)) H2H_RV = battleRival(cat).src;
-  if (!tierOpen(H2H_ST)) H2H_ST = 1; const tkt = H2H_ST === 1 && (S.cashTix || 0) > 0, win = f => money(+(2 * f * (1 - KING_FEE)).toFixed(2));
-  gameSheet({ ic: '⚔️', nm: 'Head-to-head', what: 'Your photo vs a rival’s · voters pick', pl: 'Winner takes', prize: win(H2H_ST), chip: '⚡ Result in about 2 min',
-    left: gsPh(H2H_RV), lcap: 'A rival<small>Close to your score</small>', right: gsPh(me.src, me.s.total), rcap: `You<small>${esc(alName(me))}</small>`,
-    stakes: [1, 5, 10].map(v => { const L = SCORE_LEVELS.find(x => x.fee === v); return { v, lock: !tierOpen(v), sub: tierOpen(v) ? `win ${win(v)}` : `🔒 ${L ? L.at + '+' : ''}` }; }), sel: H2H_ST,
-    onPick: v => { if (!tierOpen(v)) { tierLockPop(v, me); return; } H2H_ST = v; h2hSheet(); },
-    go: tkt ? 'Play · Free 🎟️' : `Play · $${H2H_ST}`, onGo: () => { const rv = H2H_RV; H2H_RV = null; window.__rvNext = rv; openCashBattle(H2H_ST, null, me); setTimeout(() => { const b = $('#duGo') || $('#duBuy'); if (b) b.click(); }, 40); },
-    link: 'Challenge a friend instead', onLink: () => { closeSheet(); fcNew(); } }); }
-// an incoming friend challenge: same screen, the stake is fixed by your friend
-function incSheet(c) { const ph = fcPhotos(c.f, c.theme)[0];
-  gameSheet({ ic: '🤝', nm: `@${esc(c.f)} challenged you`, what: `${esc(themeName(c.theme).replace('Best ', ''))} · your photo vs theirs · voters pick`, pl: 'Winner takes', prize: prizeTxt(c.stake), chip: '⏳ Answer within 24h',
-    left: gsPh(c.theirSrc, c.theirScore), lcap: `@${esc(c.f)}<small>Their photo</small>`, right: ph ? gsPh(ph.src, ph.s.total) : gsTile('📷', 'Add one'), rcap: ph ? `You<small>${esc(alName(ph))}</small>` : 'You',
-    fixed: `${stakeTxt(c.stake)} each`, fixedSub: `stake set by @${esc(c.f)}`, go: `Accept · ${stakeTxt(c.stake)}`,
-    onGo: () => { if (!ph) { fcAccept(c); return; } const st = c.stake;
-      if (st.cur === 'cash' ? (S.cash || 0) < st.amt : S.gems < st.amt) { closeSheet(); if (st.cur === 'cash') openStore(`You need $${st.amt} cash for this challenge.`); else runOut('gems', `You need ${st.amt - S.gems} more coins`, null, st.amt - S.gems); return; }
-      const F = frS(); F.rec = F.rec || {}; F.rec[c.f] = F.rec[c.f] || { used: [] }; F.rec[c.f].used = F.rec[c.f].used || [];
-      if (st.cur === 'cash') { S.cash = +((S.cash || 0) - st.amt).toFixed(2); paintWallet(); } else { S.gems -= st.amt; paintGems(); }
-      F.rec[c.f].used.push(ph.id); c.myPid = ph.id; c.st = 'ready'; save(); closeSheet(); fcBattle(c); },
-    link: 'Decline', onLink: () => { c.st = 'declined'; save(); closeSheet(); toast(`Declined @${c.f}’s challenge`); try { vcPaint(); } catch (e) {} } }); }
-// Quick Sprint (your eye)
-let QS_SEL = 2;
-function qsSheet() { const l = typeof jgLv === 'function' && jgLv(), a = l ? jgAcc() : 0, rv = l ? Math.max(50, a - 1 - hsh(dayKey() + 'qs') % 4) : 0;
-  gameSheet({ ic: '🎯', nm: 'Quick Sprint', what: 'Pick the crowd’s photo in 10 pairs · most right wins', pl: 'Winner takes', prize: qsM(qsPay(QS_SEL)[0]), chip: '⚡ About 30 seconds',
-    left: gsRing(l ? rv : 50, l ? rv + '%' : '?', 'them'), lcap: 'A rival<small>Similar eye</small>', right: gsRing(l ? a : 50, l ? a + '%' : '?', 'me'), rcap: `You<small>${l ? l.n : 'New judge'}</small>`,
-    stakes: [2, 5, 10].map(v => ({ v, sub: `win ${qsM(qsPay(v)[0])}` })), sel: QS_SEL, onPick: v => { QS_SEL = v; qsSheet(); },
-    go: `Play · $${QS_SEL}`, onGo: () => { closeSheet(); window.__qsReal = 1; sprEnter(QS_SEL); },
-    link: 'How it works', onLink: gsHow('10 photo pairs. Pick the one most voters chose. Most right wins; a tie goes to the faster player.') }); }
-// Showdown: a room of 5
-function sdSheet() { const a = sdActive(); if (a) { openSdRoom(a.id); return; } const me = fighters()[0]; if (!me) { gsNeedPhoto(); return; }
-  const room = `<span class="pj-ph gs-room">${[0, 1, 2, 3].map(() => '<i>?</i>').join('')}</span>`;
-  gameSheet({ ic: '⚡', nm: 'Showdown', what: '5 photos, one room · voters pick', pl: 'Winner takes', prize: money(sdPrize()), chip: '⏱ About 15 minutes',
-    left: room, lcap: '4 rivals<small>Close to your score</small>', right: gsPh(me.src, me.s.total), rcap: `You<small>${esc(alName(me))}</small>`,
-    fixed: money(SD_FEE), fixedSub: `5 players · winner takes ${money(sdPrize())}`, go: `Play · ${money(SD_FEE).replace('.00', '')}`,
-    onGo: () => payCash(SD_FEE, 'A Showdown', () => { const r = sdNew(); r.lastSt = sdState(r).st; save(); openSdRoom(r.id); }),
-    link: 'How it works', onLink: gsHow('Your photo takes a seat. When 5 have joined, voters pick and the highest vote share wins.') }); }
-// Big Cup / Sprint (scheduled)
-function tourSheet(kind) { const T = tSlots(), t = kind === 'big' ? T.find(x => x.gtd >= 100) : T.find(x => x.gtd < 100), me = fighters()[0]; if (!t) return; if (!me) { gsNeedPhoto(); return; }
-  const nm = kind === 'big' ? 'Big Cup' : 'Sprint';
-  gameSheet({ ic: kind === 'big' ? '🏆' : '⏱', nm, what: '16-photo knockout · 1 v 1 rounds to the final', pl: 'Winner takes', prize: '$25', chip: '⏳ Starts when 16 have joined',
-    left: gsTile('🏆', '16 photos'), lcap: 'The field<small>Winner and finalist paid</small>', right: gsPh(me.src, me.s.total), rcap: `You<small>${esc(alName(me))}</small>`,
-    fixed: '$2', fixedSub: 'winner $25 · finalist $2.20', go: 'Play · $2',
-    onGo: () => { closeSheet(); tTier(2); cmpOpen('tour'); setTimeout(() => { const c = [...document.querySelectorAll('#flowBody .cmp-tc')].find(x => (x.querySelector('.cmp-tt b') || {}).textContent === nm); const b = c && c.querySelector('.cmp-go'); if (b) b.click(); setTimeout(() => { const j = $('#tkGo'); if (j) j.click(); }, 600); }, 450); },
-    link: 'How it works', onLink: gsHow('Enter one photo. When it starts, voters judge every entry and the top photos share the prize pool.') }); }
-// Sprint costs $2: 16 × $2 = $32 in, winner $25, finalist $2.20, $4.80 rake
-T_TIERS[2] = Object.assign({}, T_TIERS[1], { gtd: 25 });
-// Crowd Championship (your eye)
-function crowdSheet() { const l = typeof jgLv === 'function' && jgLv(), a = l ? jgAcc() : 0, nxt = chId() + 1, at = new Date(nxt * CH_MS).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), pool = chPool(chPlayers(nxt, nxt * CH_MS));
-  gameSheet({ ic: '👥', nm: 'Crowd Championship', what: `Pick the crowd’s favourites · 1st wins about $${Math.round(pool * .1).toLocaleString()}`, pl: 'Prize pool', prize: `$${pool.toLocaleString()}`, chip: `⏱ Starts at ${at}`,
-    left: gsTile('👥', 'Every judge'), lcap: 'The field<small>Top 20% share</small>', right: gsRing(l ? a : 50, l ? a + '%' : '?', 'me'), rcap: `You<small>${l ? l.n : 'New judge'}</small>`,
-    fixed: `$${CH_ENTRY}`, fixedSub: 'one entry', go: `Play · $${CH_ENTRY}`, onGo: () => { closeSheet(); chBuy(); setTimeout(() => { const b = $('#chJoin'); if (b) b.click(); }, 60); },
-    link: 'How it works', onLink: gsHow('At the start time you get a run of photo pairs. Pick the one the crowd chose. The top 20% of scores share the pot.') }); }
-// the Vote card opens the same screens; Champion and the separate friend card are gone
-const _vcCardG = vcCard;
-vcCard = function () { let c = _vcCardG.apply(this, arguments); if (!c) return c;
-  const fr = S.fr && (S.fr.ch || []).find(x => x.st === 'yours');
-  if (fr && /challenged you/.test(c.t)) return { ...c, t: `🤝 @${fr.f} challenged you`, s: `${stakeTxt(fr.stake)} each · winner takes ${prizeTxt(fr.stake)}`, cta: 'View', go: () => incSheet(fr) };
-  if (/champion|Challenge a friend/i.test(c.t)) { const me = fighters()[0]; if (!me) return c; c = { img: me.src, t: `${alName(me)} vs a rival`, s: `Head-to-head · $1 wins $${(2 * (1 - KING_FEE)).toFixed(2)}`, cta: 'View', go: h2hSheet }; }
-  if (/vs a rival/.test(c.t)) c.go = h2hSheet; else if (/eye|Quick Sprint/.test(c.t + ' ' + c.s)) c.go = qsSheet; else if (/Showdown/.test(c.t)) c.go = sdSheet; else if (/Quick tournament/.test(c.t)) c.go = () => tourSheet('sprint');
-  return c; };
-setTimeout(() => { try { vcPaint(); } catch (e) {} }, 500);
+// ---- Games: new layout (Jackpot hero, Quick Duels, Sit and go, Hourly, My games) ----
+(() => {
+  const G = () => document.getElementById('gallery');
+  const orig = sel => { const g = G(); let e = g && g.querySelector(sel); if (!e) { const t = g && g.querySelector('[data-c2="photo"]'); if (t) { t.click(); e = G().querySelector(sel); } } return e; };
+  const fire = sel => { const e = orig(sel); if (e) e.click(); };
+  const CW = { pets: 'Pet', travel: 'Travel', selfie: 'Family', fitness: 'Garden', style: 'Home', food: 'Kitchen', night: 'Nature' };
+  let LAST = { jp: [], inv: [] };
+  const best = k => (S.photos || []).filter(p => p.s && !p.heldBy && (!k || p.cat === k)).sort((a, b) => b.s.total - a.s.total)[0];
+  function read() { const g = G();
+    const jp = [...g.querySelectorAll('[data-lgk]')].map(b => ({ k: b.dataset.lgk, on: b.classList.contains('on'), amt: ((b.querySelector('.jq-big b') || {}).textContent || '').trim(), img: (b.querySelector('.c3-ph img') || {}).src || '' }));
+    const inv = [...g.querySelectorAll('#ppSec .ppi')].map(x => { const t = x.innerText.replace(/\s+/g, ' '), acc = x.querySelector('[data-acc]'), dec = x.querySelector('[data-dec]');
+      return { id: acc ? acc.dataset.acc : '', who: (t.match(/([A-Z][a-z]+) challenged you/) || [])[1] || 'A rival', game: /Pairs Duel/.test(t) ? 'Pairs Duel' : 'Photo Duel', left: (t.match(/⏱\s*([^P]+?left)/) || [])[1] || '', price: ((acc && acc.textContent) || 'Play · $1').replace('.00', ''), img: (x.querySelector('.ppi-l img') || {}).src || '', dec: dec ? dec.dataset.dec : '' }; });
+    if (jp.length) LAST.jp = jp; LAST.inv = inv; return LAST; }
+  const h2hImgs = () => { const c = G().querySelector('[data-c2r="h2h"] .ln-pair') || G().querySelector('[data-c2r="need"] .ln-pair'); const im = c ? [...c.querySelectorAll('img')].map(i => i.src) : []; return im.length >= 2 ? im : [(best() || {}).src || '', (G().querySelector('[data-lgk] .c3-ph img') || {}).src || '']; };
+  const RV = h => (window.__RVIMG || {})[h] || '';
+  const price = (sel, re, d) => { const e = G().querySelector(sel); const m = e && e.innerText.match(re); return m ? m[1] : d; };
+  function html() { const D = read(), jp = D.jp, n = D.inv.length;
+    const hero = jp.filter(x => x.on).sort((a, b) => parseFloat(b.amt.replace(/[$,]/g, '')) - parseFloat(a.amt.replace(/[$,]/g, '')))[0] || jp[0];
+    const hp = hero ? (best(hero.k) || {}).src : '', [p1, p2] = h2hImgs(), alb = window.__ALBIMG || {};
+    const koSvg = (G().querySelector('[data-c2r="sprint"] .c4-ti') || {}).innerHTML || '🏆';
+    const ko = price('[data-c2r="sprint"]', /Entry (\$\d+)/, '$2'), sd = price('[data-c2r="sd"]', /Entry (\$\d+)/, '$1'), cr = price('[data-c2r="crowd"]', /(\$\d+)\s*$/, '$2'), st = price('[data-c2r="streak"]', /(\$\d+)\s*$/, '$2');
+    return `<div class="gx">
+      <div class="gx-top"><h1>Games</h1><button class="gx-my" data-gx="my">My games${n ? `<i>${n}</i>` : ''}</button></div>
+      ${hero ? `<div class="gx-sec"><h2>Jackpot Duels</h2><button class="gx-lk" data-gx="jps">All ${jp.length} categories ›</button></div>
+      <button class="gx-hero" data-gxk="${hero.k}"><span class="gx-hp">${hp ? `<img class="a" src="${hp}" alt="">` : ''}<img class="b" src="${hero.img}" alt=""><i class="gx-ros">★</i></span>
+        <span class="gx-ht"><b>${CW[hero.k] || hero.k} Jackpot</b><strong>${hero.amt}</strong><small>${hero.on ? 'Pays at midnight' : 'Get a photo ready · pays at midnight'}</small><em>View duel ›</em></span></button>` : ''}
+      <div class="gx-sec"><h2>Quick Duels</h2><button class="gx-lk" data-gx="friend">👥 Challenge a friend ›</button></div>
+      <div class="gx-q3">
+        <button data-gx="h2h"><span class="gx-qi pd"><img src="${p1}" alt=""><b>VS</b><img src="${p2}" alt=""></span><b>Photo Duel</b><em>From $1</em></button>
+        <button data-gx="pp"><span class="gx-qi pr"><i>★</i><i>★</i></span><b>Pairs Duel</b><em>$1 entry</em></button>
+        <button data-gx="qs"><span class="gx-qi jd"><img src="${RV('james')}" alt=""><b>VS</b><img src="${RV('sophie')}" alt=""></span><b>Judge Duel</b><em>From $2</em></button></div>
+      <div class="gx-sec"><h2>Sit and go Tournaments</h2></div>
+      <div class="gx-t2">
+        <button data-gx="sprint"><span class="gx-ti">${koSvg}</span><b>Photo Knockout</b><em>16 photos · ${ko}</em></button>
+        <button data-gx="sd"><span class="gx-ti ph">${['biscuit', 'cloud', 'teddy'].map(k => alb[k] ? `<img src="${alb[k]}" alt="">` : '').join('')}</span><b>Showdown</b><em>5 photos · ${sd}</em></button></div>
+      <div class="gx-sec"><h2>Hourly Championships</h2></div>
+      <div class="gx-t2 hr">
+        <button data-gx="crowd"><span class="gx-ti em">👥</span><b>Crowd Championship</b><em>Hourly · ${cr}</em></button>
+        <button data-gx="streak"><span class="gx-ti em">🔥</span><b>Streak Championship</b><em>Hourly · ${st}</em></button></div>
+    </div>`; }
+  const ACT = { h2h: () => fire('[data-c2r="h2h"]') || fire('[data-c2r="need"]'), pp: () => fire('[data-c2r="ppduel"]'), qs: () => qsSheet(), sprint: () => fire('[data-c2r="sprint"]'), sd: () => fire('[data-c2r="sd"]'), crowd: () => fire('[data-c2r="crowd"]'), streak: () => fire('[data-c2r="streak"]'), friend: () => window.__dxFriend && window.__dxFriend(), my: () => mySheet(), jps: () => jpSheet() };
+  ACT.h2h = () => { const e = orig('[data-c2r="h2h"]') || orig('[data-c2r="need"]'); if (e) e.click(); else h2hSheet(); };
+  function bind(root) { root.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => ACT[b.dataset.gx] && ACT[b.dataset.gx]()); root.querySelectorAll('[data-gxk]').forEach(b => b.onclick = () => { try { closeSheet(); } catch (e) {} fire(`[data-lgk="${b.dataset.gxk}"]`); }); }
+  let busy = false;
+  function mount() { const g = G(); if (!g || busy) return;
+    if (!g.querySelector(':scope > .c2')) { g.classList.remove('gx-on'); return; }
+    if (!g.querySelector('[data-lgk]') && g.querySelector('[data-c2="photo"]') && !g.dataset.gxTab) { g.dataset.gxTab = 1; g.querySelector('[data-c2="photo"]').click(); setTimeout(() => { delete g.dataset.gxTab; }, 500); return; }
+    busy = true; try { const old = g.querySelector(':scope > .gx'); if (old) old.remove(); g.insertAdjacentHTML('afterbegin', html()); bind(g.querySelector(':scope > .gx')); g.classList.add('gx-on'); } catch (e) {} busy = false; }
+  const mine = n => n.nodeType === 1 && (n.classList.contains('gx') || (n.closest && n.closest('.gx')));
+  const real = x => ![...x.addedNodes, ...x.removedNodes].every(mine) && !mine(x.target);
+  let tm = null; const later = () => { clearTimeout(tm); tm = setTimeout(mount, 30); };
+  try { new MutationObserver(m => { if (m.some(x => real(x) && (x.target === G() || x.target.id === 'ppSec' || (x.target.closest && x.target.closest('#ppSec'))))) later(); }).observe(G(), { childList: true, subtree: true }); mount(); } catch (e) {}
+  // a page in the full-screen sheet
+  const page = (title, body) => { openSheet(`<div class="gx-pg"><div class="gx-pt"><button class="gx-bk" data-shclose aria-label="Back">‹</button><h1>${title}</h1></div>${body}</div>`, { full: true, cover: true });
+    const sh = document.getElementById('sheet'); sh.classList.add('dxs'); document.querySelectorAll('#sheetBody [data-shclose]').forEach(b => b.onclick = () => closeSheet()); return document.querySelector('#sheetBody'); };
+  const sec = t => `<p class="gx-s2"><i></i><b>${t}</b><i></i></p>`;
+  function mySheet() { const D = read(), L = D.inv;
+    const b = page('My games', sec(`Challenges waiting${L.length ? ` <em>${L.length}</em>` : ''}`) + (L.length ? L.map(x => `<div class="gx-ch">${x.img ? `<img src="${x.img}" alt="">` : '<span class="gx-av">?</span>'}<span class="gx-ct"><b><span class="gx-pl">${esc(x.who)}</span> challenged you</b><small>${x.game}${x.left ? ' · ' + esc(x.left) : ''}</small><button class="gx-play" data-acc="${x.id}">${esc(x.price)}</button></span><button class="gx-x" data-dec="${x.dec}" aria-label="Decline">✕</button></div>`).join('')
+      : `<div class="gx-empty"><b>No challenges waiting</b><small>When a rival challenges you, it shows here.</small><button class="gx-nav" data-fr>Challenge a friend</button></div>`));
+    b.querySelectorAll('[data-acc]').forEach(x => x.onclick = () => { closeSheet(); const o = G().querySelector(`#ppSec [data-acc="${x.dataset.acc}"]`); if (o) o.click(); });
+    b.querySelectorAll('[data-dec]').forEach(x => x.onclick = () => { const o = G().querySelector(`#ppSec [data-dec="${x.dataset.dec}"]`); if (o) o.click(); setTimeout(mySheet, 60); });
+    const f = b.querySelector('[data-fr]'); if (f) f.onclick = () => window.__dxFriend && window.__dxFriend(); }
+  function jpSheet() { const D = read(), L = D.jp, on = L.filter(x => x.on), off = L.filter(x => !x.on);
+    const row = x => { const p = best(x.k), sub = x.on ? 'From $1' : p ? `Improve ${p.s.total} to ${CFG.QUALIFY}` : 'Add photo';
+      return `<button class="gx-jr${x.on ? ' on' : ''}" data-gxk="${x.k}"><img src="${x.img}" alt=""><span><b>${CW[x.k] || x.k}</b><small>${sub}</small></span><strong>${x.amt}</strong><i>›</i></button>`; };
+    const b = page('Jackpot Duels', `<div class="gx-jb"><i class="gx-ros sm">★</i><span><b>Win stars in photo duels</b><small>Jackpots pay at midnight</small></span></div>`
+      + (on.length ? sec('Ready to play') + on.map(row).join('') : '') + (off.length ? sec('Get a photo ready') + off.map(row).join('') : '')
+      + `<button class="gx-rl" data-rules>How stars work</button><p class="gx-rt" hidden>Each Jackpot Duel is your photo against the ribbon holder’s, and voters pick the better one. Every $1 you win earns 1 ⭐. At midnight each category’s jackpot is split between the stars won that day.</p>`);
+    bind(b); b.querySelector('[data-rules]').onclick = () => { const t = b.querySelector('.gx-rt'); t.hidden = !t.hidden; }; }
+  window.__gxMy = mySheet; window.__gxJps = jpSheet;
+})();
 '''
-anchor = "  shownGems = S.gems;\n})();\n})();"
-assert s.count(anchor) == 1
-s = s.replace(anchor, JS + anchor)
-CSS = '''
-/* the shared game screen */
-.gs-what{margin:2px 0 0;font:700 .86rem "Nunito Sans";color:#4E433C}
-.gs-pl{display:block;font:800 .7rem "Nunito Sans";letter-spacing:.07em;text-transform:uppercase;color:#2E6B42;margin-bottom:2px}
-.gs-rg{display:flex!important;align-items:center;justify-content:center;background:linear-gradient(160deg,#EEF3FB,#DCE6F6)!important}.gs-rg .c3-ring{width:78%;height:auto;aspect-ratio:1}.gs-rg .c3-ring b{width:76%;height:76%}
-.gs-tl{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(160deg,#2B4372,#14213D)!important;color:#fff}.gs-tl span{font-size:2.6rem}.gs-tl b{font:900 .95rem Fraunces,serif;color:#fff}
-.gs-room{display:grid!important;grid-template-columns:1fr 1fr;gap:5px;padding:6px;box-sizing:border-box;background:#EFE6D6!important}.gs-room i{display:flex;align-items:center;justify-content:center;border-radius:9px;background:linear-gradient(160deg,#2B4372,#14213D);color:#fff;font:900 1.4rem Fraunces,serif;font-style:normal}
-.sk-row.gs-fix{grid-template-columns:1fr}html body .sk-row.gs-fix button{background:#FFFDF9!important;box-shadow:inset 0 0 0 2px #2E9A5C!important;color:#21784A!important;opacity:1;flex-direction:row;justify-content:center;gap:8px}.sk-row.gs-fix button small{color:#4E433C!important}
-.gs .pj-t,.pj .pj-t{font-size:clamp(1.15rem,5.6vw,1.5rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-html body #sheetBody .pj-go .vs-ic,html body #sheetBody .pj-go svg{display:none}
-.pj .pj-win{display:none}
-.sk-row button.lock{background:#F3EDE2;box-shadow:inset 0 0 0 1.5px #E2D5BE;color:#8A7E72}.sk-row button.lock small{color:#8A7E72}
+
+CSS = r'''
+/* ---- Games: new layout ---- */
+html body #gallery.gx-on > :not(.gx){display:none !important}html body #gallery .gx{padding:6px 14px 28px !important;font-family:'Nunito Sans',sans-serif !important;color:#14213D !important}html body #gallery .gx-top{display:flex !important;align-items:center !important;justify-content:space-between !important;margin:4px 0 12px !important}html body #gallery .gx-top h1{margin:0 !important;font:900 2.2rem Fraunces,serif !important;color:#14213D !important;letter-spacing:-.01em !important}html body #gallery .gx-my{position:relative !important;border:0 !important;background:#2D4E86 !important;color:#fff !important;font:800 1.02rem 'Nunito Sans',sans-serif !important;border-radius:999px !important;padding:10px 18px !important;box-shadow:0 3px 0 #1D3560 !important}html body #gallery .gx-my i{position:absolute !important;right:-6px !important;top:-9px !important;min-width:24px !important;height:24px !important;border-radius:12px !important;background:#D9363E !important;color:#fff !important;font:900 .85rem 'Nunito Sans' !important;font-style:normal !important;display:flex !important;align-items:center !important;justify-content:center !important;border:2px solid #fff !important;padding:0 5px !important}html body #gallery .gx-sec{display:flex !important;align-items:baseline !important;justify-content:space-between !important;margin:18px 0 10px !important;gap:8px !important}html body #gallery .gx-sec h2{margin:0 !important;font:900 1.55rem Fraunces,serif !important;color:#14213D !important;white-space:nowrap !important}html body #gallery .gx-lk{border:0 !important;background:none !important;color:#2D4E86 !important;font:800 .98rem 'Nunito Sans',sans-serif !important;text-decoration:underline !important;text-underline-offset:3px !important;white-space:nowrap !important;padding:0 !important}html body #gallery .gx-hero{display:grid !important;grid-template-columns:44% 1fr !important;align-items:center !important;width:100% !important;border:3px solid #F2C14E !important;border-radius:24px !important;padding:16px 12px !important;background:radial-gradient(120% 90% at 30% 20%,#4E86E8,#1E3F8A 75%) !important;color:#fff !important;text-align:left !important;box-shadow:0 6px 16px rgba(20,33,61,.22) !important;gap:6px !important}html body #gallery .gx-hp{position:relative !important;height:120px !important;display:block !important}html body #gallery .gx-hp img{position:absolute !important;width:78px !important;height:96px !important;object-fit:cover !important;border-radius:8px !important;border:4px solid #fff !important;box-shadow:0 4px 10px rgba(0,0,0,.3) !important}html body #gallery .gx-hp img.a{left:2px !important;top:8px !important;transform:rotate(-8deg) !important}html body #gallery .gx-hp img.b{left:62px !important;top:4px !important;transform:rotate(7deg) !important}html body #gallery .gx-hp img.b:only-of-type{left:28px !important}html body #gallery .gx-ros,html body #sheetBody .gx-ros{position:absolute !important;left:44px !important;bottom:-6px !important;width:44px !important;height:44px !important;border-radius:50% !important;background:radial-gradient(circle at 35% 30%,#FFE48A,#F0A81E 70%) !important;border:4px solid #3E78E0 !important;color:#fff !important;font:900 1.3rem 'Nunito Sans' !important;font-style:normal !important;display:flex !important;align-items:center !important;justify-content:center !important;box-shadow:0 2px 6px rgba(0,0,0,.3) !important}html body #gallery .gx-ht{display:flex !important;flex-direction:column !important;align-items:center !important;text-align:center !important;min-width:0 !important}html body #gallery .gx-ht b{font:900 1.45rem Fraunces,serif !important;color:#fff !important;white-space:nowrap !important}html body #gallery .gx-ht strong{font:900 2.4rem Fraunces,serif !important;color:#FFD54A !important;line-height:1.05 !important;text-shadow:0 2px 0 #B87A0E !important}html body #gallery .gx-ht small{font:700 .85rem 'Nunito Sans' !important;color:#fff !important;margin:2px 0 8px !important}html body #gallery .gx-ht em{font:900 1rem 'Nunito Sans' !important;font-style:normal !important;background:#fff !important;color:#14213D !important;border-radius:999px !important;padding:7px 18px !important;white-space:nowrap !important}html body #gallery .gx-q3{display:grid !important;grid-template-columns:repeat(3,1fr) !important;gap:8px !important}html body #gallery .gx-q3 button,html body #gallery .gx-t2 button{display:flex !important;flex-direction:column !important;align-items:center !important;gap:6px !important;border:2px solid #EBC764 !important;border-radius:20px !important;background:linear-gradient(180deg,#FFFDF6,#FFF5DC) !important;padding:12px 4px 12px !important;color:#14213D !important;min-width:0 !important}html body #gallery .gx-q3 button > b{font:900 1.08rem Fraunces,serif !important;color:#14213D !important;white-space:nowrap !important}html body #gallery .gx-q3 em,html body #gallery .gx-t2 em{font:800 .88rem 'Nunito Sans' !important;font-style:normal !important;border:2px solid #E8C25A !important;background:#FFF3CF !important;border-radius:999px !important;padding:2px 10px !important;color:#14213D !important;white-space:nowrap !important}html body #gallery .gx-qi{position:relative !important;height:58px !important;width:100% !important;display:flex !important;align-items:center !important;justify-content:center !important}html body #gallery .gx-qi img{width:46px !important;height:46px !important;object-fit:cover !important;border-radius:12px !important;border:3px solid #3E78E0 !important;background:#fff !important}html body #gallery .gx-qi img + b + img{border-color:#E8507A !important}html body #gallery .gx-qi.jd img{border-radius:50% !important}html body #gallery .gx-qi b{position:relative !important;z-index:1 !important;margin:0 -8px !important;font:italic 900 1rem Fraunces,serif !important;color:#fff !important;-webkit-text-stroke:1.5px #14213D !important;paint-order:stroke fill !important}html body #gallery .gx-qi.pr i{width:36px !important;height:44px !important;border-radius:8px !important;background:linear-gradient(160deg,#4F7FD6,#2D4E86) !important;border:3px solid #F2B526 !important;color:#FFD54A !important;font:900 1.2rem 'Nunito Sans' !important;font-style:normal !important;display:flex !important;align-items:center !important;justify-content:center !important}html body #gallery .gx-qi.pr i + i{margin-left:-6px !important;transform:rotate(9deg) !important}html body #gallery .gx-qi.pr i:first-child{transform:rotate(-7deg) !important}html body #gallery .gx-t2{display:grid !important;grid-template-columns:1fr 1fr !important;gap:10px !important}html body #gallery .gx-t2 button{background:linear-gradient(180deg,#EAF3FF,#D7E8FF) !important;border-color:#F2C14E !important;padding:12px 6px !important}html body #gallery .gx-t2.hr button{background:linear-gradient(180deg,#F3ECFF,#E4D8FB) !important}html body #gallery .gx-t2 button > b{font:900 1.12rem/1.1 Fraunces,serif !important;color:#14213D !important;text-align:center !important}html body #gallery .gx-ti{height:54px !important;display:flex !important;align-items:center !important;justify-content:center !important}html body #gallery .gx-ti svg{width:58px !important;height:50px !important}html body #gallery .gx-ti.em{font-size:2.6rem !important;line-height:1 !important}html body #gallery .gx-ti.ph img{width:40px !important;height:48px !important;object-fit:cover !important;border-radius:6px !important;border:3px solid #fff !important;box-shadow:0 2px 6px rgba(0,0,0,.2) !important;margin:0 -5px !important}html body #gallery .gx-ti.ph img:first-child{transform:rotate(-8deg) !important}html body #gallery .gx-ti.ph img:last-child{transform:rotate(8deg) !important}html body #sheetBody .gx-pg{padding:4px 2px 20px !important;font-family:'Nunito Sans',sans-serif !important;color:#14213D !important}html body #sheetBody .gx-pt{display:flex !important;align-items:center !important;gap:12px !important;margin:0 0 6px !important}html body #sheetBody .gx-pt h1{margin:0 !important;font:900 2rem Fraunces,serif !important;color:#14213D !important}html body #sheetBody .gx-bk{width:42px !important;height:42px !important;border-radius:50% !important;border:0 !important;background:#fff !important;color:#14213D !important;font:900 1.6rem 'Nunito Sans' !important;box-shadow:0 2px 8px rgba(20,33,61,.15) !important;line-height:1 !important}html body #sheetBody .gx-s2{display:flex !important;align-items:center !important;gap:10px !important;margin:14px 4px 10px !important}html body #sheetBody .gx-s2 i{flex:1 !important;height:2px !important;background:#E8B33C !important}html body #sheetBody .gx-s2 b{font:900 1.3rem Fraunces,serif !important;color:#14213D !important;white-space:nowrap !important;display:flex !important;align-items:center !important;gap:8px !important}html body #sheetBody .gx-s2 em{font:900 .95rem 'Nunito Sans' !important;font-style:normal !important;background:#F2B526 !important;color:#14213D !important;border-radius:50% !important;width:28px !important;height:28px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important}html body #sheetBody .gx-ch{position:relative !important;display:flex !important;align-items:center !important;gap:12px !important;border:2px solid #EBC764 !important;border-radius:20px !important;background:linear-gradient(180deg,#EAF3FF,#D7E8FF) !important;padding:12px !important;margin:0 0 10px !important}html body #sheetBody .gx-ch > img,html body #sheetBody .gx-av{width:76px !important;height:76px !important;border-radius:50% !important;object-fit:cover !important;border:4px solid #F2B526 !important;flex:0 0 76px !important;background:#fff !important}html body #sheetBody .gx-ct{display:flex !important;flex-direction:column !important;align-items:flex-start !important;gap:3px !important;min-width:0 !important;flex:1 !important}html body #sheetBody .gx-ct > b{font:900 1.15rem Fraunces,serif !important;color:#14213D !important}html body #sheetBody .gx-pl{color:#2D4E86 !important}html body #sheetBody .gx-ct small{font:700 .95rem 'Nunito Sans' !important;color:#14213D !important}html body #sheetBody .gx-play{margin-top:4px !important;border:0 !important;border-radius:999px !important;background:linear-gradient(180deg,#3FC264,#1E9A45) !important;color:#fff !important;font:900 1rem 'Nunito Sans' !important;padding:8px 18px !important;box-shadow:0 3px 0 #157A35 !important}html body #sheetBody .gx-x{position:absolute !important;right:8px !important;top:8px !important;width:28px !important;height:28px !important;border-radius:50% !important;border:0 !important;background:rgba(20,33,61,.08) !important;color:#14213D !important;font:900 .85rem 'Nunito Sans' !important}html body #sheetBody .gx-empty{display:flex !important;flex-direction:column !important;align-items:center !important;gap:6px !important;text-align:center !important;border:2px dashed #EBC764 !important;border-radius:20px !important;padding:22px 14px !important;background:#FFFDF6 !important}html body #sheetBody .gx-empty b{font:900 1.2rem Fraunces,serif !important}html body #sheetBody .gx-empty small{font:700 .95rem 'Nunito Sans' !important}html body #sheetBody .gx-nav{margin-top:8px !important;border:0 !important;border-radius:999px !important;background:#2D4E86 !important;color:#fff !important;font:900 1rem 'Nunito Sans' !important;padding:10px 20px !important}html body #sheetBody .gx-jb{display:flex !important;align-items:center !important;gap:12px !important;border:3px solid #F2C14E !important;border-radius:20px !important;background:linear-gradient(180deg,#2F63C9,#1E3F8A) !important;color:#fff !important;padding:10px 14px !important;margin:6px 0 4px !important}html body #sheetBody .gx-ros.sm{position:relative !important;left:auto !important;bottom:auto !important;flex:0 0 46px !important}html body #sheetBody .gx-jb span{display:flex !important;flex-direction:column !important}html body #sheetBody .gx-jb b{font:900 1.12rem Fraunces,serif !important;color:#fff !important}html body #sheetBody .gx-jb small{font:700 .95rem 'Nunito Sans' !important;color:#fff !important}html body #sheetBody .gx-jr{display:grid !important;grid-template-columns:88px 1fr auto 14px !important;align-items:center !important;gap:12px !important;width:100% !important;border:2px solid #EBC764 !important;border-radius:18px !important;background:#FFFDF6 !important;padding:6px 10px 6px 6px !important;margin:0 0 9px !important;color:#14213D !important;text-align:left !important}html body #sheetBody .gx-jr.on{background:linear-gradient(180deg,#EAF3FF,#D7E8FF) !important}html body #sheetBody .gx-jr img{width:88px !important;height:62px !important;object-fit:cover !important;border-radius:12px !important}html body #sheetBody .gx-jr span{display:flex !important;flex-direction:column !important;min-width:0 !important}html body #sheetBody .gx-jr b{font:900 1.2rem Fraunces,serif !important}html body #sheetBody .gx-jr small{font:700 .9rem 'Nunito Sans' !important;white-space:nowrap !important}html body #sheetBody .gx-jr strong{font:900 1.35rem Fraunces,serif !important;color:#14213D !important}html body #sheetBody .gx-jr i{font:900 1.3rem 'Nunito Sans' !important;font-style:normal !important}html body #sheetBody .gx-rl{display:block !important;margin:12px auto 0 !important;border:0 !important;background:none !important;color:#2D4E86 !important;font:800 1rem 'Nunito Sans',sans-serif !important;text-decoration:underline !important}html body #sheetBody .gx-rt{margin:8px 4px 0 !important;padding:10px 12px !important;border-radius:14px !important;background:#fff !important;border:1.5px solid #EBC764 !important;font:600 .92rem/1.45 'Nunito Sans',sans-serif !important}
+
+html body #gallery .gx :is(small,em,button,span,i,p),html body #sheetBody .gx-pg :is(small,em,button,span,i,p){font-family:'Nunito Sans',sans-serif !important}
+html body #gallery .gx .gx-ht b,html body #gallery .gx .gx-ht strong,html body #sheetBody .gx-pg .gx-jr strong{font-family:Fraunces,serif !important}
 '''
+
+a = "  shownGems = S.gems;\n})();\n})();"
+R(a, JS + a)
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
-open(p, 'w', encoding='utf-8').write(s); print('games ok')
+open(p, 'w').write(s); print('games ok')
