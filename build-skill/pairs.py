@@ -17,11 +17,11 @@ def R(a, b):
     assert s.count(a) == 1, (a[:80], s.count(a)); s = s.replace(a, b)
 
 # Cash Duel sits in Games under Live now, formatted like the other live games
-R("          if (best) cards.push(card('friend',", "          cards.push(card('ppduel', `<span class=\"ln-pair\"><img src=\"${(window.__ALBIMG || {}).teddy || ''}\" alt=\"\"><i class=\"ln-vs\">🐾</i><img src=\"${(window.__ALBIMG || {}).teddy || ''}\" alt=\"\"></span>`, '🐾 Photo Pairs', '$1.80', '6 pairs in 10 turns · vs a rival', 'Play · $1'));\n          if (best) cards.push(card('friend',")
+R("          if (best) cards.push(card('friend',", "          cards.push(card('ppduel', `<span class=\"ln-pair\"><img src=\"${(window.__ALBIMG || {}).teddy || ''}\" alt=\"\"><i class=\"ln-vs\">🐾</i><img src=\"${(window.__ALBIMG || {}).teddy || ''}\" alt=\"\"></span>`, '🐾 Pairs Duel', '$1.80', '6 pairs in 10 turns · vs a rival', 'Play · $1'));\n          if (best) cards.push(card('friend',")
 # Coin Challenge sits in the coin balance sheet, formatted like the other practice rows
 R("<h3 class=\"cn-h\">🎯 Practise for coins <small>same games, coins not cash</small></h3>${sug === 'qs' ? qs + h2h : h2h + qs}",
-  "<h3 class=\"cn-h\">🎯 Practise for coins <small>same games, coins not cash</small></h3>${(() => { const dn = window.__ppDone && window.__ppDone(); return `<div class=\"cn-gm\"><span class=\"cn-ic\">🐾</span><span class=\"cn-tx\"><b>Photo Pairs · daily</b><small>3 pairs in 4 turns · win 25 🟡</small></span><button class=\"cn-go${dn ? ' need' : ''}\" data-cnpp ${dn ? 'disabled' : ''}>${dn ? 'Tomorrow' : 'Free'}</button></div>`; })()}${sug === 'qs' ? qs + h2h : h2h + qs}")
-R("Play the same games for cash: <b>Photo Duel $1 · Judge Duel $2</b>", "Play the same games for cash: <b>Photo Duel $1 · Judge Duel $2 · Photo Pairs $1</b>")
+  "<h3 class=\"cn-h\">🎯 Practise for coins <small>same games, coins not cash</small></h3>${(() => { const dn = window.__ppDone && window.__ppDone(); return `<div class=\"cn-gm\"><span class=\"cn-ic\">🐾</span><span class=\"cn-tx\"><b>Pairs Duel · daily</b><small>3 pairs in 4 turns · win 25 🟡</small></span><button class=\"cn-go${dn ? ' need' : ''}\" data-cnpp ${dn ? 'disabled' : ''}>${dn ? 'Tomorrow' : 'Free'}</button></div>`; })()}${sug === 'qs' ? qs + h2h : h2h + qs}")
+R("Play the same games for cash: <b>Photo Duel $1 · Judge Duel $2</b>", "Play the same games for cash: <b>Photo Duel $1 · Judge Duel $2 · Pairs Duel $1</b>")
 
 JS = r'''
 // ---- Photo Pairs ----
@@ -99,7 +99,7 @@ JS = r'''
     const b = o.bot, r = RIVALS.find(x => x.h === o.h) || { n: 'Rival' }, res = me.p > b.p || (me.p === b.p && me.t < b.t) ? 1 : me.p === b.p && me.t === b.t ? 0 : -1;
     if (res === 1) S.cash = +((S.cash || 0) + PRIZE).toFixed(2); if (res === 0) S.cash = +((S.cash || 0) + FEE).toFixed(2); save(); try { paintWallet(); } catch (e) {}
     const net = res === 1 ? PRIZE - FEE : res === 0 ? 0 : -FEE;
-    const d = shell(`<span class="pp-tag">PHOTO PAIRS · CASH DUEL</span><h2 class="rv-h top">${res === 1 ? 'You win!' : res === 0 ? 'A draw!' : `${esc(r.n)} wins!`}</h2><div class="rv-card pp-card">
+    const d = shell(`<span class="pp-tag">PAIRS DUEL</span><h2 class="rv-h top">${res === 1 ? 'You win!' : res === 0 ? 'A draw!' : `${esc(r.n)} wins!`}</h2><div class="rv-card pp-card">
         <div class="pp-res"><div class="${res === 1 ? 'w' : ''}">${YOU()}<b>You</b><span>${me.p} pairs</span><span>${me.t} turns</span></div><div class="${res === -1 ? 'w' : ''}">${av(o.h, 1)}<b>${esc(r.n)}</b><span>${b.p} pairs</span><span>${b.t} turns</span></div></div>
         <p class="pp-p">${res === 0 ? 'Same pairs, same turns. Both entries refunded.' : me.p !== b.p ? `${res === 1 ? 'You' : esc(r.n)} matched more pairs.` : `Same pairs · ${res === 1 ? 'you' : esc(r.n)} used fewer turns.`}</p>
         <p class="pp-net">Your result · ${net > 0 ? '+' : net < 0 ? '−' : ''}${money(Math.abs(net))}</p><p class="pp-p sm">Your balance · ${money(S.cash || 0)}</p>
@@ -108,13 +108,18 @@ JS = r'''
   function goGames() { try { go('gallery'); } catch (e) {} }
   // ---- challenges for you ----
   function invite() { const a = P(), used = new Set(a.inbox.map(x => x.h)), pool = RIVALS.filter(x => !used.has(x.h)); if (!pool.length) return;
-    const r = pool[Math.floor(Math.random() * pool.length)], run = botRun(6, 10); a.inbox.push({ id: uid(), h: r.h, p: run.p, t: run.t, at: Date.now() }); a.last = Date.now(); save(); paintBadge(); }
+    const r = pool[Math.floor(Math.random() * pool.length)], run = botRun(6, 10), kind = a.inbox.some(x => x.kind === 'photo') || Math.random() < .5 ? 'pairs' : 'photo'; a.inbox.push({ id: uid(), h: r.h, p: run.p, t: run.t, at: Date.now(), kind, hrs: kind === 'photo' ? 12 : 24 }); a.last = Date.now(); save(); paintBadge(); }
   function paintBadge() { const b = document.getElementById('segGallery'); if (!b) return; const n = P().inbox.length; let i = b.querySelector('.pp-badge');
     if (!n) { if (i) i.remove(); return; } if (!i) { i = document.createElement('i'); i.className = 'pp-badge'; b.appendChild(i); } i.textContent = n; }
-  const left = t => { const h = Math.max(1, Math.ceil((t + 24 * 36e5 - Date.now()) / 36e5)); return `${h}h left`; };
+  const left = (t, hrs = 24) => { const h = Math.max(1, Math.ceil((t + hrs * 36e5 - Date.now()) / 36e5)); return `${h}h left`; };
   function section() { const a = P();
-    const inv = a.inbox.length ? `<h3 class="pp-h3" style="margin-top:10px">Challenges for you <small>${a.inbox.length}</small></h3>${a.inbox.map(x => { const r = RIVALS.find(y => y.h === x.h) || { n: x.h };
-        return `<div class="pp-inv">${av(x.h)}<span><b>${esc(r.n)} challenged you</b><small class="pp-g">🐾 Photo Pairs</small><small>Beat ${x.p} pairs in ${x.t} turns · ${left(x.at)}</small></span><button class="pp-mini green" data-acc="${x.id}">Play · ${money(FEE)}</button><button class="pp-x" data-dec="${x.id}" aria-label="Decline">✕</button></div>`; }).join('')}` : '';
+    const big = h => { const im = (window.__RVIMG || {})[h]; return im ? `<img class="ppi-av" src="${im}" alt="">` : av(h, 1); };
+    const mine = ((S.photos || []).filter(p => p.s && !p.card).sort((p, q) => q.s.total - p.s.total)[0] || {}).src || IMG.biscuit;
+    const inv = a.inbox.length ? `<h3 class="pp-h3" style="margin-top:10px">Challenges for you <small>${a.inbox.length}</small></h3>${a.inbox.map(x => { const r = RIVALS.find(y => y.h === x.h) || { n: x.h }, ph = x.kind === 'photo';
+        const pics = ph ? `<span class="ppi-ph"><img src="${IMG.coco || IMG.biscuit}" alt=""><i>VS</i><img src="${mine}" alt=""></span>` : `<span class="ppi-ph"><img src="${IMG.teddy}" alt=""><img src="${IMG.teddy}" alt=""></span>`;
+        return `<div class="ppi ${ph ? 'teal' : 'purple'}"><span class="ppi-l">${big(x.h)}${pics}<b class="ppi-s s1">✦</b><b class="ppi-s s2">✦</b></span>
+          <span class="ppi-r"><small>${esc(r.n)} challenged you!</small><b>${ph ? 'Photo Duel' : 'Pairs Duel'}</b><em>${ph ? 'Most votes wins' : `Beat ${x.p} pairs in ${x.t} turns`}</em>
+          <span class="ppi-f"><i>⏱ ${left(x.at, x.hrs || 24)}</i><button class="pp-mini green" data-acc="${x.id}">Play · ${money(FEE)}</button></span></span><button class="pp-x" data-dec="${x.id}" aria-label="Decline">✕</button></div>`; }).join('')}` : '';
     return inv; return `${inv}<h2 class="pp-title">Photo Pairs</h2><p class="pp-sub">Two flips make one turn.</p>
       <div class="pp-game ppcc"><div><span class="pp-k">FREE · DAILY</span><h3>Coin Challenge</h3><p>3 pairs in 4 turns</p></div><span class="pp-art">${['biscuit', 'biscuit'].map(i => `<img src="${IMG[i]}" alt="">`).join('')}${COIN}</span>
         <button class="pp-btn gold" data-coin ${a.coinDone ? 'disabled' : ''}>${a.coinDone ? 'New board tomorrow' : `Play for ${COIN} ${COIN_REWARD} coins`}</button></div>
@@ -124,7 +129,9 @@ JS = r'''
     if (!sec || !g.contains(sec)) { sec = document.createElement('div'); sec.id = 'ppSec'; g.insertBefore(sec, g.firstChild); sec.dataset.k = ''; }
     const k = JSON.stringify([P().coinDone, P().inbox.map(x => x.id), Math.floor(Date.now() / 36e5)]); if (sec.dataset.k === k) return; sec.dataset.k = k; sec.innerHTML = section();
     const cb = sec.querySelector('[data-coin]'); const dd = sec.querySelector('[data-duel]'); if (dd) dd.onclick = () => duelSetup(RIVALS[0].h); if (cb) cb.onclick = () => { if (!P().coinDone) board({ mode: 'coin', pairs: 3, turns: 4 }); };
-    sec.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { const x = P().inbox.find(y => y.id === b.dataset.acc); if (x) duelSetup(x.h, x); });
+    sec.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { const x = P().inbox.find(y => y.id === b.dataset.acc); if (!x) return;
+      if (x.kind === 'photo') { const a = P(); a.inbox = a.inbox.filter(y => y.id !== x.id); save(); paintBadge(); const h2 = document.querySelector('#gallery [data-c2r="h2h"]'); if (h2) h2.click(); else toast('Add a photo to play a Photo Duel'); mount(); return; }
+      duelSetup(x.h, x); });
     sec.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { const a = P(); a.inbox = a.inbox.filter(y => y.id !== b.dataset.dec); save(); paintBadge(); mount(); }); }
   // ---- the vote tile ----
   // the vote tile, in the style of the Raid tile: it takes the photo's place straight away (the photo is never shown)
@@ -143,7 +150,7 @@ JS = r'''
     const put = (n, el, pad) => { const o = sh.getBoundingClientRect(), r = el.getBoundingClientRect(); n.style.left = (r.left - o.left - pad) + 'px'; n.style.top = (r.top - o.top - pad) + 'px'; n.style.width = (r.width + 2 * pad) + 'px'; n.style.height = (r.height + 2 * pad) + 'px'; };
     const id = ++TFOLLOW, follow = () => { if (id !== TFOLLOW || !t.isConnected) return; const c = document.querySelectorAll('#jcard button.tot-c'); if (c.length >= 2) { put(t, c[1], 0); put(cv, c[0], 0); } requestAnimationFrame(follow); }; follow();
     requestAnimationFrame(() => t.classList.add('on'));
-    cv.onclick = e => { e.stopPropagation(); toast('Tap the Photo Pairs card first'); };
+    cv.onclick = e => { e.stopPropagation(); toast('Tap the Pairs Duel card first'); };
     t.onclick = () => { tileEnd(); board({ mode: 'coin', pairs: 3, turns: 4 }); };
     return true; }
   function tileEnd() { TFOLLOW++; ['ppTile', 'ppCover'].forEach(k => { const n = document.getElementById(k); if (n) n.remove(); }); document.body.classList.remove('pp-tiling'); }
@@ -161,7 +168,7 @@ JS = r'''
   window.__ppDone = () => !!P().coinDone;
   window.__ppCoin = () => board({ mode: 'coin', pairs: 3, turns: 4 });
   window.__ppDuel = h => duelSetup(h || RIVALS[0].h);
-  window.__ppInvite = () => invite(); window.__ppTile = () => { P().coinDone = 0; document.body.classList.add('pp-tiling'); tile(); };
+  window.__ppInvite = k => { invite(); if (k) { const a = P(); a.inbox[a.inbox.length - 1].kind = k; a.inbox[a.inbox.length - 1].hrs = k === 'photo' ? 12 : 24; save(); } }; window.__ppTile = () => { P().coinDone = 0; document.body.classList.add('pp-tiling'); tile(); };
 })();
 '''
 a = "  shownGems = S.gems;\n})();\n})();"
@@ -242,6 +249,20 @@ body.pp-tiling #jcard button.tot-c:nth-of-type(2),body.pp-tiling #jcard button.t
 #ppTile small{margin-top:4px;font:800 .82rem "Nunito Sans",sans-serif;color:#BFD6FF}
 #ppCover{position:absolute;z-index:31;display:flex;align-items:flex-end;justify-content:center;padding:0 0 12%;box-sizing:border-box;border-radius:22px;background:rgba(20,30,60,.35);cursor:not-allowed}
 #ppCover span{margin:0 6px;padding:10px 14px;border-radius:99px;background:rgba(255,252,242,.95);box-shadow:0 4px 10px rgba(0,0,0,.2);font:900 .92rem "Nunito Sans",sans-serif;color:#1E2F55;text-align:center}
+
+html body .ppi{position:relative;display:flex;align-items:stretch;min-height:150px;margin:0 0 12px;border-radius:22px;overflow:hidden;box-shadow:inset 0 0 0 3px #F2C94C,0 5px 0 #C89A3A,0 12px 20px -10px rgba(0,0,0,.45);text-align:left;color:#fff}
+html body .ppi.purple{background:radial-gradient(circle at 25% 45%,#9C6BE0,#5A2FA8 55%,#2E1670)}html body .ppi.teal{background:radial-gradient(circle at 25% 45%,#3DB4C9,#16718A 55%,#0B3C55)}
+html body .ppi-l{position:relative;flex:0 0 40%}
+html body .ppi-av{position:absolute;left:10px;top:10px;width:104px;height:104px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #F2C94C,0 0 0 5px #fff,0 8px 14px -6px rgba(0,0,0,.5)}
+html body .ppi-l>.rv-av{position:absolute!important;left:12px;top:14px;width:96px!important;height:96px!important}
+html body .ppi-ph{position:absolute;left:8px;bottom:8px;display:flex;align-items:center}html body .ppi-ph img{width:44px;height:44px;object-fit:cover;border-radius:9px;box-shadow:0 0 0 3px #fff,0 4px 8px rgba(0,0,0,.35)}
+html body .ppi-ph img:first-child{transform:rotate(-8deg)}html body .ppi-ph img:last-child{transform:rotate(8deg);margin-left:6px}html body .ppi-ph i{margin:0 -4px 0 2px;z-index:1;font:italic 900 1.2rem Fraunces,serif;color:#FFE066;text-shadow:0 2px 0 #7A4E00;font-style:normal}
+html body .ppi-s{position:absolute;color:#FFE066;font-size:1rem;animation:fvTw 1.6s ease-in-out infinite}html body .ppi-s.s1{left:8px;top:40%}html body .ppi-s.s2{right:6px;top:22%;animation-delay:.6s}
+html body .ppi-r{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:12px 12px 12px 0}
+html body .ppi-r small{font-weight:900;font-size:.88rem}html body .ppi-r b{font:900 1.65rem/1.05 Fraunces,serif;color:#FFE066;text-shadow:0 2px 0 #7A4E00}html body .ppi-r em{font-style:normal;font-weight:800;font-size:.88rem;margin:2px 0 8px}
+html body .ppi-f{display:flex;align-items:center;justify-content:space-between;gap:6px}html body .ppi-f i{font-style:normal;font-weight:900;font-size:.85rem;white-space:nowrap}
+html body .ppi .pp-mini{min-height:38px;padding:0 12px;font-size:.92rem;white-space:nowrap}
+html body .ppi .pp-x{position:absolute;right:8px;top:8px;width:26px;height:26px;background:rgba(255,255,255,.22);color:#fff}
 '''
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
 open(p, 'w').write(s); print('pairs ok')
