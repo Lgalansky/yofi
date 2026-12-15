@@ -63,15 +63,16 @@ JS = r'''
     const coin = (S.gxMode || (S.gxPaid ? 'cash' : 'coin')) === 'coin', g0 = Math.floor(S.gems || 0), ppDone = window.__ppDone && window.__ppDone();
     const TG = `<div class="gx-tg"><button class="${coin ? 'on' : ''}" data-gxm="coin"><i class="gx-cn"></i> Coins</button><button class="${coin ? '' : 'on'}" data-gxm="cash">💵 Cash</button></div>`;
     const lkT = at => lvl < at ? `<span class="gx-tl">🔒 ${NM[at]}</span>` : '';
-    const COINS = `<div class="gx-sec"><h2>Quick Duels</h2><small class="gx-cs">Same games · coins, not cash</small></div>
+    const COINQ = `<div class="gx-sec"><h2>Quick Duels</h2><button class="gx-lk" data-gx="friend">👥 Challenge a friend ›</button></div>
       <div class="gx-q3 gxc">
         <button data-gx="cph" class="${lvl < 1 ? 'lk' : ''}">${lkT(1)}<span class="gx-qi pd"><img src="${p1}" alt=""><b>VS</b><img src="${p2}" alt=""></span><b>Photo Duel</b><em class="gold">${CC_COIN} coins</em></button>
         <button data-gx="cpp" class="${ppDone ? 'dn' : ''}"><span class="gx-qi pr"><i>★</i><i>★</i></span><b>Pairs Duel</b><em class="gold">${ppDone ? 'Tomorrow' : 'Free daily'}</em></button>
-        <button data-gx="cqs" class="${lvl < 1 ? 'lk' : ''}">${lkT(1)}<span class="gx-qi jd"><img src="${RV('james')}" alt=""><b>VS</b><img src="${RV('sophie')}" alt=""></span><b>Judge Duel</b><em class="gold">${QS_COIN} coins</em></button></div>
-      <p class="gx-cw">Win: Photo Duel ${CC_COIN * 2} · Pairs 25 · Judge ${QS_COIN_PAY[0]} coins</p>
-      <div class="gx-cc"><b>Jackpots, tournaments and championships</b><small>are played for cash</small><button class="gx-nav2" data-gxm="cash">See cash games</button></div>`;
+        <button data-gx="cqs" class="${lvl < 1 ? 'lk' : ''}">${lkT(1)}<span class="gx-qi jd"><img src="${RV('james')}" alt=""><b>VS</b><img src="${RV('sophie')}" alt=""></span><b>Judge Duel</b><em class="gold">${QS_COIN} coins</em></button></div>`;
     const ORDER = [0, 1, 2, 3];
-    const SECS = coin ? COINS : first + ORDER.map(k => BLK[k]).map(x => lvl >= x.at ? x.html : `<div class="gx-lkd" data-gxlock="${x.at}"><span class="gx-lch">🔒 Opens at ${NM[x.at]}</span>${x.html}</div>`).join('');
+    const SECS = (coin ? '' : first) + ORDER.map(k => BLK[k]).map((x, k) => { const html = coin && x.at === 1 ? COINQ : x.html;
+      if (lvl < x.at && !(coin && x.at === 1)) return `<div class="gx-lkd" data-gxlock="${x.at}"><span class="gx-lch">🔒 Opens at ${NM[x.at]}</span>${html}</div>`;
+      if (coin && x.at > 1) return `<div class="gx-lkd gx-co" data-gxcash="1"><span class="gx-lch">💵 Cash only · see cash games</span>${html}</div>`;
+      return html; }).join('');
     return `<div class="gx">
       <div class="gx-top"><h1>Games</h1><button class="gx-my" data-gx="my">My games${n ? `<i>${n}</i>` : ''}</button></div>${TG}
       ${SECS}
@@ -81,7 +82,7 @@ JS = r'''
     cpp: () => { if (window.__ppDone && window.__ppDone()) { toast('A new free board tomorrow'); return; } if (window.__ppCoin) window.__ppCoin(); },
     cqs: () => { if (window.__GM && window.__GM.state().open < 1) { toast(`Opens at ${window.__GM.G[1].nm}: get 2 ${window.__GM.G[0].nm} photos to 70`); ACT.map(); return; } const g = Math.floor(S.gems || 0); if (g < QS_COIN) { runOut('gems', `You need ${QS_COIN - g} more coins`, null, QS_COIN - g); return; } sprPractice(); } };
   ACT.h2h = () => { const e = orig('[data-c2r="h2h"]') || orig('[data-c2r="need"]'); if (e) e.click(); else h2hSheet(); };
-  function bind(root) { root.querySelectorAll('[data-gxm]').forEach(b => b.onclick = () => { S.gxMode = b.dataset.gxm; save(); mount(); }); root.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => ACT[b.dataset.gx] && ACT[b.dataset.gx]()); root.querySelectorAll('.gx-lkd').forEach(d => { d.querySelectorAll('[data-gx], [data-gxk]').forEach(b => b.onclick = e => { e.stopPropagation(); const at = +d.dataset.gxlock, N = window.__GM.G; toast(`Opens at ${N[at].nm}: get 2 ${N[at - 1].nm} photos to 70`); ACT.map(); }); }); root.querySelectorAll('[data-gxk]').forEach(b => { if (b.closest('.gx-lkd')) return; b.onclick = () => { try { closeSheet(); } catch (e) {} fire(`[data-lgk="${b.dataset.gxk}"]`); }; }); }
+  function bind(root) { root.querySelectorAll('[data-gxm]').forEach(b => b.onclick = () => { S.gxMode = b.dataset.gxm; save(); mount(); }); root.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => ACT[b.dataset.gx] && ACT[b.dataset.gx]()); root.querySelectorAll('.gx-lkd').forEach(d => { d.querySelectorAll('[data-gx], [data-gxk]').forEach(b => b.onclick = e => { e.stopPropagation(); if (d.dataset.gxcash) { S.gxMode = 'cash'; save(); mount(); return; } const at = +d.dataset.gxlock, N = window.__GM.G; toast(`Opens at ${N[at].nm}: get 2 ${N[at - 1].nm} photos to 70`); ACT.map(); }); }); root.querySelectorAll('[data-gxk]').forEach(b => { if (b.closest('.gx-lkd')) return; b.onclick = () => { try { closeSheet(); } catch (e) {} fire(`[data-lgk="${b.dataset.gxk}"]`); }; }); }
   let busy = false;
   function mount() { const g = G(); if (!g || busy) return;
     if (!g.querySelector(':scope > .c2')) { g.classList.remove('gx-on'); return; }
@@ -134,6 +135,7 @@ html body #gallery .gx-lock i{font-style:normal;font:900 1.2rem 'Nunito Sans'}
 html body #gallery .gx-lkd{position:relative}
 html body #gallery .gx-lkd > :not(.gx-lch){filter:grayscale(.85);opacity:.55}
 html body #gallery .gx-lkd .gx-lk{visibility:hidden}
+html body #gallery .gx-co .gx-lch{background:#1E9A45}
 html body #gallery .gx-lch{position:absolute;left:50%;top:calc(50% + 22px);transform:translate(-50%,-50%);z-index:2;box-shadow:0 4px 12px rgba(20,33,61,.3);font-size:.95rem !important;padding:8px 16px !important;background:#14213D;color:#fff;font:800 .82rem 'Nunito Sans',sans-serif !important;border-radius:999px;padding:5px 11px;white-space:nowrap}
 html body .qs3 .gx-up{display:block;width:calc(100% - 28px);margin:10px auto 4px;min-height:52px;border:0;border-radius:999px;background:linear-gradient(180deg,#3FC264,#1E9A45);color:#fff;font:900 1.1rem 'Nunito Sans',sans-serif;box-shadow:0 4px 0 #157A35}
 html body #gallery .gx-tg{display:grid;grid-template-columns:1fr 1fr;background:#F3E8D2;border:1.5px solid #E7D6B2;border-radius:999px;padding:3px;margin:0 0 6px}
