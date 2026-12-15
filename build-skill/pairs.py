@@ -45,7 +45,7 @@ JS = r'''
   function close() { const d = document.getElementById('pp'); if (d) d.remove(); clearTimeout(G && G.tm); G = null; }
   // ---- setup screens ----
   const MET = () => { const m = window.__rvMet ? window.__rvMet() : RIVALS.map(x => x.h); return RIVALS.filter(x => m.includes(x.h)); };
-  function duelSetup(h, inv) { let L = MET(); if (!L.length && window.__rvFind) { window.__rvFind(); L = MET(); } const r = RIVALS.find(x => x.h === h && (inv || L.some(y => y.h === h))) || L[0] || RIVALS[0]; h = r.h;
+  function duelSetup(h, inv) { if (window.__dxPairs) { window.__dxPairs(h, inv, { shell, close, board, botRun, MET, FEE, PRIZE, P, paintBadge }); return; } let L = MET(); if (!L.length && window.__rvFind) { window.__rvFind(); L = MET(); } const r = RIVALS.find(x => x.h === h && (inv || L.some(y => y.h === h))) || L[0] || RIVALS[0]; h = r.h;
     const bal = S.cash || 0, ok = bal >= FEE;
     const d = shell(`<h2 class="rv-h top">Pick your challenger</h2><div class="rv-card pp-card">
         ${inv ? '' : `<div class="pp-pick dv-pick">${MET().map(x => `<button class="${x.h === h ? 'on' : ''}" data-h="${x.h}">${av(x.h)}<b>${esc(x.n)}</b></button>`).join('')}<button data-h="+"><span class="rv-av rv-plus">+</span><b>New</b></button></div>`}
