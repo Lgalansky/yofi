@@ -131,7 +131,7 @@ JS = r'''
     const k = JSON.stringify([P().coinDone, P().inbox.map(x => x.id), Math.floor(Date.now() / 36e5)]); if (sec.dataset.k === k) return; sec.dataset.k = k; sec.innerHTML = section();
     const cb = sec.querySelector('[data-coin]'); const dd = sec.querySelector('[data-duel]'); if (dd) dd.onclick = () => duelSetup(); if (cb) cb.onclick = () => { if (!P().coinDone) board({ mode: 'coin', pairs: 3, turns: 4 }); };
     sec.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { const x = P().inbox.find(y => y.id === b.dataset.acc); if (!x) return;
-      if (x.kind === 'photo') { const a = P(); a.inbox = a.inbox.filter(y => y.id !== x.id); save(); paintBadge(); const h2 = document.querySelector('#gallery [data-c2r="h2h"]'); if (h2) h2.click(); else toast('Add a photo to play a Photo Duel'); mount(); return; }
+      if (x.kind === 'photo') { const a = P(); a.inbox = a.inbox.filter(y => y.id !== x.id); save(); paintBadge(); mount(); try { if (window.__dvSet) window.__dvSet('h2h', x.h); H2H_RV = null; h2hSheet(); } catch (e) { toast('Add a photo to play a Photo Duel'); } return; }
       duelSetup(x.h, x); });
     sec.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { const a = P(); a.inbox = a.inbox.filter(y => y.id !== b.dataset.dec); save(); paintBadge(); mount(); }); }
   // ---- the vote tile ----

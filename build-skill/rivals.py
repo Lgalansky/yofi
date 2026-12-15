@@ -213,7 +213,7 @@ JS = r'''
   // paint the fun background once
   try { const st = document.createElement('style'); const [L, Rr] = window.__RVBG; st.textContent = `html body .rv-fun,html body #dp{background:url(${L}) left -6px top -4px/auto 400px no-repeat,url(${Rr}) right -10px top 40px/auto 360px no-repeat,linear-gradient(#5D9FF2 0,#8CC2F0 38%,#CFE5F3 62%,#F8F1E4 82%) !important}`; document.head.appendChild(st); } catch (e) {}
   // Photo Duel and Judge Duel: pick your rival at the top of the game sheet
-  const DV = {};
+  const DV = {}; window.__dvSet = (k, h) => { DV[k] = h; meet(h); };
   try { const _gs = gameSheet; gameSheet = function (o) { const kind = o && /Photo Duel/.test(o.nm || '') ? 'h2h' : o && /Judge Duel/.test(o.nm || '') ? 'qs' : null;
       if (kind && o.lcap && /A rival/.test(o.lcap)) { const L = order(); if (!L.length) { const f = findRival(); if (f) L.push(f); } if (!L.includes(DV[kind])) DV[kind] = L[0];
         const h = DV[kind]; if (h) { const r = sc(h); o.lcap = `${esc(rvName(h))}<small>You ${r.me}–${r.them}</small>`; o.what = (o.what || '').replace('a rival’s', `${esc(rvName(h))}’s`).replace('a rival', esc(rvName(h))); } }
