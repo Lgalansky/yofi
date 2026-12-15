@@ -60,7 +60,7 @@ JS = r'''
         <button data-gx="streak"><span class="gx-ti em">🔥</span><b>Streak Championship</b><em>Hourly · ${st}</em></button></div>
 ` }];
     const first = lvl < 1 && GMS ? `<div class="gx-first"><span class="gx-fl">🔒</span><div><b>Your first cash games open at ${NM[1]}</b><small>${GMS.rows[0].ok} of 2 ${NM[0]} photos at 70</small><span class="gx-fb"><i style="width:${Math.min(100, GMS.rows[0].ok * 50)}%"></i></span></div><button class="gx-nav2" data-gx="map">See the map</button></div>` : '';
-    const ORDER = [1, 0, 2, 3];
+    const ORDER = [0, 1, 2, 3];
     const SECS = first + ORDER.map(k => BLK[k]).map(x => lvl >= x.at ? x.html : `<div class="gx-lkd" data-gxlock="${x.at}"><span class="gx-lch">🔒 Opens at ${NM[x.at]}</span>${x.html}</div>`).join('');
     return `<div class="gx">
       <div class="gx-top"><h1>Games</h1><button class="gx-my" data-gx="my">My games${n ? `<i>${n}</i>` : ''}</button></div>
