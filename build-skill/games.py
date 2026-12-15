@@ -60,14 +60,15 @@ JS = r'''
         <button data-gx="streak"><span class="gx-ti em">🔥</span><b>Streak Championship</b><em>Hourly · ${st}</em></button></div>
 ` }];
     const first = lvl < 1 && GMS ? `<div class="gx-first"><span class="gx-fl">🔒</span><div><b>Your first cash games open at ${NM[1]}</b><small>${GMS.rows[0].ok} of 2 ${NM[0]} photos at 70</small><span class="gx-fb"><i style="width:${Math.min(100, GMS.rows[0].ok * 50)}%"></i></span></div><button class="gx-nav2" data-gx="map">See the map</button></div>` : '';
-    const SECS = first + BLK.filter(x => lvl >= x.at).map(x => x.html).join('') + (BLK.some(x => lvl < x.at) ? `<div class="gx-sec"><h2>Coming up</h2></div>` + BLK.filter(x => lvl < x.at).map(x => `<button class="gx-lock" data-gx="map"><span class="gx-li">🔒</span><span class="gx-lt"><b>${x.nm}</b><small>${x.sub} · opens at ${NM[x.at]}</small></span><i>›</i></button>`).join('') : '');
+    const ORDER = [1, 0, 2, 3];
+    const SECS = first + ORDER.map(k => BLK[k]).map(x => lvl >= x.at ? x.html : `<div class="gx-lkd" data-gxlock="${x.at}"><span class="gx-lch">🔒 Opens at ${NM[x.at]}</span>${x.html}</div>`).join('');
     return `<div class="gx">
       <div class="gx-top"><h1>Games</h1><button class="gx-my" data-gx="my">My games${n ? `<i>${n}</i>` : ''}</button></div>
       ${SECS}
     </div>`; }
   const ACT = { h2h: () => fire('[data-c2r="h2h"]') || fire('[data-c2r="need"]'), pp: () => fire('[data-c2r="ppduel"]'), qs: () => qsSheet(), sprint: () => fire('[data-c2r="sprint"]'), sd: () => fire('[data-c2r="sd"]'), crowd: () => fire('[data-c2r="crowd"]'), streak: () => fire('[data-c2r="streak"]'), friend: () => window.__dxFriend && window.__dxFriend(), my: () => mySheet(), jps: () => jpSheet(), map: () => { try { window.__rvOpen('photos'); } catch (e) {} } };
   ACT.h2h = () => { const e = orig('[data-c2r="h2h"]') || orig('[data-c2r="need"]'); if (e) e.click(); else h2hSheet(); };
-  function bind(root) { root.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => ACT[b.dataset.gx] && ACT[b.dataset.gx]()); root.querySelectorAll('[data-gxk]').forEach(b => b.onclick = () => { try { closeSheet(); } catch (e) {} fire(`[data-lgk="${b.dataset.gxk}"]`); }); }
+  function bind(root) { root.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => ACT[b.dataset.gx] && ACT[b.dataset.gx]()); root.querySelectorAll('.gx-lkd').forEach(d => { d.querySelectorAll('[data-gx], [data-gxk]').forEach(b => b.onclick = e => { e.stopPropagation(); const at = +d.dataset.gxlock, N = window.__GM.G; toast(`Opens at ${N[at].nm}: get 2 ${N[at - 1].nm} photos to 70`); ACT.map(); }); }); root.querySelectorAll('[data-gxk]').forEach(b => { if (b.closest('.gx-lkd')) return; b.onclick = () => { try { closeSheet(); } catch (e) {} fire(`[data-lgk="${b.dataset.gxk}"]`); }; }); }
   let busy = false;
   function mount() { const g = G(); if (!g || busy) return;
     if (!g.querySelector(':scope > .c2')) { g.classList.remove('gx-on'); return; }
@@ -115,6 +116,10 @@ html body #gallery .gx-lock{display:grid;grid-template-columns:40px 1fr 14px;ali
 html body #gallery .gx-li{font-size:1.5rem}
 html body #gallery .gx-lt{display:flex;flex-direction:column}html body #gallery .gx-lt b{font:900 1.1rem Fraunces,serif !important;color:#4E4A40 !important}html body #gallery .gx-lt small{font:800 .85rem 'Nunito Sans',sans-serif !important;color:#6B6455 !important}
 html body #gallery .gx-lock i{font-style:normal;font:900 1.2rem 'Nunito Sans'}
+html body #gallery .gx-lkd{position:relative}
+html body #gallery .gx-lkd > :not(.gx-lch){filter:grayscale(.85);opacity:.55}
+html body #gallery .gx-lkd .gx-lk{visibility:hidden}
+html body #gallery .gx-lch{position:absolute;left:50%;top:calc(50% + 22px);transform:translate(-50%,-50%);z-index:2;box-shadow:0 4px 12px rgba(20,33,61,.3);font-size:.95rem !important;padding:8px 16px !important;background:#14213D;color:#fff;font:800 .82rem 'Nunito Sans',sans-serif !important;border-radius:999px;padding:5px 11px;white-space:nowrap}
 '''
 
 a = "  shownGems = S.gems;\n})();\n})();"
