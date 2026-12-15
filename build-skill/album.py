@@ -15,23 +15,25 @@ src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
 s = open(src).read()
 HERE = os.path.dirname(os.path.abspath(__file__))
 def b64(n): return 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(HERE, 'art', 'album', n + '.jpg'), 'rb').read()).decode()
-CARDS = ['biscuit', 'ginger', 'finn', 'poppy', 'honey', 'teddy', 'blue', 'coco', 'sky']
-IMGJS = 'window.__ALBIMG = {' + ','.join("%s:'%s'" % (c, b64(c)) for c in CARDS) + '};'
+CARDS = ['biscuit', 'cloud', 'teddy', 'buddy', 'coco', 'snowy', 'finn', 'jet', 'sky']
+def b64s(n): return 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(HERE, 'art', 'sets', n + '.jpg'), 'rb').read()).decode()
+IMGJS = 'window.__SETIMG = {' + ','.join("%s:'%s'" % (c, b64s(c)) for c in ['lion', 'cheetah', 'meerkat', 'donut', 'cake', 'waffle']) + '};' + 'window.__ALBIMG = {' + ','.join("%s:'%s'" % (c, b64(c)) for c in CARDS) + '};'
 
 JS = r'''
 // ---- weekly photo album ----
 (() => {
-  const IDS = ['biscuit', 'ginger', 'finn', 'poppy', 'honey', 'teddy', 'blue', 'coco', 'sky'];
-  const NM = { biscuit: 'Biscuit', ginger: 'Ginger', finn: 'Finn', poppy: 'Poppy', honey: 'Honey', teddy: 'Teddy', blue: 'Blue', coco: 'Coco', sky: 'Sky' };
-  const IMG = window.__ALBIMG || {}, TITLE = 'Paws in Paris', PACK_V = 5, REWARD = 100;
+  const IDS = ['biscuit', 'cloud', 'teddy', 'buddy', 'coco', 'snowy', 'finn', 'jet', 'sky'];
+  const NM = { biscuit: 'Biscuit', cloud: 'Cloud', teddy: 'Teddy', buddy: 'Buddy', coco: 'Coco', snowy: 'Snowy', finn: 'Finn', jet: 'Jet', sky: 'Sky' };
+  const SIMG = window.__SETIMG || {}, NEXT = [{ nm: 'Wild Wonders', when: 'Starts Monday', k: 'NEXT WEEK', img: ['lion', 'cheetah', 'meerkat'] }, { nm: 'Sweet Treats', when: 'In two weeks', k: 'IN TWO WEEKS', img: ['donut', 'cake', 'waffle'] }];
+  const IMG = window.__ALBIMG || {}, TITLE = 'Adorable Puppies', PACK_V = 5, REWARD = 100;
   const PACK = `<svg class="al-pk" viewBox="0 0 60 74" aria-hidden="true"><rect x="5" y="5" width="50" height="64" rx="8" fill="#6B3FC4" stroke="#F2C94C" stroke-width="4"/><path d="M5 14h50M5 60h50" stroke="#F2C94C" stroke-width="2" stroke-dasharray="3 3"/><circle cx="30" cy="37" r="15" fill="#F4C842" stroke="#B8780B" stroke-width="2"/><g fill="#6B3FC4"><ellipse cx="30" cy="41.5" rx="6.2" ry="5"/><circle cx="23.8" cy="34.5" r="2.4"/><circle cx="27.8" cy="31" r="2.4"/><circle cx="32.2" cy="31" r="2.4"/><circle cx="36.2" cy="34.5" r="2.4"/></g><path d="M50 3l1.6 4 4 1.6-4 1.6L50 14l-1.6-3.8-4-1.6 4-1.6z M9 60l1.2 3 3 1.2-3 1.2L9 68l-1.2-2.6-3-1.2 3-1.2z" fill="#fff"/></svg>`;
   const PAW = `<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor"><ellipse cx="20" cy="27" rx="9.5" ry="7.5"/><circle cx="10" cy="16" r="4"/><circle cx="16" cy="10" r="4"/><circle cx="24" cy="10" r="4"/><circle cx="30" cy="16" r="4"/></g></svg>`;
   const COIN = '<i class="gm-coin" aria-hidden="true"></i>';
   const today = () => new Date().toDateString();
   const monday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
   const wk = () => monday().toDateString();
-  function A() { let a = S.alb; if (!a || a.wk !== wk()) { a = S.alb = { wk: wk(), got: ['biscuit'], dup: {}, day: today(), pv: 0, opened: 0, claimed: 0, lastV: S.votes || 0 }; save(); }
-    if (a.day !== today()) { a.day = today(); a.pv = 0; a.opened = 0; save(); } return a; }
+  function A() { let a = S.alb; if (!a || a.wk !== wk() || !a.v2) { if (a && a.v2 && a.claimed) S.albPast = (S.albPast || 0) + 1; a = S.alb = { v2: 1, ready: 0, wk: wk(), got: ['biscuit'], dup: {}, day: today(), pv: 0, opened: 0, claimed: 0, lastV: S.votes || 0 }; save(); }
+    if (a.day !== today()) { a.day = today(); a.pv = 0; a.opened = 0; a.ready = 0; save(); } return a; }
   const have = id => A().got.includes(id), missing = () => IDS.filter(id => !have(id)), spares = () => Object.keys(A().dup).filter(k => A().dup[k] > 0);
   const left = () => { const end = monday(); end.setDate(end.getDate() + 7); const ms = end - Date.now(), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5); return `${d}d ${h}h left`; };
   const card = (id, tag, cls = '') => `<span class="al-card ${cls}">${tag ? `<u class="al-tag ${tag.toLowerCase()}">${tag}</u>` : ''}<img src="${IMG[id]}" alt=""><b>${NM[id]}</b></span>`;
@@ -45,7 +47,7 @@ JS = r'''
     const first = m.length ? m[Math.floor(Math.random() * m.length)] : IDS[Math.floor(Math.random() * 9)]; got.push(first);
     got.push(IDS[Math.floor(Math.random() * 9)]);
     const res = got.map(id => { if (have(id)) { a.dup[id] = (a.dup[id] || 0) + 1; return [id, 'Spare']; } a.got.push(id); return [id, 'New']; });
-    a.opened = 1; save();
+    a.opened = 1; a.ready = 0; save(); rerender();
     if (!missing().length) return complete();
     const n = a.got.length, o = offer(), newN = res.filter(r => r[1] === 'New').length;
     if (o && missing().length === 1) return pop(`<p class="al-k">${TITLE.toUpperCase()}</p><h3>One card to go!</h3><div class="al-two">${res.map(r => card(r[0], r[1])).join('')}</div>
@@ -67,15 +69,28 @@ JS = r'''
   function rerender() { try { const at = $('#panes').dataset.at; if (at === 'studio') renderGalleries(); } catch (e) {} chip(); }
   // album page
   window.__albHTML = () => { const a = A(), n = a.got.length, o = offer(), done = !missing().length, togo = Math.max(0, PACK_V - a.pv);
-    return `<h2 class="rv-h top">${TITLE}</h2><p class="al-wk"><span aria-hidden="true">⏱</span> Weekly album · ${left()}</p>
+    return `<h2 class="rv-h top">${TITLE}</h2><div class="al-wkr"><p class="al-wk"><span aria-hidden="true">⏱</span> Weekly set · ${left()}</p><button class="al-all" data-sets>🗂️ All sets</button></div>
       <div class="al-book"><div class="al-top"><span class="al-bar"><u style="width:${Math.max(8, n / 9 * 100)}%"></u><b>${n} / 9 cards</b></span><span class="al-rw">${COIN}${COIN}<b>+${REWARD}</b></span></div>
         <div class="al-grid">${IDS.map(id => have(id) ? `<span class="al-c got">${A().dup[id] ? `<u class="al-x">×${A().dup[id] + 1}</u>` : ''}<img src="${IMG[id]}" alt=""><b>${NM[id]}</b></span>` : `<span class="al-c">${PAW}<b>${NM[id]}</b></span>`).join('')}</div></div>
       ${done ? (a.claimed ? '<p class="al-done">Album complete · new album on Monday</p>' : `<button class="al-cta" data-col>${PACK}<span><b>Collect ${REWARD} coins</b><small>Album complete!</small></span></button>`)
         : o ? `<button class="al-cta" data-tr>${PACK}<span><b>Trade with ${esc(rvName(o.h))}</b><small>Your spare ${NM[o.give]} for ${NM[o.get]}</small></span></button>`
-        : `<button class="al-cta" data-vote>${PACK}<span><b>${a.opened ? 'Pack opened today' : 'Vote for a pack'}</b><small>${a.opened ? 'Next pack tomorrow' : `${togo} more vote${togo === 1 ? '' : 's'} today`}</small></span></button>`}`; };
+        : a.ready ? `<button class="al-cta pulse" data-open>${PACK}<span><b>Open pack</b><small>2 cards · At least 1 new</small></span></button>` : `<button class="al-cta" data-vote>${PACK}<span><b>${a.opened ? 'Pack opened today' : 'Vote for a pack'}</b><small>${a.opened ? 'Next pack tomorrow' : `${togo} more vote${togo === 1 ? '' : 's'} today`}</small></span></button>`}`; };
   window.__albBind = g => { const b = g.querySelector('[data-vote]'); if (b) b.onclick = () => go('judge');
     const t = g.querySelector('[data-tr]'); if (t) t.onclick = () => { const o = offer(); if (o) trade(o); };
-    const c = g.querySelector('[data-col]'); if (c) c.onclick = () => complete(); };
+    const c = g.querySelector('[data-col]'); if (c) c.onclick = () => complete();
+    const op = g.querySelector('[data-open]'); if (op) op.onclick = () => { if (A().ready) openPack(); };
+    const st = g.querySelector('[data-sets]'); if (st) st.onclick = sets; };
+  // all sets: this week, the next two, and how many you've finished
+  function sets() { const a = A(), past = S.albPast || 0;
+    pop(`<p class="al-k">CARDS</p><h3>Weekly sets</h3><p class="al-t">A new set opens every Monday. Collect all nine cards in a week for ${REWARD} coins.</p>
+      <button class="al-set on" data-cur><span class="al-fan3">${[IDS[0], IDS[2], IDS[5]].map(i => `<img src="${IMG[i]}" alt="">`).join('')}</span><span><b>${TITLE}</b><small>${a.got.length}/9 cards · ${left()}</small></span></button>
+      ${NEXT.map((n, k) => `<button class="al-set" data-nx="${k}"><span class="al-fan3">${n.img.map(i => `<img src="${SIMG[i]}" alt="">`).join('')}</span><span><b>${n.nm}</b><small>${n.when}</small></span></button>`).join('')}
+      ${past ? `<p class="al-note">Past sets · ${past}</p>` : ''}<button class="al-lk" data-x>Close</button>`,
+    (d, close) => { d.querySelector('[data-x]').onclick = close; d.querySelector('[data-cur]').onclick = () => { close(); openAlbum(); };
+      d.querySelectorAll('[data-nx]').forEach(b => b.onclick = () => { close(); setTimeout(() => preview(NEXT[+b.dataset.nx]), 230); }); }); }
+  function preview(n) { pop(`<p class="al-k">${n.k}</p><h3>${n.nm}</h3><div class="al-fan big">${n.img.map(i => `<span class="al-card"><img src="${SIMG[i]}" alt=""></span>`).join('')}</div>
+      <p class="al-t">Collect nine cards for ${REWARD} coins. Five votes a day earn a pack once the set opens.</p><button class="al-btn" data-all>All sets</button><button class="al-lk" data-x>Close</button>`,
+    (d, close) => { d.querySelector('[data-x]').onclick = close; d.querySelector('[data-all]').onclick = () => { close(); setTimeout(sets, 230); }; }); }
   // the Vote screen chip
   let CHIP_ON = null;
   function chipVis(on) { if (on !== CHIP_ON) { CHIP_ON = on; setTimeout(() => { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, 30); } }
@@ -87,15 +102,15 @@ JS = r'''
     // only while there's something to do: a pack to fill today, or a finished album to collect
     if ((done && a.claimed) || (!done && a.opened)) { el.style.display = 'none'; chipVis(false); return; }
     el.style.display = ''; chipVis(true);
-    el.innerHTML = `${PACK}<span>Album ${a.got.length}/9</span><em>${done ? (a.claimed ? 'Complete' : 'Collect!') : a.opened ? 'Pack tomorrow' : `Pack ${a.pv}/${PACK_V}`}</em>`;
+    el.innerHTML = `${PACK}<span>Cards ${a.got.length}/9</span><em>${done ? (a.claimed ? 'Complete' : 'Collect!') : a.ready ? 'Pack ready!' : a.opened ? 'Pack tomorrow' : `Pack ${a.pv}/${PACK_V}`}</em>`;
     el.style.top = (strip.offsetTop - el.offsetHeight - 10) + 'px'; }
   const _gt = window.__gmTop; window.__gmTop = () => { const el = document.getElementById('alChip'); if (el && el.style.display !== 'none' && el.getClientRects().length && el.offsetHeight) return el.getBoundingClientRect().top - 64; return _gt ? _gt() : 0; };
   // count votes into today's pack
   setInterval(() => { try { if (!S || !S.user) return; const a = A(), v = S.votes || 0;
-    if (v > a.lastV) { const d = v - a.lastV; a.lastV = v; if (!a.opened) { a.pv = Math.min(PACK_V, a.pv + d); save(); if (a.pv >= PACK_V) setTimeout(openPack, 900); } else save(); }
+    if (v > a.lastV) { const d = v - a.lastV; a.lastV = v; if (!a.opened && !a.ready) { a.pv = Math.min(PACK_V, a.pv + d); if (a.pv >= PACK_V) { a.ready = 1; setTimeout(() => { try { toast('Pack ready! Open it in Cards'); } catch (e) {} }, 600); } save(); } else save(); }
     else if (v < a.lastV) { a.lastV = v; save(); } chip(); } catch (e) {} }, 400);
-  window.__albPack = () => { A().opened = 0; A().pv = PACK_V; openPack(); };
-  window.__albSet = n => { const a = A(); a.got = IDS.slice(0, n); a.dup = n >= 8 ? { biscuit: 1 } : {}; a.claimed = 0; save(); rerender(); };
+  window.__albPack = () => { A().opened = 0; A().pv = PACK_V; A().ready = 1; openPack(); };
+  window.__albSet = n => { const a = A(); a.ready = 0; a.got = IDS.slice(0, n); a.dup = n >= 8 ? { biscuit: 1 } : {}; a.claimed = 0; save(); rerender(); };
 })();
 '''
 a = "  shownGems = S.gems;\n})();\n})();"
@@ -136,6 +151,19 @@ html body .al-btn .rv-av{width:40px;height:40px;margin-left:-6px}html body .al-b
 html body .al-av{display:inline-block;margin-top:-4px}html body .al-av .rv-av{position:static!important;width:92px!important;height:92px!important;margin:0!important;transform:none!important}
 html body .al-note{font-family:"Nunito Sans",sans-serif!important;margin:8px 0 0;font-weight:800;font-size:.85rem;color:#5E6E8C}
 html body .al-lk{display:block;margin:10px auto 0;border:0;background:none;padding:4px;font:900 1rem "Nunito Sans",sans-serif;color:#2D4E86;text-decoration:underline;cursor:pointer}
+
+/* weekly sets */
+html body .gm.rv.al-bg{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23ffffff' fill-opacity='.10'%3E%3Cellipse cx='30' cy='38' rx='11' ry='9'/%3E%3Ccircle cx='18' cy='25' r='5'/%3E%3Ccircle cx='26' cy='18' r='5'/%3E%3Ccircle cx='35' cy='18' r='5'/%3E%3Ccircle cx='43' cy='25' r='5'/%3E%3Cellipse cx='90' cy='98' rx='9' ry='7'/%3E%3Ccircle cx='80' cy='88' r='4'/%3E%3Ccircle cx='86' cy='82' r='4'/%3E%3Ccircle cx='94' cy='82' r='4'/%3E%3Ccircle cx='100' cy='88' r='4'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(circle at 50% 18%,#B48CF0,#7B4BD0 45%,#4E2BA0) !important}
+html body .gm.rv.al-bg>.rv-h{color:#fff;text-shadow:0 3px 0 #4E2BA0,0 0 14px rgba(80,30,160,.6)!important}
+html body .al-wkr{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 14px}html body .al-wkr .al-wk{margin:0;background:linear-gradient(#6A3CC4,#4A2490)}
+html body .al-all{min-height:34px;padding:0 14px;border:0;border-radius:99px;background:#FFF6DC;box-shadow:0 0 0 2px #F2C94C,0 3px 0 #C89A3A;color:#1E2F55;font:900 .95rem "Nunito Sans",sans-serif;cursor:pointer}
+html body .al-cta.pulse{animation:fvPulse 1.2s ease-in-out infinite}
+html body .al-set{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 10px;padding:10px 12px;border:0;border-radius:20px;background:#E6EEFA;box-shadow:inset 0 0 0 2px #C3D2EE,0 4px 0 #A9BCE0;cursor:pointer;text-align:left;color:#1E2F55}
+html body .al-set.on{background:linear-gradient(150deg,#3C64A8,#22447F);box-shadow:inset 0 0 0 2.5px #F2C94C,0 4px 0 #142F6E;color:#fff}html body .al-set.on small{color:#FFE066}
+html body .al-set b{display:block;font:900 1.15rem Fraunces,serif}html body .al-set small{font-weight:900;font-size:.85rem}
+html body .al-fan3{position:relative;flex:0 0 104px;height:66px}html body .al-fan3 img{position:absolute;top:4px;width:44px;height:58px;object-fit:cover;border-radius:7px;box-shadow:0 0 0 2px #F2C94C}
+html body .al-fan3 img:nth-child(1){left:0;transform:rotate(-10deg)}html body .al-fan3 img:nth-child(2){left:30px;top:0;z-index:1}html body .al-fan3 img:nth-child(3){left:60px;transform:rotate(10deg)}
+html body .al-fan.big .al-card{width:110px;padding:4px}html body .al-fan.big .al-card img{aspect-ratio:1/1.15}
 '''
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
 open(p, 'w').write(s); print('album ok')

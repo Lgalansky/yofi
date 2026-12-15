@@ -1363,3 +1363,9 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - **Update:** "Milo is live!" now explains earning and safety instead of the 10-vote milestone: a coin ladder (Silver 1 · Gold 70+ 2 · Diamond 80+ 3 · Elite 90+ 4 per vote, current level highlighted) and "Keep Milo safe" (rivals can raid photos under 90; earn shields by voting, a shield blocks one raid). The "we'll let you know" and "Demo only" lines are gone.
 - **Rule change:** photos are now safe from raids at **90** (was 70): RH_SAFE = 90, and every "can't be raided" message says 90 (rivals.py).
 - **Update:** "Milo is live!" made more fun: confetti burst, bouncing title and wiggling 🎉, pulsing red LIVE badge and twinkling sparkles on the photo, the coin levels as a rising staircase (🥈 1 · 🥇 2 · 💎 3 · 👑 4 coins a vote) with Milo hopping on his current step, "Reach 70 → 2 coins a vote", and two safety chips (🛡️ Reach 90 · raid-proof, 🗳️ Vote · earn shields).
+
+### Update: themed weekly sets (album.py)
+- The Album tab is now **Cards**, on a purple paw-print background. This week's set is **Adorable Puppies** (Biscuit, Cloud, Teddy, Buddy, Coco, Snowy, Finn, Jet, Sky; art/album). "Weekly set · Xd Yh left" and an **All sets** chip.
+- **All sets** pop: this week (progress), **Wild Wonders** (starts Monday) and **Sweet Treats** (in two weeks) with 3-card fans (art/sets), past sets count. Tapping an upcoming set opens its preview.
+- Packs now wait for a tap: 5 votes make the pack ready ("Pack ready!" toast and chip), and the gold button becomes **Open pack · 2 cards · At least 1 new**.
+- Only this week's set has all nine cards; the next sets are previews until their art exists.

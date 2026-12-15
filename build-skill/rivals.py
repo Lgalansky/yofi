@@ -118,7 +118,7 @@ JS = r'''
   const line = h => { const held = (S.photos || []).find(p => p.heldBy === h), r = sc(h);
     return held ? `Has ${pn(alName(held))}` : !r.me && !r.them ? 'New rival' : r.me > r.them ? 'You lead' : r.me < r.them ? 'Revenge' : 'Tiebreaker'; };
   const order = () => RIVALS.map(r => r.h).sort((a, b) => (+!!(S.photos || []).find(p => p.heldBy === b) - +!!(S.photos || []).find(p => p.heldBy === a)));
-  function tabs() { return `<div class="rv-tabs">${[['photos', 'My photos']].concat(window.__albHTML ? [['album', 'Album']] : [], [['rivals', 'Rivals'], ['history', 'History']]).map(([k, t]) => `<button class="${RV.tab === k || (k === 'rivals' && (RV.tab === 'target' || RV.tab === 'pick')) ? 'on' : ''}" data-rvt="${k}">${t}</button>`).join('')}</div>`; }
+  function tabs() { return `<div class="rv-tabs">${[['photos', 'My photos']].concat(window.__albHTML ? [['album', 'Cards']] : [], [['rivals', 'Rivals'], ['history', 'History']]).map(([k, t]) => `<button class="${RV.tab === k || (k === 'rivals' && (RV.tab === 'target' || RV.tab === 'pick')) ? 'on' : ''}" data-rvt="${k}">${t}</button>`).join('')}</div>`; }
   function rivalsView() { const held = (S.photos || []).find(p => p.heldBy && p.s), n = left();
     const hero = held ? `<div class="rv-hero"><h2 class="rv-h">${pl(held.heldBy)} raided ${pn(alName(held))}!</h2>
         <div class="rv-duo"><span class="rv-ph"><img src="${held.src}" alt=""><i class="rv-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5" fill="none" stroke="#7A4E00" stroke-width="2.4"/><rect x="5" y="10" width="14" height="10.5" rx="3" fill="none" stroke="#7A4E00" stroke-width="2.2"/><circle cx="12" cy="15" r="1.6" fill="#7A4E00"/></svg></i></span>${av(held.heldBy, 1)}</div>
@@ -196,7 +196,7 @@ JS = r'''
   const _rg = renderGalleries;
   renderGalleries = function () { seed(); const g = $('#studio');
     if (RV.tab === 'photos') { const r = _rg.apply(this, arguments); const m = g.querySelector('.gm:not(.gm-d)'); if (m && !m.querySelector('.rv-tabs')) { m.insertAdjacentHTML('afterbegin', tabs()); bind(g); } return r; }
-    WALL = false; g.innerHTML = `<div class="gm rv rv-fun">${tabs()}${RV.tab === 'album' && window.__albHTML ? window.__albHTML() : RV.tab === 'history' ? historyView() : RV.tab === 'pick' && RV.h ? pickView(RV.h) : RV.tab === 'target' && RV.h ? targetView(RV.h) : rivalsView()}</div>`; bind(g); if (RV.tab === 'album' && window.__albBind) window.__albBind(g); };
+    WALL = false; g.innerHTML = `<div class="gm rv rv-fun${RV.tab === 'album' ? ' al-bg' : ''}">${tabs()}${RV.tab === 'album' && window.__albHTML ? window.__albHTML() : RV.tab === 'history' ? historyView() : RV.tab === 'pick' && RV.h ? pickView(RV.h) : RV.tab === 'target' && RV.h ? targetView(RV.h) : rivalsView()}</div>`; bind(g); if (RV.tab === 'album' && window.__albBind) window.__albBind(g); };
   window.__rvBack = id => { const p = S.photos.find(x => x.id === id && x.heldBy); if (!p) return window.__rvOpen('rivals'); RV.mode = 'back'; RV.t = id; RV.me = null; RV.fx = null; RV.h = p.heldBy; window.__rvOpen('pick'); };
   try { stealSheet = function (o = {}) { try { closeSheet(); } catch (e) {} const co = $('#coach'); if (co) { co.classList.remove('on', 'cr'); co.innerHTML = ''; } if (o && o.back) return window.__rvBack(o.back); return window.__rvOpen('rivals'); }; } catch (e) {}
   try { raidBack = function (p) { return window.__rvBack(p && p.id); }; } catch (e) {}
