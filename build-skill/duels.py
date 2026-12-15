@@ -150,6 +150,9 @@ JS = r'''
   try { const _sd = sprDone; sprDone = function () { const h = !window.__qsPractice && window.__dxJ; window.__dxJlast = h || null; const r = _sd.apply(this, arguments);
     if (h) setTimeout(() => { const im = (window.__RVIMG || {})[h]; if (!im) return; const q = document.querySelector('#sheetBody .pj-them .qs-av img'); if (q) { q.src = im; return; } const g = document.querySelector('#sheetBody .pj-them .c3-ring'); if (g && !g.querySelector('.dx-rimg')) g.insertAdjacentHTML('beforeend', `<img class="dx-rimg" src="${im}" alt="">`); }, 80);
     window.__dxJlast = null; return r; }; } catch (e) {}
+  // Games: the tournaments heading reads "Sit and go Tournaments" (they start when the seats fill)
+  const sng = () => document.querySelectorAll('#gallery h3.c2-h').forEach(h => { if (h.textContent.trim() === '🏆 Tournaments') h.textContent = '🏆 Sit and go Tournaments'; });
+  try { new MutationObserver(sng).observe(document.getElementById('gallery'), { childList: true, subtree: true }); sng(); } catch (e) {}
   window.__dxFriend = friendSheet;
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#gallery [data-c2r="friend"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); friendSheet(); }, true);
   // close the sheet resets the full-screen class
