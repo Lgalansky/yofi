@@ -261,19 +261,28 @@ JS = r'''
     P.live = 1; S.fvLive = { pid: P.id, at: Date.now() }; save(); try { paintAvatar(); } catch (e) {}
     const nm = esc(P.nm), cn = CN(P.cat);
     const d = pop(`<button class="fv-x2 tr" data-x aria-label="Close">✕</button><span class="fv-demo">DEMO ENTRY</span>
-      <h2 class="fv-lvh">${nm} is live! <span>🎉</span></h2>
-      <div class="fv-live"><i class="fv-livebdg">● LIVE</i><img src="${P.src}" alt=""><span>${IC(P.cat)} ${cn} competition</span><b class="fv-sp s1">✦</b><b class="fv-sp s2">✦</b><b class="fv-sp s3">✦</b></div>
-      ${(() => { const v = P.s.total, L = [['🥈', 'Silver', 0, 1], ['🥇', 'Gold', 70, 2], ['💎', 'Diamond', 80, 3], ['👑', 'Elite', 90, 4]], ci = L.reduce((a, x, k) => v >= x[2] ? k : a, 0), nx = L[ci + 1];
-        return `<p class="fv-lvs">Scored <b>${v}</b> · every vote on ${nm} pays you coins</p>
-        <div class="fv-stairs">${L.map((x, k) => `<span class="st${k} ${k === ci ? 'on' : k < ci ? 'past' : ''}">${k === ci ? `<i class="fv-here"><img src="${P.src}" alt=""></i>` : ''}<em>${x[0]}</em><b><i class="gm-coin"></i>${x[3]}</b><small>${x[2] ? x[2] + '+' : x[1]}</small></span>`).join('')}</div>
-        <p class="fv-nx">${nx ? `Reach <b>${nx[2]}</b> → <b>${nx[3]} coins</b> a vote` : 'Top level · 4 coins a vote'}</p>
-        <div class="fv-safe2"><span><i>🛡️</i><b>Reach 90</b><small>raid-proof</small></span><span><i>🗳️</i><b>Vote</b><small>earn shields</small></span></div>`; })()}
-      <button class="fv-gold" id="fvGoV">Keep voting</button>
-      <button class="fv-link" id="fvGal">My gallery</button>`, 'live');
+      ${(() => { const v = P.s.total, T = [['silver', 'Silver', 60, '60–69', 1], ['gold', 'Gold', 70, '70–79', 2], ['diamond', 'Diamond', 80, '80–89', 3], ['elite', 'Elite', 90, '90+', 4]];
+        const ci = T.reduce((a, x, k) => v >= x[2] ? k : a, 0), cur = T[ci], nx = T[ci + 1], lo = ci ? cur[2] : Math.min(v, 60), pct = nx ? Math.max(6, Math.min(100, (v - lo) / (nx[2] - lo) * 100)) : 100;
+        const ICN = { silver: '🥈', gold: '🥇', diamond: '💎', elite: '👑' }, shN = Math.min(3, S.shields || 0);
+        const ros = (c, n, big) => `<i class="fv-ros ${c}${big ? ' big' : ''}"><b>${n}</b>${big ? '<u></u><u></u>' : ''}</i>`;
+        return `<div class="fv-lvtop"><div class="fv-live2"><img src="${P.src}" alt="">${ros(cur[0], v, 1)}<i class="fv-cn c1"></i><i class="fv-cn c2"></i></div>
+          <div class="fv-lvtx"><h2 class="fv-lvh">${nm} is live!</h2><span class="fv-rib">${IC(P.cat)} ${cn} competition</span></div></div>
+          <p class="fv-tier"><i class="gm-coin"></i><b>${cur[1]}</b> · ${cur[4]} coin${cur[4] > 1 ? 's' : ''} per vote</p>
+          <div class="fv-prog">${nx ? `<h4>${nx[2] - v} point${nx[2] - v === 1 ? '' : 's'} to ${nx[1]}!</h4><div class="fv-pb">${ros(cur[0], v)}<span><u style="width:${pct}%"></u></span>${ros(nx[0], nx[2])}</div><p>${nx[1]} earns ${nx[4]} coins per vote</p>` : `<h4>Top level!</h4><p>${nm} earns 4 coins per vote and can’t be raided</p>`}</div>
+          <div class="fv-exp"><button class="fv-exh" data-exp><i class="fv-shi">🛡️</i><b>Rewards &amp; shields</b><em>⌄</em></button>
+            <div class="fv-exb"><table class="fv-tab"><tr><th>Status</th><th>AI score</th><th>Coins per vote</th></tr>${T.map((x, k) => `<tr class="${k === ci ? 'on' : ''}"><td>${ICN[x[0]]} ${x[1]}${k === ci ? ' <i class="fv-ck">✓</i>' : ''}</td><td>${x[3]}</td><td><i class="gm-coin"></i> ${x[4]}</td></tr>`).join('')}</table>
+              ${nx ? `<p class="fv-dbl"><b>${nx[2] - v} point${nx[2] - v === 1 ? '' : 's'} to ${nx[1]}!</b><small>${ci === 0 ? 'Double' : 'More'} ${nm}’s coins per vote.</small></p>` : ''}
+              <div class="fv-shs"><div class="fv-shh"><b>${nm}’s shields</b><span>${[0, 1, 2].map(k => `<i class="${k < shN ? 'on' : ''}">🛡️</i>`).join('')}</span><b>${shN}/3</b></div>
+                <ul><li>🗳️ Vote to earn shields.</li><li>🛡️ Each shield blocks one raid.</li><li>👑 Elite (90+) can’t be raided.</li></ul>
+                ${v < 100 ? `<button class="fv-imp" data-imp>🪄 Improve ${nm}</button>` : ''}</div></div></div>`; })()}
+      <button class="fv-gold" id="fvGoV">💙 Keep voting</button>
+      <button class="fv-link" id="fvGal">🖼️ My gallery</button>`, 'live');
     try { const card = d.querySelector('.fv-card') || d.firstElementChild || d; for (let k = 0; k < 36; k++) { const c = document.createElement('i'); c.className = 'fv-cf'; c.style.left = (Math.random() * 100) + '%'; c.style.background = ['#F2C94C', '#2D4E86', '#E0443E', '#3BB273', '#9C6BE0'][k % 5]; c.style.animationDelay = (Math.random() * .6) + 's'; card.appendChild(c); setTimeout(() => c.remove(), 3000); } } catch (e) {}
     try { burst(); } catch (e) {}
     d.querySelector('[data-x]').onclick = () => close(); d.querySelector('#fvGoV').onclick = () => close();
-    d.querySelector('#fvGal').onclick = () => { close(); setTimeout(() => { try { go('gallery'); } catch (e) {} }, 300); };
+    d.querySelector('#fvGal').onclick = () => { close(); setTimeout(() => { try { AL_OPEN = null; TU_GAL = true; save(); go('studio'); } catch (e) {} }, 300); };
+    const ex = d.querySelector('[data-exp]'); if (ex) ex.onclick = () => d.querySelector('.fv-exp').classList.toggle('open');
+    const im = d.querySelector('[data-imp]'); if (im) im.onclick = () => { close(); setTimeout(() => { try { S.cur = P.id; TU_GAL = false; save(); go('studio'); } catch (e) {} }, 300); };
   }
   function burst() { const c = ['#F2B82E', '#2D4E86', '#8E2530', '#7FB069', '#fff']; for (let i = 0; i < 40; i++) { const f = el('<i class="fv-cf"></i>'); f.style.background = c[i % c.length]; f.style.left = 50 + (Math.random() - .5) * 20 + '%'; root.appendChild(f);
     f.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${(Math.random() - .5) * 360}px,${200 + Math.random() * 300}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }], { duration: 1400 + Math.random() * 600, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }).onfinish = () => f.remove(); } }
@@ -507,6 +516,37 @@ html body #landing #fvEarn{margin-bottom:12px}
 #fv .fv-safe2 i{grid-row:1/3;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(#3C64A8,#22447F);font-style:normal;font-size:1.1rem;animation:fvPulse 2s ease-in-out infinite}#fv .fv-safe2 span:last-child i{background:linear-gradient(#8A5AD6,#5E33A8);animation-delay:1s}
 #fv .fv-safe2 b{font:900 .95rem "Nunito Sans",sans-serif;color:#1E2F55}#fv .fv-safe2 small{font-weight:800;font-size:.78rem;color:#2D4E86}
 #fv .fv-cf{position:absolute;top:-12px;width:9px;height:13px;border-radius:2px;pointer-events:none;animation:fvCf 2.2s ease-in forwards;z-index:5}@keyframes fvCf{to{transform:translateY(560px) rotate(720deg);opacity:0}}
+
+/* live card v3 (user mock-up) */
+#fv .fv-card.live{max-height:92vh;overflow-y:auto!important;overflow-x:hidden;background:radial-gradient(circle at 50% 0,#D6ECFF,#FFFBF0 55%)!important}
+#fv .fv-lvtop{display:flex;flex-direction:column;align-items:center}
+#fv .fv-live2{position:relative;width:62%;max-width:230px;aspect-ratio:1.12;margin:6px auto 0;padding:7px;border-radius:16px;background:linear-gradient(135deg,#FFE58A,#D9A02A,#FFE58A);box-shadow:0 10px 22px -10px rgba(0,0,0,.5);animation:fvPop .6s cubic-bezier(.3,1.6,.5,1) .15s both}
+#fv .fv-live2 img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
+#fv .fv-ros{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-style:normal;flex:0 0 auto;box-shadow:0 0 0 3px #fff,0 3px 6px rgba(0,0,0,.25)}
+#fv .fv-ros b{font:900 1.05rem Fraunces,serif;color:#1E2F55;position:relative;z-index:1}
+#fv .fv-ros.silver{background:radial-gradient(circle at 35% 30%,#fff,#C7CDD6 60%,#9AA3B0)}#fv .fv-ros.gold{background:radial-gradient(circle at 35% 30%,#FFF4C0,#F2C94C 60%,#C8901E)}#fv .fv-ros.diamond{background:radial-gradient(circle at 35% 30%,#fff,#8FD8FF 60%,#3D9BE0)}#fv .fv-ros.elite{background:radial-gradient(circle at 35% 30%,#F0E0FF,#B48CF0 60%,#6B3FC4)}
+#fv .fv-ros.big{position:absolute;right:-22px;top:-20px;width:76px;height:76px;animation:fvWig 1.4s ease-in-out .8s 2}#fv .fv-ros.big b{font-size:1.8rem}
+#fv .fv-ros.big u{position:absolute;top:58px;width:18px;height:30px;background:#2D4E86;z-index:-1;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}#fv .fv-ros.big u:first-of-type{left:16px;transform:rotate(18deg)}#fv .fv-ros.big u:last-of-type{right:16px;transform:rotate(-18deg)}
+#fv .fv-cn{position:absolute;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF4C0,#F2C94C 55%,#C8901E);box-shadow:inset 0 0 0 3px #E0A82E,0 4px 8px rgba(0,0,0,.25);animation:fvHop 1.6s ease-in-out infinite}
+#fv .fv-cn::after{content:"Y";position:absolute;inset:0;display:grid;place-items:center;font:900 1.3rem Fraunces,serif;color:#A86F10}
+#fv .fv-cn.c1{left:-34px;top:38%}#fv .fv-cn.c2{right:-30px;bottom:6px;animation-delay:.8s}
+#fv .fv-lvtx{display:flex;flex-direction:column;align-items:center;order:-1}#fv .fv-lvtx .fv-lvh{margin:2px 0 4px!important;font-size:2.3rem!important}
+#fv .fv-rib{order:2;justify-self:center;width:max-content;position:relative;z-index:1;margin:-16px 0 0;padding:7px 26px;background:linear-gradient(#2F5294,#1E3A6E);box-shadow:0 0 0 2px #F2C94C,0 5px 0 #142F6E;border-radius:6px;color:#fff;font:900 1.15rem Fraunces,serif;white-space:nowrap}
+#fv .fv-lvtop{display:grid}#fv .fv-lvtx{display:contents}#fv .fv-lvtx .fv-lvh{order:0;text-align:center}#fv .fv-live2{order:1}
+#fv .fv-tier{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 8px!important;font:900 1.08rem "Nunito Sans",sans-serif!important;color:#1E2F55}#fv .fv-tier .gm-coin{width:24px;height:24px}
+#fv .fv-prog{margin:0 0 10px;padding:10px 12px;border-radius:18px;background:linear-gradient(#E3F1FF,#CFE6FB);box-shadow:inset 0 0 0 2px #B7D6F4;text-align:center}
+#fv .fv-prog h4{margin:0 0 6px;font:900 1.3rem Fraunces,serif;color:#1E2F55}#fv .fv-prog p{margin:6px 0 0!important;font:900 .85rem "Nunito Sans",sans-serif!important;color:#1E2F55}
+#fv .fv-pb{display:flex;align-items:center;gap:0}#fv .fv-pb span{flex:1;height:16px;margin:0 -4px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 2px #C9DDF3;overflow:hidden}#fv .fv-pb span u{display:block;height:100%;border-radius:99px;background:linear-gradient(#5BB4FF,#1E7BEA)}
+#fv .fv-exp{margin:0 0 12px;border-radius:18px;background:#FFF9EC;box-shadow:inset 0 0 0 2px #EADBB4;overflow:hidden}
+#fv .fv-exh{display:flex;align-items:center;gap:10px;width:100%;padding:8px 14px;border:0;background:none;cursor:pointer;font:900 1.05rem "Nunito Sans",sans-serif;color:#1E2F55;text-align:left}#fv .fv-exh b{flex:1}#fv .fv-exh em{font-style:normal;font-size:1.4rem;transition:transform .2s}#fv .fv-shi{font-style:normal;font-size:1.3rem}
+#fv .fv-exp.open{background:#fff}#fv .fv-exp.open .fv-exh{background:linear-gradient(#2F5294,#1E3A6E);color:#fff}#fv .fv-exp.open .fv-exh em{transform:rotate(180deg)}
+#fv .fv-exb{display:none;padding:8px 10px 12px}#fv .fv-exp.open .fv-exb{display:block}
+#fv .fv-tab{width:100%;border-collapse:collapse;font:900 .9rem "Nunito Sans",sans-serif;color:#1E2F55}#fv .fv-tab th{font-size:.75rem;color:#2D4E86;padding:2px 4px 6px}#fv .fv-tab td{padding:6px 4px;border-top:1px solid #EFE4CC;text-align:center}#fv .fv-tab td:first-child{text-align:left}
+#fv .fv-tab tr.on td{background:#DDEEFF}#fv .fv-tab tr.on td:first-child{border-radius:12px 0 0 12px}#fv .fv-tab tr.on td:last-child{border-radius:0 12px 12px 0}#fv .fv-tab .gm-coin{width:16px;height:16px;vertical-align:-3px}#fv .fv-ck{font-style:normal;color:#2D6BE0}
+#fv .fv-dbl{margin:8px 0!important;padding:8px;border-radius:14px;background:linear-gradient(#FFF4C9,#FBE39A);text-align:center}#fv .fv-dbl b{display:block;font:900 1.1rem Fraunces,serif;color:#1E2F55}#fv .fv-dbl small{font-weight:900;color:#1E2F55}
+#fv .fv-shs{padding:8px 10px;border-radius:14px;background:#E6F1FC;text-align:left}#fv .fv-shh{display:flex;align-items:center;gap:8px}#fv .fv-shh b{font:900 1rem Fraunces,serif;color:#1E2F55}#fv .fv-shh span{flex:1;display:flex;gap:2px}#fv .fv-shh i{font-style:normal;font-size:1.2rem;filter:grayscale(1);opacity:.45}#fv .fv-shh i.on{filter:none;opacity:1}
+#fv .fv-shs ul{margin:6px 0 8px;padding:0;list-style:none}#fv .fv-shs li{font:800 .85rem "Nunito Sans",sans-serif;color:#1E2F55;margin:3px 0}
+#fv .fv-imp{display:block;width:100%;min-height:44px;border:0;border-radius:16px;background:linear-gradient(#2F63C8,#1E46A0);box-shadow:0 4px 0 #142F6E;color:#fff;font:900 1.05rem "Nunito Sans",sans-serif;cursor:pointer}
 '''
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
 open(p, 'w').write(s); print('firstvote ok')
