@@ -93,9 +93,9 @@ JS = r'''
       const d = shell(`<span class="pp-tag">COIN CHALLENGE</span><h2 class="rv-h top">${win ? 'Board cleared!' : 'So close!'}</h2><div class="rv-card pp-card">
           <div class="pp-big">${win ? `${COIN}<b>+${COIN_REWARD}</b>` : `<b>${me.p} / ${o.pairs}</b>`}</div>
           <p class="pp-p">${win ? `All ${o.pairs} pairs in ${me.t} turn${me.t === 1 ? '' : 's'}.` : `${me.p} of ${o.pairs} pairs. A new free board tomorrow.`}</p>
-          <button class="pp-btn ${win ? 'gold' : 'green'}" data-a>${win ? `Collect ${COIN_REWARD} coins` : `Try a Cash Duel · ${money(FEE)}`}</button><button class="rv-lk" data-back>Back to games</button></div>`);
+          <button class="pp-btn ${win ? 'gold' : 'green'}" data-a ${!win && window.__GM && window.__GM.state().open < 1 ? 'hidden' : ''}>${win ? `Collect ${COIN_REWARD} coins` : `Play a real player · ${money(FEE)}`}</button><button class="rv-lk" data-back>Back to games</button></div>`);
       d.querySelector('[data-back]').onclick = () => { close(); goGames(); };
-      d.querySelector('[data-a]').onclick = e => { if (win) { S.gems = (S.gems || 0) + COIN_REWARD; save(); try { gemExplosion(COIN_REWARD, { mid: 1, from: e.currentTarget }); } catch (e2) { try { paintGems(); } catch (e3) {} } close(); goGames(); } else duelSetup(); };
+      d.querySelector('[data-a]').onclick = e => { if (win) { S.gems = (S.gems || 0) + COIN_REWARD; save(); try { gemExplosion(COIN_REWARD, { mid: 1, from: e.currentTarget }); } catch (e2) { try { paintGems(); } catch (e3) {} } const op = !window.__GM || window.__GM.state().open >= 1; if (op) { close(); duelSetup(); } else { close(); goGames(); } } else duelSetup(); };
       return; }
     const b = o.bot, r = RIVALS.find(x => x.h === o.h) || { n: 'Rival' }, res = me.p > b.p || (me.p === b.p && me.t < b.t) ? 1 : me.p === b.p && me.t === b.t ? 0 : -1;
     if (res === 1) S.cash = +((S.cash || 0) + PRIZE).toFixed(2); if (res === 0) S.cash = +((S.cash || 0) + FEE).toFixed(2); save(); try { paintWallet(); } catch (e) {} if (window.__dxRvRes) window.__dxRvRes('pairs', o.h, res);

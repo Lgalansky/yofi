@@ -101,7 +101,7 @@ JS = r'''
     k.close(); const d = document.querySelector('#sheetBody'); d.closest('#sheet').classList.add('dxs');
     bind(d, { rv: h, onRival: x => window.__dxPairs(x, null, k),
       onGo: () => { if ((S.cash || 0) < k.FEE) { openStore(`You need $${k.FEE} cash for this duel.`); return; }
-        S.cash = +((S.cash || 0) - k.FEE).toFixed(2); save(); try { paintWallet(); } catch (e) {}
+        S.cash = +((S.cash || 0) - k.FEE).toFixed(2); S.gxPaid = 1; save(); try { paintWallet(); } catch (e) {}
         if (inv) { const a = k.P(); a.inbox = a.inbox.filter(x => x.id !== inv.id); save(); k.paintBadge(); }
         if (window.__rvMeet) window.__rvMeet(h); closeSheet(); k.board({ mode: 'duel', h, pairs: 6, turns: 10, bot: inv ? { p: inv.p, t: inv.t } : k.botRun(6, 10) }); } }); };
   // Challenge a Friend
@@ -269,7 +269,7 @@ html body .dxk-fr .dx-top h2{font-size:1.62rem !important}html body #sheetBody .
 
 # the rival you picked is the one you play
 R("try { const O = qsOpp(id), st = window.__qsStake || 2, won = right > O.sc", "try { const O = Object.assign({}, qsOpp(id), window.__dxJlast ? { h: window.__dxJlast } : {}), st = window.__qsStake || 2, won = right > O.sc")
-R("S.cash = +((S.cash || 0) - (useT ? 0 : stake) + (won ? prize : 0)).toFixed(2); save(); paintWallet();", "S.cash = +((S.cash || 0) - (useT ? 0 : stake) + (won ? prize : 0)).toFixed(2); save(); paintWallet(); if (window.__dxRvRes) window.__dxRvRes('duel', o.h, won);")
+R("S.cash = +((S.cash || 0) - (useT ? 0 : stake) + (won ? prize : 0)).toFixed(2); save(); paintWallet();", "S.cash = +((S.cash || 0) - (useT ? 0 : stake) + (won ? prize : 0)).toFixed(2); save(); paintWallet(); if (window.__dxRvRes) window.__dxRvRes('duel', o.h, won); S.gxPaid = 1;")
 R("function sprDone(id, right, ms) { const O = qsOpp(id), pr = window.__qsPractice,", "function sprDone(id, right, ms) { const pr = window.__qsPractice, O = Object.assign({}, qsOpp(id), window.__dxJ && !pr ? { h: window.__dxJ } : {}),")
 R("else if (won) { S.cash = +((S.cash || 0) + pay).toFixed(2); save(); setTimeout(paintWallet, 200); }", "else if (won) { S.cash = +((S.cash || 0) + pay).toFixed(2); save(); setTimeout(paintWallet, 200); }\n  if (!pr && window.__dxJ) { if (window.__dxRvRes) window.__dxRvRes('judge', window.__dxJ, won); window.__dxJ = null; }")
 R("o = OPP[Math.floor(Math.random() * OPP.length)], rv = battleRival(cat), N = 15;", "o = window.__dxO || OPP[Math.floor(Math.random() * OPP.length)], rv = battleRival(cat), N = 15; window.__dxO = null;")
