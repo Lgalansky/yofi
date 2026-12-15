@@ -97,18 +97,19 @@ JS = r'''
   function chip() { let el = document.getElementById('alChip'); const strip = document.getElementById('gmV'), at = $('#panes') && $('#panes').dataset.at;
     const over = $('#sheet').classList.contains('on') || $('#coach').classList.contains('on') || $('#flow').classList.contains('on') || document.getElementById('dp') || document.getElementById('alp') || document.getElementById('raid');
     if (!S.user || at !== 'judge' || !strip || strip.style.display === 'none' || document.getElementById('fv') || over) { if (el) el.style.display = 'none'; return; }
-    if (!el) { el = document.createElement('button'); el.id = 'alChip'; el.onclick = openAlbum; document.getElementById('shell').appendChild(el); }
+    if (!el) { el = document.createElement('button'); el.id = 'alChip'; el.onclick = () => { const a = A(); if (!missing().length && !a.claimed) complete(); else if (a.ready) openPack(); else openAlbum(); }; document.getElementById('shell').appendChild(el); }
     const a = A(), done = !missing().length;
     // only while there's something to do: a pack to fill today, or a finished album to collect
-    if ((done && a.claimed) || (!done && a.opened)) { el.style.display = 'none'; chipVis(false); return; }
+    if (done ? a.claimed : !a.ready) { el.style.display = 'none'; chipVis(false); return; }
     el.style.display = ''; chipVis(true);
-    el.innerHTML = `${PACK}<span>Cards ${a.got.length}/9</span><em>${done ? (a.claimed ? 'Complete' : 'Collect!') : a.ready ? 'Pack ready!' : a.opened ? 'Pack tomorrow' : `Pack ${a.pv}/${PACK_V}`}</em>`;
+    el.innerHTML = `${PACK}<span>${done ? 'Album complete!' : 'Pack ready!'}</span><em>${done ? 'Collect 100' : 'Tap to reveal'}</em>`; el.classList.add('ready');
     el.style.top = (strip.offsetTop - el.offsetHeight - 10) + 'px'; }
   const _gt = window.__gmTop; window.__gmTop = () => { const el = document.getElementById('alChip'); if (el && el.style.display !== 'none' && el.getClientRects().length && el.offsetHeight) return el.getBoundingClientRect().top - 64; return _gt ? _gt() : 0; };
   // count votes into today's pack
   setInterval(() => { try { if (!S || !S.user) return; const a = A(), v = S.votes || 0;
     if (v > a.lastV) { const d = v - a.lastV; a.lastV = v; if (!a.opened && !a.ready) { a.pv = Math.min(PACK_V, a.pv + d); if (a.pv >= PACK_V) { a.ready = 1; setTimeout(() => { try { toast('Pack ready! Open it in Cards'); } catch (e) {} }, 600); } save(); } else save(); }
     else if (v < a.lastV) { a.lastV = v; save(); } chip(); } catch (e) {} }, 400);
+  window.__albReady = () => { const a = A(); a.pv = PACK_V; a.ready = 1; a.opened = 0; save(); chip(); };
   window.__albPack = () => { A().opened = 0; A().pv = PACK_V; A().ready = 1; openPack(); };
   window.__albSet = n => { const a = A(); a.ready = 0; a.got = IDS.slice(0, n); a.dup = n >= 8 ? { biscuit: 1 } : {}; a.claimed = 0; save(); rerender(); };
 })();
@@ -133,7 +134,7 @@ html body .al-cta{display:flex;align-items:center;justify-content:center;gap:12p
 html body .al-cta .al-pk{width:46px;height:56px;flex:0 0 auto;transform:rotate(-8deg);filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}html body .al-cta b{display:block;font:900 1.35rem/1.1 Fraunces,serif}html body .al-cta small{font-weight:900;font-size:.9rem}
 html body .al-done{margin:16px 0 0;font-weight:900;color:#1E2F55}
 #alChip{position:absolute;left:50%;transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:8px;padding:5px 16px 5px 8px;border:0;border-radius:99px;background:linear-gradient(#2A4A8C,#1A3270);box-shadow:0 0 0 2px #F2C94C,0 6px 14px -6px rgba(0,0,0,.5);color:#fff;font:900 .95rem "Nunito Sans",sans-serif;cursor:pointer;white-space:nowrap}
-#alChip .al-pk{width:26px;height:32px;margin:-8px 0;transform:rotate(-8deg)}#alChip em{font-style:normal;color:#FFE066}
+#alChip .al-pk{width:26px;height:32px;margin:-8px 0;transform:rotate(-8deg)}#alChip em{font-style:normal;color:#FFE066}#alChip.ready{animation:fvPulse 1.2s ease-in-out infinite}
 #alp{position:absolute;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(20,30,60,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:dpIn .25s ease-out both}#alp.out{animation:dpOut .22s ease-in both}
 html body .al-pop{width:100%;max-width:370px;box-sizing:border-box;padding:20px 18px 16px;border-radius:28px;background:linear-gradient(#FFFCF4,#FBF1DD);box-shadow:inset 0 0 0 3px #F2C94C,0 7px 0 #B98A35,0 24px 40px -16px rgba(0,0,0,.6);text-align:center;color:#1E2F55;font-family:"Nunito Sans",sans-serif}
 html body .al-k{margin:0;font-weight:900;font-size:.85rem;letter-spacing:.12em;color:#2D4E86}html body .al-pop h3{margin:6px 0 14px;font:900 2rem/1.05 Fraunces,serif}
