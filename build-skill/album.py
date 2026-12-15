@@ -77,14 +77,16 @@ JS = r'''
     const t = g.querySelector('[data-tr]'); if (t) t.onclick = () => { const o = offer(); if (o) trade(o); };
     const c = g.querySelector('[data-col]'); if (c) c.onclick = () => complete(); };
   // the Vote screen chip
+  let CHIP_ON = null;
+  function chipVis(on) { if (on !== CHIP_ON) { CHIP_ON = on; setTimeout(() => { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, 30); } }
   function chip() { let el = document.getElementById('alChip'); const strip = document.getElementById('gmV'), at = $('#panes') && $('#panes').dataset.at;
     const over = $('#sheet').classList.contains('on') || $('#coach').classList.contains('on') || $('#flow').classList.contains('on') || document.getElementById('dp') || document.getElementById('alp') || document.getElementById('raid');
     if (!S.user || at !== 'judge' || !strip || strip.style.display === 'none' || document.getElementById('fv') || over) { if (el) el.style.display = 'none'; return; }
     if (!el) { el = document.createElement('button'); el.id = 'alChip'; el.onclick = openAlbum; document.getElementById('shell').appendChild(el); }
     const a = A(), done = !missing().length;
     // only while there's something to do: a pack to fill today, or a finished album to collect
-    if ((done && a.claimed) || (!done && a.opened)) { el.style.display = 'none'; return; }
-    el.style.display = '';
+    if ((done && a.claimed) || (!done && a.opened)) { el.style.display = 'none'; chipVis(false); return; }
+    el.style.display = ''; chipVis(true);
     el.innerHTML = `${PACK}<span>Album ${a.got.length}/9</span><em>${done ? (a.claimed ? 'Complete' : 'Collect!') : a.opened ? 'Pack tomorrow' : `Pack ${a.pv}/${PACK_V}`}</em>`;
     el.style.top = (strip.offsetTop - el.offsetHeight - 10) + 'px'; }
   const _gt = window.__gmTop; window.__gmTop = () => { const el = document.getElementById('alChip'); if (el && el.style.display !== 'none' && el.getClientRects().length && el.offsetHeight) return el.getBoundingClientRect().top - 64; return _gt ? _gt() : 0; };
