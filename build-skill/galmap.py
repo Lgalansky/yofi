@@ -300,7 +300,7 @@ html body .gm-ms.ph{margin-bottom:8px}
 html body .gm-mf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -8px;padding:6px 12px 10px;border-top:1.5px solid #EFE4CC}
 html body .gm-mf span{font-weight:900;font-size:.95rem;color:#1E2F55}html body .gm-mf.lk{justify-content:center;border-top:0;padding-top:4px}html body .gm-mf.lk span{text-align:center}
 html body .gm-mv{flex:0 0 auto;min-height:36px;padding:0 16px;border:0;border-radius:99px;background:linear-gradient(#FFE58A,#F0BC45);box-shadow:inset 0 0 0 2px #D9A02A,0 3px 0 #C0861E;color:#1E2F55;font:900 1rem "Nunito Sans",sans-serif;cursor:pointer}
-html body .gm-mr{display:block;width:100%;height:30px;margin:-2px 0}
+html body .gm-mr{display:block;width:100%;height:62px;margin:-8px 0;position:relative;z-index:0}
 '''
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
 open(p, 'w').write(s); print('galmap ok')
