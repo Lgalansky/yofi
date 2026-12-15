@@ -131,7 +131,7 @@ JS = r'''
     const k = JSON.stringify([P().coinDone, P().inbox.map(x => x.id), Math.floor(Date.now() / 36e5)]); if (sec.dataset.k === k) return; sec.dataset.k = k; sec.innerHTML = section();
     const cb = sec.querySelector('[data-coin]'); const dd = sec.querySelector('[data-duel]'); if (dd) dd.onclick = () => duelSetup(); if (cb) cb.onclick = () => { if (!P().coinDone) board({ mode: 'coin', pairs: 3, turns: 4 }); };
     sec.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { const x = P().inbox.find(y => y.id === b.dataset.acc); if (!x) return;
-      if (x.kind === 'photo') { const a = P(); a.inbox = a.inbox.filter(y => y.id !== x.id); save(); paintBadge(); mount(); try { if (window.__dvSet) window.__dvSet('h2h', x.h); H2H_RV = null; h2hSheet(); } catch (e) { toast('Add a photo to play a Photo Duel'); } return; }
+      if (x.kind === 'photo') { if (!fighters().length) { const m = S.photos.filter(p => p.s && !p.heldBy).sort((p, q) => q.s.total - p.s.total)[0]; toast(m ? `Get ${alName(m)} to ${CFG.QUALIFY} to play ${rvName(x.h)}` : `Add a photo to play ${rvName(x.h)}`); window.__needGo(); return; } const a = P(); a.inbox = a.inbox.filter(y => y.id !== x.id); save(); paintBadge(); mount(); try { if (window.__dvSet) window.__dvSet('h2h', x.h); H2H_RV = null; h2hSheet(); } catch (e) { toast('Add a photo to play a Photo Duel'); } return; }
       duelSetup(x.h, x); });
     sec.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { const a = P(); a.inbox = a.inbox.filter(y => y.id !== b.dataset.dec); save(); paintBadge(); mount(); }); }
   // ---- the vote tile ----
@@ -266,4 +266,7 @@ html body .ppi .pp-mini{min-height:38px;padding:0 12px;font-size:.92rem;white-sp
 html body .ppi .pp-x{position:absolute;right:8px;top:8px;width:26px;height:26px;background:rgba(255,255,255,.22);color:#fff}
 '''
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
+R("const gsNeedPhoto = () => { toast(`Get a photo to ${CFG.QUALIFY}+ to play`); try { closeSheet(); } catch (e) {} TU_GAL = true; go('studio'); renderStudio(); };",
+  "window.__needGo = () => { const m = S.photos.filter(p => p.s && !p.heldBy).sort((a, b) => b.s.total - a.s.total)[0]; try { closeSheet(); } catch (e) {} try { if ($('#flow').classList.contains('on')) closeFlow(); } catch (e) {} if (m) { S.cur = m.id; TU_GAL = false; try { AL_OPEN = null; } catch (e) {} } else TU_GAL = true; save(); go('studio'); try { renderStudio(); } catch (e) {} };\nconst gsNeedPhoto = () => { toast(`Get a photo to ${CFG.QUALIFY}+ to play`); window.__needGo(); };")
+R("(toast(`Get a photo to ${CFG.QUALIFY}+ to play. Touch up one now!`), closeSheet(), $('#flow').classList.contains('on') && closeFlow(), go('studio'))", "(toast(`Get a photo to ${CFG.QUALIFY}+ to play. Touch up one now!`), window.__needGo())")
 open(p, 'w').write(s); print('pairs ok')
