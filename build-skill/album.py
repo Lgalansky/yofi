@@ -1,7 +1,7 @@
 # Skill preview: weekly photo album "Paws in Paris" (user's concept screens, Dec 15).
 #  - Gallery tab "Album" (between My photos and Rivals): 9 pet cards for the week, collected ones in gold frames,
 #    missing ones as dashed paw slots, "N / 9 cards" bar and the +100 coin reward, a live "6d 14h left" countdown.
-#  - Every vote fills today's pack: 5 votes open one pack (2 cards) a day. Shown on the Vote screen as a chip
+#  - Every vote fills today's pack: 50 votes open one pack (2 cards) a day. Shown on the Vote screen as a chip
 #    "Album 3/9 · Pack 2/5" (tap to open the album). The first card of a pack is always one you don't have.
 #  - Pack pop: "Two new cards!" (New / Spare tags), "3 of 9 collected. Come back tomorrow for another pack.",
 #    gold See my album, Close.
@@ -25,7 +25,7 @@ JS = r'''
   const IDS = ['biscuit', 'cloud', 'teddy', 'buddy', 'coco', 'snowy', 'finn', 'jet', 'sky'];
   const NM = { biscuit: 'Biscuit', cloud: 'Cloud', teddy: 'Teddy', buddy: 'Buddy', coco: 'Coco', snowy: 'Snowy', finn: 'Finn', jet: 'Jet', sky: 'Sky' };
   const SIMG = window.__SETIMG || {}, NEXT = [{ nm: 'Wild Wonders', when: 'Starts Monday', k: 'NEXT WEEK', img: ['lion', 'cheetah', 'meerkat'] }, { nm: 'Sweet Treats', when: 'In two weeks', k: 'IN TWO WEEKS', img: ['donut', 'cake', 'waffle'] }];
-  const IMG = window.__ALBIMG || {}, TITLE = 'Adorable Puppies', PACK_V = 5, REWARD = 100;
+  const IMG = window.__ALBIMG || {}, TITLE = 'Adorable Puppies', PACK_V = 50, REWARD = 100;
   const PACK = `<svg class="al-pk" viewBox="0 0 60 74" aria-hidden="true"><rect x="5" y="5" width="50" height="64" rx="8" fill="#6B3FC4" stroke="#F2C94C" stroke-width="4"/><path d="M5 14h50M5 60h50" stroke="#F2C94C" stroke-width="2" stroke-dasharray="3 3"/><circle cx="30" cy="37" r="15" fill="#F4C842" stroke="#B8780B" stroke-width="2"/><g fill="#6B3FC4"><ellipse cx="30" cy="41.5" rx="6.2" ry="5"/><circle cx="23.8" cy="34.5" r="2.4"/><circle cx="27.8" cy="31" r="2.4"/><circle cx="32.2" cy="31" r="2.4"/><circle cx="36.2" cy="34.5" r="2.4"/></g><path d="M50 3l1.6 4 4 1.6-4 1.6L50 14l-1.6-3.8-4-1.6 4-1.6z M9 60l1.2 3 3 1.2-3 1.2L9 68l-1.2-2.6-3-1.2 3-1.2z" fill="#fff"/></svg>`;
   const PAW = `<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor"><ellipse cx="20" cy="27" rx="9.5" ry="7.5"/><circle cx="10" cy="16" r="4"/><circle cx="16" cy="10" r="4"/><circle cx="24" cy="10" r="4"/><circle cx="30" cy="16" r="4"/></g></svg>`;
   const COIN = '<i class="gm-coin" aria-hidden="true"></i>';
@@ -89,7 +89,7 @@ JS = r'''
     (d, close) => { d.querySelector('[data-x]').onclick = close; d.querySelector('[data-cur]').onclick = () => { close(); openAlbum(); };
       d.querySelectorAll('[data-nx]').forEach(b => b.onclick = () => { close(); setTimeout(() => preview(NEXT[+b.dataset.nx]), 230); }); }); }
   function preview(n) { pop(`<p class="al-k">${n.k}</p><h3>${n.nm}</h3><div class="al-fan big">${n.img.map(i => `<span class="al-card"><img src="${SIMG[i]}" alt=""></span>`).join('')}</div>
-      <p class="al-t">Collect nine cards for ${REWARD} coins. Five votes a day earn a pack once the set opens.</p><button class="al-btn" data-all>All sets</button><button class="al-lk" data-x>Close</button>`,
+      <p class="al-t">Collect nine cards for ${REWARD} coins. Every 50 votes earns a pack once the set opens.</p><button class="al-btn" data-all>All sets</button><button class="al-lk" data-x>Close</button>`,
     (d, close) => { d.querySelector('[data-x]').onclick = close; d.querySelector('[data-all]').onclick = () => { close(); setTimeout(sets, 230); }; }); }
   // the Vote screen chip
   let CHIP_ON = null;
