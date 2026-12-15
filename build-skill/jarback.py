@@ -30,8 +30,8 @@ JS = r'''
     tx.dataset.jb = want; tx.dataset.jbt = String(S.vgJar || 0); };
   setInterval(() => { try { bar(); } catch (e) {} }, 800);
   // the return pop
-  const away = !!S.jarAway, AWAY_MIN = 20;
-  function pop(force) { const n = Math.floor(S.vgJar || 0); if (!force && (n < AWAY_MIN || !S.user)) return false;
+  const away = !!S.jarAway, AWAY_MIN = 20, minN = () => Math.min(AWAY_MIN, Math.max(3, cap()));
+  function pop(force) { const n = Math.floor(S.vgJar || 0); if (!force && (n < minN() || !S.user)) return false;
     if (document.querySelector('.jb-pop')) return true;
     const f = full(), ph = (() => { try { return jarPhoto(); } catch (e) { return null; } })(), nm = ph ? esc(alName(ph)) : '';
     const d = document.createElement('div'); d.className = 'jb-pop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
@@ -44,7 +44,7 @@ JS = r'''
     d.querySelector('.jb-lk').onclick = close;
     d.querySelector('.jb-go').onclick = () => { close(); try { go('judge'); } catch (e) {} setTimeout(() => { const g = document.querySelector('#eaCard .ea-go') || document.getElementById('eaCard'); if (g) g.click(); else try { jarCollect(); } catch (e) {} }, 250); };
     return true; }
-  if (away && (S.vgJar || 0) >= AWAY_MIN) { try { COIN_POPPED = true; } catch (e) {}
+  if (away && (S.vgJar || 0) >= minN()) { try { COIN_POPPED = true; } catch (e) {}
     let tries = 0; const t = setInterval(() => { tries++; const busy = document.querySelector('#coach.on, .gm-pop, .dp-in, #sheet.on, .jb-pop');
       if (!busy || tries > 20) { clearInterval(t); if (!busy) pop(); } }, 700); }
   window.__jarBack = () => pop(true);
@@ -73,6 +73,8 @@ html body #eaCard .jb-in{display:block;font:800 .78rem 'Nunito Sans',sans-serif;
 html body #eaCard.ea-full .ea-tx b{color:#8E2530}
 '''
 
+# the jar always fills in 3 hours: no 20-coin floor that stretches a small jar to 10+ hours
+R("const jarCap = () => Math.max(20, Math.round(jarRate() * JAR_HRS));", "const jarCap = () => Math.max(3, Math.round(jarRate() * JAR_HRS));")
 a = "  shownGems = S.gems;\n})();\n})();"
 R(a, JS + a)
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
