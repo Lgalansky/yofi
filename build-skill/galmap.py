@@ -55,7 +55,7 @@ JS = r'''
   GAL.BASE = 1; GAL.MULT = [[90, 4], [80, 3], [70, 2], [0, 1]];
   const LV = v => v >= 90 ? 'Elite' : v >= 80 ? 'Diamond' : v >= 70 ? 'Gold' : 'Silver';
   const PER = v => GAL.BASE * galMult(v);
-  const COIN = '<i class="gm-coin" aria-hidden="true"></i>', PARIS_BAN = '__PBAN__', SANTO_CARD = '__SCARD__', CAMERA = '__CAM__';
+  const COIN = '<i class="gm-coin" aria-hidden="true"></i>', PARIS_BAN = '__PBAN__', BANS = { paris: '__BANP__', santorini: '__BANS__' }, SANTO_CARD = '__SCARD__', CAMERA = '__CAM__';
   const mine = () => (S.photos || []).filter(p => p.s && !p.card).slice().sort((a, b) => (a.at || 0) - (b.at || 0));
   function state() { const ph = mine(); let open = 0; const rows = G.map((g, i) => { const list = ph.slice(i * 4, i * 4 + 4); const ok = list.filter(p => p.s.total >= 70 && !p.heldBy).length; return { g, i, list, ok, done: list.length === 4 && ok === 4 }; });
     while (open < G.length - 1 && rows[open].done) open++; rows.forEach(r => { r.open = r.i <= open; r.cur = r.i === open; }); return { rows, open, cur: rows[open] }; }
@@ -98,12 +98,19 @@ JS = r'''
   // the Gallery tab opens on the map
   try { const sb = $('#segStudio'); if (sb) sb.onclick = () => openGal('map'); } catch (e) {}
   function map(st) {
-    return `<div class="gm"><p class="gm-k">My collection</p><h2 class="gm-h">Gallery map</h2><p class="gm-s">Each gallery unlocks a new voting backdrop.</p>${wonShelf()}
-      <div class="gm-road">${st.rows.map((r, i) => { const prev = st.rows[i - 1];
-        const sub = r.done ? 'Complete' : r.open ? `${r.ok}/4 at 70+ · Open` : `Finish ${prev ? prev.g.nm : ''}`;
-        const bdg = r.done ? '<span class="gm-b ok">✓</span>' : r.open ? `<span class="gm-b">${i + 1}</span>` : '<span class="gm-b lk"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#fff"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#fff" stroke-width="2.4"/></svg></span>';
-        return `${i ? `<svg class="gm-path ${i % 2 ? 'r' : 'l'}" viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true"><path d="${i % 2 ? 'M100 14 C 168 14, 174 58, 174 120' : 'M100 14 C 32 14, 26 58, 26 120'}" fill="none" stroke="#6C92BF" stroke-width="34" vector-effect="non-scaling-stroke"/><path d="${i % 2 ? 'M100 14 C 168 14, 174 58, 174 120' : 'M100 14 C 32 14, 26 58, 26 120'}" fill="none" stroke="#E6B65A" stroke-width="27" vector-effect="non-scaling-stroke"/><path d="${i % 2 ? 'M100 14 C 168 14, 174 58, 174 120' : 'M100 14 C 32 14, 26 58, 26 120'}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="12 10" vector-effect="non-scaling-stroke"/></svg>` : ''}
-          <button class="gm-c ${i % 2 ? 'r' : 'l'} ${r.cur ? 'cur' : ''} ${r.open ? '' : 'lock'}" data-g="${r.g.id}">${bdg}<span class="gm-ci"><img src="${r.g.img}" alt=""></span><b>${r.g.nm}</b><small>${sub}</small></button>`; }).join('')}</div></div>`; }
+    const lockSvg = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#fff"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#fff" stroke-width="2.4"/></svg>';
+    const pic = '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="#5A82C4" stroke-width="2"/><circle cx="15.5" cy="9.5" r="1.8" fill="#5A82C4"/><path d="M4.5 17.5l5-5.5 3.5 3.5 2.5-2.5 4 4.5" fill="#5A82C4" opacity=".75"/></svg>';
+    const road = i => `<svg class="gm-mr ${i % 2 ? 'r' : 'l'}" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><path d="${i % 2 ? 'M90 0 C 90 40, 210 30, 210 70' : 'M210 0 C 210 40, 90 30, 90 70'}" fill="none" stroke="#7FA3CF" stroke-width="30" vector-effect="non-scaling-stroke"/><path d="${i % 2 ? 'M90 0 C 90 40, 210 30, 210 70' : 'M210 0 C 210 40, 90 30, 90 70'}" fill="none" stroke="#EDBE5C" stroke-width="24" vector-effect="non-scaling-stroke"/><path d="${i % 2 ? 'M90 0 C 90 40, 210 30, 210 70' : 'M210 0 C 210 40, 90 30, 90 70'}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="12 10" vector-effect="non-scaling-stroke"/></svg>`;
+    return `<div class="gm gm-m"><h2 class="gm-h">Gallery map</h2><p class="gm-s">Each destination holds 4 of your photos.</p>${wonShelf()}
+      <div class="gm-ml">${st.rows.map((r, i) => { const prev = st.rows[i - 1], ban = BANS[r.g.id] || r.g.img;
+        const bdg = r.done ? '<span class="gm-mbd ok">✓</span>' : r.open ? `<span class="gm-mbd">${i + 1}</span>` : `<span class="gm-mbd lk">${lockSvg}</span>`;
+        const slots = [0, 1, 2, 3].map(k => { const p = r.list[k];
+          if (p) { const v = p.s.total, ok = v >= 70 && !p.heldBy; return `<span class="gm-ms"><img src="${p.src}" alt=""><em class="${ok ? 'ok' : ''}">${ok ? '✓ ' : ''}${v}</em></span>`; }
+          return r.open ? '<span class="gm-ms add">+</span>' : `<span class="gm-ms ph">${pic}</span>`; }).join('');
+        const foot = r.done ? `<div class="gm-mf"><span>All 4 photos at 70+ · complete</span><button class="gm-mv" data-g="${r.g.id}">View photos ›</button></div>`
+          : r.open ? `<div class="gm-mf"><span>${r.ok} of 4 photos at 70+</span><button class="gm-mv" data-g="${r.g.id}">View photos ›</button></div>`
+          : `<div class="gm-mf lk"><span>Get all 4 ${prev ? prev.g.nm : ''} photos to 70+ to unlock</span></div>`;
+        return `${i ? road(i) : ''}<div class="gm-mc ${r.open ? '' : 'lock'} ${r.cur ? 'cur' : ''}" data-g="${r.g.id}">${bdg}<div class="gm-mb" style="background-image:url('${ban}')"><b>${r.g.nm}</b></div><div class="gm-mss">${slots}</div>${foot}</div>`; }).join('')}</div></div>`; }
   // photos you won in raids: a shelf of their own, not a gallery slot (you can't improve someone else's photo)
   // bring a highlighted item into view without scrollIntoView, which also slid the side-by-side panes sideways
   function gmReveal(el) { try { const wl = el.closest('.gm-wl'); if (wl) wl.scrollLeft = Math.max(0, el.offsetLeft - wl.offsetLeft - (wl.clientWidth - el.offsetWidth) / 2);
@@ -113,7 +120,7 @@ JS = r'''
     const hrs = p => Math.max(1, Math.ceil(((p.card.until || 0) - Date.now()) / 36e5));
     return `<div class="gm-won"><div class="gm-wh"><b>Won photos</b><small>Earn coins for you until they go back</small></div><div class="gm-wl">${w.map(p => `<div class="gm-wt${GM.flash === p.id ? ' gm-new' : ''}" data-won="${p.id}"><span class="gm-wi"><img src="${p.src}" alt=""><i>🏆</i></span><b>${esc(alName(p))}</b><small>from @${esc(p.card.from || 'a player')}</small><em>${COIN} ${PER(p.s.total)} per vote</em><u>Yours ${hrs(p)}h</u></div>`).join('')}</div></div>`; }
   function bindMap(g, st) { const nw = g.querySelector('.gm-wt.gm-new'); if (nw) { setTimeout(() => gmReveal(nw), 80); GM.flash = null; }
-    g.querySelectorAll('.gm-c').forEach(b => b.onclick = () => { const r = st.rows.find(x => x.g.id === b.dataset.g);
+    g.querySelectorAll('.gm-mc[data-g]').forEach(b => b.onclick = () => { const r = st.rows.find(x => x.g.id === b.dataset.g);
     if (!r.open) { toast(`Get all 4 photos in ${st.rows[r.i - 1].g.nm} to 70+ to open ${r.g.nm}.`); return; } GM.view = r.g.id; renderGalleries(); g.scrollTop = 0; window.scrollTo(0, 0); }); }
   const nextTxt = v => v >= 90 ? 'Top level reached' : v >= 80 ? `Elite at 90 · ${PER(90)} coins/vote` : v >= 70 ? `Diamond at 80 · ${PER(80)} coins/vote` : `Gold at 70 · ${PER(70)} coins/vote`;
   // Improve you can't afford says how many coins to vote for (the app's rule), in a short form that fits the row
@@ -158,7 +165,7 @@ JS = r'''
     for (let i = 0; i < n; i++) { const x = SEED[i % SEED.length]; S.photos.push({ id: uid(), src: x.src, orig: x.src, cat: 'pets', at: Date.now() + i, s: { total: v, light: v, comp: v, colour: v, subject: v, tech: v }, start: v, enh: 0, nmAsk: 1 }); } save(); };
 })();
 '''
-JS = JS.replace('__PBAN__', b64('paris_banner.jpg')).replace('__SCARD__', b64('santo_card.jpg')).replace('__CAM__', b64('camera.jpg')).replace('__PARIS__', b64('paris.jpg')).replace('__SANTO__', b64('santorini.jpg'))
+JS = JS.replace('__BANP__', b64('ban_paris.jpg')).replace('__BANS__', b64('ban_santorini.jpg')).replace('__PBAN__', b64('paris_banner.jpg')).replace('__SCARD__', b64('santo_card.jpg')).replace('__CAM__', b64('camera.jpg')).replace('__PARIS__', b64('paris.jpg')).replace('__SANTO__', b64('santorini.jpg'))
 a = "  shownGems = S.gems;\n})();\n})();"
 assert s.count(a) == 1
 i = s.index(a); s = s[:i] + JS + s[i:]
@@ -271,6 +278,29 @@ html body .gm-pro{display:flex;align-items:center;gap:12px;margin:4px 6px 18px;p
 html body .gm-pph{flex:0 0 108px;height:116px;padding:6px 6px 14px;border-radius:6px;background:#fff;transform:rotate(-6deg);box-shadow:0 8px 14px -6px rgba(0,0,0,.5)}html body .gm-pph img{width:100%;height:100%;object-fit:cover;border-radius:3px;display:block}
 html body .gm-pt{flex:1;min-width:0}html body .gm-pt h3{margin:0;font:900 1.45rem/1.1 Fraunces,serif;color:#fff}html body .gm-pt p{margin:4px 0 10px;font-weight:800;font-size:.9rem;color:#E4ECFA}
 html body .gm-gbtn{display:block;width:100%;min-height:50px;border:0;border-radius:18px;background:linear-gradient(#FFE58A,#F0BC45);box-shadow:inset 0 0 0 2px #D9A02A,0 4px 0 #C0861E;color:#1E2F55;font:900 1.15rem "Nunito Sans",sans-serif;cursor:pointer}
+
+/* gallery map, take 3 (user mock-up): one card per destination, banner, 4 photo slots with scores, short roads */
+html body #studio .gm-m{padding-bottom:20px;background:linear-gradient(#F8F1E4 0,#F8F1E4 120px,#CFE3F5 260px,#B9D6F0 100%);margin:-8px -14px 0;padding:10px 14px 24px}
+html body .gm-m .gm-h{margin:4px 0 2px;font-size:2.3rem}html body .gm-m .gm-s{margin:0 0 16px;font-weight:900;color:#1E2F55}
+html body .gm-ml{display:flex;flex-direction:column}
+html body .gm-mc{position:relative;padding:10px 10px 0;border-radius:24px;background:#FFFCF4;box-shadow:inset 0 0 0 4px #F2C94C,0 6px 0 #D9A93A,0 14px 24px -12px rgba(0,0,0,.35);cursor:pointer;text-align:left}
+html body .gm-mc.lock{box-shadow:inset 0 0 0 4px #9DB9E2,0 6px 0 #7E9DCB,0 14px 24px -12px rgba(0,0,0,.3);cursor:default}
+html body .gm-mbd{position:absolute;left:-8px;top:-12px;z-index:2;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:#1E3A6E;box-shadow:0 0 0 4px #fff,0 4px 8px rgba(0,0,0,.25);color:#fff;font:900 1.4rem Fraunces,serif}
+html body .gm-mbd.ok{background:#2E9B5E}
+html body .gm-mb{position:relative;height:86px;border-radius:14px;background-size:cover;background-position:center;overflow:hidden}
+html body .gm-mb::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,250,240,.75),rgba(255,250,240,0) 55%)}
+html body .gm-mb b{position:absolute;left:44px;top:50%;transform:translateY(-50%);font:900 2.2rem Fraunces,serif;color:#14234A;text-shadow:0 2px 0 rgba(255,255,255,.7)}
+html body .gm-mss{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0 6px}
+html body .gm-ms{position:relative;display:block;aspect-ratio:1/1.05;border-radius:10px;box-shadow:0 0 0 2px #fff,0 3px 6px -3px rgba(0,0,0,.35);margin-bottom:16px}
+html body .gm-ms img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
+html body .gm-ms em{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);padding:2px 10px;border-radius:99px;background:#1E3A6E;color:#fff;font:900 .9rem "Nunito Sans",sans-serif;font-style:normal;white-space:nowrap;box-shadow:0 0 0 2px #fff}
+html body .gm-ms em.ok{background:#2E8B57}
+html body .gm-ms.add,html body .gm-ms.ph{display:grid;place-items:center;border:2.5px dashed #8FAEDC;background:#E6EEFA;box-shadow:none;color:#3E64A8;font:900 1.8rem "Nunito Sans",sans-serif;box-sizing:border-box}
+html body .gm-ms.ph{margin-bottom:8px}
+html body .gm-mf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -10px;padding:10px 12px 12px;border-top:1.5px solid #EFE4CC}
+html body .gm-mf span{font-weight:900;font-size:.95rem;color:#1E2F55}html body .gm-mf.lk{justify-content:center;border-top:0;padding-top:4px}html body .gm-mf.lk span{text-align:center}
+html body .gm-mv{flex:0 0 auto;min-height:40px;padding:0 16px;border:0;border-radius:99px;background:linear-gradient(#FFE58A,#F0BC45);box-shadow:inset 0 0 0 2px #D9A02A,0 3px 0 #C0861E;color:#1E2F55;font:900 1rem "Nunito Sans",sans-serif;cursor:pointer}
+html body .gm-mr{display:block;width:100%;height:46px;margin:-2px 0}
 '''
 i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
 open(p, 'w').write(s); print('galmap ok')

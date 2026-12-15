@@ -1356,3 +1356,7 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - Board: 4-second peek, then flip two; matched pairs stay up with a gold glow; pairs/turns meters. Duel vs a rival's simulated run on the same board; most pairs wins, then fewest turns; draw refunds. Result shows both runs, net result and balance, Rematch · $1.
 - Test hooks: `__ppCoin()`, `__ppDuel('maya')`, `__ppInvite()`, `__ppTile()`.
 - **Fix:** card backs showed as small circles on the phone (the app styles a `.back` class as a round back button). Card faces now use their own classes, cards are divs (no app button styles), and backs match the concept: white frame, blue striped back with an inner line and a big gold paw. Painted backdrop runs down the whole game screen.
+
+### Update: gallery map, take 3 (user mock-up, galmap.py)
+- One card per destination: number badge (lock when closed, ✓ when complete), painted banner with the name (Paris and Santorini banners cut from the mock-up: art/ban_paris.jpg, art/ban_santorini.jpg), 4 photo slots with score chips (green ✓ at 70+, navy below), + slots while open, picture placeholders while locked.
+- Footer: "3 of 4 photos at 70+" with gold **View photos ›**; locked: "Get all 4 Paris photos to 70+ to unlock". Short winding road between cards, sky fading in behind.
