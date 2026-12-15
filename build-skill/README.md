@@ -1346,3 +1346,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - The album page's gold button changes with the moment: Vote for a pack (N more votes today) / Pack opened today / Trade with Maya / Collect 100 coins.
 - Test hooks: `__albPack()`, `__albSet(n)`.
 - **Fix:** "Shield Milo" looped: shields were offered for 70+ photos, which can't be raided, so the shield was refunded at once and "New shield!" opened again. Shields are now only offered for photos under 70. The Album chip hides while a sheet or pop is open.
+- **Update:** the Vote screen Album chip only shows when there is something to do: a pack to fill today, or a finished album to collect. Once today's pack is opened it disappears until tomorrow.

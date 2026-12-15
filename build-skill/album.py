@@ -81,10 +81,13 @@ JS = r'''
     const over = $('#sheet').classList.contains('on') || $('#coach').classList.contains('on') || $('#flow').classList.contains('on') || document.getElementById('dp') || document.getElementById('alp') || document.getElementById('raid');
     if (!S.user || at !== 'judge' || !strip || strip.style.display === 'none' || document.getElementById('fv') || over) { if (el) el.style.display = 'none'; return; }
     if (!el) { el = document.createElement('button'); el.id = 'alChip'; el.onclick = openAlbum; document.getElementById('shell').appendChild(el); }
-    const a = A(), done = !missing().length; el.style.display = '';
+    const a = A(), done = !missing().length;
+    // only while there's something to do: a pack to fill today, or a finished album to collect
+    if ((done && a.claimed) || (!done && a.opened)) { el.style.display = 'none'; return; }
+    el.style.display = '';
     el.innerHTML = `${PACK}<span>Album ${a.got.length}/9</span><em>${done ? (a.claimed ? 'Complete' : 'Collect!') : a.opened ? 'Pack tomorrow' : `Pack ${a.pv}/${PACK_V}`}</em>`;
     el.style.top = (strip.offsetTop - el.offsetHeight - 10) + 'px'; }
-  const _gt = window.__gmTop; window.__gmTop = () => { const el = document.getElementById('alChip'); if (el && el.style.display !== 'none' && el.getClientRects().length) return el.getBoundingClientRect().top - 64; return _gt ? _gt() : 0; };
+  const _gt = window.__gmTop; window.__gmTop = () => { const el = document.getElementById('alChip'); if (el && el.style.display !== 'none' && el.getClientRects().length && el.offsetHeight) return el.getBoundingClientRect().top - 64; return _gt ? _gt() : 0; };
   // count votes into today's pack
   setInterval(() => { try { if (!S || !S.user) return; const a = A(), v = S.votes || 0;
     if (v > a.lastV) { const d = v - a.lastV; a.lastV = v; if (!a.opened) { a.pv = Math.min(PACK_V, a.pv + d); save(); if (a.pv >= PACK_V) setTimeout(openPack, 900); } else save(); }
