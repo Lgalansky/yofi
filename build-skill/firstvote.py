@@ -188,7 +188,7 @@ JS = r'''
     if (first) { const s = capUpload(Engine.score(Engine.analyze(file0.id)));
       if (!S.user) S.user = { h: 'guest' + Math.floor(1000 + Math.random() * 9000), guest: 1 };
       Object.assign(P, { s, start: s.total, enh: 0, q: s.total >= CFG.QUALIFY }); S.photos.unshift(P); S.cur = P.id; S.lastCat = P.cat; S.upDay = todayKey(); save(); }
-    if (window.__im3Open) { const d0 = pop('<div class="im3host"></div>', 'im3p'); window.__im3Open({ p: P, el: d0.querySelector('.im3host'), intro: first, onUse: () => signPop(), onSkip: () => signPop(), skipLabel: 'Enter original for free', useLabel: 'Enter improved photo' }); return; }
+    if (window.__im3Open) { const d0 = pop('<div class="im3host"></div>', 'im3p'); window.__im3Open({ p: P, el: d0.querySelector('.im3host'), intro: first, push: true, onUse: () => signPop(), onSkip: () => signPop(), skipLabel: 'Enter original for free', useLabel: 'Enter improved photo' }); return; }
     const nm = esc(P.nm), v = P.s.total;
     const d = pop(`${head(`${IC(P.cat)} ${CN(P.cat).toUpperCase()}`)}<h2>${nm}’s score</h2>
       <div class="fv-ph2 ${first ? 'scan' : ''}"><img src="${P.orig}" alt=""><i class="fv-sw"></i>${badge(first ? 0 : v)}</div>
