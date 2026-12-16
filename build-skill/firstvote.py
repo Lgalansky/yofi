@@ -293,8 +293,8 @@ JS = r'''
   function burst() { const c = ['#F2B82E', '#2D4E86', '#8E2530', '#7FB069', '#fff']; for (let i = 0; i < 40; i++) { const f = el('<i class="fv-cf"></i>'); f.style.background = c[i % c.length]; f.style.left = 50 + (Math.random() - .5) * 20 + '%'; root.appendChild(f);
     f.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${(Math.random() - .5) * 360}px,${200 + Math.random() * 300}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }], { duration: 1400 + Math.random() * 600, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }).onfinish = () => f.remove(); } }
   // every uploaded photo gets the live pop once nothing else is on screen
-  if (!Array.isArray(S.liveShown)) { S.liveShown = (S.photos || []).map(p => p.id); save(); }
-  setInterval(() => { try { if (root) return; const p = (S.photos || []).find(x => x.s && !x.card && !x.heldBy && !S.liveShown.includes(x.id)); if (!p) return;
+  setTimeout(() => { if (!Array.isArray(S.liveShown)) { S.liveShown = (S.photos || []).map(p => p.id); save(); } }, 3000); // photos seeded at load don't count as uploads
+  setInterval(() => { try { if (root || !Array.isArray(S.liveShown)) return; const p = (S.photos || []).find(x => x.s && !x.card && !x.heldBy && !S.liveShown.includes(x.id)); if (!p) return;
     if (document.querySelector('#coach.on, #sheet.on, #flow.on, .gm-pop, .jb-pop, .dp-in, #pp')) return;
     S.liveShown.push(p.id); p.live = 1; save(); live(p, true); } catch (e) {} }, 1200);
   window.__fvLiveTest = id => { const p = (S.photos || []).find(x => x.id === id) || (S.photos || []).find(x => x.s); if (p) live(p, true); };
