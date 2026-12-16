@@ -133,13 +133,13 @@ html body .pb-bar{display:block;height:10px;border-radius:6px;background:#fff;ov
 html body .pb-col{border:0;border-radius:999px;background:linear-gradient(180deg,#FFE07A,#F2B526);color:#14213D;font:900 1rem 'Nunito Sans',sans-serif;padding:10px 16px;box-shadow:0 3px 0 #C98A12}html body .pb-col[disabled]{opacity:.5}
 html body .pb-tot{margin:10px 2px 0 !important;font:800 .95rem 'Nunito Sans',sans-serif !important;color:#14213D !important}
 html body .pb h3{margin:14px 2px 6px !important;font:900 1.1rem Fraunces,serif !important;color:#14213D !important}
-html body .pb-r{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:10px;background:#FFFDF6;border:2px solid #EBC764;border-radius:16px;padding:7px 10px;margin:0 0 7px;cursor:pointer}
-html body .pb-im{position:relative;width:48px;height:48px;border-radius:10px;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center}
-html body .pb-sc{width:30px;height:30px;border-radius:50%;background:#F2C14E;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font:900 .8rem 'Nunito Sans',sans-serif;font-style:normal;color:#14213D}
-/* every photo score: a gold circle in the middle of the photo */
-html body #shell .gm-ms em,html body #shell .gm-ms em.ok,html body #shell .gm-th b,html body #shell .gm-th b.ok,html body #shell .gm-rt b{left:50% !important;top:50% !important;right:auto !important;bottom:auto !important;transform:translate(-50%,-50%) !important;width:34px !important;min-width:34px !important;height:34px !important;padding:0 !important;border-radius:50% !important;display:grid !important;place-items:center !important;background:#F2C14E !important;color:#14213D !important;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.3) !important;font:900 .9rem 'Nunito Sans',sans-serif !important;font-style:normal !important}
-html body #shell .gm-th b{width:28px !important;min-width:28px !important;height:28px !important;font-size:.78rem !important}
-html body #shell .gm-rt b{width:40px !important;min-width:40px !important;height:40px !important;font-size:1rem !important}
+html body .pb-r{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:10px;background:#FFFDF6;border:2px solid #EBC764;border-radius:16px;padding:8px 10px 4px;margin:0 0 7px;cursor:pointer}
+html body .pb-im{position:relative;width:48px;height:48px;border-radius:10px;background-size:cover;background-position:center;margin-bottom:10px}
+html body .pb-sc{position:absolute;left:50%;bottom:0;transform:translate(-50%,55%);width:28px;height:30px;border-radius:50%;background:#F2C14E;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font:900 .8rem 'Nunito Sans',sans-serif;font-style:normal;color:#14213D}
+/* every photo score: a gold circle centred on the bottom edge of the photo, clear of the picture */
+html body #shell .gm-ms em,html body #shell .gm-ms em.ok,html body #shell .gm-th b,html body #shell .gm-th b.ok,html body #shell .gm-rt b{left:50% !important;top:auto !important;right:auto !important;bottom:0 !important;transform:translate(-50%,55%) !important;width:34px !important;min-width:34px !important;height:34px !important;padding:0 !important;border-radius:50% !important;display:grid !important;place-items:center !important;background:#F2C14E !important;color:#14213D !important;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.3) !important;font:900 .9rem 'Nunito Sans',sans-serif !important;font-style:normal !important}
+html body #shell .gm-th b,html body #shell .gm-th b.ok{width:24px !important;min-width:24px !important;height:24px !important;font-size:.7rem !important;transform:translate(-50%,30%) !important}html body #shell .gm-th{margin-bottom:4px}
+html body #shell .gm-rt b{width:38px !important;min-width:38px !important;height:38px !important;font-size:.95rem !important;transform:translate(-50%,40%) !important}
 html body #shell .gm-rt{position:relative}
 html body .pb-r.pb-won{background:#EAF0FA;border-color:#8FA8D6}
 html body .pb-r.pb-lost{background:#FBEDEE;border-color:#E0A4AA}
