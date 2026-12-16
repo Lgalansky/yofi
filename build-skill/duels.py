@@ -153,7 +153,7 @@ JS = r'''
   // Games: the tournaments heading reads "Sit and go Tournaments" (they start when the seats fill)
   const sng = () => document.querySelectorAll('#gallery h3.c2-h').forEach(h => { if (h.textContent.trim() === '🏆 Tournaments') h.textContent = '🏆 Sit and go Tournaments'; });
   try { new MutationObserver(sng).observe(document.getElementById('gallery'), { childList: true, subtree: true }); sng(); } catch (e) {}
-  window.__dxFriend = friendSheet;
+  window.__dxFriend = (cur, amt) => { if (cur) { FX.cur = cur; FX.st = amt || 0; } friendSheet(); };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#gallery [data-c2r="friend"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); friendSheet(); }, true);
   // close the sheet resets the full-screen class
   const unDx = () => { const sh = document.getElementById('sheet'); if (sh && sh.classList.contains('dxs') && (!sh.classList.contains('on') || !document.querySelector('#sheetBody .dx, #sheetBody .gx-pg'))) sh.classList.remove('dxs'); };

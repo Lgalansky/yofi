@@ -31,6 +31,7 @@ JS = r'''
       return { id: acc ? acc.dataset.acc : '', who: (t.match(/([A-Z][a-z]+) challenged you/) || [])[1] || 'A rival', game: /Pairs Duel/.test(t) ? 'Pairs Duel' : 'Photo Duel', left: (t.match(/⏱\s*([^P]+?left)/) || [])[1] || '', price: ((acc && acc.textContent) || 'Play · $1').replace('.00', ''), img: (x.querySelector('.ppi-l img') || {}).src || '', dec: dec ? dec.dataset.dec : '' }; });
     if (jp.length) LAST.jp = jp; LAST.inv = inv; return LAST; }
   const h2hImgs = () => { const c = G().querySelector('[data-c2r="h2h"] .ln-pair') || G().querySelector('[data-c2r="need"] .ln-pair'); const im = c ? [...c.querySelectorAll('img')].map(i => i.src) : []; return im.length >= 2 ? im : [(best() || {}).src || '', (G().querySelector('[data-lgk] .c3-ph img') || {}).src || '']; };
+  const CP_COIN = 25;
   const RV = h => (window.__RVIMG || {})[h] || '';
   const price = (sel, re, d) => { const e = G().querySelector(sel); const m = e && e.innerText.match(re); return m ? m[1] : d; };
   function html() { const D = read(), jp = D.jp, n = D.inv.length;
@@ -69,17 +70,36 @@ JS = r'''
       h = h.replace(/(<div class="gx-sec"><h2>[^<]*<\/h2>)[\s\S]*?(<\/div>)/, `$1$2`);
       if (x.at === nextAt) h = h.replace(/(<div class="gx-sec">[\s\S]*?<\/div>)/, `$1${banner(x.at)}`);
       return `<div class="gx-lkb" data-gxlock="${x.at}">${h}</div>`; };
+    const coin = (S.gxMode || (S.gxPaid ? 'cash' : 'coin')) === 'coin', ppDone = window.__ppDone && window.__ppDone();
+    const TG = `<div class="gx-pt2"><button class="${coin ? '' : 'on'}" data-gxm="cash">Cash Play</button><button class="${coin ? 'on' : ''}" data-gxm="coin"><i class="gx-cn">★</i>Coin Play</button></div>`;
+    const C = '<i class="gx-cn">★</i>';
+    const today = new Date().toDateString(); if (!S.dt || S.dt.d !== today) { S.dt = { d: today, b: S.votes || 0 }; save(); }
+    const dv = Math.max(0, (S.votes || 0) - S.dt.b), DTN = 100, dq = dv >= DTN, h8 = new Date(); h8.setHours(20, 0, 0, 0); const after8 = Date.now() > h8.getTime();
+    const COINVIEW = `<div class="gx-sec"><h2>Quick Duels</h2></div>
+      <div class="gx-q3 gxc">
+        <button data-gx="cph"><span class="gx-qi pd"><img src="${p1}" alt=""><b>VS</b><img src="${p2}" alt=""></span><b>Photo Duel</b><em class="gold">${C}${CP_COIN}</em></button>
+        <button data-gx="cpp" class="${ppDone ? 'dn' : ''}"><span class="gx-qi pr"><i>★</i><i>★</i></span><b>Pairs Duel</b><em>${ppDone ? 'Tomorrow' : 'Free daily'}</em></button>
+        <button data-gx="cqs"><span class="gx-qi jd"><img src="${RV('james')}" alt=""><b>VS</b><img src="${RV('sophie')}" alt=""></span><b>Judge Duel</b><em class="gold">${C}${QS_COIN}</em></button></div>
+      <button class="gx-fc" data-gx="cfr"><span class="gx-fcp"><img class="a" src="${p1}" alt=""><img class="b" src="${p2}" alt=""><i>VS</i></span><span class="gx-fct"><b>Friend Challenge</b><small>Your friend plays free</small></span><em>${C}100 ›</em></button>
+      <div class="gx-dt"><div class="gx-dth"><span>DAILY TOURNAMENT</span><em>🕗 8 PM</em></div>
+        <div class="gx-dtb"><div><b>Crowd Champion</b><strong>$100 USD <small>prize</small></strong></div><span class="gx-dtc">🏆</span></div>
+        <p>${dq ? `You’re in! ${after8 ? 'Results are being counted.' : 'Winners at 8 PM.'}` : 'Cast 100 votes today to qualify'}</p>
+        <div class="gx-dtr"><span class="gx-dtbar"><i style="width:${Math.min(100, dv / DTN * 100)}%"></i></span><em>${Math.min(dv, DTN)} / ${DTN}</em></div>
+        <div class="gx-dtf"><small>${dq ? 'Qualified ✓' : `${DTN - dv} votes to go`}</small><button data-gx="${dq ? 'dtinfo' : 'vote'}">${dq ? 'How it works ›' : 'Vote now ›'}</button></div></div>`;
     const ORDER = [0, 1, 2, 3];
-    const SECS = CP + ORDER.map(k => BLK[k]).map(x => lvl >= x.at ? x.html : lockHtml(x)).join('');
+    const SECS = TG + (coin ? COINVIEW : ORDER.map(k => BLK[k]).map(x => lvl >= x.at ? x.html : lockHtml(x)).join(''));
     return `<div class="gx">
       <div class="gx-top"><h1>Games</h1><button class="gx-my" data-gx="my">My games${n ? `<i>${n}</i>` : ''}</button></div>
       ${SECS}
     </div>`; }
   const ACT = { h2h: () => fire('[data-c2r="h2h"]') || fire('[data-c2r="need"]'), pp: () => fire('[data-c2r="ppduel"]'), qs: () => qsSheet(), sprint: () => fire('[data-c2r="sprint"]'), sd: () => fire('[data-c2r="sd"]'), crowd: () => fire('[data-c2r="crowd"]'), streak: () => fire('[data-c2r="streak"]'), friend: () => window.__dxFriend && window.__dxFriend(), my: () => mySheet(), jps: () => jpSheet(), map: () => { try { window.__rvOpen('photos'); } catch (e) {} },
-    cph: () => { if (window.__GM && window.__GM.state().open < 1) { toast(`Opens at ${window.__GM.G[1].nm}: get 2 ${window.__GM.G[0].nm} photos to 70`); ACT.map(); return; } if (!fighters().length) { gsNeedPhoto(); return; } const g = Math.floor(S.gems || 0); if (g < CC_COIN) { runOut('gems', `You need ${CC_COIN - g} more coins`, null, CC_COIN - g); return; } openGemBattle(CC_COIN); },
+    cph: () => { if (!fighters().length) { gsNeedPhoto(); return; } const g = Math.floor(S.gems || 0); if (g < CP_COIN) { runOut('gems', `You need ${CP_COIN - g} more coins`, null, CP_COIN - g); return; } openGemBattle(CP_COIN); },
     cpp: () => { if (window.__ppDone && window.__ppDone()) { toast('A new free board tomorrow'); return; } if (window.__ppCoin) window.__ppCoin(); },
     coins: () => { try { useGems(); } catch (e) {} },
-    cqs: () => { if (window.__GM && window.__GM.state().open < 1) { toast(`Opens at ${window.__GM.G[1].nm}: get 2 ${window.__GM.G[0].nm} photos to 70`); ACT.map(); return; } const g = Math.floor(S.gems || 0); if (g < QS_COIN) { runOut('gems', `You need ${QS_COIN - g} more coins`, null, QS_COIN - g); return; } sprPractice(); } };
+    cfr: () => { if (window.__dxFriend) window.__dxFriend('gems', 100); },
+    vote: () => { try { go('judge'); } catch (e) {} },
+    dtinfo: () => { openSheet(`<div class="gx-pg"><div class="gx-pt"><button class="gx-bk" data-shclose aria-label="Back">‹</button><h1>Crowd Champion</h1></div><p class="gx-rt" style="display:block">Cast 100 votes in a day and you’re in that day’s Crowd Champion, free. At 8 PM the players whose picks matched the crowd most often share the $100 prize. Prize amounts in this preview are examples.</p></div>`, { full: true, cover: true }); document.getElementById('sheet').classList.add('dxs'); document.querySelectorAll('#sheetBody [data-shclose]').forEach(b => b.onclick = () => closeSheet()); },
+    cqs: () => { const g = Math.floor(S.gems || 0); if (g < QS_COIN) { runOut('gems', `You need ${QS_COIN - g} more coins`, null, QS_COIN - g); return; } sprPractice(); } };
   ACT.h2h = () => { const e = orig('[data-c2r="h2h"]') || orig('[data-c2r="need"]'); if (e) e.click(); else h2hSheet(); };
   function bind(root) { root.querySelectorAll('[data-gxm]').forEach(b => b.onclick = () => { S.gxMode = b.dataset.gxm; save(); mount(); }); root.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => ACT[b.dataset.gx] && ACT[b.dataset.gx]()); root.querySelectorAll('.gx-lkb').forEach(d => { d.querySelectorAll('[data-gx]:not([data-gx=map]), [data-gxk]').forEach(b => b.onclick = e => { e.stopPropagation(); const at = +d.dataset.gxlock, N = window.__GM.G; toast(`Unlock at ${N[at].nm}: score 70+ on 2 ${N[at - 1].nm} photos`); ACT.map(); }); }); root.querySelectorAll('.gx-lkd').forEach(d => { d.querySelectorAll('[data-gx], [data-gxk]').forEach(b => b.onclick = e => { e.stopPropagation(); if (d.dataset.gxcash) { S.gxMode = 'cash'; save(); mount(); return; } const at = +d.dataset.gxlock, N = window.__GM.G; toast(`Opens at ${N[at].nm}: get 2 ${N[at - 1].nm} photos to 70`); ACT.map(); }); }); root.querySelectorAll('[data-gxk]').forEach(b => { if (b.closest('.gx-lkd, .gx-lkb')) return; b.onclick = () => { try { closeSheet(); } catch (e) {} fire(`[data-lgk="${b.dataset.gxk}"]`); }; }); }
   let busy = false;
@@ -173,6 +193,35 @@ html body #gallery .gx-lkb .gx-q3 > button::after,html body #gallery .gx-lkb .gx
 html body #gallery .gx-lkb .gx-lk{visibility:hidden}
 html body #gallery .gx-sl{font:800 .9rem 'Nunito Sans',sans-serif !important;color:#8A6A1E;white-space:nowrap}
 html body #gallery .gx-hl{display:inline-flex !important;white-space:nowrap !important;margin-top:6px !important;font:900 .88rem 'Nunito Sans',sans-serif !important;color:#fff !important;background:rgba(20,33,61,.45);border-radius:999px;padding:6px 12px}
+html body #gallery .gx-pt2{display:grid;grid-template-columns:1fr 1fr;background:#24406F;border:3px solid #F2C14E;border-radius:999px;padding:4px;margin:0 0 8px;box-shadow:0 4px 0 #D9A93A}
+html body #gallery .gx-pt2 button{border:0;background:none;border-radius:999px;min-height:48px;font:900 1.15rem 'Nunito Sans',sans-serif !important;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
+html body #gallery .gx-pt2 button.on{background:linear-gradient(180deg,#FFE07A,#F2B526);color:#14213D;box-shadow:inset 0 -3px 0 #C98A12}
+html body #gallery .gx-pt2 button:first-child.on{background:#fff;color:#14213D;box-shadow:none}
+html body #gallery .gx-cn{display:inline-flex;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE7A0,#E8A91E 70%);border:2px solid #C98A12;color:#B87A0E;font:900 .8rem 'Nunito Sans';font-style:normal;align-items:center;justify-content:center;flex:0 0 auto}
+html body #gallery .gx-q3 em .gx-cn{width:20px;height:20px;font-size:.7rem;margin-right:4px}
+html body #gallery .gx-q3 em{display:inline-flex !important;align-items:center}
+html body #gallery .gx-fc{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:10px;width:100%;border:2px solid #EBC764;border-radius:22px;background:linear-gradient(180deg,#EAF3FF,#D7E8FF);padding:10px 12px;margin:12px 0 0;text-align:left;color:#14213D}
+html body #gallery .gx-fcp{position:relative;height:74px;display:block}
+html body #gallery .gx-fcp img{position:absolute;width:52px;height:62px;object-fit:cover;border-radius:7px;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+html body #gallery .gx-fcp .a{left:0;top:2px;transform:rotate(-7deg)}html body #gallery .gx-fcp .b{left:40px;top:6px;transform:rotate(6deg)}
+html body #gallery .gx-fcp i{position:absolute;left:30px;bottom:-4px;width:30px;height:30px;border-radius:50%;background:#2D4E86;border:2px solid #F2C14E;color:#FFD54A;font:italic 900 .8rem Fraunces,serif;display:flex;align-items:center;justify-content:center}
+html body #gallery .gx-fct{display:flex;flex-direction:column}html body #gallery .gx-fct b{font:900 1.25rem/1.1 Fraunces,serif !important}html body #gallery .gx-fct small{font:800 .88rem 'Nunito Sans',sans-serif !important}
+html body #gallery .gx-fc em{display:inline-flex;align-items:center;gap:5px;font:900 1.05rem 'Nunito Sans',sans-serif !important;font-style:normal;background:linear-gradient(180deg,#FFE07A,#F2B526);color:#14213D;border-radius:999px;padding:8px 12px;box-shadow:0 3px 0 #C98A12;white-space:nowrap}
+html body #gallery .gx-dt{margin-top:14px;border:3px solid #F2C14E;border-radius:24px;background:radial-gradient(120% 90% at 80% 30%,#7B3FC4,#3E1A78 75%);color:#fff;padding:12px 14px 14px;box-shadow:0 6px 16px rgba(60,20,110,.3)}
+html body #gallery .gx-dth{display:flex;justify-content:space-between;align-items:center}
+html body #gallery .gx-dth span{font:900 .95rem 'Nunito Sans',sans-serif !important;letter-spacing:.04em;color:#FFD54A}
+html body #gallery .gx-dth em{font:900 .9rem 'Nunito Sans',sans-serif !important;font-style:normal;background:rgba(20,10,40,.5);border-radius:999px;padding:4px 10px}
+html body #gallery .gx-dtb{display:flex;align-items:center;justify-content:space-between}
+html body #gallery .gx-dtb b{display:block;font:900 2rem/1 Fraunces,serif !important;color:#fff !important;margin-top:6px}
+html body #gallery .gx-dtb strong{display:block;font:900 1.7rem Fraunces,serif !important;color:#FFD54A !important;margin-top:4px}html body #gallery .gx-dtb strong small{color:#fff;font-size:1.1rem}
+html body #gallery .gx-dtc{font-size:4.2rem;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+html body #gallery .gx-dt p{margin:8px 0 6px !important;font:900 1.05rem 'Nunito Sans',sans-serif !important;color:#fff !important}
+html body #gallery .gx-dtr{display:flex;align-items:center;gap:10px}
+html body #gallery .gx-dtbar{flex:1;height:22px;border-radius:12px;background:rgba(255,255,255,.18);border:2px solid #fff;overflow:hidden}html body #gallery .gx-dtbar i{display:block;height:100%;background:linear-gradient(180deg,#FFE07A,#F2B526)}
+html body #gallery .gx-dtr em{font:900 1rem 'Nunito Sans',sans-serif !important;font-style:normal;white-space:nowrap}
+html body #gallery .gx-dtf{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+html body #gallery .gx-dtf small{font:800 .95rem 'Nunito Sans',sans-serif !important;color:#fff !important}
+html body #gallery .gx-dtf button{border:0;border-radius:999px;background:linear-gradient(180deg,#FFE07A,#F2B526);color:#14213D;font:900 1.1rem 'Nunito Sans',sans-serif !important;padding:10px 20px;box-shadow:0 4px 0 #C98A12}
 '''
 
 a = "  shownGems = S.gems;\n})();\n})();"
