@@ -93,6 +93,9 @@ JS = r'''
   document.addEventListener('click', e => { if (!document.querySelector('.pb-dd') || (e.target.closest && e.target.closest('.pb-dd,#eaCard,.pb-tab'))) return; shutDD(); }, true);
   window.__pbShut = shutDD;
   window.__bank = bank;
+  // raid pop: Maya's face sits beside the captured photo, not on top of the score and timer
+  // one pop at a time: the coin milestone pop waits while any other pop or screen is up
+  try { const _cm = coinMoment; coinMoment = function () { if (document.querySelector('#dp, .jb-pop, .gm-pop, #fv, .pb-dd, .dx, .dxs, .gx-pg, .rv-fun, #coach.on')) return; return _cm.apply(this, arguments); }; } catch (e) {}
   window.__jarBack = () => pop(true);
 })();
 '''
@@ -163,6 +166,8 @@ html body #shell .gm-ms em,html body #shell .gm-ms em.ok,html body #shell .gm-th
 html body #shell .gm-th b,html body #shell .gm-th b.ok{width:24px !important;min-width:24px !important;height:24px !important;font-size:.7rem !important;transform:translate(-50%,30%) !important}html body #shell .gm-th{margin-bottom:4px}
 html body #shell .gm-rt b{width:38px !important;min-width:38px !important;height:38px !important;font-size:.95rem !important;transform:translate(-50%,40%) !important}
 html body #shell .gm-rt{position:relative}
+html body #dp .dp-cap > .rv-av{position:absolute !important;left:auto !important;right:-128px !important;top:30px !important;width:118px !important;height:118px !important;margin:0 !important;transform:rotate(3deg) !important}
+html body #dp .dp-vs{padding-left:24px !important}
 html body .pb-r.pb-won{background:#EAF0FA;border-color:#8FA8D6}
 html body .pb-r.pb-lost{background:#FBEDEE;border-color:#E0A4AA}
 html body .pb-r.pb-idle{background:#F4F1EA;border-color:#D9D2C2}
