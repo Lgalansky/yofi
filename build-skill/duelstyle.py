@@ -7,6 +7,8 @@
 #    pink/blue photo frames with name ribbons, holder rosette, big pink/blue counts with gold bursts and "vote/votes",
 #    a vote card "N of 15 votes" with 15 squares (pink rival, blue you, grey left) and "N votes left",
 #    footer rows from the old subtitle. Removes the PET chip, medal, score/rival labels and "Members are voting" box.
+#  - The Jackpot sheet look applies only to the Jackpot Duel start sheet (marked data-dsj), not to the Crowd
+#    Championship sheets that share its classes.
 #  - Squares fill rival votes first, then yours (vote order is not recorded).
 # Usage: python3 build-skill/duelstyle.py in.html out.html   (preview: after improve3.py)
 import sys
@@ -50,7 +52,7 @@ JS = r'''
     const L = c.querySelector('.mk-left'); if (L.textContent !== lt) L.textContent = lt;
   }
   window.__dsTick = () => {
-    document.querySelectorAll('.dx:not([data-ds]), #sheetBody .pj:not([data-ds])').forEach(e => { e.setAttribute('data-ds', '1'); e.style.setProperty('--sc', `url('${scn()}')`); });
+    document.querySelectorAll('.dx:not([data-ds]), #sheetBody .pj:not([data-ds])').forEach(e => { e.setAttribute('data-ds', '1'); if (e.classList.contains('pj') && (!e.querySelector('.pj-vs') || e.classList.contains('gr'))) return; if (e.classList.contains('pj')) e.setAttribute('data-dsj', '1'); e.style.setProperty('--sc', `url('${scn()}')`); });
     document.querySelectorAll('.dx-how p span:not([data-ic])').forEach(sp => { const t = sp.parentElement.textContent.toLowerCase(); const ic = [[/refund/, '↩️'], [/study|peek|memor/, '👀'], [/tie|turn|faster/, '⏱️'], [/match|pairs? to/, '🃏'], [/friend|accept|link|send/, '💬'], [/judge|same 10|right pick/, '🎯'], [/enter|photo each|picks? a/, '📷'], [/voter|crowd|favourite/, '👥'], [/win|prize|most/, '🏆']].find(([r]) => r.test(t)); sp.setAttribute('data-ic', ic ? ic[1] : '⭐'); });
     document.querySelectorAll('.kg2').forEach(k => { if (!k.classList.contains('mk')) kg(k); count(k); });
   };
@@ -59,39 +61,40 @@ JS = r'''
 '''
 CSS = r'''
 /* duelstyle */
+html body #sheetBody .pj:not([data-dsj]) .pj-t{font-size:1.35rem !important;white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;max-width:none !important}
 /* AFTER (mock): banner header, painted scene, gold VS coin, icon rows, gold-rim green button */
-html body .dx,html body #sheetBody .pj{position:relative !important;background:#FBF4E8 !important;overflow:hidden}
-html body .dx::before,html body #sheetBody .pj::before{content:"";position:absolute;left:-20px;right:-20px;top:-10px;height:330px;background:var(--sc) center 30%/cover;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);z-index:0;pointer-events:none}
-html body .dx > *,html body #sheetBody .pj > *{position:relative;z-index:1}
-html body .dx-top h2,html body #sheetBody .pj .pj-t{position:relative;display:inline-flex !important;align-items:center;gap:8px;margin:6px auto 4px !important;padding:8px 34px 12px !important;color:#fff !important;font:900 1.6rem/1 Fraunces,serif !important;text-shadow:0 2px 0 #12306E;background:linear-gradient(180deg,#4A86EE,#2346A8) !important;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);filter:drop-shadow(0 4px 0 #142F6E)}
-html body .dx-x,html body #sheetBody .pj .pj-x{background:#fff !important;border:3px solid #2D5FC4 !important;color:#14213D !important;z-index:3 !important}
-html body .dx-q,html body #sheetBody .pj .gs-what{display:inline-block !important;margin:8px auto 10px !important;padding:6px 14px !important;border-radius:99px !important;background:rgba(255,255,255,.9) !important;box-shadow:0 3px 10px rgba(20,33,61,.15) !important;align-self:center}
+html body .dx,html body #sheetBody .pj[data-dsj]{position:relative !important;background:#FBF4E8 !important;overflow:hidden}
+html body .dx::before,html body #sheetBody .pj[data-dsj]::before{content:"";position:absolute;left:-20px;right:-20px;top:-10px;height:330px;background:var(--sc) center 30%/cover;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);z-index:0;pointer-events:none}
+html body .dx > *,html body #sheetBody .pj[data-dsj] > *{position:relative;z-index:1}
+html body .dx-top h2,html body #sheetBody .pj[data-dsj] .pj-t{position:relative;display:inline-flex !important;align-items:center;gap:8px;margin:6px auto 4px !important;padding:8px 34px 12px !important;color:#fff !important;font:900 1.6rem/1 Fraunces,serif !important;text-shadow:0 2px 0 #12306E;background:linear-gradient(180deg,#4A86EE,#2346A8) !important;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);filter:drop-shadow(0 4px 0 #142F6E)}
+html body .dx-x,html body #sheetBody .pj[data-dsj] .pj-x{background:#fff !important;border:3px solid #2D5FC4 !important;color:#14213D !important;z-index:3 !important}
+html body .dx-q,html body #sheetBody .pj[data-dsj] .gs-what{display:inline-block !important;margin:8px auto 10px !important;padding:6px 14px !important;border-radius:99px !important;background:rgba(255,255,255,.9) !important;box-shadow:0 3px 10px rgba(20,33,61,.15) !important;align-self:center}
 html body .dx{text-align:center}
 html body .dx-how p,html body .dx-rules{text-align:left !important}
 html body .dx-mid .dx-bolt{display:none !important}
-html body .dx-mid b,html body #sheetBody .pj .pj-x2{width:62px !important;height:62px !important;border-radius:50% !important;display:grid !important;place-items:center !important;background:radial-gradient(circle at 32% 26%,#FFF6C2,#FFD54A 45%,#E8A300 90%) !important;border:4px solid #fff !important;box-shadow:0 6px 12px -4px rgba(0,0,0,.45) !important;color:#14213D !important;-webkit-text-stroke:0 !important;text-shadow:none !important;font:900 1.4rem 'Nunito Sans',sans-serif !important;font-style:normal !important}
-html body .dx-fr,html body #sheetBody .pj .pj-ph{box-shadow:0 0 0 4px #fff,0 10px 20px rgba(20,33,61,.25) !important}
-html body .dx-how,html body #sheetBody .pj .hw{position:relative;margin-top:22px !important;padding-top:26px !important;border:2px solid #F1D88F !important;background:#FFF9EC !important}
+html body .dx-mid b,html body #sheetBody .pj[data-dsj] .pj-x2{width:62px !important;height:62px !important;border-radius:50% !important;display:grid !important;place-items:center !important;background:radial-gradient(circle at 32% 26%,#FFF6C2,#FFD54A 45%,#E8A300 90%) !important;border:4px solid #fff !important;box-shadow:0 6px 12px -4px rgba(0,0,0,.45) !important;color:#14213D !important;-webkit-text-stroke:0 !important;text-shadow:none !important;font:900 1.4rem 'Nunito Sans',sans-serif !important;font-style:normal !important}
+html body .dx-fr,html body #sheetBody .pj[data-dsj] .pj-ph{box-shadow:0 0 0 4px #fff,0 10px 20px rgba(20,33,61,.25) !important}
+html body .dx-how,html body #sheetBody .pj[data-dsj] .hw{position:relative;margin-top:22px !important;padding-top:26px !important;border:2px solid #F1D88F !important;background:#FFF9EC !important}
 html body .dx-hh{position:absolute !important;left:50%;top:-18px;transform:translateX(-50%);border:0 !important;padding:6px 18px !important;border-radius:99px;background:linear-gradient(#FFF0B8,#FBD86A);box-shadow:0 3px 0 #D9A841}
 html body .dx-hh i,html body .dx-hh em{display:none !important}
 html body .dx-hh b{font-size:1.15rem !important}
 html body .dx-hh{display:flex !important;align-items:center;gap:6px;white-space:nowrap}
 html body .dx-hh .dx-hic{display:inline-flex !important;flex-direction:row !important;font-size:1.2rem !important;line-height:1 !important;width:auto !important;height:auto !important}
-html body #sheetBody .pj .hw b{position:absolute !important;left:50%;top:-18px;transform:translateX(-50%);border:0 !important;padding:6px 18px !important;border-radius:99px;background:linear-gradient(#FFF0B8,#FBD86A);box-shadow:0 3px 0 #D9A841;white-space:nowrap;font-size:1.15rem !important}
-html body .dx-how p span,html body #sheetBody .pj .hw li::before{background:none !important;color:transparent !important;font-size:0 !important;width:30px !important}
-html body .dx-how p span::after,html body #sheetBody .pj .hw li::after{font-size:1.4rem;color:initial}
+html body #sheetBody .pj[data-dsj] .hw b{position:absolute !important;left:50%;top:-18px;transform:translateX(-50%);border:0 !important;padding:6px 18px !important;border-radius:99px;background:linear-gradient(#FFF0B8,#FBD86A);box-shadow:0 3px 0 #D9A841;white-space:nowrap;font-size:1.15rem !important}
+html body .dx-how p span,html body #sheetBody .pj[data-dsj] .hw li::before{background:none !important;color:transparent !important;font-size:0 !important;width:30px !important}
+html body .dx-how p span::after,html body #sheetBody .pj[data-dsj] .hw li::after{font-size:1.4rem;color:initial}
 html body .dx-how p span::after{content:attr(data-ic)}
-html body #sheetBody .pj .hw li{position:relative;padding-left:40px !important}
-html body #sheetBody .pj .hw li::before{content:"" !important}
-html body #sheetBody .pj .hw li::after{position:absolute;left:4px}
-html body #sheetBody .pj .hw li:nth-child(1)::after{content:"👥"}html body #sheetBody .pj .hw li:nth-child(2)::after{content:"⭐"}html body #sheetBody .pj .hw li:nth-child(3)::after{content:"🪙"}
-html body .dx-go,html body #sheetBody .pj .pj-go{border:4px solid #F2C14E !important;background:linear-gradient(180deg,#7EE39A,#2FA055 50%,#1B7A3D) !important;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 5px 0 #C98A12 !important;font-family:Fraunces,serif !important;font-size:1.45rem !important}
-html body #sheetBody .pj .pj-pot{border:5px solid #F2C14E !important;border-radius:30px 30px 22px 22px !important;box-shadow:0 0 0 3px #C98A12,0 10px 20px -8px rgba(0,0,0,.4) !important}
-html body #sheetBody .pj .pj-pot::before{content:"🪙";position:absolute;left:8px;bottom:6px;top:auto;font-size:2.1rem;letter-spacing:0;opacity:1}
-html body #sheetBody .pj .pj-pot::after{content:"🪙";position:absolute;right:8px;bottom:6px;top:auto;font-size:2.1rem;animation:none}
-html body #sheetBody .pj .pj-pot small::before{content:"TONIGHT’S ";}
-html body #sheetBody .pj .pj-rib{transform:scale(1.5);transform-origin:top left}
-html body #sheetBody .pj .pj-stars{order:0}
+html body #sheetBody .pj[data-dsj] .hw li{position:relative;padding-left:40px !important}
+html body #sheetBody .pj[data-dsj] .hw li::before{content:"" !important}
+html body #sheetBody .pj[data-dsj] .hw li::after{position:absolute;left:4px}
+html body #sheetBody .pj[data-dsj] .hw li:nth-child(1)::after{content:"👥"}html body #sheetBody .pj[data-dsj] .hw li:nth-child(2)::after{content:"⭐"}html body #sheetBody .pj[data-dsj] .hw li:nth-child(3)::after{content:"🪙"}
+html body .dx-go,html body #sheetBody .pj[data-dsj] .pj-go{border:4px solid #F2C14E !important;background:linear-gradient(180deg,#7EE39A,#2FA055 50%,#1B7A3D) !important;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 5px 0 #C98A12 !important;font-family:Fraunces,serif !important;font-size:1.45rem !important}
+html body #sheetBody .pj[data-dsj] .pj-pot{border:5px solid #F2C14E !important;border-radius:30px 30px 22px 22px !important;box-shadow:0 0 0 3px #C98A12,0 10px 20px -8px rgba(0,0,0,.4) !important}
+html body #sheetBody .pj[data-dsj] .pj-pot::before{content:"🪙";position:absolute;left:8px;bottom:6px;top:auto;font-size:2.1rem;letter-spacing:0;opacity:1}
+html body #sheetBody .pj[data-dsj] .pj-pot::after{content:"🪙";position:absolute;right:8px;bottom:6px;top:auto;font-size:2.1rem;animation:none}
+html body #sheetBody .pj[data-dsj] .pj-pot small::before{content:"TONIGHT’S ";}
+html body #sheetBody .pj[data-dsj] .pj-rib{transform:scale(1.5);transform-origin:top left}
+html body #sheetBody .pj[data-dsj] .pj-stars{order:0}
 html body .kg2.mk .kg2-who{position:relative;gap:10px !important}
 html body .kg2.mk .kg2-who > div{position:relative;text-align:center}
 html body .kg2.mk .kg2-who strong{display:block !important;position:relative;font:900 3.6rem/1 Fraunces,serif !important;margin:6px auto 0 !important;width:max-content;padding:0 26px;-webkit-text-stroke:0 !important}
