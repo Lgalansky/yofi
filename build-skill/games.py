@@ -286,6 +286,19 @@ html body .cb-go{display:flex;flex-direction:column;align-items:center;gap:1px;b
 html body .cb-go small{display:inline-flex;align-items:center;gap:3px;font:900 .8rem 'Nunito Sans',sans-serif}html body .cb-go .gx-cn{width:16px;height:16px;font-size:.55rem}
 html body .cb-go.need{opacity:.6}
 html body .cb-none{font:700 .95rem 'Nunito Sans',sans-serif !important;color:#5A6B8C !important;text-align:center;margin:10px 0 !important}
+/* mission bar: square photo slots */
+html body #shell#shell .gm-v2{grid-template-columns:repeat(4,42px) !important;gap:5px !important;flex:0 0 auto !important;width:auto !important}
+html body #shell#shell .gm-th{width:42px !important;height:42px !important;aspect-ratio:1/1;border-radius:10px !important}
+html body #shell#shell .gm-th img{width:100% !important;height:100% !important;object-fit:cover !important;border-radius:10px !important}
+html body #shell#shell .gm-th b{min-width:24px !important;height:24px !important;font-size:.75rem !important}
+html body #shell#shell .gm-th.add{font-size:1.4rem !important}
+html body #shell#shell .gm-v1{min-width:0 !important;flex:1 1 auto !important}
+html body #shell#shell .gm-v1 em{white-space:nowrap !important;font-size:.74rem !important;line-height:1.15 !important}
+html body #shell#shell .gm-v1 b{font-size:1.05rem !important}
+html body #shell#shell #gmV .gm-go{display:none !important}
+html body #shell#shell #gmV{gap:8px !important}
+html body #shell#shell #gmV > :first-child:not(.gm-mis), html body #shell#shell #gmV > .gm-mis + *:not(.gm-v1){max-width:44px !important;max-height:58px !important;flex:0 0 44px !important}
+html body #shell#shell #gmV > .gm-mis + * svg, html body #shell#shell #gmV > .gm-mis + * img{max-width:44px !important;max-height:58px !important}
 '''
 
 a = "  shownGems = S.gems;\n})();\n})();"

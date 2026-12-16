@@ -29,8 +29,8 @@ JS = r'''
     tx.innerHTML = f ? '<b>Jar full!</b><small>Collect to keep earning</small>' : tx.dataset.jbo + (left && (S.vgJar || 0) > 0 ? `<i class="jb-in">Full in ${left}</i>` : '');
     tx.dataset.jb = want; tx.dataset.jbt = String(S.vgJar || 0); };
   const tab = () => { const b = document.getElementById('eaCard'), pn = document.getElementById('panes'), rr = b && b.getBoundingClientRect(); if (!b || !b.offsetParent || (pn && pn.dataset.at !== 'judge') || !rr.width || rr.left < -5 || rr.right > innerWidth + 5) { const t0 = document.querySelector('.pb-tab'); if (t0) t0.style.display = 'none'; return; }
-    let t = document.querySelector('.pb-tab'); if (!t) { t = document.createElement('button'); t.className = 'pb-tab'; t.type = 'button'; t.textContent = '🏦 PHOTO BANK ›'; t.onclick = () => bank(); document.getElementById('shell').appendChild(t); }
-    const r = b.getBoundingClientRect(), sr = document.getElementById('shell').getBoundingClientRect(); t.style.display = ''; t.style.top = (r.top - sr.top - 12) + 'px'; t.style.left = (r.left - sr.left + r.width / 2) + 'px'; };
+    let t = document.querySelector('.pb-tab'); if (!t) { t = document.createElement('button'); t.className = 'pb-tab'; t.type = 'button'; t.textContent = 'Photo Bank ›'; t.onclick = () => bank(); document.getElementById('shell').appendChild(t); }
+    const r = b.getBoundingClientRect(), sr = document.getElementById('shell').getBoundingClientRect(); t.style.display = ''; t.style.top = (r.bottom - sr.top - 4) + 'px'; t.style.left = (r.left - sr.left + 18) + 'px'; };
   setInterval(() => { try { bar(); tab(); } catch (e) {} }, 400);
   // the return pop
   const away = !!S.jarAway, AWAY_MIN = 20, minN = () => Math.min(AWAY_MIN, Math.max(3, cap()));
@@ -114,7 +114,7 @@ html body #eaCard.ea-full .ea-go{animation:jbPulse 1.2s ease-in-out infinite}
 html body #eaCard .jb-in{display:block;font:800 .78rem 'Nunito Sans',sans-serif;font-style:normal;color:#8A6A1E;margin-top:1px}
 html body #eaCard.ea-full .ea-tx b{color:#8E2530}
 html body #eaCard{position:relative;cursor:pointer}
-html body .pb-tab{position:absolute;left:50%;transform:translateX(-50%);z-index:6;background:#14213D;color:#FFD54A;font:900 .74rem 'Nunito Sans',sans-serif;letter-spacing:.04em;border-radius:999px;padding:3px 11px;border:2px solid #F2C14E;white-space:nowrap;cursor:pointer}
+html body .pb-tab{position:absolute;z-index:6;background:#FFFCF4;color:#14213D;font:900 1.02rem Fraunces,serif;border:3px solid #F2C94C;border-top:0;border-radius:0 0 14px 14px;padding:2px 14px 4px;white-space:nowrap;cursor:pointer;font-size:.92rem !important}
 html body .pb{padding:2px 2px 10px;font-family:'Nunito Sans',sans-serif;color:#14213D}
 html body .pb h2{margin:0;font:900 1.6rem Fraunces,serif !important;color:#14213D !important}
 html body .pb-sub{margin:2px 0 12px !important;font:700 .95rem 'Nunito Sans',sans-serif !important;color:#5A6B8C !important}
