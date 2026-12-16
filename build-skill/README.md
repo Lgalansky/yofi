@@ -1405,3 +1405,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - **"is live" pop on every upload:** every newly uploaded photo gets the "Milo is live!" pop (once nothing else is on screen; photos already in the gallery don't). "Coins per level" opens by default; "Shields · 0/3" is its own drop-down with the shield rules and Improve button. The repeated "5 points to Gold" note inside the panel is gone.
   - Photos already there when the app loads (including the raided demo's seeded photos) never trigger the pop.
 - **Coin balance drop-down:** the coin game rows are gone; one purple "Play games with coins" tile opens Coin Play. Below it, "Your photos" lists every photo with its level, a progress bar to the next level (65 → 70, "5 points to Gold") and a gold Improve button with its coin price.
+- **Vote strip heading:** the destination strip at the bottom of Vote now has a "🎯 Your mission" tab on its top edge.

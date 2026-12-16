@@ -178,6 +178,7 @@ CSS = r'''
 html body .gm-coin{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:-4px;background:radial-gradient(circle at 35% 30%,#FFE9A0,#F4BE36 55%,#D08C12);box-shadow:inset 0 0 0 1.5px #E8A825,0 0 0 1px #B8780B}
 /* vote card */
 html body .gm-v{position:absolute;left:14px;right:14px;z-index:30;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:20px;background:#FFFCF2;box-shadow:inset 0 0 0 3px #F2C94C,0 5px 0 #C89A3A,0 12px 22px -12px rgba(0,0,0,.5);font-family:"Nunito Sans",sans-serif;color:#1E2F55}
+html body .gm-mis{position:absolute;left:50%;transform:translateX(-50%);top:-14px;z-index:2;background:#14213D;color:#FFD54A;font:900 .78rem 'Nunito Sans',sans-serif;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:4px 11px;border:2px solid #F2C14E;white-space:nowrap;pointer-events:none}
 html body .gm-v1{display:flex;flex-direction:column;min-width:66px}html body .gm-v1 b{font:900 1.15rem/1.1 Fraunces,serif}html body .gm-v1 em{font-style:normal;font-weight:900;font-size:.8rem;color:#2D4E86;white-space:nowrap}
 html body .gm-v2{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 html body .gm-th{position:relative;display:block;height:44px;border:0;padding:0;border-radius:9px;overflow:visible;background:#EDF1F8;cursor:pointer}

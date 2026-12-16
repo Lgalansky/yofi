@@ -16,7 +16,7 @@ def R(a, b):
 # the gallery strip sits just above the (no longer bumped) menu
 R("nav.getBoundingClientRect().top + 20) + 'px';", "nav.getBoundingClientRect().top + 10) + 'px';")
 # gallery strip: an icon for the gallery on the left
-R("    el.innerHTML = `<div class=\"gm-v1\">", "    el.innerHTML = `${galIcon(r.g)}<div class=\"gm-v1\">")
+R("    el.innerHTML = `<div class=\"gm-v1\">", "    el.innerHTML = `<span class=\"gm-mis\">🎯 Your mission</span>${galIcon(r.g)}<div class=\"gm-v1\">")
 R("  function card() {", """  const EIFFEL = '<svg viewBox="0 0 48 64" width="40" height="54" aria-hidden="true"><defs><linearGradient id="gmEf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#D99A1E"/></linearGradient></defs><path d="M24 2l2 10h-4zM21 12h6l2 14h-10zM18 26h12l3 10H15zM14 36h20l1 4H13zM15 40h18l6 20h-8c-1-6-4-10-7-10s-6 4-7 10H9z" fill="url(#gmEf)" stroke="#A86A0C" stroke-width="1.4" stroke-linejoin="round"/><circle cx="9" cy="58" r="3.4" fill="#F49AB8"/><circle cx="40" cy="56" r="3.4" fill="#F49AB8"/><circle cx="38" cy="50" r="2.4" fill="#FFC4D6"/></svg>';
   const galIcon = g => g.id === 'paris' ? `<span class="gm-ic">${EIFFEL}</span>` : `<span class="gm-ic ph"><img src="${g.img}" alt=""></span>`;
   function card() {""")
