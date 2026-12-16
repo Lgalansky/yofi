@@ -4,6 +4,8 @@
 #    coins", a light panel with three vote photos → +15 coins ("15 bonus coins every 3 votes · Plus coins for every
 #    vote!"), one navy "Vote to earn ›" button (free action = navy, not green as in the mock) and
 #    "Coins can only be earned by voting." Tap outside or ✕ to close.
+#  - Improve screen: the photo name uses Fraunces 900 with a red gradient, white outline and dark red drop shadow
+#    (from the user's mock).
 #  - Improve screen: the gold 70 medal leaves the end of the bar and sits on the "Unlock Gold" line
 #    ("✦ Unlock Gold at (70) ✦"); the bar runs full width from the current score.
 # Usage: python3 build-skill/coinpop.py in.html out.html   (preview: after improvecta.py)
@@ -48,6 +50,8 @@ a = "  shownGems = S.gems;\n})();\n})();"
 R(a, JS + a)
 CSS = r'''
 /* coinpop */
+html body #studio .im3 h2.im3-nm,html body #fv .im3 h2.im3-nm,html body .im3 h2.im3-nm{font:900 3rem/1.05 Fraunces,serif !important;font-optical-sizing:auto;letter-spacing:-.01em;color:#D11A2E !important;background:linear-gradient(180deg,#F0384A 0%,#D11A2E 50%,#A80F22 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:0 !important;filter:drop-shadow(0 0 0 #fff) drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff) drop-shadow(0 4px 0 #7E0A1A) drop-shadow(0 6px 8px rgba(80,0,15,.3));text-shadow:none !important}
+html body #studio .im3 h2.im3-nm .im3-fl,html body .im3 h2.im3-nm .im3-fl{-webkit-text-fill-color:initial;filter:none}
 html body .im3 .im3-goal > .im3-bar{flex:1}
 html body .im3 .im3-h .im3-md.inl{display:inline-grid !important;position:relative !important;width:40px !important;height:40px !important;min-width:40px !important;margin:0 8px !important;flex-basis:40px !important;vertical-align:middle;transform:none !important;flex:none}
 html body .im3 .im3-h .im3-md.inl b{font-size:1rem !important}
