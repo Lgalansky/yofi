@@ -1416,3 +1416,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - Photo Bank tab now sits above the top bar in the same style as the Your mission tab; tapping the bar (or tab) drops the breakdown down under the bar instead of opening a sheet; tap outside or the bar again to close.
 - Top bar ~27px shorter (102→75px card, smaller photo and button); mission line reads '2 at 70+ → Level 2' so it fits at 393px.
 - 'Tap a photo to earn' pill slimmer (263→206px wide, 40→28px tall).
+- More space between header and Photo Bank tab (margin 38px); mission bar taller (66→76px) with a larger destination name.

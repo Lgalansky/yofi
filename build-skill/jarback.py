@@ -120,7 +120,10 @@ html body #eaCard .jb-in{display:block;font:800 .78rem 'Nunito Sans',sans-serif;
 html body #eaCard.ea-full .ea-tx b{color:#8E2530}
 html body #eaCard{position:relative;cursor:pointer}
 html body .pb-tab{position:absolute;z-index:6;background:#FFFCF4;color:#14213D;font:900 1.02rem Fraunces,serif !important;border:3px solid #F2C94C;border-bottom:0;border-radius:14px 14px 0 0;padding:4px 14px 3px;white-space:nowrap;cursor:pointer;line-height:1.2}
-html body #shell #eaCard{margin-top:27px !important}
+html body #shell #eaCard{margin-top:38px !important}
+/* mission bar a little bigger: 50px photos, roomier padding */
+html body #shell#shell .gm-v{padding-top:15px !important;padding-bottom:15px !important}
+html body #shell#shell .gm-v .gm-v1 b{font-size:1.12rem !important}
 /* compact top bar: a little shorter so voting has more room */
 html body #shell #judge .vt-pill{padding:5px 15px !important;font-size:15px !important;gap:6px !important;min-height:0 !important;height:auto !important}
 html body #shell #judge .vt-pill img,html body #shell #judge .vt-pill i,html body #shell #judge .vt-pill .coin,html body #shell #judge .vt-pill [class*=coin]{width:18px !important;height:18px !important}
