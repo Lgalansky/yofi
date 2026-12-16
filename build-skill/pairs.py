@@ -5,7 +5,7 @@
 #    beat 5 pairs in 9 turns", green Play · $1, ✕ to decline) and as a red number on the Games tab.
 #  - While voting, a Photo Pairs tile can turn up in place of a photo (every 10 votes, while today's free Coin Challenge
 #    is unplayed): tap it to play for coins.
-#  - The board: 4-second peek ("Memorise · 3s"), then "Flip two cards"; two flips make one turn; pairs stay face up.
+#  - The board: 2-second peek ("Memorise · 2s"), then "Flip two cards"; two flips make one turn; pairs stay face up.
 #    Most pairs wins, then fewest turns; a draw refunds both entries. Rival runs are simulated.
 #  - Test hooks: __ppCoin(), __ppDuel('maya'), __ppInvite().
 # Usage: python3 build-skill/pairs.py in.html out.html   (preview: after album.py)
@@ -51,7 +51,7 @@ JS = r'''
         ${inv ? '' : `<div class="pp-pick dv-pick">${MET().map(x => `<button class="${x.h === h ? 'on' : ''}" data-h="${x.h}">${av(x.h)}<b>${esc(x.n)}</b></button>`).join('')}<button data-h="+"><span class="rv-av rv-plus">+</span><b>New</b></button></div>`}
         <div class="pp-vsr">${YOU()}<span class="rv-x">VS</span>${av(h, 1)}</div><p class="pp-nm"><b>You</b><b>${esc(r.n)}</b></p>
         <p class="pp-p">${inv ? `${esc(r.n)} scored <b>${inv.p} pairs in ${inv.t} turns</b>. Beat it on the same board.` : `Play ${esc(r.n)}’s run on the same board.`}</p>
-        <p class="pp-rules">6 pairs · 10 turns · 4-second peek</p><p class="pp-p sm">Most pairs wins, then fewest turns. A draw refunds both entries.</p>
+        <p class="pp-rules">6 pairs · 10 turns · 2-second peek</p><p class="pp-p sm">Most pairs wins, then fewest turns. A draw refunds both entries.</p>
         <div class="pp-stake"><div><small>Entry each</small><b>${money(FEE)}</b></div><i></i><div><small>Winner gets</small><b>${money(PRIZE)}</b></div><i></i><div><small>Net win</small><b>+${money(PRIZE - FEE)}</b></div></div>
         <p class="pp-p sm">Your balance · ${money(bal)}</p>
         <button class="pp-btn green" data-go ${ok ? '' : 'disabled'}>${ok ? `Start duel · ${money(FEE)}` : 'Add cash to play'}</button><button class="rv-lk" data-back>Back to games</button></div>`);
@@ -66,11 +66,11 @@ JS = r'''
     const cols = o.pairs === 3 ? 3 : 3, r = o.mode === 'duel' ? (RIVALS.find(x => x.h === o.h) || {}) : null;
     const top = o.mode === 'duel' ? `<div class="pp-score">${YOU()}<b>You</b><span><em data-me>0</em> – <em>?</em></span><b>${esc(r.n)}</b>${av(o.h)}</div>`
       : `<div class="pp-score ppcc"><b>Coin Challenge</b><span>${COIN} ${COIN_REWARD}</span></div>`;
-    const d = shell(`${top}<div class="pp-msg" data-msg>Memorise · 4s</div><div class="pp-grid c${cols}${o.pairs === 3 ? ' small' : ''}">${deck.map((id, i) => `<div class="pp-c up" role="button" tabindex="0" data-i="${i}"><span class="pp-f ppbk">${PAW}</span><span class="pp-f ppfr"><img src="${IMG[id]}" alt=""></span></div>`).join('')}</div>
+    const d = shell(`${top}<div class="pp-msg" data-msg>Memorise · 2s</div><div class="pp-grid c${cols}${o.pairs === 3 ? ' small' : ''}">${deck.map((id, i) => `<div class="pp-c up" role="button" tabindex="0" data-i="${i}"><span class="pp-f ppbk">${PAW}</span><span class="pp-f ppfr"><img src="${IMG[id]}" alt=""></span></div>`).join('')}</div>
       <div class="pp-meter"><div><b data-pr>0 / ${o.pairs} pairs</b><span class="pp-dots" data-pd>${'<i></i>'.repeat(o.pairs)}</span></div><i></i><div><b data-tl>${o.turns} turns left</b><span class="pp-dots on" data-td>${'<i></i>'.repeat(o.turns)}</span></div></div>
       <div class="pp-foot"><span>${o.mode === 'duel' ? `Prize · ${money(PRIZE)}` : `Win ${COIN_REWARD} coins`}</span><button class="rv-lk" data-quit>Leave round</button></div>`);
     d.querySelector('[data-quit]').onclick = () => { if (G && G.mode === 'duel' && !G.over) { if (!confirmLeave()) return; } close(); };
-    let n = 4; const msg = d.querySelector('[data-msg]');
+    let n = 2; const msg = d.querySelector('[data-msg]');
     const peek = () => { if (!G) return; if (n > 0) { msg.textContent = `Memorise · ${n}s`; n--; G.tm = setTimeout(peek, 1000); return; }
       d.querySelectorAll('.pp-c').forEach(c => c.classList.remove('up')); msg.textContent = 'Flip two cards'; G.lock = false; };
     peek();

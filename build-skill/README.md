@@ -1428,3 +1428,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - Top bar forced to stay one row (logo · balance · avatar); stray header pills (page title, tickets, streak, etc.) hidden so they can't push the logo and avatar onto a second line.
 - Every Improve / Touch up entry point now opens the new Improve screen: the old startEnhance flow is routed there (with the touch-up it asked for already picked). When it came from a game (rematch, tournament, challenge), the back pill says 'Back to rematch' etc. and returns there.
 - Next destination now opens when all 4 photos in the current one reach 70 (was 2). Map, mission bar, gallery promo, Games first-cash note, toasts and the 'X is open!' pop all say 4. Test links: unlock demo (3 photos at 72 + one at 68, 300 coins, lands on Paris) and a signed-in voting demo with one photo.
+- Pairs Duel: memorise peek is 2 seconds (was 4); rules text says 2-second peek.
