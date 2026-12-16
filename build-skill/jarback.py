@@ -120,7 +120,12 @@ html body #eaCard .jb-in{display:block;font:800 .78rem 'Nunito Sans',sans-serif;
 html body #eaCard.ea-full .ea-tx b{color:#8E2530}
 html body #eaCard{position:relative;cursor:pointer}
 html body .pb-tab{position:absolute;z-index:6;background:#FFFCF4;color:#14213D;font:900 1.02rem Fraunces,serif !important;border:3px solid #F2C94C;border-bottom:0;border-radius:14px 14px 0 0;padding:4px 14px 3px;white-space:nowrap;cursor:pointer;line-height:1.2}
-html body #shell #eaCard{margin-top:30px !important}
+html body #shell #eaCard{margin-top:27px !important}
+/* compact top bar: a little shorter so voting has more room */
+html body #shell #judge #eaCard{min-height:68px !important;height:auto !important;max-height:none !important;padding:6px 8px 6px 10px !important;gap:10px !important}
+html body #shell #judge #eaCard .ea-fan{flex:0 0 52px !important;width:52px !important;height:52px !important}
+html body #shell #judge #eaCard .ea-go{min-height:52px !important}
+html body #shell #judge #eaCard .ea-tx b{font-size:1.05rem !important}
 html body .pb-dd{position:absolute;z-index:40;max-height:62vh;overflow-y:auto;background:#FFFCF4;border:3px solid #F2C94C;border-radius:22px;padding:12px 12px 6px;box-shadow:0 14px 34px rgba(20,33,61,.35);animation:pbDrop .22s ease-out}
 @keyframes pbDrop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 html body .pb-dd .pb-hd{margin-bottom:6px}html body .pb-dd .pb-hd>div{flex:1;min-width:0}

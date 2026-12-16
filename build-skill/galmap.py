@@ -81,7 +81,7 @@ JS = r'''
     if (!el) { el = document.createElement('div'); el.id = 'gmV'; el.className = 'gm-v'; document.getElementById('shell').appendChild(el); }
     el.style.display = ''; const nav = document.querySelector('#shell > nav.seg, #shell > .seg'); if (nav) el.style.bottom = (document.getElementById('shell').getBoundingClientRect().bottom - nav.getBoundingClientRect().top + 20) + 'px';
     if (el.dataset.sig === sig) return; el.dataset.sig = sig;
-    el.innerHTML = `<div class="gm-v1"><b>${r.g.nm} <small class="gm-lvl">(Level ${r.i + 1})</small></b><em>${st.rows[r.i + 1] && !r.opens ? `2 at 70+ → ${st.rows[r.i + 1].g.nm}` : `4 at 70+`}</em></div>
+    el.innerHTML = `<div class="gm-v1"><b>${r.g.nm} <small class="gm-lvl">(Level ${r.i + 1})</small></b><em>${st.rows[r.i + 1] && !r.opens ? `2 at 70+ → Level ${r.i + 2}` : `4 at 70+`}</em></div>
       <div class="gm-v2">${[0, 1, 2, 3].map(i => thumb(r.list[i])).join('')}</div><button class="gm-go" data-open aria-label="Open the ${r.g.nm} gallery${nx ? `, unlock ${nx.nm}` : ''}">›</button>`;
     el.querySelectorAll('[data-add]').forEach(b => b.onclick = e => { e.stopPropagation(); const f = document.getElementById('file'); if (f) f.click(); });
     el.onclick = () => openGal('map'); el.style.cursor = 'pointer'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', `Your mission, level ${r.i + 1}: open the gallery map`); }
