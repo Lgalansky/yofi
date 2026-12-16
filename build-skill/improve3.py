@@ -105,6 +105,10 @@ function im3Result(p) {
   if (st.querySelector('#i3Keep')) st.querySelector('#i3Keep').onclick = () => { const o = R.before; p.src = o.src; p.s = o.s; p.ed = o.ed; p.enh = o.enh; p.tu1 = o.tu1; p.q = o.q; S.gems = (S.gems || 0) + R.price; IM3RES = null; save(); try { paintGems(); } catch (e) {} im3Render(); toast(`Kept the original · ${R.price} coins back`); };
 }
 im2Render = function () { try { return im3Render(); } catch (e) { console.error('im3', e); } };
+// Jackpot Duels open at Level 3 (Sunlit Coast): every way into a jackpot duel checks the level first
+try { const _lgCatI3 = lgCat; lgCat = function (k) { let lv = 9; try { lv = window.__GM.state().open; } catch (e) {}
+  if (lv < 2) { let nm = 'Level 3'; try { nm = `Level 3 · ${window.__GM.G[2].nm}`; } catch (e) {} try { closeSheet(); } catch (e) {} toast(`Jackpot Duels open at ${nm}`); try { go('gallery'); } catch (e) {} return; }
+  return _lgCatI3.apply(this, arguments); }; } catch (e) {}
 // open the Improve screen inside another flow (first upload): { p, el, onUse, onSkip, skipLabel, useLabel }
 window.__im3Open = o => { IM3CTX = o; IM3RES = null; IM2PID = null; im3Render(); };
 // every Improve / Touch up button in the app opens this screen (with the chosen touch-up picked)
