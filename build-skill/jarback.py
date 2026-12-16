@@ -72,15 +72,17 @@ JS = r'''
     const mine = hung.filter(p => !p.card), won = hung.filter(p => p.card), held = (S.photos || []).filter(p => p.heldBy && p.s);
     const idle = (S.photos || []).filter(p => p.s && !p.card && !p.heldBy && !hung.includes(p));
     const tot = hung.reduce((a, p) => a + per(p), 0), n = Math.floor(S.vgJar || 0), c = cap(); let left = ''; try { left = jarLeft(); } catch (e) {}
-    const tl = ms => { const m = Math.max(1, Math.round(Math.max(0, ms) / 6e4)), h = Math.floor(m / 60); return h ? `${h}h ${m % 60}m` : `${m}m`; };
-    const row = (p, sub, right, act) => `<div class="pb-r" data-pid="${p.id}"><span class="pb-im" style="background-image:url('${p.src}')"></span><span class="pb-t"><b class="jb-pn">${esc(alName(p))}</b><small>${sub}</small></span>${act || `<em>${right}</em>`}</div>`;
-    openSheet(`<div class="pb"><h2>🏦 Photo Bank</h2><p class="pb-sub">Your photos earn coins every time someone votes.</p>
-      <div class="pb-jar"><div><b>${n} / ${c} coins</b><small>${full() ? 'Full: collect to keep earning' : left ? `Full in ${left}` : 'Add a photo to start earning'}</small><span class="pb-bar"><i style="width:${c ? Math.min(100, n / c * 100) : 0}%"></i></span></div><button class="pb-col" data-col ${n ? '' : 'disabled'}>Collect</button></div>
+    const tl = ms => { const m = Math.max(1, Math.round(Math.max(0, ms) / 6e4)), h = Math.floor(m / 60); return h ? (m % 60 ? `${h}h ${m % 60}m` : `${h}h`) : `${m}m`; };
+    const row = (p, sub, right, act, k) => `<div class="pb-r${k ? ' pb-' + k : ''}" data-pid="${p.id}"><span class="pb-im" style="background-image:url('${p.src}')"><i class="pb-sc">${p.s ? p.s.total : ''}</i></span><span class="pb-t"><b class="jb-pn">${esc(alName(p))}</b>${sub ? `<small>${sub}</small>` : ''}</span>${act || `<em>${right}</em>`}</div>`;
+    const pics = hung.concat(S.photos || []).filter((p, i, a) => p && p.src && a.indexOf(p) === i).slice(0, 2);
+    const art = `<span class="pb-art">${pics.map((p, i) => `<i class="pb-c pb-c${i}" style="background-image:url('${p.src}')"></i>`).join('') || '<i class="pb-c pb-c0 pb-ce"></i><i class="pb-c pb-c1 pb-ce"></i>'}<i class="pb-coin">★</i></span>`;
+    openSheet(`<div class="pb"><div class="pb-hd">${art}<div><h2>Photo Bank</h2><p class="pb-sub">Your photos earn coins every time someone votes.</p></div></div>
+      <div class="pb-jar"><div><b>${n} of ${c} coins</b><small>${full() ? 'Full: collect to keep earning' : left ? `Holds ${JAR_HRS} hours · full in ${left}` : 'Add a photo to start earning'}</small><span class="pb-bar"><i style="width:${c ? Math.min(100, n / c * 100) : 0}%"></i></span></div><button class="pb-col" data-col ${n ? '' : 'disabled'}>Collect</button></div>
       <p class="pb-tot"><b>${tot}</b> coins per vote from <b>${hung.length}</b> photo${hung.length === 1 ? '' : 's'}</p>
-      ${mine.length ? `<h3>Your photos</h3>${mine.map(p => row(p, `Score ${p.s.total}`, `+${per(p)} per vote`)).join('')}` : ''}
-      ${won.length ? `<h3>Won in raids</h3>${won.map(p => row(p, `From <b class="pb-pl">${esc(rvName(p.card.from))}</b>${p.card.until ? ` · leaves in ${tl(p.card.until - Date.now())}` : ''}`, `+${per(p)} per vote`)).join('')}` : ''}
-      ${held.length ? `<h3>Raided from you</h3>${held.map(p => row(p, `<b class="pb-pl">${esc(rvName(p.heldBy))}</b> is earning from it`, '', `<button class="pb-wb" data-wb="${p.id}">Win back · Free</button>`)).join('')}` : ''}
-      ${idle.length ? `<h3>Not earning yet</h3>${idle.map(p => row(p, 'Below 60, or its gallery is still locked', '+0')).join('')}` : ''}
+      ${mine.length ? `<h3>Your photos</h3>${mine.map(p => row(p, '', `+${per(p)} per vote`)).join('')}` : ''}
+      ${won.length ? `<h3>Won in raids</h3>${won.map(p => row(p, `From <b class="pb-pl">${esc(rvName(p.card.from))}</b>${p.card.until ? ` · ${tl(p.card.until - Date.now())} left` : ''}`, `+${per(p)} per vote`, '', 'won')).join('')}` : ''}
+      ${held.length ? `<h3>Raided from you</h3>${held.map(p => row(p, `<b class="pb-pl">${esc(rvName(p.heldBy))}</b> is earning from it`, '', `<button class="pb-wb" data-wb="${p.id}">Win back · Free</button>`, 'lost')).join('')}` : ''}
+      ${idle.length ? `<h3>Not earning yet</h3>${idle.map(p => row(p, 'Below 60, or its gallery is still locked', '+0', '', 'idle')).join('')}` : ''}
       ${!hung.length && !held.length ? `<p class="pb-none">Upload a photo to start filling your bank.</p>` : ''}</div>`);
     const b = document.querySelector('#sheetBody');
     const col = b.querySelector('[data-col]'); if (col) col.onclick = () => { closeSheet(); setTimeout(() => { const g = document.querySelector('#eaCard .ea-go'); if (g) g.click(); else try { jarCollect(); } catch (e) {} }, 200); };
@@ -116,6 +118,12 @@ html body #eaCard.ea-full .ea-tx b{color:#8E2530}
 html body #eaCard{position:relative;cursor:pointer}
 html body .pb-tab{position:absolute;z-index:6;background:#FFFCF4;color:#14213D;font:900 1.02rem Fraunces,serif;border:3px solid #F2C94C;border-top:0;border-radius:0 0 14px 14px;padding:2px 14px 4px;white-space:nowrap;cursor:pointer;font-size:.92rem !important}
 html body .pb{padding:2px 2px 10px;font-family:'Nunito Sans',sans-serif;color:#14213D}
+html body .pb-hd{display:flex;align-items:center;gap:14px;margin:0 0 4px}
+html body .pb-art{position:relative;flex:0 0 84px;width:84px;height:74px}
+html body .pb-c{position:absolute;top:4px;width:50px;height:58px;border-radius:9px;border:4px solid #fff;background:#DCE4F2 center/cover;box-shadow:0 4px 10px rgba(20,33,61,.28)}
+html body .pb-c0{left:2px;transform:rotate(-10deg)}html body .pb-c1{left:28px;transform:rotate(8deg)}
+html body .pb-ce{background:linear-gradient(160deg,#9DB8E8,#3F66B0)}
+html body .pb-coin{position:absolute;left:24px;bottom:-4px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE7A0,#E8A91E 70%);border:3px solid #2D4E86;color:#fff;font:900 1.05rem 'Nunito Sans',sans-serif;font-style:normal;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 1px rgba(0,0,0,.25);animation:jbBob 1.6s ease-in-out infinite}
 html body .pb h2{margin:0;font:900 1.6rem Fraunces,serif !important;color:#14213D !important}
 html body .pb-sub{margin:2px 0 12px !important;font:700 .95rem 'Nunito Sans',sans-serif !important;color:#5A6B8C !important}
 html body .pb-jar{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,#FFF6D8,#FFEBB0);border:2px solid #E8C25A;border-radius:18px;padding:10px 12px}
@@ -126,7 +134,11 @@ html body .pb-col{border:0;border-radius:999px;background:linear-gradient(180deg
 html body .pb-tot{margin:10px 2px 0 !important;font:800 .95rem 'Nunito Sans',sans-serif !important;color:#14213D !important}
 html body .pb h3{margin:14px 2px 6px !important;font:900 1.1rem Fraunces,serif !important;color:#14213D !important}
 html body .pb-r{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:10px;background:#FFFDF6;border:2px solid #EBC764;border-radius:16px;padding:7px 10px;margin:0 0 7px;cursor:pointer}
-html body .pb-im{width:48px;height:48px;border-radius:10px;background-size:cover;background-position:center}
+html body .pb-im{position:relative;width:48px;height:48px;border-radius:10px;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center}
+html body .pb-sc{width:30px;height:30px;border-radius:50%;background:#F2C14E;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font:900 .8rem 'Nunito Sans',sans-serif;font-style:normal;color:#14213D}
+html body .pb-r.pb-won{background:#EAF0FA;border-color:#8FA8D6}
+html body .pb-r.pb-lost{background:#FBEDEE;border-color:#E0A4AA}
+html body .pb-r.pb-idle{background:#F4F1EA;border-color:#D9D2C2}
 html body .pb-t{display:flex;flex-direction:column;min-width:0}html body .pb-t small{font:700 .82rem 'Nunito Sans',sans-serif;color:#5A6B8C}
 html body .pb-pl{color:#2D4E86;font-weight:900}
 html body .pb-r em{font:900 .9rem 'Nunito Sans',sans-serif;font-style:normal;color:#14213D;white-space:nowrap}
