@@ -12,7 +12,7 @@
 #  - You must enter a photo too: step 1 "Enter a <category> photo" (pick one of your photos, "Enter photo · Free"),
 #    step 2 "Your votes today N / 100"; you're in when both are done. Entry kept in S.frEntry for the day.
 #  - Two prizes (user: "bbs are coins"): best voters share $100 cash (top 10), and the best photos entered in
-#    today's category win coins (1st 500 · 2nd 300 · 3rd 200), voted on by members. Your entry shows its place.
+#    today's category win coins (1st 500 · 2nd 300 · 3rd 200 · 4th–20th 20 each), voted on by members. Your entry shows its place.
 #  - "$100" in Lilita One (chunky rounded) with a yellow-to-orange gradient, thick navy outline and drop shadow.
 #  - Vote tab icon is a ❤️; the first-vote screen's two heart buttons are gone (tap the photo).
 #  - Name ribbons on the duel pages shrink their text to fit instead of cutting it off ("@buddy_the_goo…").
@@ -58,8 +58,8 @@ JS = r'''
       <div class="frp-lb">${lead.map(([h, v], i) => `<div class="frp-lr"><em class="m${i + 1}">${i + 1}</em>${av(h)}<b>@${h}</b><span>${v} votes</span></div>`).join('')}
         <div class="frp-lr me"><em></em><span class="frp-you">Y</span><b>You</b><span>${mine} votes</span></div></div>
       <div class="frp-split"><div><small>1st</small><b>$40</b></div><div><small>2nd</small><b>$25</b></div><div><small>3rd</small><b>$14</b></div><div><small>4th–10th</small><b>$3 <i>each</i></b></div></div>
-      <div class="frp-lbh"><span>📷 Best photos win coins</span></div><p class="frp-note">Members vote on today’s ${cat().toLowerCase()} entries. Top 3 at 8 PM:</p>
-      <div class="frp-split coins"><div><small>1st</small><b>500 <i class="frp-c"></i></b></div><div><small>2nd</small><b>300 <i class="frp-c"></i></b></div><div><small>3rd</small><b>200 <i class="frp-c"></i></b></div></div>
+      <div class="frp-lbh"><span>📷 Best photos win coins</span></div><p class="frp-note">Members vote on today’s ${cat().toLowerCase()} entries. Top 20 win:</p>
+      <div class="frp-split coins"><div><small>1st</small><b>500 <i class="frp-c"></i></b></div><div><small>2nd</small><b>300 <i class="frp-c"></i></b></div><div><small>3rd</small><b>200 <i class="frp-c"></i></b></div><div><small>4th–20th</small><b>20 <i class="frp-c"></i> <i>each</i></b></div></div>
 
       <button class="frp-go" id="frpGo">${dv ? 'Keep voting' : 'Start voting'} <span>›</span></button></div>`;
     try { openSheet(html, { full: true, cover: true }); } catch (e) { return; }
@@ -127,6 +127,8 @@ html body #sheetBody .frp-split small{display:inline-block;padding:2px 10px;bord
 html body #sheetBody .frp-split b{display:block;margin-top:4px;font:900 1.45rem 'Nunito Sans';color:#14213D}html body #sheetBody .frp-split b i{font-style:normal;font-size:.9rem}
 html body #sheetBody .frp-split.coins{background:linear-gradient(#EAF2FF,#D7E6FF);border-color:#9FBEF2}
 html body #sheetBody .frp-split.coins div{border-color:#B7CDF3}
+html body #sheetBody .frp-split.coins b{white-space:nowrap;font-size:1.3rem}
+html body #sheetBody .frp-split.coins .frp-c{width:17px;height:17px}
 html body #sheetBody .frp-split.coins small{background:#2D4E86;color:#fff}
 html body #sheetBody .frp-c{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:-2px;background:radial-gradient(circle at 35% 30%,#FFE27A,#F2C14E 60%,#E0A82E);box-shadow:inset 0 -2px 0 #B8862E}
 html body #sheetBody .frp-go{display:block;width:100%;margin:14px 0 2px;min-height:60px;border:0;border-radius:99px;background:linear-gradient(180deg,#3A7BEA,#1E4FC2);box-shadow:inset 0 3px 0 rgba(255,255,255,.3),0 5px 0 #143A8E;color:#fff;font:900 1.6rem 'Nunito Sans';cursor:pointer}
