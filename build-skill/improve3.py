@@ -25,7 +25,7 @@ const im3Opts = p => im2Opts(p).map(o => IM3CTX && IM3CTX.push ? { ...o, price: 
 const im3El = () => IM3CTX ? IM3CTX.el : $('#studio'), im3P = () => IM3CTX ? IM3CTX.p : cur();
 function im3Dest(p) { try { const r = window.__GM.state().rows.find(x => x.list.some(q => q.id === p.id)); return r ? r.g : null; } catch (e) { return null; } }
 const im3Tc = v => v >= 90 ? 'plat' : v >= 80 ? 'dia' : v >= 70 ? 'gold' : 'silver';
-function im3Medal(n, big) { return `<span class="im3-md ${im3Tc(n)}${big ? ' big' : ''}"><b>${n}</b></span>`; }
+function im3Medal(n, big, x) { return `<span class="im3-md ${im3Tc(n)}${big ? ' big' : ''}${x ? ' ' + x : ''}"><b>${n}</b></span>`; }
 function im3Render() {
   const st = im3El(); if (!IM3CTX) st.classList.remove('tallp');
   const p = im3P(); if (!p || !p.s) { if (IM3CTX) return; TU_GAL = true; renderStudio(); return; }
@@ -36,7 +36,7 @@ function im3Render() {
   const goal = [70, 80, 90].find(b => v < b), g = im3Dest(p), nm = esc(alName(p)), lk = photoLock(p), maxed = opts.every(o => o.max);
   const look = im2Look(sel && sel.k), w0 = goal ? Math.max(4, Math.min(100, (v - (goal - 10)) * 10)) : 100, w1 = goal ? Math.max(w0, Math.min(100, (to - (goal - 10)) * 10)) : 100;
   const pay = goal ? GAL.BASE * galMult(goal) : GAL.BASE * galMult(v);
-  const head = goal ? `<div class="im3-goal"><span class="im3-sc ${im3Tc(v)}">${v}</span><span class="im3-bar"><u style="width:${w0}%"></u>${to > v ? `<s style="left:${w0}%;width:${Math.max(0, w1 - w0)}%"></s>` : ''}</span>${im3Medal(goal)}</div>
+  const head = goal ? `<div class="im3-goal">${im3Medal(v, 0, 'cur')}<span class="im3-bar"><u style="width:${w0}%"></u>${to > v ? `<s style="left:${w0}%;width:${Math.max(0, w1 - w0)}%"></s>` : ''}</span>${im3Medal(goal)}</div>
       <h3 class="im3-h"><i class="im3-st">✦</i>Unlock ${IM3.LV[goal]}<i class="im3-st">✦</i></h3><p class="im3-pay"><i class="im3-coin"></i>Earn ${pay} coins per vote</p>${v < 90 && goal !== 90 ? '<p class="im3-shd"><svg class="im3-shs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="#2F7BEA" stroke="#fff" stroke-width="1.4"/><rect x="8.3" y="11" width="7.4" height="6" rx="1.4" fill="#fff"/><path d="M9.8 11V9.4a2.2 2.2 0 0 1 4.4 0V11" fill="none" stroke="#fff" stroke-width="1.6"/></svg>Raid protection at 90</p>' : ''}`
     : `<div class="im3-goal top">${im3Medal(v, 1)}</div><h3 class="im3-h">Platinum</h3><p class="im3-pay"><i class="im3-coin"></i>Earns ${pay} coins per vote · can’t be raided</p>`;
   const tile = o => { const on = sel && sel.k === o.k; return `<button class="im3-t${on ? ' on' : ''}${o.max ? ' ok' : ''}" data-i3="${o.k}" ${o.max || lk ? 'disabled' : ''}><span class="im3-ti">${IM3.ICON[o.k]}</span><b>${IM3.NAME[o.k]}</b><em>${o.max ? '✓ Great' : '↑ Improve'}</em></button>`; };
@@ -49,8 +49,8 @@ function im3Render() {
     <div class="im3-ph"><i class="im3-spk">✦</i><img id="i3Img" src="${p.src}" alt="" style="filter:${look.f}"><i class="im2-vig" style="opacity:${look.vig}"></i><i class="im2-warm" style="opacity:${look.warm}"></i>${sel ? '<button class="im3-hold" id="i3Hold"><i class="im3-hic">‹|›</i>Hold to compare</button>' : ''}</div>
     <div class="im3-card">${head}</div>
     <div class="im3-tiles">${opts.filter(o => !o.prem).map(tile).join('')}</div>
-    <div class="im3-foot">${sel ? `<p class="im3-tip"><i class="im3-st">✦</i>${IM3.TIP[sel.k]}</p>` : ''}${btn}${IM3CTX && IM3CTX.skipLabel ? `<button class="im3-lk" id="i3Skip">${IM3CTX.skipLabel}</button>` : ''}</div></div>`;
-  if (IM3CTX && IM3CTX.intro) { IM3CTX.intro = false; const ph = st.querySelector('.im3-ph'), sc = st.querySelector('.im3-sc'), bar = st.querySelector('.im3-bar u'), go = st.querySelector('#i3Go');
+    <div class="im3-foot">${btn}${IM3CTX && IM3CTX.skipLabel ? `<button class="im3-lk" id="i3Skip">${IM3CTX.skipLabel}</button>` : ''}</div></div>`;
+  if (IM3CTX && IM3CTX.intro) { IM3CTX.intro = false; const ph = st.querySelector('.im3-ph'), sc = st.querySelector('.im3-md.cur b'), bar = st.querySelector('.im3-bar u'), go = st.querySelector('#i3Go');
     if (ph) { ph.classList.add('im3-busy'); ph.insertAdjacentHTML('beforeend', '<i class="im3-scan"></i><span class="im3-step">Scoring your photo…</span>'); }
     if (go) go.disabled = true; if (bar) { bar.style.transition = 'width 1.2s ease'; const w = bar.style.width; bar.style.width = '0%'; setTimeout(() => { bar.style.width = w; }, 1500); }
     if (sc) { sc.textContent = '0'; setTimeout(() => { const t = performance.now(); const tick = n => { const k = Math.min(1, (n - t) / 1100); sc.textContent = Math.round(v * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, 1400); }
@@ -90,16 +90,16 @@ function im3Result(p) {
   const again = IM3CTX && IM3CTX.push ? (() => { const o = im3Opts(p).filter(x => !x.max).sort((a, b) => p.s[a.part] - p.s[b.part])[0]; return o && (S.gems || 0) >= o.price ? o : null; })() : null;
   st.innerHTML = `<div class="gl im2 im3 im3r${IM3CTX ? ' im3ctx' : ''}" ${bg}><div class="im3-top"><h2 class="im3-nm sm">${nm}’s glow-up!</h2></div>
     <div class="im3-cmp" id="i3Cmp"><img class="a" src="${p.src}" alt=""><img class="b" src="${R.before.src}" alt="" style="clip-path:inset(0 50% 0 0)"><span class="im3-lb l">Before</span><span class="im3-lb r">After</span><i class="im3-dv" style="left:50%"><b>‹ ›</b></i><span class="im3-hold"><i class="im3-hic">‹|›</i>Drag to compare</span></div>
-    <div class="im3-card"><div class="im3-jump"><span class="im3-sc ${im3Tc(v0)}">${v0}</span><span class="im3-ar"><b>+${d} point${d === 1 ? '' : 's'}</b><i></i></span>${im3Medal(v1, 1)}</div>
+    <div class="im3-card"><div class="im3-jump">${im3Medal(v0, 1, 'cur')}<span class="im3-ar"><b>+${d} point${d === 1 ? '' : 's'}</b><i></i></span>${im3Medal(v1, 1, 'new')}</div>
       <h3 class="im3-h">${msg}</h3><p class="im3-pay"><i class="im3-coin"></i>Earn ${pay} coin${pay === 1 ? '' : 's'} per vote</p>${nextLine}</div>
     <div class="im3-foot">${again ? `<button class="im3-go" id="i3Again"><span>Improve again</span><em><i class="im3-coin"></i>${again.price}</em></button><button class="im3-lk" id="i3Use">${IM3CTX.useLabel || 'Use improved photo'}</button>` : `<button class="im3-go" id="i3Use"><span><b class="im3-ck">✓</b> ${IM3CTX && IM3CTX.useLabel ? IM3CTX.useLabel : 'Use improved photo'}</span></button><button class="im3-lk" id="i3Keep">↺ Keep original</button>`}</div></div>`;
   const box = st.querySelector('#i3Cmp'), b = box.querySelector('img.b'), dv = box.querySelector('.im3-dv');
   const set = x => { const r = box.getBoundingClientRect(), k = Math.max(0, Math.min(1, (x - r.left) / r.width)); b.style.clipPath = `inset(0 ${100 - k * 100}% 0 0)`; dv.style.left = k * 100 + '%'; };
   let drag = false; box.addEventListener('pointerdown', e => { drag = true; box.setPointerCapture(e.pointerId); set(e.clientX); });
   box.addEventListener('pointermove', e => { if (drag) set(e.clientX); }); ['pointerup', 'pointercancel'].forEach(k => box.addEventListener(k, () => { drag = false; }));
-  const fresh = R.fresh; R.fresh = 0; if (fresh) { box.classList.add('sweep'); setTimeout(() => box.classList.remove('sweep'), 1700); const md = st.querySelector('.im3-md'); if (md) md.classList.add('pop'); }
+  const fresh = R.fresh; R.fresh = 0; if (fresh) { box.classList.add('sweep'); setTimeout(() => box.classList.remove('sweep'), 1700); const md = st.querySelector('.im3-md.new'); if (md) md.classList.add('pop'); }
   if (fresh) setTimeout(() => { try { const c = st.querySelector('.im3-card'); for (let k = 0; k < (up ? 60 : 24); k++) { const f = document.createElement('i'); f.className = 'rv-cf'; f.style.left = Math.random() * 100 + '%'; f.style.background = ['#F2C94C', '#2D4E86', '#8E2530', '#9C6BE0'][k % 4]; f.style.animationDelay = Math.random() * .4 + 's'; c.appendChild(f); setTimeout(() => f.remove(), 2400); } } catch (e) {} }, 200);
-  const sc = st.querySelector('.im3-md b'); if (sc) { const t = performance.now(); const tick = n => { const k = Math.min(1, (n - t) / 800); sc.textContent = Math.round(v0 + d * k); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+  const sc = st.querySelector('.im3-md.new b'); if (sc) { const t = performance.now(); const tick = n => { const k = Math.min(1, (n - t) / 800); sc.textContent = Math.round(v0 + d * k); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
   st.querySelector('#i3Use').onclick = () => { if (IM3CTX) { const f = IM3CTX.onUse; IM3CTX = null; IM3RES = null; save(); f && f(); return; } IM3RES = null; save(); im3Render(); try { galCheck(); } catch (e) {} try { paintEnhBadge(); } catch (e) {} };
   const ag = st.querySelector('#i3Again'); if (ag) ag.onclick = () => { IM3RES = null; IM2SEL = again.k; IM2MAN = true; save(); if (IM3CTX) IM3CTX.skipLabel = IM3CTX.useLabel || IM3CTX.skipLabel; im3Render(); const o = im3Opts(p).find(x => x.k === again.k); if (o) im3Apply(p, o); };
   if (st.querySelector('#i3Keep')) st.querySelector('#i3Keep').onclick = () => { const o = R.before; p.src = o.src; p.s = o.s; p.ed = o.ed; p.enh = o.enh; p.tu1 = o.tu1; p.q = o.q; S.gems = (S.gems || 0) + R.price; IM3RES = null; save(); try { paintGems(); } catch (e) {} im3Render(); toast(`Kept the original · ${R.price} coins back`); };
@@ -248,6 +248,11 @@ html body .im3-t{min-width:0 !important}
 html body .im3-t b{font-size:.9rem !important;max-width:100%;white-space:nowrap}
 html body .im3-t em{font-size:.7rem !important;padding:3px 6px !important;max-width:100%}
 html body .im3ctx .im3-t b{font-size:.84rem !important}html body .im3ctx .im3-ti{font-size:1.8rem !important}
+'''
+CSS += r'''
+/* current score: same circle as the goal medal, no ribbon, coloured by level */
+html body .im3-md.cur::before,html body .im3-md.cur::after{display:none !important}
+html body .im3-md.cur{margin:0 0 10px 6px}
 '''
 
 def R(a, b):
