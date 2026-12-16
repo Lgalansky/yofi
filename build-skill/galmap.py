@@ -57,7 +57,7 @@ JS = r'''
   const PER = v => GAL.BASE * galMult(v);
   const COIN = '<i class="gm-coin" aria-hidden="true"></i>', PARIS_BAN = '__PBAN__', BANS = { paris: '__BANP__', santorini: '__BANS__' }, SANTO_CARD = '__SCARD__', CAMERA = '__CAM__';
   const mine = () => (S.photos || []).filter(p => p.s && !p.card).slice().sort((a, b) => (a.at || 0) - (b.at || 0));
-  function state() { const ph = mine(); let open = 0; const rows = G.map((g, i) => { const list = ph.slice(i * 4, i * 4 + 4); const ok = list.filter(p => p.s.total >= 70 && !p.heldBy).length; return { g, i, list, ok, done: list.length === 4 && ok === 4, opens: ok >= 2 }; });
+  function state() { const ph = mine(); let open = 0; const rows = G.map((g, i) => { const list = ph.slice(i * 4, i * 4 + 4); const ok = list.filter(p => p.s.total >= 70 && !p.heldBy).length; return { g, i, list, ok, done: list.length === 4 && ok === 4, opens: ok >= 4 }; });
     while (open < G.length - 1 && rows[open].opens) open++; rows.forEach(r => { r.open = r.i <= open; r.cur = r.i === open; }); return { rows, open, cur: rows[open] }; }
   const UNL = ['Raids, rivals and coin bonuses', 'Photo, Pairs and Judge Duels', 'Jackpot Duels', 'Sit and go tournaments', 'Hourly Championships and the Finals'];
   const POPU = ['', 'Head-to-head duels are open: Photo Duel, Pairs Duel and Judge Duel.', 'Jackpot Duels are open: a jackpot in every category, paid out every day.', 'Sit and go tournaments are open: Photo Knockout and Showdown.', 'Hourly Championships are open, and so is the Finals qualifier.'];
@@ -81,7 +81,7 @@ JS = r'''
     if (!el) { el = document.createElement('div'); el.id = 'gmV'; el.className = 'gm-v'; document.getElementById('shell').appendChild(el); }
     el.style.display = ''; const nav = document.querySelector('#shell > nav.seg, #shell > .seg'); if (nav) el.style.bottom = (document.getElementById('shell').getBoundingClientRect().bottom - nav.getBoundingClientRect().top + 20) + 'px';
     if (el.dataset.sig === sig) return; el.dataset.sig = sig;
-    el.innerHTML = `<div class="gm-v1"><b>${r.g.nm} <small class="gm-lvl">(Level ${r.i + 1})</small></b><em>${st.rows[r.i + 1] && !r.opens ? `2 at 70+ → Level ${r.i + 2}` : `4 at 70+`}</em></div>
+    el.innerHTML = `<div class="gm-v1"><b>${r.g.nm} <small class="gm-lvl">(Level ${r.i + 1})</small></b><em>${st.rows[r.i + 1] && !r.opens ? `4 at 70+ → Level ${r.i + 2}` : `4 at 70+`}</em></div>
       <div class="gm-v2">${[0, 1, 2, 3].map(i => thumb(r.list[i])).join('')}</div><button class="gm-go" data-open aria-label="Open the ${r.g.nm} gallery${nx ? `, unlock ${nx.nm}` : ''}">›</button>`;
     el.querySelectorAll('[data-add]').forEach(b => b.onclick = e => { e.stopPropagation(); const f = document.getElementById('file'); if (f) f.click(); });
     el.onclick = () => openGal('map'); el.style.cursor = 'pointer'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', `Your mission, level ${r.i + 1}: open the gallery map`); }
@@ -111,8 +111,8 @@ JS = r'''
           return r.open ? '<span class="gm-ms add">+</span>' : `<span class="gm-ms ph">${pic}</span>`; }).join('');
         const nxr = st.rows[i + 1];
         const foot = r.done ? `<div class="gm-mf"><span>All 4 photos at 70+ · complete</span><button class="gm-mv" data-g="${r.g.id}">View photos ›</button></div>`
-          : r.open ? `<div class="gm-mf"><span>${nxr && !r.opens ? `2 at 70+ to open ${nxr.g.nm}` : `4 at 70+ to complete`}</span><button class="gm-mv" data-g="${r.g.id}">View photos ›</button></div>`
-          : `<div class="gm-mf lk"><span>2 ${prev ? prev.g.nm : ''} photos at 70+ open ${r.g.nm}</span></div>`;
+          : r.open ? `<div class="gm-mf"><span>${nxr && !r.opens ? `4 at 70+ to open ${nxr.g.nm}` : `4 at 70+ to complete`}</span><button class="gm-mv" data-g="${r.g.id}">View photos ›</button></div>`
+          : `<div class="gm-mf lk"><span>4 ${prev ? prev.g.nm : ''} photos at 70+ open ${r.g.nm}</span></div>`;
         const unl = `<div class="gm-ul ${r.open ? 'on' : ''}"><i class="gm-uli">${r.open ? unlockSvg : lockSvg}</i><span>${UNL[i] || ''}</span></div>`;
         return `${i ? road(i) : ''}<div class="gm-mc ${r.open ? '' : 'lock'} ${r.cur ? 'cur' : ''}" data-g="${r.g.id}">${bdg}<div class="gm-mb" style="background-image:url('${ban}')"><b>${r.g.nm}</b></div>${unl}<div class="gm-mss">${slots}</div>${foot}</div>`; }).join('')}</div></div>`; }
   // photos you won in raids: a shelf of their own, not a gallery slot (you can't improve someone else's photo)
@@ -125,7 +125,7 @@ JS = r'''
     return `<div class="gm-won"><div class="gm-wh"><b>Won photos</b><small>Earn coins for you until they go back</small></div><div class="gm-wl">${w.map(p => `<div class="gm-wt${GM.flash === p.id ? ' gm-new' : ''}" data-won="${p.id}"><span class="gm-wi"><img src="${p.src}" alt=""><i>🏆</i></span><b>${esc(alName(p))}</b><small>from @${esc(p.card.from || 'a player')}</small><em>${COIN} ${PER(p.s.total)} per vote</em><u>Yours ${hrs(p)}h</u></div>`).join('')}</div></div>`; }
   function bindMap(g, st) { const nw = g.querySelector('.gm-wt.gm-new'); if (nw) { setTimeout(() => gmReveal(nw), 80); GM.flash = null; }
     g.querySelectorAll('.gm-mc[data-g]').forEach(b => b.onclick = () => { const r = st.rows.find(x => x.g.id === b.dataset.g);
-    if (!r.open) { toast(`Get 2 photos in ${st.rows[r.i - 1].g.nm} to 70+ to open ${r.g.nm}.`); return; } GM.view = r.g.id; renderGalleries(); g.scrollTop = 0; window.scrollTo(0, 0); }); }
+    if (!r.open) { toast(`Get 4 photos in ${st.rows[r.i - 1].g.nm} to 70+ to open ${r.g.nm}.`); return; } GM.view = r.g.id; renderGalleries(); g.scrollTop = 0; window.scrollTo(0, 0); }); }
   const nextTxt = v => v >= 90 ? 'Top level reached' : v >= 80 ? `Elite at 90 · ${PER(90)} coins/vote` : v >= 70 ? `Diamond at 80 · ${PER(80)} coins/vote` : `Gold at 70 · ${PER(70)} coins/vote`;
   // Improve you can't afford says how many coins to vote for (the app's rule), in a short form that fits the row
   const impBtn = p => { let c = 0; try { c = fixCost(p) || 0; } catch (e) {} const g = Math.floor(S.gems || 0);
@@ -139,7 +139,7 @@ JS = r'''
         <span class="gm-bar"><u style="width:${pos(v)}%"></u></span><small>${p.heldBy ? 'Raided · back soon' : (nw && won ? `Won from @${esc(won)} · ` : '') + nextTxt(v)}</small></div>
         ${v < 100 && !p.heldBy ? impBtn(p) : ''}</div>`; }).join('');
     // one card under the photos: what gets you to the next gallery
-    const low = r.list.filter(p => p.s.total < 70 && !p.heldBy).sort((a, b) => b.s.total - a.s.total)[0], left = r.opens ? 4 - ok : 2 - ok, goal = r.opens ? `complete ${r.g.nm}` : `open ${nx ? nx.nm : ''}`;
+    const low = r.list.filter(p => p.s.total < 70 && !p.heldBy).sort((a, b) => b.s.total - a.s.total)[0], left = 4 - ok, goal = r.opens ? `complete ${r.g.nm}` : `open ${nx ? nx.nm : ''}`;
     let promo;
     if (r.done || !nx || (r.opens && !low && r.list.length === 4)) promo = `<div class="gm-pro done"><span class="gm-pph"><img src="${CAMERA}" alt=""></span><div class="gm-pt"><h3>${r.done ? `${r.g.nm} complete!` : 'Top gallery'}</h3><p>Every vote on your photos earns you coins.</p><button class="gm-gbtn" data-vote>Vote to earn coins</button></div></div>`;
     else if (open > 0) promo = `<div class="gm-pro"><span class="gm-pph"><img src="${CAMERA}" alt=""></span><div class="gm-pt"><h3>${left === 1 ? 'One photo' : `${left} photos`} to go!</h3><p>Reach 70 to ${goal}.</p><button class="gm-gbtn" data-add>+ Add photo</button></div></div>`;
@@ -157,7 +157,7 @@ JS = r'''
     g.querySelectorAll('[data-imp]').forEach(b => b.onclick = () => { S.cur = b.dataset.imp; TU_GAL = false; save(); go('studio'); }); }
   // ---------- a gallery opens ----------
   function celebrate(i) { const g = G[i]; if (!g) return; const d = document.createElement('div'); d.className = 'gm-pop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-    d.innerHTML = `<div class="gm-pc"><span class="gm-pk">New gallery</span><span class="gm-pi"><img src="${g.img}" alt=""></span><h2>${g.nm} is open!</h2><p>Two photos in ${G[i - 1].nm} reached 70. <b>${POPU[i] || ''}</b></p>
+    d.innerHTML = `<div class="gm-pc"><span class="gm-pk">New gallery</span><span class="gm-pi"><img src="${g.img}" alt=""></span><h2>${g.nm} is open!</h2><p>All four photos in ${G[i - 1].nm} reached 70. <b>${POPU[i] || ''}</b></p>
       <button class="gm-gold" data-v>${i >= 1 ? 'See your new games' : `Vote in ${g.nm}`}</button><button class="gm-lk2" data-m>See the map</button></div>`;
     document.body.appendChild(d); d.querySelector('[data-v]').onclick = () => { d.remove(); if (i >= 1) { try { document.getElementById('segGallery').click(); } catch (e) { go('judge'); } } else go('judge'); }; d.querySelector('[data-m]').onclick = () => { d.remove(); openGal('map'); }; }
   setInterval(() => { try { if (!S || !S.user) return; backdrop(); card(); const o = state().open;
