@@ -258,6 +258,44 @@ CSS += r'''
 html body .im3-md.cur::before,html body .im3-md.cur::after{display:none !important}
 html body .im3-md.cur{margin:0 0 10px 6px}
 '''
+CSS += r'''
+/* ---- Jackpot Duel sheet: glossy game style (matches duels + Improve) ---- */
+html body #sheetBody .pj{padding-bottom:10px}
+html body #sheetBody .pj .pj-top{align-items:center}
+html body #sheetBody .pj .pj-t{font:900 1.65rem/1.1 'Nunito Sans',sans-serif !important;color:#0E1A5C !important;letter-spacing:-.02em}
+html body #sheetBody .pj .hw{background:#FFF8EE !important;border:0 !important;border-radius:22px !important;box-shadow:inset 0 0 0 1.5px #F3E2C2,0 8px 18px -14px rgba(20,33,61,.4) !important;padding:12px 16px !important}
+html body #sheetBody .pj .hw b{font:900 .8rem 'Nunito Sans',sans-serif !important;letter-spacing:.14em;color:#B07A12 !important;text-transform:uppercase}
+html body #sheetBody .pj .hw ol{counter-reset:hw;list-style:none !important;padding:0 !important;margin:8px 0 0 !important}
+html body #sheetBody .pj .hw li{counter-increment:hw;display:flex;align-items:center;gap:10px;margin:5px 0 !important;font:800 1rem 'Nunito Sans',sans-serif !important;color:#0E1A5C !important}
+html body #sheetBody .pj .hw li::before{content:counter(hw);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 26%,#FFF6C2,#FFD54A 45%,#E8A300 90%);box-shadow:0 2px 0 #C98A12;font:900 .85rem 'Nunito Sans',sans-serif;color:#0E1A5C}
+html body #sheetBody .pj .pj-pot{position:relative;overflow:hidden;border:3px solid #F2C14E !important;border-radius:26px !important;background:radial-gradient(120% 90% at 50% 0%,#3D7BEA 0%,#1E4398 55%,#14296B 100%) !important;box-shadow:0 10px 22px -12px rgba(20,41,107,.7),inset 0 2px 0 rgba(255,255,255,.25) !important;padding:14px 12px 14px !important}
+html body #sheetBody .pj .pj-pot::before{content:"✦  ✦";position:absolute;left:14px;top:10px;color:#FFE07A;font-size:1.3rem;letter-spacing:.4em;opacity:.9}
+html body #sheetBody .pj .pj-pot::after{content:"✦";position:absolute;right:18px;top:18px;color:#FFE07A;font-size:1.8rem;animation:i3sp2 2.4s ease-in-out infinite}
+html body #sheetBody .pj .pj-pot small{color:#CFE0FF !important;font:900 .85rem 'Nunito Sans',sans-serif !important;letter-spacing:.18em}
+html body #sheetBody .pj .pj-pot b{font:900 3.2rem/1.05 'Nunito Sans',sans-serif !important;letter-spacing:-.03em;background:linear-gradient(180deg,#FFF6B8 0%,#FFD43B 55%,#F0A800 100%);-webkit-background-clip:text;background-clip:text;color:transparent !important;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+html body #sheetBody .pj .pj-pot span{background:rgba(255,255,255,.16) !important;color:#fff !important;font:900 1rem 'Nunito Sans',sans-serif !important;border-radius:99px !important;padding:6px 16px !important}
+html body #sheetBody .pj .pj-st{font:800 1rem 'Nunito Sans',sans-serif !important;color:#0E1A5C !important}
+html body #sheetBody .pj .pj-stars{background:radial-gradient(circle at 30% 25%,#FFF6C2,#FFD54A 50%,#E8A300) !important;border:0 !important;box-shadow:0 3px 0 #C98A12,inset 0 2px 2px rgba(255,255,255,.7) !important;color:#0E1A5C !important}
+html body #sheetBody .pj .pj-stars i,html body #sheetBody .pj .pj-stars b{color:#0E1A5C !important;font-family:'Nunito Sans',sans-serif !important;font-weight:900 !important}
+html body #sheetBody .pj .pj-vs{align-items:center}
+html body #sheetBody .pj .pj-ph{border:0 !important;border-radius:22px !important;box-shadow:0 0 0 7px #fff,0 14px 24px -12px rgba(20,33,61,.5) !important}
+html body #sheetBody .pj .pj-them .pj-ph{transform:rotate(-3deg);box-shadow:0 0 0 7px #fff,0 0 0 10px #F2C14E,0 14px 24px -12px rgba(20,33,61,.5) !important}
+html body #sheetBody .pj .pj-me .pj-ph{transform:rotate(3deg);box-shadow:0 0 0 7px #fff,0 0 0 10px #3D7BEA,0 14px 24px -12px rgba(20,33,61,.5) !important}
+html body #sheetBody .pj .pj-x2{width:58px !important;height:58px !important;border-radius:50% !important;background:radial-gradient(circle at 32% 26%,#FFF6C2,#FFD54A 45%,#E8A300 90%) !important;border:4px solid #fff !important;box-shadow:0 6px 12px -4px rgba(0,0,0,.4) !important;color:#0E1A5C !important;font:italic 900 1.3rem 'Nunito Sans',sans-serif !important;z-index:2}
+html body #sheetBody .pj .pj-sc,html body #sheetBody .pj .pj-hs{border-radius:99px !important;font:900 1.05rem 'Nunito Sans',sans-serif !important;color:#0E1A5C !important;background:radial-gradient(circle at 32% 26%,#FFF6C2,#FFD54A 45%,#E8A300 90%) !important;box-shadow:0 2px 0 #C98A12,0 0 0 2px #fff !important}
+html body #sheetBody .pj figcaption{font:900 1.1rem 'Nunito Sans',sans-serif !important;color:#0E1A5C !important}
+html body #sheetBody .pj figcaption small{font:800 .88rem 'Nunito Sans',sans-serif !important;color:#2D4E86 !important}
+html body #sheetBody .pj .sk-row{gap:8px !important}
+html body #sheetBody .pj .sk-row button{border:0 !important;border-radius:20px !important;background:#FFF8EE !important;box-shadow:inset 0 0 0 2px #CFE6D6,0 4px 0 #CFE6D6 !important}
+html body #sheetBody .pj .sk-row button b{font:900 1.6rem 'Nunito Sans',sans-serif !important;color:#0E1A5C !important}
+html body #sheetBody .pj .sk-row button small{font:800 .9rem 'Nunito Sans',sans-serif !important;color:#2D4E86 !important}
+html body #sheetBody .pj .sk-row button[aria-checked="true"]{background:linear-gradient(180deg,#5FCB7E 0%,#2FA055 55%,#1F8442 100%) !important;box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 4px 0 #156A33 !important}
+html body #sheetBody .pj .sk-row button[aria-checked="true"] b,html body #sheetBody .pj .sk-row button[aria-checked="true"] small{color:#fff !important}
+html body #sheetBody .pj .pj-go{min-height:60px !important;border-radius:99px !important;background:linear-gradient(180deg,#6FD98C 0%,#2FA055 50%,#1B7A3D 100%) !important;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 6px 0 #135F2E,0 12px 18px -8px rgba(19,95,46,.6) !important;font:900 1.45rem 'Nunito Sans',sans-serif !important;color:#fff !important;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+html body #sheetBody .pj .pj-win{font:800 1rem 'Nunito Sans',sans-serif !important;color:#0E1A5C !important}
+html body #sheetBody .pj .pj-win b{color:#B07A12 !important}
+html body #sheetBody .pj .pj-how{font:900 1rem 'Nunito Sans',sans-serif !important;color:#2D4E86 !important}
+'''
 
 def R(a, b):
     global s
