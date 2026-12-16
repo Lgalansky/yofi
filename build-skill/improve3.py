@@ -45,8 +45,7 @@ function im3Render() {
     <div class="im3-ph"><img id="i3Img" src="${p.src}" alt="" style="filter:${look.f}"><i class="im2-vig" style="opacity:${look.vig}"></i><i class="im2-warm" style="opacity:${look.warm}"></i>${sel ? '<button class="im3-hold" id="i3Hold">◧ Hold to compare</button>' : ''}</div>
     <div class="im3-card">${head}</div>
     <div class="im3-tiles">${opts.filter(o => !o.prem).map(tile).join('')}</div>
-    ${sel ? `<p class="im3-tip">✨ ${IM3.TIP[sel.k]}</p>` : ''}
-    ${btn}</div>`;
+    <div class="im3-foot">${sel ? `<p class="im3-tip">✨ ${IM3.TIP[sel.k]}</p>` : ''}${btn}</div></div>`;
   $('#i3Back').onclick = () => { if (g && window.__gmOpenPhoto) { try { go('gallery'); } catch (e) {} window.__gmOpenPhoto(p.id); } else { TU_GAL = true; save(); renderStudio(); } };
   st.querySelectorAll('[data-i3]').forEach(b => b.onclick = () => { IM2MAN = true; IM2SEL = b.dataset.i3; im3Render(); });
   const h = $('#i3Hold'); if (h) { const img = $('#i3Img'), vg = st.querySelector('.im2-vig'), wm = st.querySelector('.im2-warm');
@@ -62,7 +61,13 @@ function im3Apply(p, o) {
   S.gems -= o.price; paintGems(); p.ed = p.ed || {}; p.ed[o.k] = (p.ed[o.k] || 0) + 1;
   p.s = im2Raise(p.s, o.part, o.gain); p.enh = (p.enh || 0) + 1; p.tu1 = 1; p.q = p.s.total >= CFG.QUALIFY; IM2SEL = null; IM2MAN = false;
   const btn = $('#i3Go'); if (btn) { btn.disabled = true; btn.innerHTML = '<span>Improving…</span>'; }
-  im2Bake(p, o, () => { IM3RES = { pid: p.id, before, v0, price: o.price }; save(); im3Render(); });
+  const ph = document.querySelector('.im3-ph'), STEPS = { light: ['Finding the light…', 'Lifting the shadows…', 'Re-scoring…'], colour: ['Reading the colours…', 'Warming them up…', 'Re-scoring…'], sharp: ['Finding the edges…', 'Sharpening detail…', 'Re-scoring…'], bg: ['Finding the subject…', 'Softening the background…', 'Re-scoring…'] }[o.k] || ['Improving…', 'Re-scoring…'];
+  if (ph) { ph.classList.add('im3-busy'); ph.insertAdjacentHTML('beforeend', `<i class="im3-scan"></i><span class="im3-step">${STEPS[0]}</span>${Array.from({ length: 10 }, (_, k) => `<i class="im3-sp" style="left:${8 + Math.random() * 84}%;top:${8 + Math.random() * 84}%;animation-delay:${(k * .18).toFixed(2)}s">✦</i>`).join('')}`);
+    const img = ph.querySelector('img'); if (img) { img.style.transition = 'filter 2.2s ease'; requestAnimationFrame(() => { img.style.filter = im2Look(o.k).f; }); }
+    let k = 0; const t = setInterval(() => { k++; const e = ph.querySelector('.im3-step'); if (!e || k >= STEPS.length) { clearInterval(t); return; } e.textContent = STEPS[k]; }, 800); }
+  let baked = false, waited = false; const done = () => { if (!baked || !waited) return; IM3RES = { pid: p.id, before, v0, price: o.price, fresh: 1 }; save(); im3Render(); };
+  setTimeout(() => { waited = true; done(); }, 2500);
+  im2Bake(p, o, () => { baked = true; done(); });
 }
 function im3Result(p) {
   const st = $('#studio'), R = IM3RES, v0 = R.v0, v1 = p.s.total, d = v1 - v0, t0 = galTier(v0), t1 = galTier(v1), up = t1 && t1 !== t0;
@@ -74,12 +79,13 @@ function im3Result(p) {
     <div class="im3-cmp" id="i3Cmp"><img class="a" src="${p.src}" alt=""><img class="b" src="${R.before.src}" alt="" style="clip-path:inset(0 50% 0 0)"><span class="im3-lb l">Before</span><span class="im3-lb r">After</span><i class="im3-dv" style="left:50%"><b>‹ ›</b></i><span class="im3-hold">◧ Drag to compare</span></div>
     <div class="im3-card"><div class="im3-jump"><span class="im3-sc">${v0}</span><span class="im3-ar"><b>+${d} point${d === 1 ? '' : 's'}</b><i></i></span>${im3Medal(v1, 1)}</div>
       <h3 class="im3-h">${msg}</h3><p class="im3-pay"><i class="im3-coin"></i>Earn ${pay} coin${pay === 1 ? '' : 's'} per vote</p>${nextLine}</div>
-    <button class="im3-go" id="i3Use"><span>✓ Use improved photo</span></button><button class="im3-lk" id="i3Keep">↺ Keep original</button></div>`;
+    <div class="im3-foot"><button class="im3-go" id="i3Use"><span>✓ Use improved photo</span></button><button class="im3-lk" id="i3Keep">↺ Keep original</button></div></div>`;
   const box = $('#i3Cmp'), b = box.querySelector('img.b'), dv = box.querySelector('.im3-dv');
   const set = x => { const r = box.getBoundingClientRect(), k = Math.max(0, Math.min(1, (x - r.left) / r.width)); b.style.clipPath = `inset(0 ${100 - k * 100}% 0 0)`; dv.style.left = k * 100 + '%'; };
   let drag = false; box.addEventListener('pointerdown', e => { drag = true; box.setPointerCapture(e.pointerId); set(e.clientX); });
   box.addEventListener('pointermove', e => { if (drag) set(e.clientX); }); ['pointerup', 'pointercancel'].forEach(k => box.addEventListener(k, () => { drag = false; }));
-  if (up) setTimeout(() => { try { const c = st.querySelector('.im3-card'); for (let k = 0; k < 40; k++) { const f = document.createElement('i'); f.className = 'rv-cf'; f.style.left = Math.random() * 100 + '%'; f.style.background = ['#F2C94C', '#2D4E86', '#8E2530', '#9C6BE0'][k % 4]; f.style.animationDelay = Math.random() * .4 + 's'; c.appendChild(f); setTimeout(() => f.remove(), 2400); } } catch (e) {} }, 200);
+  const fresh = R.fresh; R.fresh = 0; if (fresh) { box.classList.add('sweep'); setTimeout(() => box.classList.remove('sweep'), 1700); const md = st.querySelector('.im3-md'); if (md) md.classList.add('pop'); }
+  if (fresh) setTimeout(() => { try { const c = st.querySelector('.im3-card'); for (let k = 0; k < (up ? 60 : 24); k++) { const f = document.createElement('i'); f.className = 'rv-cf'; f.style.left = Math.random() * 100 + '%'; f.style.background = ['#F2C94C', '#2D4E86', '#8E2530', '#9C6BE0'][k % 4]; f.style.animationDelay = Math.random() * .4 + 's'; c.appendChild(f); setTimeout(() => f.remove(), 2400); } } catch (e) {} }, 200);
   const sc = st.querySelector('.im3-md b'); if (sc) { const t = performance.now(); const tick = n => { const k = Math.min(1, (n - t) / 800); sc.textContent = Math.round(v0 + d * k); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
   $('#i3Use').onclick = () => { IM3RES = null; save(); im3Render(); try { galCheck(); } catch (e) {} try { paintEnhBadge(); } catch (e) {} };
   $('#i3Keep').onclick = () => { const o = R.before; p.src = o.src; p.s = o.s; p.ed = o.ed; p.enh = o.enh; p.tu1 = o.tu1; p.q = o.q; S.gems = (S.gems || 0) + R.price; IM3RES = null; save(); try { paintGems(); } catch (e) {} im3Render(); toast(`Kept the original · ${R.price} coins back`); };
@@ -131,6 +137,21 @@ html body .im3-t b{font-weight:900;font-size:.92rem}
 html body .im3-t em{font-style:normal;font-weight:900;font-size:.72rem;padding:3px 7px;border-radius:99px;background:#E6EEFB;color:#2D4E86;white-space:nowrap}
 html body .im3-t.ok em{background:#DDF3E3;color:#25804A}html body .im3-t:disabled{cursor:default}
 html body .im3-tip{margin:0 4px 10px;font:900 .95rem 'Nunito Sans',sans-serif;color:#14213D}
+html body #studio .im3{padding-bottom:6px !important}
+html body #studio .im3 .im3-foot{position:sticky;bottom:-40px;z-index:5;margin:0 -14px;padding:14px 14px 40px;background:linear-gradient(rgba(247,241,227,0),#F7F1E3 14px)}
+html body .im3-cmp{max-height:32vh}
+html body .im3-ph{max-height:24vh}
+html body .im3-busy .im3-scan{position:absolute;top:0;bottom:0;width:40%;left:-40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:i3scan 1.1s ease-in-out infinite;pointer-events:none}
+@keyframes i3scan{to{left:100%}}
+html body .im3-step{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:8px 18px;border-radius:99px;background:rgba(20,33,61,.85);color:#FFE58A;font:900 .95rem 'Nunito Sans',sans-serif;white-space:nowrap}
+html body .im3-busy .im3-hold{display:none}
+html body .im3-sp{position:absolute;font-style:normal;color:#FFE58A;font-size:1.3rem;text-shadow:0 0 8px #fff;opacity:0;animation:i3sp 1.2s ease-in-out infinite;pointer-events:none}
+@keyframes i3sp{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.2)}}
+html body .im3-cmp.sweep img.b{animation:i3sw 1.6s ease-in-out}html body .im3-cmp.sweep .im3-dv{animation:i3swd 1.6s ease-in-out}
+@keyframes i3sw{0%{clip-path:inset(0 0 0 0)}60%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 50% 0 0)}}
+@keyframes i3swd{0%{left:100%}60%{left:0}100%{left:50%}}
+html body .im3-md.pop{animation:i3pop .8s cubic-bezier(.2,1.6,.4,1) .3s both}
+@keyframes i3pop{0%{transform:scale(.3) rotate(-20deg)}100%{transform:none}}
 html body .im3-go{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:58px;border:0;border-radius:99px;background:linear-gradient(#FFE58A,#F0BC45);box-shadow:inset 0 0 0 2px #D9A02A,0 6px 0 #C0861E;color:#14213D;font:900 1.35rem 'Nunito Sans',sans-serif;cursor:pointer}
 html body .im3-go em{display:flex;align-items:center;gap:6px;padding-left:14px;border-left:2px solid rgba(160,110,20,.4);font-style:normal}
 html body .im3-go:disabled{opacity:.6;cursor:default}
