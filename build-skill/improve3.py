@@ -36,7 +36,7 @@ function im3Render() {
   const look = im2Look(sel && sel.k), w0 = goal ? Math.max(4, Math.min(100, (v - (goal - 10)) * 10)) : 100, w1 = goal ? Math.max(w0, Math.min(100, (to - (goal - 10)) * 10)) : 100;
   const pay = goal ? GAL.BASE * galMult(goal) : GAL.BASE * galMult(v);
   const head = goal ? `<div class="im3-goal"><span class="im3-sc">${v}</span><span class="im3-bar"><u style="width:${w0}%"></u>${to > v ? `<s style="left:${w0}%;width:${Math.max(0, w1 - w0)}%"></s>` : ''}</span>${im3Medal(goal)}</div>
-      <h3 class="im3-h">✨ Unlock ${IM3.LV[goal]} ✨</h3><p class="im3-pay"><i class="im3-coin"></i>Earn ${pay} coins per vote</p>${v < 90 && goal !== 90 ? '<p class="im3-shd"><i class="rh-shi"></i>Raid protection at 90</p>' : ''}`
+      <h3 class="im3-h"><i class="im3-st">✦</i>Unlock ${IM3.LV[goal]}<i class="im3-st">✦</i></h3><p class="im3-pay"><i class="im3-coin"></i>Earn ${pay} coins per vote</p>${v < 90 && goal !== 90 ? '<p class="im3-shd"><svg class="im3-shs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="#2F7BEA" stroke="#fff" stroke-width="1.4"/><rect x="8.3" y="11" width="7.4" height="6" rx="1.4" fill="#fff"/><path d="M9.8 11V9.4a2.2 2.2 0 0 1 4.4 0V11" fill="none" stroke="#fff" stroke-width="1.6"/></svg>Raid protection at 90</p>' : ''}`
     : `<div class="im3-goal top">${im3Medal(v, 1)}</div><h3 class="im3-h">Platinum</h3><p class="im3-pay"><i class="im3-coin"></i>Earns ${pay} coins per vote · can’t be raided</p>`;
   const tile = o => { const on = sel && sel.k === o.k; return `<button class="im3-t${on ? ' on' : ''}${o.max ? ' ok' : ''}" data-i3="${o.k}" ${o.max || lk ? 'disabled' : ''}><span class="im3-ti">${IM3.ICON[o.k]}</span><b>${IM3.NAME[o.k]}</b><em>${o.max ? '✓ Great' : '↑ Improve'}</em></button>`; };
   const price = sel ? sel.price : fixCost(p);
@@ -44,11 +44,11 @@ function im3Render() {
     : maxed ? `<button class="im3-go" disabled>${nm} is at its best</button>`
     : `<button class="im3-go" id="i3Go" ${sel ? '' : 'disabled'}><span>Improve my score</span><em><i class="im3-coin"></i>${price}</em></button>`;
   const bg = g && g.img ? `style="--i3bg:url('${g.img}')"` : '';
-  st.innerHTML = `<div class="gl im2 im3${IM3CTX ? ' im3ctx' : ''}" ${bg}><div class="im3-top">${IM3CTX ? '' : `<button class="im3-bk" id="i3Back">‹ ${g ? esc(g.nm) + ' gallery' : 'Gallery'}</button>`}<h2 class="im3-nm">${nm}</h2></div>
-    <div class="im3-ph"><img id="i3Img" src="${p.src}" alt="" style="filter:${look.f}"><i class="im2-vig" style="opacity:${look.vig}"></i><i class="im2-warm" style="opacity:${look.warm}"></i>${sel ? '<button class="im3-hold" id="i3Hold">◧ Hold to compare</button>' : ''}</div>
+  st.innerHTML = `<div class="gl im2 im3${IM3CTX ? ' im3ctx' : ''}" ${bg}><div class="im3-top">${IM3CTX ? '' : `<button class="im3-bk" id="i3Back">‹ ${g ? esc(g.nm) + ' gallery' : 'Gallery'}</button>`}<h2 class="im3-nm">${nm}<i class="im3-fl">🌸</i></h2></div>
+    <div class="im3-ph"><i class="im3-spk">✦</i><img id="i3Img" src="${p.src}" alt="" style="filter:${look.f}"><i class="im2-vig" style="opacity:${look.vig}"></i><i class="im2-warm" style="opacity:${look.warm}"></i>${sel ? '<button class="im3-hold" id="i3Hold"><i class="im3-hic">‹|›</i>Hold to compare</button>' : ''}</div>
     <div class="im3-card">${head}</div>
     <div class="im3-tiles">${opts.filter(o => !o.prem).map(tile).join('')}</div>
-    <div class="im3-foot">${sel ? `<p class="im3-tip">✨ ${IM3.TIP[sel.k]}</p>` : ''}${btn}${IM3CTX && IM3CTX.skipLabel ? `<button class="im3-lk" id="i3Skip">${IM3CTX.skipLabel}</button>` : ''}</div></div>`;
+    <div class="im3-foot">${sel ? `<p class="im3-tip"><i class="im3-st">✦</i>${IM3.TIP[sel.k]}</p>` : ''}${btn}${IM3CTX && IM3CTX.skipLabel ? `<button class="im3-lk" id="i3Skip">${IM3CTX.skipLabel}</button>` : ''}</div></div>`;
   if (IM3CTX && IM3CTX.intro) { IM3CTX.intro = false; const ph = st.querySelector('.im3-ph'), sc = st.querySelector('.im3-sc'), bar = st.querySelector('.im3-bar u'), go = st.querySelector('#i3Go');
     if (ph) { ph.classList.add('im3-busy'); ph.insertAdjacentHTML('beforeend', '<i class="im3-scan"></i><span class="im3-step">Scoring your photo…</span>'); }
     if (go) go.disabled = true; if (bar) { bar.style.transition = 'width 1.2s ease'; const w = bar.style.width; bar.style.width = '0%'; setTimeout(() => { bar.style.width = w; }, 1500); }
@@ -59,7 +59,7 @@ function im3Render() {
   if ($('#i3Back')) $('#i3Back').onclick = () => { if (IM3RET) { const r = IM3RET; IM3RET = null; try { r.go(p); } catch (e) { try { go('judge'); } catch (e2) {} } return; } if (g && window.__gmOpenPhoto) { try { go('gallery'); } catch (e) {} window.__gmOpenPhoto(p.id); } else { TU_GAL = true; save(); renderStudio(); } };
   st.querySelectorAll('[data-i3]').forEach(b => b.onclick = () => { IM2MAN = true; IM2SEL = b.dataset.i3; im3Render(); });
   const h = st.querySelector('#i3Hold'); if (h) { const img = st.querySelector('#i3Img'), vg = st.querySelector('.im2-vig'), wm = st.querySelector('.im2-warm');
-    const show = raw => { img.style.filter = raw ? 'none' : look.f; vg.style.opacity = raw ? 0 : look.vig; wm.style.opacity = raw ? 0 : look.warm; h.textContent = raw ? 'Before' : '◧ Hold to compare'; };
+    const show = raw => { img.style.filter = raw ? 'none' : look.f; vg.style.opacity = raw ? 0 : look.vig; wm.style.opacity = raw ? 0 : look.warm; h.innerHTML = raw ? 'Before' : '<i class="im3-hic">‹|›</i>Hold to compare'; };
     h.addEventListener('pointerdown', e => { e.preventDefault(); show(true); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => h.addEventListener(k, () => show(false))); }
   if (st.querySelector('#i3Go')) st.querySelector('#i3Go').onclick = () => { const need = sel.price - Math.floor(S.gems || 0);
     if (need > 0) { try { runOut('gems', `You need ${need} more coins`, null, need); } catch (e) { toast(`You need ${need} more coins · vote to earn`); } return; }
@@ -82,16 +82,16 @@ function im3Apply(p, o) {
 function im3Result(p) {
   const st = im3El(), R = IM3RES, v0 = R.v0, v1 = p.s.total, d = v1 - v0, t0 = galTier(v0), t1 = galTier(v1), up = t1 && t1 !== t0;
   const nm = esc(alName(p)), g = im3Dest(p), next = [70, 80, 90].find(b => v1 < b), pay = GAL.BASE * galMult(v1);
-  const msg = up ? `✨ ${t1} unlocked! ✨` : next ? `${next - v1} point${next - v1 === 1 ? '' : 's'} to ${IM3.LV[next]}` : 'Platinum · top level';
-  const nextLine = v1 < 90 ? `<p class="im3-shd"><i class="rh-shi"></i>Next goal: ${next === 90 || !next ? 'Raid protection at 90' : `${IM3.LV[next]} at ${next}`}</p>` : '';
+  const msg = up ? `<i class="im3-st">✦</i>${t1} unlocked!<i class="im3-st">✦</i>` : next ? `${next - v1} point${next - v1 === 1 ? '' : 's'} to ${IM3.LV[next]}` : 'Platinum · top level';
+  const nextLine = v1 < 90 ? `<p class="im3-shd"><svg class="im3-shs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="#2F7BEA" stroke="#fff" stroke-width="1.4"/><rect x="8.3" y="11" width="7.4" height="6" rx="1.4" fill="#fff"/><path d="M9.8 11V9.4a2.2 2.2 0 0 1 4.4 0V11" fill="none" stroke="#fff" stroke-width="1.6"/></svg>Next goal: ${next === 90 || !next ? 'Raid protection at 90' : `${IM3.LV[next]} at ${next}`}</p>` : '';
   const bg = g && g.img ? `style="--i3bg:url('${g.img}')"` : '';
   // first upload: keep offering the next touch-up while the welcome coins last
   const again = IM3CTX && IM3CTX.push ? (() => { const o = im3Opts(p).filter(x => !x.max).sort((a, b) => p.s[a.part] - p.s[b.part])[0]; return o && (S.gems || 0) >= o.price ? o : null; })() : null;
   st.innerHTML = `<div class="gl im2 im3 im3r${IM3CTX ? ' im3ctx' : ''}" ${bg}><div class="im3-top"><h2 class="im3-nm sm">${nm}’s glow-up!</h2></div>
-    <div class="im3-cmp" id="i3Cmp"><img class="a" src="${p.src}" alt=""><img class="b" src="${R.before.src}" alt="" style="clip-path:inset(0 50% 0 0)"><span class="im3-lb l">Before</span><span class="im3-lb r">After</span><i class="im3-dv" style="left:50%"><b>‹ ›</b></i><span class="im3-hold">◧ Drag to compare</span></div>
+    <div class="im3-cmp" id="i3Cmp"><img class="a" src="${p.src}" alt=""><img class="b" src="${R.before.src}" alt="" style="clip-path:inset(0 50% 0 0)"><span class="im3-lb l">Before</span><span class="im3-lb r">After</span><i class="im3-dv" style="left:50%"><b>‹ ›</b></i><span class="im3-hold"><i class="im3-hic">‹|›</i>Drag to compare</span></div>
     <div class="im3-card"><div class="im3-jump"><span class="im3-sc">${v0}</span><span class="im3-ar"><b>+${d} point${d === 1 ? '' : 's'}</b><i></i></span>${im3Medal(v1, 1)}</div>
       <h3 class="im3-h">${msg}</h3><p class="im3-pay"><i class="im3-coin"></i>Earn ${pay} coin${pay === 1 ? '' : 's'} per vote</p>${nextLine}</div>
-    <div class="im3-foot">${again ? `<button class="im3-go" id="i3Again"><span>Improve again</span><em><i class="im3-coin"></i>${again.price}</em></button><button class="im3-lk" id="i3Use">${IM3CTX.useLabel || 'Use improved photo'}</button>` : `<button class="im3-go" id="i3Use"><span>✓ ${IM3CTX && IM3CTX.useLabel ? IM3CTX.useLabel : 'Use improved photo'}</span></button><button class="im3-lk" id="i3Keep">↺ Keep original</button>`}</div></div>`;
+    <div class="im3-foot">${again ? `<button class="im3-go" id="i3Again"><span>Improve again</span><em><i class="im3-coin"></i>${again.price}</em></button><button class="im3-lk" id="i3Use">${IM3CTX.useLabel || 'Use improved photo'}</button>` : `<button class="im3-go" id="i3Use"><span><b class="im3-ck">✓</b> ${IM3CTX && IM3CTX.useLabel ? IM3CTX.useLabel : 'Use improved photo'}</span></button><button class="im3-lk" id="i3Keep">↺ Keep original</button>`}</div></div>`;
   const box = st.querySelector('#i3Cmp'), b = box.querySelector('img.b'), dv = box.querySelector('.im3-dv');
   const set = x => { const r = box.getBoundingClientRect(), k = Math.max(0, Math.min(1, (x - r.left) / r.width)); b.style.clipPath = `inset(0 ${100 - k * 100}% 0 0)`; dv.style.left = k * 100 + '%'; };
   let drag = false; box.addEventListener('pointerdown', e => { drag = true; box.setPointerCapture(e.pointerId); set(e.clientX); });
@@ -190,6 +190,50 @@ html body .im3-go:disabled{opacity:.6;cursor:default}
 html body .im3-lk{display:block;margin:12px auto 0;border:0;background:none;font:900 1.05rem 'Nunito Sans',sans-serif;color:#14213D;cursor:pointer}
 html body .im3-ar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}html body .im3-ar b{font:900 1.15rem 'Nunito Sans',sans-serif;color:#14213D}
 html body .im3-ar i{display:block;width:100%;height:12px;border-radius:99px;background:linear-gradient(90deg,#A9CBFA,#2D5FC8);clip-path:polygon(0 30%,86% 30%,86% 0,100% 50%,86% 100%,86% 70%,0 70%)}
+'''
+CSS += r'''
+/* ---- Improve: glossy game style (user mock-up) ---- */
+html body #studio .im3::before{height:420px;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+html body #studio .im3 h2.im3-nm,html body #fv .im3 h2.im3-nm,html body .im3 h2.im3-nm{font:900 2.7rem/1 'Nunito Sans',sans-serif !important;letter-spacing:-.02em;color:#D0142C !important;-webkit-text-stroke:2px #fff;paint-order:stroke fill;text-shadow:0 4px 0 #9E0E22,0 8px 14px rgba(120,10,30,.35) !important}
+html body #studio .im3 h2.im3-nm.sm,html body #fv .im3 h2.im3-nm.sm{font-size:2.2rem !important}
+html body .im3-fl{font-style:normal;font-size:1.6rem;vertical-align:top;margin-left:2px;-webkit-text-stroke:0}
+html body .im3-ph{box-shadow:0 0 0 9px #fff,0 0 0 11px rgba(20,33,61,.06),0 18px 30px -12px rgba(20,33,61,.5) !important;overflow:visible !important}
+html body .im3-ph img{border-radius:20px}
+html body .im3-spk{position:absolute;right:-14px;top:-18px;z-index:3;font-style:normal;font-size:2.4rem;color:#FFD23F;text-shadow:0 0 10px #fff,0 2px 4px rgba(200,140,0,.6);animation:i3sp2 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes i3sp2{50%{transform:scale(1.2) rotate(12deg)}}
+html body .im3-hold,html body .im3-cmp .im3-hold{background:rgba(16,24,64,.88) !important;border:1.5px solid rgba(255,255,255,.35);display:inline-flex;align-items:center;gap:10px}
+html body .im3-hic{font-style:normal;display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 4px;border:2px solid #fff;border-radius:6px;font:900 .7rem 'Nunito Sans',sans-serif;letter-spacing:-.05em}
+html body .im3-card{background:#FFF8EE !important;box-shadow:0 10px 24px -14px rgba(20,33,61,.35),inset 0 0 0 1.5px #F6E7CC !important;border-radius:28px !important}
+html body .im3-sc{background:radial-gradient(circle at 32% 26%,#FFF7B0 0%,#FFE14A 28%,#FFC21A 62%,#E99A00 100%) !important;box-shadow:inset 0 -5px 0 rgba(200,110,0,.35),inset 0 3px 4px rgba(255,255,255,.8),0 6px 12px -4px rgba(180,100,0,.55) !important;font:900 1.75rem 'Nunito Sans',sans-serif !important;color:#0E1A5C !important;letter-spacing:-.04em}
+html body .im3-bar{height:20px !important;background:#F1E6D6 !important;box-shadow:inset 0 2px 3px rgba(0,0,0,.08)}
+html body .im3-bar u{background:linear-gradient(180deg,#5EC8FF 0%,#1E8CFF 45%,#0A5BE0 100%) !important;box-shadow:inset 0 3px 0 rgba(255,255,255,.45)}
+html body .im3-md{background:radial-gradient(circle at 32% 26%,#FFF6C2,#FFD54A 45%,#E8A300 90%) !important;box-shadow:0 0 0 3px #FFE07A,0 0 0 5px #D99200,0 6px 12px -3px rgba(150,90,0,.5) !important}
+html body .im3-md::before,html body .im3-md::after{background:linear-gradient(#3F8CFF,#1C5FE0) !important}
+html body .im3-md b{font:900 1.4rem 'Nunito Sans',sans-serif !important;color:#0E1A5C !important;letter-spacing:-.04em}
+html body .im3-md span{display:none}
+html body .im3-md{outline:2px dashed rgba(201,138,18,.55);outline-offset:-9px}
+html body .im3-h{font:900 1.55rem 'Nunito Sans',sans-serif !important;color:#0E1A5C !important;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;gap:10px}
+html body .im3-st{font-style:normal;color:#FFC81F;text-shadow:0 1px 0 #D18A00;font-size:1.2em}
+html body .im3-pay{font:900 1.15rem 'Nunito Sans',sans-serif !important;color:#1F45C8 !important}
+html body .im3-coin{width:26px !important;height:26px !important;background:radial-gradient(circle at 35% 30%,#FFF4A8,#FFD02A 45%,#E39A00) !important;box-shadow:inset 0 0 0 2px #F2B71C,0 2px 3px rgba(160,90,0,.4) !important;position:relative}
+html body .im3-coin::after{content:"★";position:absolute;inset:0;display:grid;place-items:center;color:#FFF3B0;font-size:13px;text-shadow:0 1px 0 #C98400}
+html body .im3-shd{font:900 1rem 'Nunito Sans',sans-serif !important;color:#0E1A5C !important;border-top-color:#F3DDB8 !important}
+html body .im3-shs{width:24px;height:26px;flex:none;filter:drop-shadow(0 2px 2px rgba(30,80,200,.35))}
+html body .im3-t{background:#FFF9F0 !important;box-shadow:0 6px 14px -10px rgba(20,33,61,.45),inset 0 0 0 1.5px #F3E4CC !important;border-radius:20px !important;padding:10px 3px 8px !important}
+html body .im3-t.on{background:linear-gradient(#EEF6FF,#DCEBFF) !important;box-shadow:inset 0 0 0 3px #2A6BEA,0 6px 14px -8px rgba(42,107,234,.6) !important}
+html body .im3-t.on::after{background:#2A6BEA !important}
+html body .im3-ti{font-size:2.1rem !important;filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
+html body .im3-t b{font:900 1rem 'Nunito Sans',sans-serif !important;color:#0E1A5C !important}
+html body .im3-t em{background:#E2EDFF !important;color:#1F45C8 !important;font-size:.76rem !important;padding:3px 8px !important}
+html body .im3-t.ok em{background:#DDF5E2 !important;color:#1E8A43 !important}
+html body .im3-tip{font:900 1rem 'Nunito Sans',sans-serif !important;color:#0E1A5C !important;display:flex;align-items:center;justify-content:center;gap:8px}
+html body .im3-go{background:linear-gradient(180deg,#FFF06A 0%,#FFD21E 45%,#FFB300 100%) !important;box-shadow:inset 0 3px 0 rgba(255,255,255,.65),0 6px 0 #E37E00,0 12px 18px -8px rgba(227,126,0,.6) !important;color:#0E1A5C !important;font:900 1.45rem 'Nunito Sans',sans-serif !important;letter-spacing:-.01em;border-radius:99px !important}
+html body .im3-go em{border-left-color:rgba(180,100,0,.35) !important}
+html body .im3-ck{color:#1F5FE0;font-size:1.3em}
+html body .im3-lk{color:#0E1A5C !important;font-weight:900 !important}
+html body .im3-bk{background:linear-gradient(#EAF4FF,#D3E6FF) !important;color:#0E1A5C !important;box-shadow:0 3px 0 #A9C7F0,0 6px 12px -6px rgba(20,60,140,.4) !important}
+html body .im3-ar i{background:linear-gradient(90deg,#BFE6FF,#1E8CFF) !important}
+html body .im3-ar b{font-size:1.3rem !important;color:#0E1A5C !important}
 '''
 
 def R(a, b):
