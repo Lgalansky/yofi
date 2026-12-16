@@ -81,7 +81,7 @@ JS = r'''
     if (!el) { el = document.createElement('div'); el.id = 'gmV'; el.className = 'gm-v'; document.getElementById('shell').appendChild(el); }
     el.style.display = ''; const nav = document.querySelector('#shell > nav.seg, #shell > .seg'); if (nav) el.style.bottom = (document.getElementById('shell').getBoundingClientRect().bottom - nav.getBoundingClientRect().top + 20) + 'px';
     if (el.dataset.sig === sig) return; el.dataset.sig = sig;
-    el.innerHTML = `<div class="gm-v1"><b>${r.g.nm}</b><em>${st.rows[r.i + 1] && !r.opens ? `${r.ok}/2 → ${st.rows[r.i + 1].g.nm}` : `${r.ok}/4 at 70+`}</em></div>
+    el.innerHTML = `<div class="gm-v1"><b>${r.g.nm} <small class="gm-lvl">(Level ${r.i + 1})</small></b><em>${st.rows[r.i + 1] && !r.opens ? `${r.ok}/2 → ${st.rows[r.i + 1].g.nm}` : `${r.ok}/4 at 70+`}</em></div>
       <div class="gm-v2">${[0, 1, 2, 3].map(i => thumb(r.list[i])).join('')}</div><button class="gm-go" data-open aria-label="Open the ${r.g.nm} gallery${nx ? `, unlock ${nx.nm}` : ''}">›</button>`;
     el.querySelectorAll('[data-add]').forEach(b => b.onclick = e => { e.stopPropagation(); const f = document.getElementById('file'); if (f) f.click(); });
     el.onclick = () => openGal('map'); el.style.cursor = 'pointer'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', `Your mission, level ${r.i + 1}: open the gallery map`); }
@@ -178,6 +178,7 @@ html body .gm-coin{display:inline-block;width:20px;height:20px;border-radius:50%
 /* vote card */
 html body .gm-v{position:absolute;left:14px;right:14px;z-index:30;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:20px;background:#FFFCF2;box-shadow:inset 0 0 0 3px #F2C94C,0 5px 0 #C89A3A,0 12px 22px -12px rgba(0,0,0,.5);font-family:"Nunito Sans",sans-serif;color:#1E2F55}
 html body .gm-mis{position:absolute;left:18px;top:-31px;z-index:2;background:#FFFCF4;color:#14213D;font:900 1.02rem Fraunces,serif;border:3px solid #F2C94C;border-bottom:0;border-radius:14px 14px 0 0;padding:4px 14px 3px;white-space:nowrap;pointer-events:none}
+html body .gm-lvl{font:800 .74rem 'Nunito Sans',sans-serif;color:#5A6B8C;white-space:nowrap}
 html body .gm-v1{display:flex;flex-direction:column;min-width:66px}html body .gm-v1 b{font:900 1.15rem/1.1 Fraunces,serif}html body .gm-v1 em{font-style:normal;font-weight:900;font-size:.8rem;color:#2D4E86;white-space:nowrap}
 html body .gm-v2{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 html body .gm-th{position:relative;display:block;height:44px;border:0;padding:0;border-radius:9px;overflow:visible;background:#EDF1F8;cursor:pointer}
