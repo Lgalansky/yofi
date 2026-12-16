@@ -1,0 +1,150 @@
+# Skill preview: new Improve screen and "glow-up" result (Dec 16, from the user's two mock-ups).
+#  - Improve: destination scene behind the header, "‹ Paris gallery" back pill, the photo's name as the title, a big
+#    photo card with "Hold to compare", a score card (score circle → bar → next-level medal, "Unlock Gold",
+#    "Earn N coins per vote", "Raid protection at 90"), four touch-up tiles (Light, Colour, Detail, Backdrop) with
+#    "↑ Improve" or "✓ Great", a one-line tip, and one gold "Improve my score | 🪙 price" button.
+#    Not enough coins: the same button opens the usual "need more coins" sheet.
+#  - Result: "Milo's glow-up!", a Before/After drag slider, "64 → +3 points → 67" with the medal, "Gold unlocked!" when
+#    the level changes, the coins per vote line, the next goal, "✓ Use improved photo" and "Keep original".
+#    Keep original puts the photo and score back and refunds the coins (simulated prototype choice, flagged).
+#  - Uses the existing touch-up data (IM2 edits, im2Raise, im2Bake, fixCost) so scores and prices are unchanged.
+# Usage: python3 build-skill/improve3.py in.html out.html   (preview: after jarback.py)
+import sys
+src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
+s = open(src).read()
+if 'function im3Render(' in s: sys.exit('improve3 already applied')
+
+JS = r'''
+/* ---------- Improve, take 3 (mock-up) ---------- */
+const IM3 = { ICON: { light: '☀️', colour: '🎨', sharp: '🔍', bg: '🖼️' }, NAME: { light: 'Light', colour: 'Colour', sharp: 'Detail', bg: 'Backdrop' },
+  TIP: { light: 'Brighter subject, softer shadows.', colour: 'Richer, warmer colours.', sharp: 'Crisper detail and texture.', bg: 'Softer background, subject pops.' },
+  LV: { 70: 'Gold', 80: 'Diamond', 90: 'Platinum' } };
+let IM3RES = null;
+function im3Dest(p) { try { const r = window.__GM.state().rows.find(x => x.list.some(q => q.id === p.id)); return r ? r.g : null; } catch (e) { return null; } }
+function im3Medal(n, big) { return `<span class="im3-md${big ? ' big' : ''}"><b>${n}</b></span>`; }
+function im3Render() {
+  const st = $('#studio'); st.classList.remove('tallp');
+  const p = cur(); if (!p || !p.s) { TU_GAL = true; renderStudio(); return; }
+  if (IM3RES && IM3RES.pid === p.id) return im3Result(p);
+  if (IM2PID !== p.id) { IM2PID = p.id; IM2SEL = null; IM2MAN = false; }
+  if (!IM2MAN) { const lo = IM2.EDITS.filter(e => ((p.ed || {})[e.k] || 0) < IM2.LEVELS).sort((a, b) => p.s[a.part] - p.s[b.part])[0]; if (lo) IM2SEL = lo.k; }
+  const v = p.s.total, opts = im2Opts(p), sel = IM2SEL && opts.find(o => o.k === IM2SEL && !o.max), to = sel ? im2Proj(p, sel) : v;
+  const goal = [70, 80, 90].find(b => v < b), g = im3Dest(p), nm = esc(alName(p)), lk = photoLock(p), maxed = opts.every(o => o.max);
+  const look = im2Look(sel && sel.k), w0 = goal ? Math.max(4, Math.min(100, (v - (goal - 10)) * 10)) : 100, w1 = goal ? Math.max(w0, Math.min(100, (to - (goal - 10)) * 10)) : 100;
+  const pay = goal ? GAL.BASE * galMult(goal) : GAL.BASE * galMult(v);
+  const head = goal ? `<div class="im3-goal"><span class="im3-sc">${v}</span><span class="im3-bar"><u style="width:${w0}%"></u>${to > v ? `<s style="left:${w0}%;width:${Math.max(0, w1 - w0)}%"></s>` : ''}</span>${im3Medal(goal)}</div>
+      <h3 class="im3-h">✨ Unlock ${IM3.LV[goal]} ✨</h3><p class="im3-pay"><i class="im3-coin"></i>Earn ${pay} coins per vote</p>${v < 90 && goal !== 90 ? '<p class="im3-shd"><i class="rh-shi"></i>Raid protection at 90</p>' : ''}`
+    : `<div class="im3-goal top">${im3Medal(v, 1)}</div><h3 class="im3-h">Platinum</h3><p class="im3-pay"><i class="im3-coin"></i>Earns ${pay} coins per vote · can’t be raided</p>`;
+  const tile = o => { const on = sel && sel.k === o.k; return `<button class="im3-t${on ? ' on' : ''}${o.max ? ' ok' : ''}" data-i3="${o.k}" ${o.max || lk ? 'disabled' : ''}><span class="im3-ti">${IM3.ICON[o.k]}</span><b>${IM3.NAME[o.k]}</b><em>${o.max ? '✓ Great' : '↑ Improve'}</em></button>`; };
+  const price = sel ? sel.price : fixCost(p);
+  const btn = lk ? `<button class="im3-go" disabled>In a competition · improve after it ends</button>`
+    : maxed ? `<button class="im3-go" disabled>${nm} is at its best</button>`
+    : `<button class="im3-go" id="i3Go" ${sel ? '' : 'disabled'}><span>Improve my score</span><em><i class="im3-coin"></i>${price}</em></button>`;
+  const bg = g && g.img ? `style="--i3bg:url('${g.img}')"` : '';
+  st.innerHTML = `<div class="gl im2 im3" ${bg}><div class="im3-top"><button class="im3-bk" id="i3Back">‹ ${g ? esc(g.nm) + ' gallery' : 'Gallery'}</button><h2 class="im3-nm">${nm}</h2></div>
+    <div class="im3-ph"><img id="i3Img" src="${p.src}" alt="" style="filter:${look.f}"><i class="im2-vig" style="opacity:${look.vig}"></i><i class="im2-warm" style="opacity:${look.warm}"></i>${sel ? '<button class="im3-hold" id="i3Hold">◧ Hold to compare</button>' : ''}</div>
+    <div class="im3-card">${head}</div>
+    <div class="im3-tiles">${opts.filter(o => !o.prem).map(tile).join('')}</div>
+    ${sel ? `<p class="im3-tip">✨ ${IM3.TIP[sel.k]}</p>` : ''}
+    ${btn}</div>`;
+  $('#i3Back').onclick = () => { if (g && window.__gmOpenPhoto) { try { go('gallery'); } catch (e) {} window.__gmOpenPhoto(p.id); } else { TU_GAL = true; save(); renderStudio(); } };
+  st.querySelectorAll('[data-i3]').forEach(b => b.onclick = () => { IM2MAN = true; IM2SEL = b.dataset.i3; im3Render(); });
+  const h = $('#i3Hold'); if (h) { const img = $('#i3Img'), vg = st.querySelector('.im2-vig'), wm = st.querySelector('.im2-warm');
+    const show = raw => { img.style.filter = raw ? 'none' : look.f; vg.style.opacity = raw ? 0 : look.vig; wm.style.opacity = raw ? 0 : look.warm; h.textContent = raw ? 'Before' : '◧ Hold to compare'; };
+    h.addEventListener('pointerdown', e => { e.preventDefault(); show(true); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => h.addEventListener(k, () => show(false))); }
+  if ($('#i3Go')) $('#i3Go').onclick = () => { const need = sel.price - Math.floor(S.gems || 0);
+    if (need > 0) { try { runOut('gems', `You need ${need} more coins`, null, need); } catch (e) { toast(`You need ${need} more coins · vote to earn`); } return; }
+    im3Apply(p, sel); };
+}
+function im3Apply(p, o) {
+  if (!o || o.max || S.gems < o.price || photoLock(p)) return;
+  const before = { src: p.src, s: { ...p.s }, ed: { ...(p.ed || {}) }, enh: p.enh || 0, tu1: p.tu1, q: p.q }, v0 = p.s.total;
+  S.gems -= o.price; paintGems(); p.ed = p.ed || {}; p.ed[o.k] = (p.ed[o.k] || 0) + 1;
+  p.s = im2Raise(p.s, o.part, o.gain); p.enh = (p.enh || 0) + 1; p.tu1 = 1; p.q = p.s.total >= CFG.QUALIFY; IM2SEL = null; IM2MAN = false;
+  const btn = $('#i3Go'); if (btn) { btn.disabled = true; btn.innerHTML = '<span>Improving…</span>'; }
+  im2Bake(p, o, () => { IM3RES = { pid: p.id, before, v0, price: o.price }; save(); im3Render(); });
+}
+function im3Result(p) {
+  const st = $('#studio'), R = IM3RES, v0 = R.v0, v1 = p.s.total, d = v1 - v0, t0 = galTier(v0), t1 = galTier(v1), up = t1 && t1 !== t0;
+  const nm = esc(alName(p)), g = im3Dest(p), next = [70, 80, 90].find(b => v1 < b), pay = GAL.BASE * galMult(v1);
+  const msg = up ? `✨ ${t1} unlocked! ✨` : next ? `${next - v1} point${next - v1 === 1 ? '' : 's'} to ${IM3.LV[next]}` : 'Platinum · top level';
+  const nextLine = v1 < 90 ? `<p class="im3-shd"><i class="rh-shi"></i>Next goal: ${next === 90 || !next ? 'Raid protection at 90' : `${IM3.LV[next]} at ${next}`}</p>` : '';
+  const bg = g && g.img ? `style="--i3bg:url('${g.img}')"` : '';
+  st.innerHTML = `<div class="gl im2 im3 im3r" ${bg}><div class="im3-top"><h2 class="im3-nm sm">${nm}’s glow-up!</h2></div>
+    <div class="im3-cmp" id="i3Cmp"><img class="a" src="${p.src}" alt=""><img class="b" src="${R.before.src}" alt="" style="clip-path:inset(0 50% 0 0)"><span class="im3-lb l">Before</span><span class="im3-lb r">After</span><i class="im3-dv" style="left:50%"><b>‹ ›</b></i><span class="im3-hold">◧ Drag to compare</span></div>
+    <div class="im3-card"><div class="im3-jump"><span class="im3-sc">${v0}</span><span class="im3-ar"><b>+${d} point${d === 1 ? '' : 's'}</b><i></i></span>${im3Medal(v1, 1)}</div>
+      <h3 class="im3-h">${msg}</h3><p class="im3-pay"><i class="im3-coin"></i>Earn ${pay} coin${pay === 1 ? '' : 's'} per vote</p>${nextLine}</div>
+    <button class="im3-go" id="i3Use"><span>✓ Use improved photo</span></button><button class="im3-lk" id="i3Keep">↺ Keep original</button></div>`;
+  const box = $('#i3Cmp'), b = box.querySelector('img.b'), dv = box.querySelector('.im3-dv');
+  const set = x => { const r = box.getBoundingClientRect(), k = Math.max(0, Math.min(1, (x - r.left) / r.width)); b.style.clipPath = `inset(0 ${100 - k * 100}% 0 0)`; dv.style.left = k * 100 + '%'; };
+  let drag = false; box.addEventListener('pointerdown', e => { drag = true; box.setPointerCapture(e.pointerId); set(e.clientX); });
+  box.addEventListener('pointermove', e => { if (drag) set(e.clientX); }); ['pointerup', 'pointercancel'].forEach(k => box.addEventListener(k, () => { drag = false; }));
+  if (up) setTimeout(() => { try { const c = st.querySelector('.im3-card'); for (let k = 0; k < 40; k++) { const f = document.createElement('i'); f.className = 'rv-cf'; f.style.left = Math.random() * 100 + '%'; f.style.background = ['#F2C94C', '#2D4E86', '#8E2530', '#9C6BE0'][k % 4]; f.style.animationDelay = Math.random() * .4 + 's'; c.appendChild(f); setTimeout(() => f.remove(), 2400); } } catch (e) {} }, 200);
+  const sc = st.querySelector('.im3-md b'); if (sc) { const t = performance.now(); const tick = n => { const k = Math.min(1, (n - t) / 800); sc.textContent = Math.round(v0 + d * k); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+  $('#i3Use').onclick = () => { IM3RES = null; save(); im3Render(); try { galCheck(); } catch (e) {} try { paintEnhBadge(); } catch (e) {} };
+  $('#i3Keep').onclick = () => { const o = R.before; p.src = o.src; p.s = o.s; p.ed = o.ed; p.enh = o.enh; p.tu1 = o.tu1; p.q = o.q; S.gems = (S.gems || 0) + R.price; IM3RES = null; save(); try { paintGems(); } catch (e) {} im3Render(); toast(`Kept the original · ${R.price} coins back`); };
+}
+im2Render = function () { try { return im3Render(); } catch (e) { console.error('im3', e); } };
+'''
+
+CSS = r'''
+/* ---- Improve take 3 ---- */
+html body #studio .im3{position:relative;padding:0 14px 26px !important;text-align:center}
+html body #studio .im3::before{content:"";position:absolute;left:0;right:0;top:0;height:330px;background:var(--i3bg,linear-gradient(#BFD8F4,#F6EFE2)) center/cover;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);z-index:0;pointer-events:none}
+html body #studio .im3 > *{position:relative;z-index:1}
+html body .im3-top{display:flex;flex-direction:column;align-items:center;padding-top:8px}
+html body .im3-bk{align-self:flex-start;border:0;border-radius:99px;padding:8px 16px;background:rgba(255,255,255,.88);box-shadow:0 3px 10px rgba(20,33,61,.18);font:900 .95rem 'Nunito Sans',sans-serif;color:#2D4E86;cursor:pointer}
+html body .im3-nm{margin:2px 0 8px;font:900 2.3rem/1 Fraunces,serif !important;color:#8E2530 !important;text-shadow:0 0 3px #fff,0 0 14px #fff,0 3px 0 #fff}
+html body .im3-nm.sm{font-size:2.1rem !important;margin-top:14px}
+html body .im3-ph,html body .im3-cmp{position:relative;margin:0 auto 14px;width:100%;max-width:330px;aspect-ratio:1.18;}
+html body .im3-ph{aspect-ratio:1.55;max-width:310px;margin-bottom:12px;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 0 0 7px #fff,0 14px 28px -12px rgba(20,33,61,.45)}
+html body .im3-ph img,html body .im3-cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+html body .im3-ph .im2-vig,html body .im3-ph .im2-warm{position:absolute;inset:0;pointer-events:none}
+html body .im3-hold{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);border:0;border-radius:99px;padding:8px 18px;background:rgba(20,33,61,.82);color:#fff;font:900 .92rem 'Nunito Sans',sans-serif;white-space:nowrap;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;pointer-events:auto}
+html body .im3-cmp{touch-action:none;cursor:ew-resize}html body .im3-cmp .im3-hold{pointer-events:none}
+html body .im3-lb{position:absolute;top:12px;padding:5px 14px;border-radius:99px;font:900 .9rem 'Nunito Sans',sans-serif}
+html body .im3-lb.l{left:12px;background:#fff;color:#14213D}html body .im3-lb.r{right:12px;background:#2D4E86;color:#fff}
+html body .im3-dv{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff;pointer-events:none}
+html body .im3-dv b{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.3);display:grid;place-items:center;font:900 .9rem 'Nunito Sans',sans-serif;color:#14213D}
+html body .im3-card{margin:0 0 12px;padding:10px 14px 8px;border-radius:24px;background:#FFFCF4;box-shadow:inset 0 0 0 2px #F1E3BF,0 8px 20px -14px rgba(20,33,61,.4);overflow:hidden;position:relative}
+html body .im3-goal,html body .im3-jump{display:flex;align-items:center;gap:10px}
+html body .im3-goal.top{justify-content:center}
+html body .im3-sc{flex:0 0 54px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#FFE9A0,#F2B526 70%);box-shadow:inset 0 0 0 3px #E0A422,0 4px 10px -4px rgba(0,0,0,.35);font:900 1.5rem Fraunces,serif;color:#14213D}
+html body .im3-bar{position:relative;flex:1;height:16px;border-radius:99px;background:#EDE5D3;overflow:hidden}
+html body .im3-bar u{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#4A8BEF,#2D5FC8)}
+html body .im3-bar s{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,#7FD39A,#7FD39A 6px,#5FBE80 6px,#5FBE80 12px);border-radius:0 99px 99px 0}
+html body .im3-md{position:relative;flex:0 0 52px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#FFF0B8,#E8A91E 70%);box-shadow:0 0 0 4px #F7D16A,0 0 0 6px #C98A12,0 5px 10px -3px rgba(0,0,0,.35);margin:0 6px 10px 0}
+html body .im3-md.big{flex-basis:70px;width:70px;height:70px}
+html body .im3-md::before,html body .im3-md::after{content:"";position:absolute;bottom:-16px;width:16px;height:22px;background:#3E7BE0;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);z-index:-1}
+html body .im3-md::before{left:12px;transform:rotate(14deg)}html body .im3-md::after{right:12px;transform:rotate(-14deg)}
+html body .im3-md b{font:900 1.45rem Fraunces,serif;color:#14213D}html body .im3-md.big b{font-size:1.7rem}
+html body .im3-h{margin:4px 0 0;font:900 1.35rem Fraunces,serif !important;color:#14213D !important}
+html body .im3-pay{margin:0 0 8px;display:flex;align-items:center;justify-content:center;gap:8px;font:900 1.05rem 'Nunito Sans',sans-serif;color:#2D4E86}
+html body .im3-coin{display:inline-block;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE9A0,#F4BE36 55%,#D08C12);box-shadow:inset 0 0 0 1.5px #E8A825;flex:none}
+html body .im3-shd{margin:0;padding-top:8px;border-top:1.5px solid #F0E4C6;display:flex;align-items:center;justify-content:center;gap:6px;font:900 .95rem 'Nunito Sans',sans-serif;color:#14213D}
+html body .im3-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}
+html body .im3-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 3px 7px;border:0;border-radius:18px;background:#FFFCF4;box-shadow:inset 0 0 0 2px #F1E3BF;cursor:pointer;font-family:'Nunito Sans',sans-serif;color:#14213D}
+html body .im3-t.on{background:#EAF2FF;box-shadow:inset 0 0 0 3px #2D5FC8}
+html body .im3-t.on::after{content:"✓";position:absolute;right:-5px;top:-7px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#2D5FC8;box-shadow:0 0 0 2px #fff;color:#fff;font:900 .8rem 'Nunito Sans',sans-serif}
+html body .im3-ti{font-size:1.7rem;line-height:1.1}
+html body .im3-t b{font-weight:900;font-size:.92rem}
+html body .im3-t em{font-style:normal;font-weight:900;font-size:.72rem;padding:3px 7px;border-radius:99px;background:#E6EEFB;color:#2D4E86;white-space:nowrap}
+html body .im3-t.ok em{background:#DDF3E3;color:#25804A}html body .im3-t:disabled{cursor:default}
+html body .im3-tip{margin:0 4px 10px;font:900 .95rem 'Nunito Sans',sans-serif;color:#14213D}
+html body .im3-go{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:58px;border:0;border-radius:99px;background:linear-gradient(#FFE58A,#F0BC45);box-shadow:inset 0 0 0 2px #D9A02A,0 6px 0 #C0861E;color:#14213D;font:900 1.35rem 'Nunito Sans',sans-serif;cursor:pointer}
+html body .im3-go em{display:flex;align-items:center;gap:6px;padding-left:14px;border-left:2px solid rgba(160,110,20,.4);font-style:normal}
+html body .im3-go:disabled{opacity:.6;cursor:default}
+html body .im3-lk{display:block;margin:12px auto 0;border:0;background:none;font:900 1.05rem 'Nunito Sans',sans-serif;color:#14213D;cursor:pointer}
+html body .im3-ar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}html body .im3-ar b{font:900 1.15rem 'Nunito Sans',sans-serif;color:#14213D}
+html body .im3-ar i{display:block;width:100%;height:12px;border-radius:99px;background:linear-gradient(90deg,#A9CBFA,#2D5FC8);clip-path:polygon(0 30%,86% 30%,86% 0,100% 50%,86% 100%,86% 70%,0 70%)}
+'''
+
+def R(a, b):
+    global s
+    assert s.count(a) == 1, a[:60]
+    s = s.replace(a, b)
+
+a = "  shownGems = S.gems;\n})();\n})();"
+R(a, JS + a)
+i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
+open(p, 'w').write(s); print('improve3 ok')
