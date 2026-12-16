@@ -84,8 +84,7 @@ JS = r'''
     el.innerHTML = `<div class="gm-v1"><b>${r.g.nm}</b><em>${st.rows[r.i + 1] && !r.opens ? `${r.ok}/2 → ${st.rows[r.i + 1].g.nm}` : `${r.ok}/4 at 70+`}</em></div>
       <div class="gm-v2">${[0, 1, 2, 3].map(i => thumb(r.list[i])).join('')}</div><button class="gm-go" data-open aria-label="Open the ${r.g.nm} gallery${nx ? `, unlock ${nx.nm}` : ''}">›</button>`;
     el.querySelectorAll('[data-add]').forEach(b => b.onclick = e => { e.stopPropagation(); const f = document.getElementById('file'); if (f) f.click(); });
-    el.querySelector('[data-open]').onclick = () => openGal(r.g.id);
-    el.querySelectorAll('.gm-th:not(.add)').forEach(b => b.onclick = () => openGal(r.g.id)); }
+    el.onclick = () => openGal('map'); el.style.cursor = 'pointer'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', `Your mission, level ${r.i + 1}: open the gallery map`); }
   window.__gmOpenWon = id => { GM.flash = id; openGal('map'); };
   window.__gmOpenPhoto = id => { const st = state(); const r = st.rows.find(x => x.list.some(p => p.id === id)); GM.flash = id; openGal(r ? r.g.id : null); };
   window.__gmTop = () => { const el = document.getElementById('gmV'); return el && el.style.display !== 'none' && el.getClientRects().length ? el.getBoundingClientRect().top - 70 : 0; };

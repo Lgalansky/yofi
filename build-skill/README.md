@@ -1406,3 +1406,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
   - Photos already there when the app loads (including the raided demo's seeded photos) never trigger the pop.
 - **Coin balance drop-down:** the coin game rows are gone; one purple "Play games with coins" tile opens Coin Play. Below it, "Your photos" lists every photo with its level, a progress bar to the next level (65 → 70, "5 points to Gold") and a gold Improve button with its coin price.
 - **Vote strip heading:** the destination strip at the bottom of Vote now has a "🎯 Your mission" tab on its top edge.
+- **Your mission bar:** the tab shows the level ("Your mission · Level 1") and the whole bar opens the gallery map (the + slots still add a photo).
