@@ -258,9 +258,14 @@ JS = r'''
   function later() { S.fvStage = 'done'; S.fvLater = 1; save(); close(); }
   function done(u) {
     S.user = u; S.giftEn = true; S.giftAck = true; S.onboarded = true; S.age18 = 1; S.adult = 1; S.fvStage = 'done'; S.tutDone = 1;
-    P.live = 1; S.fvLive = { pid: P.id, at: Date.now() }; save(); try { paintAvatar(); } catch (e) {}
-    const nm = esc(P.nm), cn = CN(P.cat);
-    const d = pop(`<button class="fv-x2 tr" data-x aria-label="Close">✕</button><span class="fv-demo">DEMO ENTRY</span>
+    P.live = 1; S.fvLive = { pid: P.id, at: Date.now() }; S.liveShown = (S.liveShown || []).concat(P.id); save(); try { paintAvatar(); } catch (e) {}
+    live(P, false);
+  }
+  function live(P, solo) {
+    if (solo) { if (root) root.remove(); root = el(`<div id="fv" class="fv fv-solo" role="dialog"></div>`); document.body.appendChild(root); }
+    const shut = () => { if (solo) { if (root) root.remove(); root = null; } else close(); };
+    const nm = esc(P.nm || alName(P)), cn = CN(P.cat);
+    const d = pop(`<button class="fv-x2 tr" data-x aria-label="Close">✕</button>${solo ? '' : '<span class="fv-demo">DEMO ENTRY</span>'}
       ${(() => { const v = P.s.total, T = [['silver', 'Silver', 60, '60–69', 1], ['gold', 'Gold', 70, '70–79', 2], ['diamond', 'Diamond', 80, '80–89', 3], ['elite', 'Elite', 90, '90+', 4]];
         const ci = T.reduce((a, x, k) => v >= x[2] ? k : a, 0), cur = T[ci], nx = T[ci + 1], lo = ci ? cur[2] : Math.min(v, 60), pct = nx ? Math.max(6, Math.min(100, (v - lo) / (nx[2] - lo) * 100)) : 100;
         const ICN = { silver: '🥈', gold: '🥇', diamond: '💎', elite: '👑' }, shN = Math.min(3, S.shields || 0);
@@ -269,23 +274,30 @@ JS = r'''
           <div class="fv-lvtx"><h2 class="fv-lvh">${nm} is live!</h2><span class="fv-rib">${IC(P.cat)} ${cn} competition</span></div></div>
           <p class="fv-tier"><i class="gm-coin"></i><b>${cur[1]}</b> · ${cur[4]} coin${cur[4] > 1 ? 's' : ''} per vote</p>
           <div class="fv-prog">${nx ? `<h4>${nx[2] - v} point${nx[2] - v === 1 ? '' : 's'} to ${nx[1]}!</h4><div class="fv-pb">${ros(cur[0], v)}<span><u style="width:${pct}%"></u></span>${ros(nx[0], nx[2])}</div><p>${nx[1]} earns ${nx[4]} coins per vote</p>` : `<h4>Top level!</h4><p>${nm} earns 4 coins per vote and can’t be raided</p>`}</div>
-          <div class="fv-exp"><button class="fv-exh" data-exp><i class="fv-shi">🛡️</i><b>Rewards &amp; shields</b><em>⌄</em></button>
+          <div class="fv-exp open" data-ex="c"><button class="fv-exh" data-exp><i class="fv-shi">🪙</i><b>Coins per level</b><em>⌄</em></button>
             <div class="fv-exb"><table class="fv-tab"><tr><th>Status</th><th>AI score</th><th>Coins per vote</th></tr>${T.map((x, k) => `<tr class="${k === ci ? 'on' : ''}"><td>${ICN[x[0]]} ${x[1]}${k === ci ? ' <i class="fv-ck">✓</i>' : ''}</td><td>${x[3]}</td><td><i class="gm-coin"></i> ${x[4]}</td></tr>`).join('')}</table>
-              ${nx ? `<p class="fv-dbl"><b>${nx[2] - v} point${nx[2] - v === 1 ? '' : 's'} to ${nx[1]}!</b><small>${ci === 0 ? 'Double' : 'More'} ${nm}’s coins per vote.</small></p>` : ''}
-              <div class="fv-shs"><div class="fv-shh"><b>${nm}’s shields</b><span>${[0, 1, 2].map(k => `<i class="${k < shN ? 'on' : ''}">🛡️</i>`).join('')}</span><b>${shN}/3</b></div>
+            </div></div>
+          <div class="fv-exp" data-ex="s"><button class="fv-exh" data-exp><i class="fv-shi">🛡️</i><b>Shields · ${shN}/3</b><em>⌄</em></button>
+            <div class="fv-exb"><div class="fv-shs"><div class="fv-shh"><b>${nm}’s shields</b><span>${[0, 1, 2].map(k => `<i class="${k < shN ? 'on' : ''}">🛡️</i>`).join('')}</span><b>${shN}/3</b></div>
                 <ul><li>🗳️ Vote to earn shields.</li><li>🛡️ Each shield blocks one raid.</li><li>👑 Elite (90+) can’t be raided.</li></ul>
                 ${v < 100 ? `<button class="fv-imp" data-imp>🪄 Improve ${nm}</button>` : ''}</div></div></div>`; })()}
       <button class="fv-gold" id="fvGoV">💙 Keep voting</button>
       <button class="fv-link" id="fvGal">🖼️ My gallery</button>`, 'live');
     try { const card = d.querySelector('.fv-card') || d.firstElementChild || d; for (let k = 0; k < 36; k++) { const c = document.createElement('i'); c.className = 'fv-cf'; c.style.left = (Math.random() * 100) + '%'; c.style.background = ['#F2C94C', '#2D4E86', '#E0443E', '#3BB273', '#9C6BE0'][k % 5]; c.style.animationDelay = (Math.random() * .6) + 's'; card.appendChild(c); setTimeout(() => c.remove(), 3000); } } catch (e) {}
-    try { burst(); } catch (e) {}
-    d.querySelector('[data-x]').onclick = () => close(); d.querySelector('#fvGoV').onclick = () => close();
-    d.querySelector('#fvGal').onclick = () => { close(); setTimeout(() => { try { AL_OPEN = null; TU_GAL = true; save(); go('studio'); } catch (e) {} }, 300); };
-    const ex = d.querySelector('[data-exp]'); if (ex) ex.onclick = () => d.querySelector('.fv-exp').classList.toggle('open');
-    const im = d.querySelector('[data-imp]'); if (im) im.onclick = () => { close(); setTimeout(() => { try { S.cur = P.id; TU_GAL = false; save(); go('studio'); } catch (e) {} }, 300); };
+    try { if (!solo) burst(); } catch (e) {}
+    d.querySelector('[data-x]').onclick = () => shut(); d.querySelector('#fvGoV').onclick = () => { shut(); if (solo) try { go('judge'); } catch (e) {} };
+    d.querySelector('#fvGal').onclick = () => { shut(); setTimeout(() => { try { AL_OPEN = null; TU_GAL = true; save(); go('studio'); } catch (e) {} }, 300); };
+    d.querySelectorAll('[data-exp]').forEach(b => b.onclick = () => b.closest('.fv-exp').classList.toggle('open'));
+    const im = d.querySelector('[data-imp]'); if (im) im.onclick = () => { shut(); setTimeout(() => { try { S.cur = P.id; TU_GAL = false; save(); go('studio'); } catch (e) {} }, 300); };
   }
   function burst() { const c = ['#F2B82E', '#2D4E86', '#8E2530', '#7FB069', '#fff']; for (let i = 0; i < 40; i++) { const f = el('<i class="fv-cf"></i>'); f.style.background = c[i % c.length]; f.style.left = 50 + (Math.random() - .5) * 20 + '%'; root.appendChild(f);
     f.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${(Math.random() - .5) * 360}px,${200 + Math.random() * 300}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }], { duration: 1400 + Math.random() * 600, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }).onfinish = () => f.remove(); } }
+  // every uploaded photo gets the live pop once nothing else is on screen
+  if (!Array.isArray(S.liveShown)) { S.liveShown = (S.photos || []).map(p => p.id); save(); }
+  setInterval(() => { try { if (root) return; const p = (S.photos || []).find(x => x.s && !x.card && !x.heldBy && !S.liveShown.includes(x.id)); if (!p) return;
+    if (document.querySelector('#coach.on, #sheet.on, #flow.on, .gm-pop, .jb-pop, .dp-in, #pp')) return;
+    S.liveShown.push(p.id); p.live = 1; save(); live(p, true); } catch (e) {} }, 1200);
+  window.__fvLiveTest = id => { const p = (S.photos || []).find(x => x.id === id) || (S.photos || []).find(x => x.s); if (p) live(p, true); };
   // the promised alert: simulated, about 90 s after the photo goes live
   setInterval(() => { try { const L = S.fvLive; if (!L || L.told || Date.now() - L.at < 90000 || root) return; const p = S.photos.find(x => x.id === L.pid); L.told = 1; save(); if (p) toast(`🎉 ${alName(p)} just got its first 10 votes!`); } catch (e) {} }, 3000);
   // "Keep voting" before adding a photo: the app's own Add photo comes back into this flow
@@ -537,7 +549,8 @@ html body #landing #fvEarn{margin-bottom:12px}
 #fv .fv-prog{margin:0 0 10px;padding:10px 12px;border-radius:18px;background:linear-gradient(#E3F1FF,#CFE6FB);box-shadow:inset 0 0 0 2px #B7D6F4;text-align:center}
 #fv .fv-prog h4{margin:0 0 6px;font:900 1.3rem Fraunces,serif;color:#1E2F55}#fv .fv-prog p{margin:6px 0 0!important;font:900 .85rem "Nunito Sans",sans-serif!important;color:#1E2F55}
 #fv .fv-pb{display:flex;align-items:center;gap:0}#fv .fv-pb span{flex:1;height:16px;margin:0 -4px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 2px #C9DDF3;overflow:hidden}#fv .fv-pb span u{display:block;height:100%;border-radius:99px;background:linear-gradient(#5BB4FF,#1E7BEA)}
-#fv .fv-exp{margin:0 0 12px;border-radius:18px;background:#FFF9EC;box-shadow:inset 0 0 0 2px #EADBB4;overflow:hidden}
+#fv.fv-solo{position:fixed;inset:0;z-index:90;background:rgba(20,33,61,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#fv .fv-exp{margin:0 0 10px;border-radius:18px;background:#FFF9EC;box-shadow:inset 0 0 0 2px #EADBB4;overflow:hidden}
 #fv .fv-exh{display:flex;align-items:center;gap:10px;width:100%;padding:8px 14px;border:0;background:none;cursor:pointer;font:900 1.05rem "Nunito Sans",sans-serif;color:#1E2F55;text-align:left}#fv .fv-exh b{flex:1}#fv .fv-exh em{font-style:normal;font-size:1.4rem;transition:transform .2s}#fv .fv-shi{font-style:normal;font-size:1.3rem}
 #fv .fv-exp.open{background:#fff}#fv .fv-exp.open .fv-exh{background:linear-gradient(#2F5294,#1E3A6E);color:#fff}#fv .fv-exp.open .fv-exh em{transform:rotate(180deg)}
 #fv .fv-exb{display:none;padding:8px 10px 12px}#fv .fv-exp.open .fv-exb{display:block}
