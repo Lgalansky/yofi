@@ -46,7 +46,8 @@ function im3Render() {
     <div class="im3-card">${head}</div>
     <div class="im3-tiles">${opts.filter(o => !o.prem).map(tile).join('')}</div>
     <div class="im3-foot">${sel ? `<p class="im3-tip">✨ ${IM3.TIP[sel.k]}</p>` : ''}${btn}</div></div>`;
-  $('#i3Back').onclick = () => { if (g && window.__gmOpenPhoto) { try { go('gallery'); } catch (e) {} window.__gmOpenPhoto(p.id); } else { TU_GAL = true; save(); renderStudio(); } };
+  if (IM3RET) { const b = $('#i3Back'); b.textContent = `‹ ${IM3RET.label || 'Back'}`; }
+  $('#i3Back').onclick = () => { if (IM3RET) { const r = IM3RET; IM3RET = null; try { r.go(p); } catch (e) { try { go('judge'); } catch (e2) {} } return; } if (g && window.__gmOpenPhoto) { try { go('gallery'); } catch (e) {} window.__gmOpenPhoto(p.id); } else { TU_GAL = true; save(); renderStudio(); } };
   st.querySelectorAll('[data-i3]').forEach(b => b.onclick = () => { IM2MAN = true; IM2SEL = b.dataset.i3; im3Render(); });
   const h = $('#i3Hold'); if (h) { const img = $('#i3Img'), vg = st.querySelector('.im2-vig'), wm = st.querySelector('.im2-warm');
     const show = raw => { img.style.filter = raw ? 'none' : look.f; vg.style.opacity = raw ? 0 : look.vig; wm.style.opacity = raw ? 0 : look.warm; h.textContent = raw ? 'Before' : '◧ Hold to compare'; };
@@ -91,6 +92,17 @@ function im3Result(p) {
   $('#i3Keep').onclick = () => { const o = R.before; p.src = o.src; p.s = o.s; p.ed = o.ed; p.enh = o.enh; p.tu1 = o.tu1; p.q = o.q; S.gems = (S.gems || 0) + R.price; IM3RES = null; save(); try { paintGems(); } catch (e) {} im3Render(); toast(`Kept the original · ${R.price} coins back`); };
 }
 im2Render = function () { try { return im3Render(); } catch (e) { console.error('im3', e); } };
+// every Improve / Touch up button in the app opens this screen (with the chosen touch-up picked)
+let IM3RET = null;
+const _startEnhanceI3 = startEnhance;
+startEnhance = function (p, cat) {
+  if (!p || !p.s || !S.user || S.user.guest) return _startEnhanceI3.apply(this, arguments);
+  IM3RET = window.__pickRet || null; window.__pickRet = null;
+  try { closeFlow(); } catch (e) {} try { closeSheet(); } catch (e) {}
+  const k = { light: 'light', colour: 'colour', tech: 'sharp', comp: 'bg', sharp: 'sharp', bg: 'bg' }[cat];
+  S.cur = p.id; TU_GAL = false; WALL = false; IM3RES = null; IM2PID = p.id; if (k) { IM2SEL = k; IM2MAN = true; } else { IM2SEL = null; IM2MAN = false; }
+  save(); try { go('studio'); } catch (e) {} renderStudio(); try { $('#studio').scrollTop = 0; } catch (e) {}
+};
 '''
 
 CSS = r'''
