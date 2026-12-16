@@ -188,6 +188,7 @@ JS = r'''
     if (first) { const s = capUpload(Engine.score(Engine.analyze(file0.id)));
       if (!S.user) S.user = { h: 'guest' + Math.floor(1000 + Math.random() * 9000), guest: 1 };
       Object.assign(P, { s, start: s.total, enh: 0, q: s.total >= CFG.QUALIFY }); S.photos.unshift(P); S.cur = P.id; S.lastCat = P.cat; S.upDay = todayKey(); save(); }
+    if (window.__im3Open) { const d0 = pop('<div class="im3host"></div>', 'im3p'); window.__im3Open({ p: P, el: d0.querySelector('.im3host'), intro: first, onUse: () => signPop(), onSkip: () => signPop(), skipLabel: 'Enter original for free', useLabel: 'Enter improved photo' }); return; }
     const nm = esc(P.nm), v = P.s.total;
     const d = pop(`${head(`${IC(P.cat)} ${CN(P.cat).toUpperCase()}`)}<h2>${nm}’s score</h2>
       <div class="fv-ph2 ${first ? 'scan' : ''}"><img src="${P.orig}" alt=""><i class="fv-sw"></i>${badge(first ? 0 : v)}</div>
@@ -203,6 +204,7 @@ JS = r'''
     d.querySelector('#fvCat2').onclick = catPop;
   }
   function improve() {
+    if (window.__im3Open) { const d = pop('<div class="im3host"></div>', 'im3p'); window.__im3Open({ p: P, el: d.querySelector('.im3host'), onUse: () => signPop(), onSkip: () => signPop(), skipLabel: 'Enter original for free', useLabel: 'Enter improved photo' }); return; }
     if ((S.gems || 0) < GIFT) { toast(`You need ${GIFT - (S.gems || 0)} more coins.`); return; }
     const opts = im2Opts(P).filter(o => !o.max), pick = [];
     BARS.forEach(([part]) => { const o = opts.filter(x => x.part === part).sort((a, b) => b.gain - a.gain)[0]; if (o) pick.push(o); });

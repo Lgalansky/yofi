@@ -66,9 +66,8 @@ JS = r'''
     const CP = `<button class="gx-cp" data-gx="coins"><span class="gx-cpa"><img class="p1" src="${SANTO}" alt=""><img class="p2" src="${PARIS}" alt=""><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="big">★</i></span><span class="gx-cpt"><b>Coin Play</b><small>${OPT === 'A' && lvl < 1 ? 'Open now: 3 duels +<br>$100 Crowd Champion' : `You have ${Math.floor(S.gems || 0).toLocaleString()} coins`}</small><em>Play now ›</em></span></button>`;
     const nextAt = BLK.map(x => x.at).find(at => lvl < at), cur = GMS ? GMS.rows[Math.max(0, nextAt - 1)] : null;
     const UNLW = ['', OPT === 'B' ? 'Quick Duels for cash' : 'Unlocks Quick Duels', 'Unlocks Jackpot Duels', 'Unlocks Sit and go', 'Unlocks Hourly Championships'];
-    const banner = at => `<div class="gx-lv"><div class="gx-lvi"><span style="background-image:url('${(G5[at - 1] || {}).img || PARIS}')"></span><span style="background-image:url('${(G5[at] || {}).img || SANTO}')"></span></div>
-      <div class="gx-lvr"><div class="gx-lvc"><b class="gx-lvp">LEVEL ${at}</b><strong>${NM[at - 1]}</strong><small>📍 You’re here</small></div><i class="gx-lva">→</i><div class="gx-lvc"><b class="gx-lvp lk">🔒 LEVEL ${at + 1}</b><strong>${NM[at]}</strong><small>${UNLW[at]}</small></div></div>
-      <button class="gx-lvb" data-gx="map">Open Level ${at} gallery ›</button></div>`;
+    const SECN = ['', 'Quick Duels', 'Jackpot Duels', 'Sit and go', 'Hourly Championships'];
+    const banner = at => `<div class="gx-lv2" style="--lvimg:url('${(G5[at] || {}).img || SANTO}')"><div class="gx-lv2t"><small>You’re on Level ${at}</small><b>Unlock ${SECN[at] || 'more games'} at Level ${at + 1}</b><button class="gx-lv2b" data-gx="map">Open gallery ›</button></div><span class="gx-lv2l" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5" fill="none" stroke="#B8780B" stroke-width="2.6"/><rect x="4.5" y="10" width="15" height="11" rx="3" fill="#F4BE36" stroke="#B8780B" stroke-width="1.4"/><circle cx="12" cy="14.6" r="1.7" fill="#7A4E00"/><path d="M12 15.6v2.6" stroke="#7A4E00" stroke-width="1.8" stroke-linecap="round"/></svg></span></div>`;
     const lockHtml = x => { let h = x.html;
       if (x.at === 2) h = h.replace(/<small>[\s\S]*?<em>View duel ›<\/em>/, `<small class="gx-hl">🔒 Level ${x.at + 1}</small>`);
       h = h.replace(/(<div class="gx-sec"><h2>[^<]*<\/h2>)[\s\S]*?(<\/div>)/, `$1$2`);
@@ -245,6 +244,13 @@ html body #gallery .gx-dtr em{font:900 1rem 'Nunito Sans',sans-serif !important;
 html body #gallery .gx-dtf{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
 html body #gallery .gx-dtf small{font:800 .95rem 'Nunito Sans',sans-serif !important;color:#fff !important}
 html body #gallery .gx-dtf button{border:0;border-radius:999px;background:linear-gradient(180deg,#FFE07A,#F2B526);color:#14213D;font:900 1.1rem 'Nunito Sans',sans-serif !important;padding:10px 20px;box-shadow:0 4px 0 #C98A12}
+html body #gallery .gx-lv2{position:relative;display:flex;align-items:center;min-height:150px;margin:0 0 12px;border:3px solid #fff;border-radius:24px;overflow:hidden;background:#EAF3FF var(--lvimg) right center/cover;box-shadow:0 5px 14px rgba(20,33,61,.18)}
+html body #gallery .gx-lv2::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(236,244,255,.97) 0%,rgba(236,244,255,.9) 45%,rgba(236,244,255,0) 75%)}
+html body #gallery .gx-lv2t{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;max-width:66%;text-align:left}
+html body #gallery .gx-lv2t small{font:900 .9rem 'Nunito Sans',sans-serif;color:#2D4E86}
+html body #gallery .gx-lv2t b{font:900 1.35rem/1.12 'Nunito Sans',sans-serif;color:#14213D}
+html body #gallery .gx-lv2b{margin-top:6px;border:0;border-radius:99px;padding:9px 18px;background:linear-gradient(180deg,#3567C8,#1E4398);box-shadow:0 4px 0 #142F6E;color:#fff;font:900 1rem 'Nunito Sans',sans-serif;cursor:pointer}
+html body #gallery .gx-lv2l{position:absolute;right:16px;bottom:12px;z-index:1;width:72px;height:72px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}html body #gallery .gx-lv2l svg{width:100%;height:100%}
 html body #gallery .gx-lv{position:relative;border:3px solid #fff;border-radius:24px;overflow:hidden;background:#EAF3FF;box-shadow:0 5px 14px rgba(20,33,61,.18);margin:0 0 12px}
 html body #gallery .gx-lvi{display:grid;grid-template-columns:1fr 1fr;height:108px}
 html body #gallery .gx-lvi span{display:block;background-size:cover;background-position:center}
