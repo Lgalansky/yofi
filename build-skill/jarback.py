@@ -122,6 +122,9 @@ html body #eaCard{position:relative;cursor:pointer}
 html body .pb-tab{position:absolute;z-index:6;background:#FFFCF4;color:#14213D;font:900 1.02rem Fraunces,serif !important;border:3px solid #F2C94C;border-bottom:0;border-radius:14px 14px 0 0;padding:4px 14px 3px;white-space:nowrap;cursor:pointer;line-height:1.2}
 html body #shell #eaCard{margin-top:27px !important}
 /* compact top bar: a little shorter so voting has more room */
+html body #shell #judge .vt-pill{padding:5px 15px !important;font-size:15px !important;gap:6px !important;min-height:0 !important;height:auto !important}
+html body #shell #judge .vt-pill img,html body #shell #judge .vt-pill i,html body #shell #judge .vt-pill .coin,html body #shell #judge .vt-pill [class*=coin]{width:18px !important;height:18px !important}
+html body #shell #judge .vt-pillw{margin-top:2px !important}
 html body #shell #judge #eaCard{min-height:68px !important;height:auto !important;max-height:none !important;padding:6px 8px 6px 10px !important;gap:10px !important}
 html body #shell #judge #eaCard .ea-fan{flex:0 0 52px !important;width:52px !important;height:52px !important}
 html body #shell #judge #eaCard .ea-go{min-height:52px !important}
