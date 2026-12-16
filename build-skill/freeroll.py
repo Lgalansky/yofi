@@ -6,14 +6,14 @@
 import sys
 src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
 s = open(src).read()
-if '<b>Daily Freeroll</b>' in s: sys.exit('freeroll already applied')
+if '<b>Daily Free Roll</b>' in s: sys.exit('freeroll already applied')
 def R(a, b):
     global s
     assert s.count(a) == 1, a[:60]
     s = s.replace(a, b)
 R('<span>DAILY TOURNAMENT</span><em>🕗 8 PM</em>', '<span>FREE ENTRY</span><em>🕗 8 PM</em>')
-R('<b>Crowd Champion</b><strong>$100 USD <small>prize</small></strong>', '<b>Daily Freeroll</b><strong>$100 <small>cash to win</small></strong>')
-R('<h1>Crowd Champion</h1>', '<h1>Daily Freeroll</h1>')
-R('that day’s Crowd Champion, free', 'that day’s Daily Freeroll, free')
-R("'Open now: 3 duels +<br>$100 Crowd Champion'", "'Open now: 3 duels +<br>$100 Daily Freeroll'")
+R('<b>Crowd Champion</b><strong>$100 USD <small>prize</small></strong>', '<b>Daily Free Roll</b><strong>$100 <small>cash to win</small></strong>')
+R('<h1>Crowd Champion</h1>', '<h1>Daily Free Roll</h1>')
+R('that day’s Crowd Champion, free', 'that day’s Daily Free Roll, free')
+R("'Open now: 3 duels +<br>$100 Crowd Champion'", "'Open now: 3 duels +<br>$100 Daily Free Roll'")
 open(p, 'w').write(s); print('freeroll ok')
