@@ -95,6 +95,9 @@ im2Render = function () { try { return im3Render(); } catch (e) { console.error(
 
 CSS = r'''
 /* ---- Improve take 3 ---- */
+/* top bar stays one row: logo · balance · avatar (extra pills could push it to two rows on some screens) */
+html body #shell > .top{flex-wrap:nowrap !important;height:auto !important;max-height:60px !important;align-items:center !important}
+html body #shell > .top > .ptitle,html body #shell > .top > .stix,html body #shell > .top > .stopc,html body #shell > .top > .js-pill,html body #shell > .top > .vf-sh,html body #shell > .top > .a18-pill,html body #shell > .top > .sflame{display:none !important}
 html body #studio .im3{position:relative;padding:0 14px 26px !important;text-align:center}
 html body #studio .im3::before{content:"";position:absolute;left:0;right:0;top:0;height:330px;background:var(--i3bg,linear-gradient(#BFD8F4,#F6EFE2)) center/cover;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);z-index:0;pointer-events:none}
 html body #studio .im3 > *{position:relative;z-index:1}
