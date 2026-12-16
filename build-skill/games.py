@@ -64,13 +64,16 @@ JS = r'''
     const G5 = window.__GM ? window.__GM.G : [], PARIS = (G5[0] || {}).img || '', SANTO = (G5[1] || {}).img || '';
     const CP = `<button class="gx-cp" data-gx="coins"><span class="gx-cpa"><img class="p1" src="${SANTO}" alt=""><img class="p2" src="${PARIS}" alt=""><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="big">★</i></span><span class="gx-cpt"><b>Coin Play</b><small>You have ${Math.floor(S.gems || 0).toLocaleString()} coins</small><em>Play now ›</em></span></button>`;
     const nextAt = BLK.map(x => x.at).find(at => lvl < at), cur = GMS ? GMS.rows[Math.max(0, nextAt - 1)] : null;
-    const banner = at => { const ok = cur ? Math.min(2, cur.ok) : 0, from = NM[at - 1]; return `<div class="gx-ub" style="background-image:url('${(G5[at] || {}).img || SANTO}')"><div class="gx-ubt"><b>🔒 Unlock at ${NM[at]}</b><small>Score 70+ on 2 ${from} photos.</small><span class="gx-ubp"><i class="${ok >= 1 ? 'on' : ''}"></i><i class="${ok >= 2 ? 'on' : ''}"></i><em>${ok}/2</em></span><button class="gx-ubb" data-gx="map">Open ${from} gallery ›</button></div></div>`; };
+    const UNLW = ['', 'Unlocks Quick Duels', 'Unlocks Jackpot Duels', 'Unlocks Sit and go', 'Unlocks Hourly Championships'];
+    const banner = at => `<div class="gx-lv"><div class="gx-lvi"><span style="background-image:url('${(G5[at - 1] || {}).img || PARIS}')"></span><span style="background-image:url('${(G5[at] || {}).img || SANTO}')"></span></div>
+      <div class="gx-lvr"><div class="gx-lvc"><b class="gx-lvp">LEVEL ${at}</b><strong>${NM[at - 1]}</strong><small>📍 You’re here</small></div><i class="gx-lva">→</i><div class="gx-lvc"><b class="gx-lvp lk">🔒 LEVEL ${at + 1}</b><strong>${NM[at]}</strong><small>${UNLW[at]}</small></div></div>
+      <button class="gx-lvb" data-gx="map">Open Level ${at} gallery ›</button></div>`;
     const lockHtml = x => { let h = x.html;
-      if (x.at === 2) h = h.replace(/<strong>[\s\S]*?<em>View duel ›<\/em>/, `<small class="gx-hl">🔒 Unlock at ${NM[2]}</small>`);
+      if (x.at === 2) h = h.replace(/<small>[\s\S]*?<em>View duel ›<\/em>/, `<small class="gx-hl">🔒 Level ${x.at + 1}</small>`);
       h = h.replace(/(<div class="gx-sec"><h2>[^<]*<\/h2>)[\s\S]*?(<\/div>)/, `$1$2`);
       if (x.at === nextAt) h = h.replace(/(<div class="gx-sec">[\s\S]*?<\/div>)/, `$1${banner(x.at)}`);
-      return `<div class="gx-lkb" data-gxlock="${x.at}">${h}</div>`; };
-    const coin = (S.gxMode || (S.gxPaid ? 'cash' : 'coin')) === 'coin', ppDone = window.__ppDone && window.__ppDone();
+      return `<div class="gx-lkb" data-gxlock="${x.at}" style="--lv:'🔒  LEVEL ${x.at + 1}'">${h}</div>`; };
+    const coin = S.gxMode === 'coin', ppDone = window.__ppDone && window.__ppDone();
     const TG = `<div class="gx-pt2"><button class="${coin ? '' : 'on'}" data-gxm="cash">Cash Play</button><button class="${coin ? 'on' : ''}" data-gxm="coin"><i class="gx-cn">★</i>Coin Play</button></div>`;
     const C = '<i class="gx-cn">★</i>';
     const today = new Date().toDateString(); if (!S.dt || S.dt.d !== today) { S.dt = { d: today, b: S.votes || 0 }; save(); }
@@ -87,15 +90,16 @@ JS = r'''
         <div class="gx-dtr"><span class="gx-dtbar"><i style="width:${Math.min(100, dv / DTN * 100)}%"></i></span><em>${Math.min(dv, DTN)} / ${DTN}</em></div>
         <div class="gx-dtf"><small>${dq ? 'Qualified ✓' : `${DTN - dv} votes to go`}</small><button data-gx="${dq ? 'dtinfo' : 'vote'}">${dq ? 'How it works ›' : 'Vote now ›'}</button></div></div>`;
     const ORDER = [0, 1, 2, 3];
-    const SECS = TG + (coin ? COINVIEW : ORDER.map(k => BLK[k]).map(x => lvl >= x.at ? x.html : lockHtml(x)).join(''));
+    const SECS = (coin ? COINVIEW : CP + ORDER.map(k => BLK[k]).map(x => lvl >= x.at ? x.html : lockHtml(x)).join(''));
     return `<div class="gx">
-      <div class="gx-top"><h1>Games</h1><button class="gx-my" data-gx="my">My games${n ? `<i>${n}</i>` : ''}</button></div>
+      ${coin ? `<div class="gx-top"><span class="gx-ct2"><button class="gx-bk3" data-gxm="cash" aria-label="Back to games">‹</button><h1>Coin Play</h1></span><span class="gx-cc2"><i class="gx-cn">★</i>${Math.floor(S.gems || 0).toLocaleString()}</span></div>`
+        : `<div class="gx-top"><h1>Games</h1><button class="gx-my" data-gx="my">My games${n ? `<i>${n}</i>` : ''}</button></div>`}
       ${SECS}
     </div>`; }
   const ACT = { h2h: () => fire('[data-c2r="h2h"]') || fire('[data-c2r="need"]'), pp: () => fire('[data-c2r="ppduel"]'), qs: () => qsSheet(), sprint: () => fire('[data-c2r="sprint"]'), sd: () => fire('[data-c2r="sd"]'), crowd: () => fire('[data-c2r="crowd"]'), streak: () => fire('[data-c2r="streak"]'), friend: () => window.__dxFriend && window.__dxFriend(), my: () => mySheet(), jps: () => jpSheet(), map: () => { try { window.__rvOpen('photos'); } catch (e) {} },
     cph: () => { if (!fighters().length) { gsNeedPhoto(); return; } const g = Math.floor(S.gems || 0); if (g < CP_COIN) { runOut('gems', `You need ${CP_COIN - g} more coins`, null, CP_COIN - g); return; } openGemBattle(CP_COIN); },
     cpp: () => { if (window.__ppDone && window.__ppDone()) { toast('A new free board tomorrow'); return; } if (window.__ppCoin) window.__ppCoin(); },
-    coins: () => { try { useGems(); } catch (e) {} },
+    coins: () => { S.gxMode = 'coin'; save(); mount(); window.scrollTo(0, 0); },
     cfr: () => { if (window.__dxFriend) window.__dxFriend('gems', 100); },
     vote: () => { try { go('judge'); } catch (e) {} },
     dtinfo: () => { openSheet(`<div class="gx-pg"><div class="gx-pt"><button class="gx-bk" data-shclose aria-label="Back">‹</button><h1>Crowd Champion</h1></div><p class="gx-rt" style="display:block">Cast 100 votes in a day and you’re in that day’s Crowd Champion, free. At 8 PM the players whose picks matched the crowd most often share the $100 prize. Prize amounts in this preview are examples.</p></div>`, { full: true, cover: true }); document.getElementById('sheet').classList.add('dxs'); document.querySelectorAll('#sheetBody [data-shclose]').forEach(b => b.onclick = () => closeSheet()); },
@@ -189,7 +193,8 @@ html body #gallery .gx-ubp{display:flex;align-items:center;gap:5px}html body #ga
 html body #gallery .gx-ubp em{font:900 1rem 'Nunito Sans',sans-serif !important;font-style:normal;color:#14213D}
 html body #gallery .gx-ubb{margin-top:4px;border:0;border-radius:999px;background:#2D4E86;color:#fff;font:900 .95rem 'Nunito Sans',sans-serif !important;padding:8px 16px;box-shadow:0 3px 0 #1D3560}
 html body #gallery .gx-lkb .gx-q3 > button,html body #gallery .gx-lkb .gx-t2 > button,html body #gallery .gx-lkb .gx-hero{position:relative}
-html body #gallery .gx-lkb .gx-q3 > button::after,html body #gallery .gx-lkb .gx-t2 > button::after{content:'🔒';position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE7A0,#E8A91E 70%);border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:.8rem;box-shadow:0 2px 5px rgba(0,0,0,.2)}
+html body #gallery .gx-lkb .gx-q3 > button,html body #gallery .gx-lkb .gx-t2 > button{padding-top:0 !important;overflow:hidden}
+html body #gallery .gx-lkb .gx-q3 > button::before,html body #gallery .gx-lkb .gx-t2 > button::before{content:var(--lv);display:block;width:calc(100% + 8px);margin:0 -4px 6px;padding:6px 0;background:#14213D;color:#fff;font:900 .82rem 'Nunito Sans',sans-serif;letter-spacing:.04em;text-align:center;white-space:nowrap}
 html body #gallery .gx-lkb .gx-lk{visibility:hidden}
 html body #gallery .gx-sl{font:800 .9rem 'Nunito Sans',sans-serif !important;color:#8A6A1E;white-space:nowrap}
 html body #gallery .gx-hl{display:inline-flex !important;white-space:nowrap !important;margin-top:6px !important;font:900 .88rem 'Nunito Sans',sans-serif !important;color:#fff !important;background:rgba(20,33,61,.45);border-radius:999px;padding:6px 12px}
@@ -222,6 +227,25 @@ html body #gallery .gx-dtr em{font:900 1rem 'Nunito Sans',sans-serif !important;
 html body #gallery .gx-dtf{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
 html body #gallery .gx-dtf small{font:800 .95rem 'Nunito Sans',sans-serif !important;color:#fff !important}
 html body #gallery .gx-dtf button{border:0;border-radius:999px;background:linear-gradient(180deg,#FFE07A,#F2B526);color:#14213D;font:900 1.1rem 'Nunito Sans',sans-serif !important;padding:10px 20px;box-shadow:0 4px 0 #C98A12}
+html body #gallery .gx-lv{position:relative;border:3px solid #fff;border-radius:24px;overflow:hidden;background:#EAF3FF;box-shadow:0 5px 14px rgba(20,33,61,.18);margin:0 0 12px}
+html body #gallery .gx-lvi{display:grid;grid-template-columns:1fr 1fr;height:108px}
+html body #gallery .gx-lvi span{display:block;background-size:cover;background-position:center}
+html body #gallery .gx-lvi span:first-child{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}
+html body #gallery .gx-lvr{position:relative;display:grid;grid-template-columns:1fr 30px 1fr;align-items:start;margin-top:-26px;padding:0 6px;background:linear-gradient(180deg,transparent 0,#EAF3FF 26px)}
+html body #gallery .gx-lvc{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+html body #gallery .gx-lvp{font:900 1.05rem 'Nunito Sans',sans-serif !important;background:#fff;color:#14213D;border:3px solid #14213D;border-radius:999px;padding:4px 14px;white-space:nowrap}
+html body #gallery .gx-lvp.lk{background:#14213D;color:#fff}
+html body #gallery .gx-lvc strong{font:900 1.3rem Fraunces,serif !important;color:#14213D;margin-top:3px}
+html body #gallery .gx-lvc small{font:800 .82rem 'Nunito Sans',sans-serif !important;color:#14213D;white-space:nowrap}
+html body #gallery .gx-lva{margin-top:6px;width:30px;height:30px;border-radius:50%;background:#14213D;color:#fff;font:900 1rem 'Nunito Sans';font-style:normal;display:flex;align-items:center;justify-content:center}
+html body #gallery .gx-lvb{display:block;width:calc(100% - 20px);margin:10px auto 12px;min-height:46px;border:0;border-radius:999px;background:linear-gradient(180deg,#3567C8,#1E4398);color:#fff;font:900 1.1rem 'Nunito Sans',sans-serif !important;box-shadow:0 4px 0 #14306E}
+html body #gallery .gx-ct2{display:flex;align-items:center;gap:10px}
+html body #gallery .gx-bk3{width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#14213D;font:900 1.6rem 'Nunito Sans';box-shadow:0 2px 8px rgba(20,33,61,.15);line-height:1}
+html body #gallery .gx-cc2{display:inline-flex;align-items:center;gap:6px;font:900 1.15rem 'Nunito Sans',sans-serif !important;background:#FFF3CF;border:2px solid #E8C25A;border-radius:999px;padding:6px 14px}
+/* one balance pill: cash and coins joined, two tap areas */
+html body #shell#shell#shell#shell > .wallet{gap:0 !important;border-radius:999px;box-shadow:0 3px 0 #D9B65A}
+html body #shell#shell#shell#shell > .wallet > #wCash{border-top-right-radius:0 !important;border-bottom-right-radius:0 !important;border-right:0 !important;box-shadow:none !important}
+html body #shell#shell#shell#shell > .wallet > #gemPill{border-top-left-radius:0 !important;border-bottom-left-radius:0 !important;border-left:1.5px solid rgba(201,138,18,.35) !important;box-shadow:none !important}
 '''
 
 a = "  shownGems = S.gems;\n})();\n})();"
