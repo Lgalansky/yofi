@@ -97,6 +97,14 @@ JS = r'''
   window.__pbShut = shutDD;
   window.__bank = bank;
   // raid pop: Maya's face sits beside the captured photo, not on top of the score and timer
+  // Improve screen: no Gallery | Improve switch, just a way back to the photo's destination
+  setInterval(() => { const pn = document.getElementById('panes'); if (!pn || pn.dataset.at !== 'studio') return;
+    const seg = [...document.querySelectorAll('.gl-seg')].find(x => x.offsetParent && x.closest('#studio, [data-pane=studio], .pane'));
+    if (!seg) return; seg.style.display = 'none';
+    let nm = '', id = S.cur; try { const r = window.__GM.state().rows.find(x => x.list.some(q => q.id === id)); nm = r ? r.g.nm : ''; } catch (e) {}
+    let b = seg.previousElementSibling; if (!b || !b.classList.contains('sd-bk')) { b = document.createElement('button'); b.className = 'sd-bk'; b.type = 'button'; seg.parentNode.insertBefore(b, seg); }
+    const t = `‹ ${nm || 'Gallery'}`; if (b.textContent !== t) b.textContent = t;
+    b.onclick = () => { if (nm && window.__gmOpenPhoto) { try { go('gallery'); } catch (e) {} window.__gmOpenPhoto(id); } else { const g = seg.querySelector('button'); if (g) g.click(); } }; }, 300);
   // one pop at a time: the coin milestone pop waits while any other pop or screen is up
   try { const _cm = coinMoment; coinMoment = function () { if (document.querySelector('#dp, .jb-pop, .gm-pop, #fv, .pb-dd, .dx, .dxs, .gx-pg, .rv-fun, #coach.on')) return; return _cm.apply(this, arguments); }; } catch (e) {}
   window.__jarBack = () => pop(true);
@@ -177,6 +185,7 @@ html body .pb-pg{display:block;height:8px;margin:5px 0 3px;border-radius:99px;ba
 html body .pb-nx{display:block;font:800 .78rem 'Nunito Sans',sans-serif;color:#2D4E86;white-space:nowrap}
 html body .pb-t small{display:block}
 html body #shell .gm-bar i{display:none !important}
+html body .sd-bk{display:inline-flex;align-items:center;margin:4px 16px 10px;padding:8px 16px;border:0;border-radius:99px;background:#E6EEFB;color:#2D4E86;font:900 1rem 'Nunito Sans',sans-serif;cursor:pointer}
 html body .pb-r.pb-won{background:#EAF0FA;border-color:#8FA8D6}
 html body .pb-r.pb-lost{background:#FBEDEE;border-color:#E0A4AA}
 html body .pb-r.pb-idle{background:#F4F1EA;border-color:#D9D2C2}
