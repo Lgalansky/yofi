@@ -1443,3 +1443,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - wording.py (Dec 16): gallery card reads "Complete Level N / Get 4 photos to 70+ each to unlock <next gallery>." Runs after swapbars.py; preview is built from p18.
 - wording.py update (Dec 16): "4 at (70) unlocks Level N" with 70 in a yellow circle on the gallery card and mission bar, plus chips for what the next level opens.
 - levels.py (Dec 16): Quick Duels (Photo, Pairs, Judge) open from Level 1. Runs after wording.py; preview is built from p19.
+- improvecta.py (Dec 16): Improve button reads "Improve to 66" (the score this touch-up reaches) instead of "Improve my score". Runs after levels.py; preview is built from p20. Crowd Championship demo: https://claude.ai/artifact/6RgieFJtAFqPPrVdDyoqbb (seed in /home/claude/out/crowd).
