@@ -1445,3 +1445,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - levels.py (Dec 16): Quick Duels (Photo, Pairs, Judge) open from Level 1. Runs after wording.py; preview is built from p19.
 - improvecta.py (Dec 16): Improve button reads "Improve to 66" (the score this touch-up reaches) instead of "Improve my score". Runs after levels.py; preview is built from p20. Crowd Championship demo: https://claude.ai/artifact/6RgieFJtAFqPPrVdDyoqbb (seed in /home/claude/out/crowd).
 - coinpop.py (Dec 16): new not-enough-coins pop (puppy art from the user's mock, "Almost there! You need N more coins", navy Vote to earn) and the Improve goal medal on the "Unlock Gold at (70)" line. Runs after improvecta.py; preview is built from p21.
+- raidguard.py (Dec 16): pops wait until a raid is over (fixes raid tile → Rivals → screen jumping away). Runs after coinpop.py; preview is built from p22.
