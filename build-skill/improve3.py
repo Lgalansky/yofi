@@ -24,7 +24,8 @@ let IM3RES = null, IM3CTX = null;
 const im3Opts = p => im2Opts(p).map(o => IM3CTX && IM3CTX.push ? { ...o, price: Math.min(o.price, 25) } : o);
 const im3El = () => IM3CTX ? IM3CTX.el : $('#studio'), im3P = () => IM3CTX ? IM3CTX.p : cur();
 function im3Dest(p) { try { const r = window.__GM.state().rows.find(x => x.list.some(q => q.id === p.id)); return r ? r.g : null; } catch (e) { return null; } }
-function im3Medal(n, big) { return `<span class="im3-md${big ? ' big' : ''}"><b>${n}</b></span>`; }
+const im3Tc = v => v >= 90 ? 'plat' : v >= 80 ? 'dia' : v >= 70 ? 'gold' : 'silver';
+function im3Medal(n, big) { return `<span class="im3-md ${im3Tc(n)}${big ? ' big' : ''}"><b>${n}</b></span>`; }
 function im3Render() {
   const st = im3El(); if (!IM3CTX) st.classList.remove('tallp');
   const p = im3P(); if (!p || !p.s) { if (IM3CTX) return; TU_GAL = true; renderStudio(); return; }
@@ -35,7 +36,7 @@ function im3Render() {
   const goal = [70, 80, 90].find(b => v < b), g = im3Dest(p), nm = esc(alName(p)), lk = photoLock(p), maxed = opts.every(o => o.max);
   const look = im2Look(sel && sel.k), w0 = goal ? Math.max(4, Math.min(100, (v - (goal - 10)) * 10)) : 100, w1 = goal ? Math.max(w0, Math.min(100, (to - (goal - 10)) * 10)) : 100;
   const pay = goal ? GAL.BASE * galMult(goal) : GAL.BASE * galMult(v);
-  const head = goal ? `<div class="im3-goal"><span class="im3-sc">${v}</span><span class="im3-bar"><u style="width:${w0}%"></u>${to > v ? `<s style="left:${w0}%;width:${Math.max(0, w1 - w0)}%"></s>` : ''}</span>${im3Medal(goal)}</div>
+  const head = goal ? `<div class="im3-goal"><span class="im3-sc ${im3Tc(v)}">${v}</span><span class="im3-bar"><u style="width:${w0}%"></u>${to > v ? `<s style="left:${w0}%;width:${Math.max(0, w1 - w0)}%"></s>` : ''}</span>${im3Medal(goal)}</div>
       <h3 class="im3-h"><i class="im3-st">✦</i>Unlock ${IM3.LV[goal]}<i class="im3-st">✦</i></h3><p class="im3-pay"><i class="im3-coin"></i>Earn ${pay} coins per vote</p>${v < 90 && goal !== 90 ? '<p class="im3-shd"><svg class="im3-shs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="#2F7BEA" stroke="#fff" stroke-width="1.4"/><rect x="8.3" y="11" width="7.4" height="6" rx="1.4" fill="#fff"/><path d="M9.8 11V9.4a2.2 2.2 0 0 1 4.4 0V11" fill="none" stroke="#fff" stroke-width="1.6"/></svg>Raid protection at 90</p>' : ''}`
     : `<div class="im3-goal top">${im3Medal(v, 1)}</div><h3 class="im3-h">Platinum</h3><p class="im3-pay"><i class="im3-coin"></i>Earns ${pay} coins per vote · can’t be raided</p>`;
   const tile = o => { const on = sel && sel.k === o.k; return `<button class="im3-t${on ? ' on' : ''}${o.max ? ' ok' : ''}" data-i3="${o.k}" ${o.max || lk ? 'disabled' : ''}><span class="im3-ti">${IM3.ICON[o.k]}</span><b>${IM3.NAME[o.k]}</b><em>${o.max ? '✓ Great' : '↑ Improve'}</em></button>`; };
@@ -89,7 +90,7 @@ function im3Result(p) {
   const again = IM3CTX && IM3CTX.push ? (() => { const o = im3Opts(p).filter(x => !x.max).sort((a, b) => p.s[a.part] - p.s[b.part])[0]; return o && (S.gems || 0) >= o.price ? o : null; })() : null;
   st.innerHTML = `<div class="gl im2 im3 im3r${IM3CTX ? ' im3ctx' : ''}" ${bg}><div class="im3-top"><h2 class="im3-nm sm">${nm}’s glow-up!</h2></div>
     <div class="im3-cmp" id="i3Cmp"><img class="a" src="${p.src}" alt=""><img class="b" src="${R.before.src}" alt="" style="clip-path:inset(0 50% 0 0)"><span class="im3-lb l">Before</span><span class="im3-lb r">After</span><i class="im3-dv" style="left:50%"><b>‹ ›</b></i><span class="im3-hold"><i class="im3-hic">‹|›</i>Drag to compare</span></div>
-    <div class="im3-card"><div class="im3-jump"><span class="im3-sc">${v0}</span><span class="im3-ar"><b>+${d} point${d === 1 ? '' : 's'}</b><i></i></span>${im3Medal(v1, 1)}</div>
+    <div class="im3-card"><div class="im3-jump"><span class="im3-sc ${im3Tc(v0)}">${v0}</span><span class="im3-ar"><b>+${d} point${d === 1 ? '' : 's'}</b><i></i></span>${im3Medal(v1, 1)}</div>
       <h3 class="im3-h">${msg}</h3><p class="im3-pay"><i class="im3-coin"></i>Earn ${pay} coin${pay === 1 ? '' : 's'} per vote</p>${nextLine}</div>
     <div class="im3-foot">${again ? `<button class="im3-go" id="i3Again"><span>Improve again</span><em><i class="im3-coin"></i>${again.price}</em></button><button class="im3-lk" id="i3Use">${IM3CTX.useLabel || 'Use improved photo'}</button>` : `<button class="im3-go" id="i3Use"><span><b class="im3-ck">✓</b> ${IM3CTX && IM3CTX.useLabel ? IM3CTX.useLabel : 'Use improved photo'}</span></button><button class="im3-lk" id="i3Keep">↺ Keep original</button>`}</div></div>`;
   const box = st.querySelector('#i3Cmp'), b = box.querySelector('img.b'), dv = box.querySelector('.im3-dv');
@@ -234,6 +235,19 @@ html body .im3-lk{color:#0E1A5C !important;font-weight:900 !important}
 html body .im3-bk{background:linear-gradient(#EAF4FF,#D3E6FF) !important;color:#0E1A5C !important;box-shadow:0 3px 0 #A9C7F0,0 6px 12px -6px rgba(20,60,140,.4) !important}
 html body .im3-ar i{background:linear-gradient(90deg,#BFE6FF,#1E8CFF) !important}
 html body .im3-ar b{font-size:1.3rem !important;color:#0E1A5C !important}
+'''
+CSS += r'''
+/* score coin colour follows its level: silver under 70, gold 70+, diamond 80+, platinum 90+ */
+html body .im3-sc.silver,html body .im3-md.silver{background:radial-gradient(circle at 32% 26%,#FFFFFF 0%,#E4E9F1 35%,#B9C3D2 75%,#8F9BAE 100%) !important;box-shadow:inset 0 -5px 0 rgba(90,100,120,.3),inset 0 3px 4px #fff,0 6px 12px -4px rgba(60,70,90,.45) !important}
+html body .im3-md.silver{box-shadow:0 0 0 3px #E8EDF4,0 0 0 5px #98A3B5,0 6px 12px -3px rgba(60,70,90,.45) !important;outline-color:rgba(120,130,150,.5)}
+html body .im3-sc.dia,html body .im3-md.dia{background:radial-gradient(circle at 32% 26%,#FFFFFF,#CFF0FF 35%,#7CCBF2 75%,#3E9AD6) !important}
+html body .im3-sc.plat,html body .im3-md.plat{background:radial-gradient(circle at 32% 26%,#FFFFFF,#F1EAFB 35%,#C9B8E8 75%,#9A85C8) !important}
+/* tiles always fit four across, also inside the first-upload card */
+html body .im3-tiles{grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:6px !important}
+html body .im3-t{min-width:0 !important}
+html body .im3-t b{font-size:.9rem !important;max-width:100%;white-space:nowrap}
+html body .im3-t em{font-size:.7rem !important;padding:3px 6px !important;max-width:100%}
+html body .im3ctx .im3-t b{font-size:.84rem !important}html body .im3ctx .im3-ti{font-size:1.8rem !important}
 '''
 
 def R(a, b):
