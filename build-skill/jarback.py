@@ -74,21 +74,24 @@ JS = r'''
     const idle = (S.photos || []).filter(p => p.s && !p.card && !p.heldBy && !hung.includes(p));
     const tot = hung.reduce((a, p) => a + per(p), 0), n = Math.floor(S.vgJar || 0), c = cap(); let left = ''; try { left = jarLeft(); } catch (e) {}
     const tl = ms => { const m = Math.max(1, Math.round(Math.max(0, ms) / 6e4)), h = Math.floor(m / 60); return h ? (m % 60 ? `${h}h ${m % 60}m` : `${h}h`) : `${m}m`; };
+    const prog = p => { const v = p.s.total; let nx = 0, nm = ''; try { const L = nextLvl(v); nx = L && L.at; nm = nx ? galBand(nx) : ''; } catch (e) {} const w = Math.max(0, Math.min(100, (v - 50) * 2)); let nr = 0; try { nr = nx ? GAL.BASE * galMult(nx) : 0; } catch (e) {} return `<span class="pb-pg"><i style="width:${w}%"></i></span>${nx ? `<span class="pb-nx">${esc(String(nm).replace(/<[^>]+>/g, ''))} at ${nx}${nr ? ` · ${nr} coins/vote` : ''}</span>` : ''}`; };
+    const imp = p => `<button class="pb-imp" data-pimp="${p.id}">↑ Improve</button>`;
     const row = (p, sub, right, act, k) => `<div class="pb-r${k ? ' pb-' + k : ''}" data-pid="${p.id}"><span class="pb-im" style="background-image:url('${p.src}')"><i class="pb-sc">${p.s ? p.s.total : ''}</i></span><span class="pb-t"><b class="jb-pn">${esc(alName(p))}</b>${sub ? `<small>${sub}</small>` : ''}</span>${act || `<em>${right}</em>`}</div>`;
     const pics = hung.concat(S.photos || []).filter((p, i, a) => p && p.src && a.indexOf(p) === i).slice(0, 2);
     const art = `<span class="pb-art">${pics.map((p, i) => `<i class="pb-c pb-c${i}" style="background-image:url('${p.src}')"></i>`).join('') || '<i class="pb-c pb-c0 pb-ce"></i><i class="pb-c pb-c1 pb-ce"></i>'}<i class="pb-coin">★</i></span>`;
     if (document.querySelector('.pb-dd')) { shutDD(); return; }
     const dd = document.createElement('div'); dd.className = 'pb-dd';
     dd.innerHTML = `<div class="pb"><div class="pb-hd">${art}<div><b class="pb-tot">${tot} coins per vote</b><p class="pb-sub">from ${hung.length} photo${hung.length === 1 ? '' : 's'} · your bank holds ${JAR_HRS} hours of earning (${c} coins)</p><span class="pb-bar"><i style="width:${c ? Math.min(100, n / c * 100) : 0}%"></i></span></div></div>
-      ${mine.length ? `<h3>Your photos</h3>${mine.map(p => row(p, '', `+${per(p)} per vote`)).join('')}` : ''}
+      ${mine.length ? `<h3>Your photos</h3>${mine.map(p => row(p, `+${per(p)} per vote${prog(p)}`, '', p.s.total < 100 ? imp(p) : `<em>Top score</em>`)).join('')}` : ''}
       ${won.length ? `<h3>Won in raids</h3>${won.map(p => row(p, `From <b class="pb-pl">${esc(rvName(p.card.from))}</b>${p.card.until ? ` · ${tl(p.card.until - Date.now())} left` : ''}`, `+${per(p)} per vote`, '', 'won')).join('')}` : ''}
       ${held.length ? `<h3>Raided from you</h3>${held.map(p => row(p, `<b class="pb-pl">${esc(rvName(p.heldBy))}</b> is earning from it`, '', `<button class="pb-wb" data-wb="${p.id}">Win back · Free</button>`, 'lost')).join('')}` : ''}
       ${idle.length ? `<h3>Not earning yet</h3>${idle.map(p => row(p, 'Below 60, or its gallery is still locked', '+0', '', 'idle')).join('')}` : ''}
       ${!hung.length && !held.length ? `<p class="pb-none">Upload a photo to start filling your bank.</p>` : ''}</div>`;
     document.getElementById('shell').appendChild(dd); const ec = document.getElementById('eaCard'); if (ec) ec.classList.add('pb-open'); tab();
     const b = dd, closeSheet = shutDD;
+    b.querySelectorAll('[data-pimp]').forEach(x => x.onclick = e => { e.stopPropagation(); closeSheet(); const id = x.dataset.pimp; setTimeout(() => { try { galImprove(id); } catch (e3) { S.cur = id; save(); } try { go('studio'); } catch (e4) {} }, 150); });
     b.querySelectorAll('[data-wb]').forEach(x => x.onclick = () => { closeSheet(); setTimeout(() => { try { window.__rvBack(x.dataset.wb); } catch (e) {} }, 250); });
-    b.querySelectorAll('.pb-r:not(:has([data-wb]))').forEach(x => x.onclick = () => { closeSheet(); setTimeout(() => { try { window.__gmOpenPhoto(x.dataset.pid); } catch (e) {} }, 250); }); }
+    b.querySelectorAll('.pb-r:not(:has([data-wb])):not(:has([data-pimp]))').forEach(x => x.onclick = () => { closeSheet(); setTimeout(() => { try { window.__gmOpenPhoto(x.dataset.pid); } catch (e) {} }, 250); }); }
   document.addEventListener('click', e => { const card = e.target.closest && e.target.closest('#eaCard'); if (!card || e.target.closest('.ea-go')) return; e.stopImmediatePropagation(); e.preventDefault(); bank(); }, true);
   document.addEventListener('click', e => { if (!document.querySelector('.pb-dd') || (e.target.closest && e.target.closest('.pb-dd,#eaCard,.pb-tab'))) return; shutDD(); }, true);
   window.__pbShut = shutDD;
@@ -168,6 +171,12 @@ html body #shell .gm-rt b{width:38px !important;min-width:38px !important;height
 html body #shell .gm-rt{position:relative}
 html body #dp .dp-cap > .rv-av{position:absolute !important;left:auto !important;right:-128px !important;top:30px !important;width:118px !important;height:118px !important;margin:0 !important;transform:rotate(3deg) !important}
 html body #dp .dp-vs{padding-left:24px !important}
+html body .pb-imp,html body #shell#shell#shell .gm-imp,html body #shell#shell#shell .gm-imp.short{border:0 !important;border-radius:14px !important;background:linear-gradient(#FFE58A,#F0BC45) !important;box-shadow:inset 0 0 0 2px #D9A02A,0 3px 0 #C0861E !important;color:#3A2600 !important;font:900 .95rem 'Nunito Sans',sans-serif !important;cursor:pointer;white-space:nowrap}
+html body .pb-imp{padding:9px 14px}
+html body .pb-pg{display:block;height:8px;margin:5px 0 3px;border-radius:99px;background:#E3E9F4;overflow:hidden}html body .pb-pg i{display:block;height:100%;border-radius:99px;background:#4A72C8}
+html body .pb-nx{display:block;font:800 .78rem 'Nunito Sans',sans-serif;color:#2D4E86;white-space:nowrap}
+html body .pb-t small{display:block}
+html body #shell .gm-bar i{display:none !important}
 html body .pb-r.pb-won{background:#EAF0FA;border-color:#8FA8D6}
 html body .pb-r.pb-lost{background:#FBEDEE;border-color:#E0A4AA}
 html body .pb-r.pb-idle{background:#F4F1EA;border-color:#D9D2C2}

@@ -129,14 +129,14 @@ JS = r'''
   const nextTxt = v => v >= 90 ? 'Top level reached' : v >= 80 ? `Elite at 90 · ${PER(90)} coins/vote` : v >= 70 ? `Diamond at 80 · ${PER(80)} coins/vote` : `Gold at 70 · ${PER(70)} coins/vote`;
   // Improve you can't afford says how many coins to vote for (the app's rule), in a short form that fits the row
   const impBtn = p => { let c = 0; try { c = fixCost(p) || 0; } catch (e) {} const g = Math.floor(S.gems || 0);
-    return c && g < c ? `<button class="gm-imp short" data-vote2>Need ${c - g} ${COIN}</button>` : `<button class="gm-imp" data-imp="${p.id}">↑ Improve</button>`; };
+    return `<button class="gm-imp" data-imp="${p.id}">↑ Improve</button>`; };
   const pos = v => Math.max(0, Math.min(100, (v - 50) * 2));
   function detail(r, st) { const nx = G[r.i + 1], ok = r.ok, open = 4 - r.list.length;
     const rows = r.list.map(p => { const v = p.s.total, lv = LV(v);
       const nw = GM.flash === p.id, won = p.card && p.card.from;
       return `<div class="gm-r${nw ? ' gm-new' : ''}" data-fix><span class="gm-rt"><img src="${p.src}" alt=""><b>${v}</b></span><div class="gm-rm"><div class="gm-r1"><b class="gm-rn">${esc(alName(p))}</b><span class="gm-lv ${lv.toLowerCase()}">${lv}</span></div>
         <span class="gm-pv">${COIN} ${PER(v)} coin${PER(v) > 1 ? 's' : ''} per vote</span>
-        <span class="gm-bar"><u style="width:${pos(v)}%"></u><i style="left:40%"></i><i style="left:60%"></i><i style="left:80%"></i></span><small>${p.heldBy ? 'Raided · back soon' : (nw && won ? `Won from @${esc(won)} · ` : '') + nextTxt(v)}</small></div>
+        <span class="gm-bar"><u style="width:${pos(v)}%"></u></span><small>${p.heldBy ? 'Raided · back soon' : (nw && won ? `Won from @${esc(won)} · ` : '') + nextTxt(v)}</small></div>
         ${v < 100 && !p.heldBy ? impBtn(p) : ''}</div>`; }).join('');
     // one card under the photos: what gets you to the next gallery
     const low = r.list.filter(p => p.s.total < 70 && !p.heldBy).sort((a, b) => b.s.total - a.s.total)[0], left = r.opens ? 4 - ok : 2 - ok, goal = r.opens ? `complete ${r.g.nm}` : `open ${nx ? nx.nm : ''}`;
