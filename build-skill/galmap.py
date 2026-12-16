@@ -73,7 +73,7 @@ JS = r'''
   // category collection pops are replaced by the gallery-open pop
   try { galCele = function () {}; } catch (e) {}
   // ---------- vote screen card ----------
-  const thumb = p => p ? `<span class="gm-th"><img src="${p.src}" alt=""><b class="${p.s.total >= 70 ? 'ok' : ''}">${p.s.total >= 70 ? '✓' : p.s.total}</b></span>` : `<button class="gm-th add" data-add aria-label="Add a photo">+</button>`;
+  const thumb = p => p ? `<span class="gm-th"><img src="${p.src}" alt=""><b class="${p.s.total >= 70 ? 'ok' : ''}">${p.s.total}</b></span>` : `<button class="gm-th add" data-add aria-label="Add a photo">+</button>`;
   const segs = r => [0, 1, 2, 3].map(i => { const p = r.list[i]; return `<i class="${p ? (p.s.total >= 70 ? 'ok' : 'lo') : ''}"></i>`; }).join('');
   function card() { const j = document.getElementById('judge'); if (!j || !S.user) return; const at = document.getElementById('panes'); const on = at && at.dataset.at === 'judge';
     let el = document.getElementById('gmV'); if (!on) { if (el) el.style.display = 'none'; return; }
@@ -81,7 +81,7 @@ JS = r'''
     if (!el) { el = document.createElement('div'); el.id = 'gmV'; el.className = 'gm-v'; document.getElementById('shell').appendChild(el); }
     el.style.display = ''; const nav = document.querySelector('#shell > nav.seg, #shell > .seg'); if (nav) el.style.bottom = (document.getElementById('shell').getBoundingClientRect().bottom - nav.getBoundingClientRect().top + 20) + 'px';
     if (el.dataset.sig === sig) return; el.dataset.sig = sig;
-    el.innerHTML = `<div class="gm-v1"><b>${r.g.nm} <small class="gm-lvl">(Level ${r.i + 1})</small></b><em>${st.rows[r.i + 1] && !r.opens ? `${r.ok}/2 → ${st.rows[r.i + 1].g.nm}` : `${r.ok}/4 at 70+`}</em></div>
+    el.innerHTML = `<div class="gm-v1"><b>${r.g.nm} <small class="gm-lvl">(Level ${r.i + 1})</small></b><em>${st.rows[r.i + 1] && !r.opens ? `2 at 70+ → ${st.rows[r.i + 1].g.nm}` : `4 at 70+`}</em></div>
       <div class="gm-v2">${[0, 1, 2, 3].map(i => thumb(r.list[i])).join('')}</div><button class="gm-go" data-open aria-label="Open the ${r.g.nm} gallery${nx ? `, unlock ${nx.nm}` : ''}">›</button>`;
     el.querySelectorAll('[data-add]').forEach(b => b.onclick = e => { e.stopPropagation(); const f = document.getElementById('file'); if (f) f.click(); });
     el.onclick = () => openGal('map'); el.style.cursor = 'pointer'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', `Your mission, level ${r.i + 1}: open the gallery map`); }
@@ -99,6 +99,7 @@ JS = r'''
   // the Gallery tab opens on the map
   try { const sb = $('#segStudio'); if (sb) sb.onclick = () => openGal('map'); } catch (e) {}
   function map(st) {
+    const unlockSvg = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#fff"/><path d="M8 10.5V7a4 4 0 0 1 7.6-1.7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
     const lockSvg = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#fff"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#fff" stroke-width="2.4"/></svg>';
     const pic = '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="#5A82C4" stroke-width="2"/><circle cx="15.5" cy="9.5" r="1.8" fill="#5A82C4"/><path d="M4.5 17.5l5-5.5 3.5 3.5 2.5-2.5 4 4.5" fill="#5A82C4" opacity=".75"/></svg>';
     const road = i => `<svg class="gm-mr ${i % 2 ? 'r' : 'l'}" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><path d="${i % 2 ? 'M90 0 C 90 40, 210 30, 210 70' : 'M210 0 C 210 40, 90 30, 90 70'}" fill="none" stroke="#7FA3CF" stroke-width="30" vector-effect="non-scaling-stroke"/><path d="${i % 2 ? 'M90 0 C 90 40, 210 30, 210 70' : 'M210 0 C 210 40, 90 30, 90 70'}" fill="none" stroke="#EDBE5C" stroke-width="24" vector-effect="non-scaling-stroke"/><path d="${i % 2 ? 'M90 0 C 90 40, 210 30, 210 70' : 'M210 0 C 210 40, 90 30, 90 70'}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="12 10" vector-effect="non-scaling-stroke"/></svg>`;
@@ -106,13 +107,13 @@ JS = r'''
       <div class="gm-ml">${st.rows.map((r, i) => { const prev = st.rows[i - 1], ban = BANS[r.g.id] || r.g.img;
         const bdg = r.done ? '<span class="gm-mbd ok">✓</span>' : r.open ? `<span class="gm-mbd">${i + 1}</span>` : `<span class="gm-mbd lk">${lockSvg}</span>`;
         const slots = [0, 1, 2, 3].map(k => { const p = r.list[k];
-          if (p) { const v = p.s.total, ok = v >= 70 && !p.heldBy; return `<span class="gm-ms"><img src="${p.src}" alt=""><em class="${ok ? 'ok' : ''}">${ok ? '✓ ' : ''}${v}</em></span>`; }
+          if (p) { const v = p.s.total, ok = v >= 70 && !p.heldBy; return `<span class="gm-ms"><img src="${p.src}" alt=""><em class="${ok ? 'ok' : ''}">${v}</em></span>`; }
           return r.open ? '<span class="gm-ms add">+</span>' : `<span class="gm-ms ph">${pic}</span>`; }).join('');
         const nxr = st.rows[i + 1];
         const foot = r.done ? `<div class="gm-mf"><span>All 4 photos at 70+ · complete</span><button class="gm-mv" data-g="${r.g.id}">View photos ›</button></div>`
-          : r.open ? `<div class="gm-mf"><span>${nxr && !r.opens ? `${r.ok} of 2 at 70+ to open ${nxr.g.nm}` : `${r.ok} of 4 at 70+ to complete`}</span><button class="gm-mv" data-g="${r.g.id}">View photos ›</button></div>`
+          : r.open ? `<div class="gm-mf"><span>${nxr && !r.opens ? `2 at 70+ to open ${nxr.g.nm}` : `4 at 70+ to complete`}</span><button class="gm-mv" data-g="${r.g.id}">View photos ›</button></div>`
           : `<div class="gm-mf lk"><span>2 ${prev ? prev.g.nm : ''} photos at 70+ open ${r.g.nm}</span></div>`;
-        const unl = `<div class="gm-ul ${r.open ? 'on' : ''}">${r.open ? '🔓' : '🔒'} ${UNL[i] || ''}</div>`;
+        const unl = `<div class="gm-ul ${r.open ? 'on' : ''}"><i class="gm-uli">${r.open ? unlockSvg : lockSvg}</i><span>${UNL[i] || ''}</span></div>`;
         return `${i ? road(i) : ''}<div class="gm-mc ${r.open ? '' : 'lock'} ${r.cur ? 'cur' : ''}" data-g="${r.g.id}">${bdg}<div class="gm-mb" style="background-image:url('${ban}')"><b>${r.g.nm}</b></div>${unl}<div class="gm-mss">${slots}</div>${foot}</div>`; }).join('')}</div></div>`; }
   // photos you won in raids: a shelf of their own, not a gallery slot (you can't improve someone else's photo)
   // bring a highlighted item into view without scrollIntoView, which also slid the side-by-side panes sideways
@@ -288,7 +289,10 @@ html body .gm-gbtn{display:block;width:100%;min-height:50px;border:0;border-radi
 html body #studio .gm-m{padding-bottom:20px;background:linear-gradient(#F8F1E4 0,#F8F1E4 120px,#CFE3F5 260px,#B9D6F0 100%);margin:-8px -14px 0;padding:10px 14px 24px}
 html body .gm-m .gm-h{margin:2px 0 0;font-size:2rem}html body .gm-m .gm-s{margin:0 0 10px;font-size:.92rem;font-weight:900;color:#1E2F55}
 html body .gm-ml{display:flex;flex-direction:column;padding:6px 6px 0 8px}
-html body .gm-ul{margin:6px 4px 2px;font:800 .86rem 'Nunito Sans',sans-serif;color:#5A6B8C}html body .gm-ul.on{color:#14213D}
+html body .gm-ul{display:flex;align-items:center;gap:8px;margin:8px 2px 4px;padding:6px 10px 6px 6px;border-radius:12px;background:#EEF1F6;border:1.5px solid #D5DCE8;font:900 .9rem 'Nunito Sans',sans-serif;color:#5A6B8C}
+html body .gm-ul.on{background:#FFF3CF;border-color:#F2C14E;color:#14213D}
+html body .gm-uli{flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:#8A97B0;display:grid;place-items:center}html body .gm-ul.on .gm-uli{background:#E0A422}
+html body .gm-uli svg{width:15px;height:15px}
 html body .gm-mc{position:relative;box-sizing:border-box;width:100%;padding:8px 8px 0;border-radius:24px;background:#FFFCF4;box-shadow:inset 0 0 0 4px #F2C94C,0 6px 0 #D9A93A,0 14px 24px -12px rgba(0,0,0,.35);cursor:pointer;text-align:left}
 html body .gm-mc.lock{box-shadow:inset 0 0 0 4px #9DB9E2,0 6px 0 #7E9DCB,0 14px 24px -12px rgba(0,0,0,.3);cursor:default}
 html body .gm-mbd{position:absolute;left:-6px;top:-10px;z-index:2;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#1E3A6E;box-shadow:0 0 0 4px #fff,0 4px 8px rgba(0,0,0,.25);color:#fff;font:900 1.4rem Fraunces,serif}

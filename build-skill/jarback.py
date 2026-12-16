@@ -136,6 +136,11 @@ html body .pb h3{margin:14px 2px 6px !important;font:900 1.1rem Fraunces,serif !
 html body .pb-r{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:10px;background:#FFFDF6;border:2px solid #EBC764;border-radius:16px;padding:7px 10px;margin:0 0 7px;cursor:pointer}
 html body .pb-im{position:relative;width:48px;height:48px;border-radius:10px;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center}
 html body .pb-sc{width:30px;height:30px;border-radius:50%;background:#F2C14E;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font:900 .8rem 'Nunito Sans',sans-serif;font-style:normal;color:#14213D}
+/* every photo score: a gold circle in the middle of the photo */
+html body #shell .gm-ms em,html body #shell .gm-ms em.ok,html body #shell .gm-th b,html body #shell .gm-th b.ok,html body #shell .gm-rt b{left:50% !important;top:50% !important;right:auto !important;bottom:auto !important;transform:translate(-50%,-50%) !important;width:34px !important;min-width:34px !important;height:34px !important;padding:0 !important;border-radius:50% !important;display:grid !important;place-items:center !important;background:#F2C14E !important;color:#14213D !important;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.3) !important;font:900 .9rem 'Nunito Sans',sans-serif !important;font-style:normal !important}
+html body #shell .gm-th b{width:28px !important;min-width:28px !important;height:28px !important;font-size:.78rem !important}
+html body #shell .gm-rt b{width:40px !important;min-width:40px !important;height:40px !important;font-size:1rem !important}
+html body #shell .gm-rt{position:relative}
 html body .pb-r.pb-won{background:#EAF0FA;border-color:#8FA8D6}
 html body .pb-r.pb-lost{background:#FBEDEE;border-color:#E0A4AA}
 html body .pb-r.pb-idle{background:#F4F1EA;border-color:#D9D2C2}
