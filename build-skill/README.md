@@ -1418,3 +1418,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - 'Tap a photo to earn' pill slimmer (263→206px wide, 40→28px tall).
 - More space between header and Photo Bank tab (margin 38px); mission bar taller (66→76px) with a larger destination name.
 - Coin Play Pairs Duel is always open: first board each day free, then 25 coins a board (win pays 50 on a paid board).
+- Games: window.__GX_OPT='A' (Coin Play banner lists what's open at Level 1) / 'B' (locked cash Quick Duel tiles playable for coins at Level 1, band 'CASH 🔒 LV 2'); off by default. Photo Duel tile falls back to album pictures when the player has no photos (was a broken image).
