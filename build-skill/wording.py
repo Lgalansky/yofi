@@ -2,7 +2,7 @@
 #  - The card under a gallery's photos now reads "Complete Level N" with "Get 4 photos to 70+ each to unlock
 #    <next gallery>." (or "...to complete <gallery>." on the last open one). Button unchanged
 #    ("+ Add photo", or "↑ Improve <photo>" when all four spots are filled).
-#  - Card line is now "4 at (70) unlocks Level N" with chips for what that level opens (Level 2: Photo, Pairs and
+#  - Card line is now "4 photos at (70) unlock Level N" with chips for what that level opens (Level 2: Photo, Pairs and
 #    Judge Duel; Level 3: Jackpot Duels).
 #  - Mission bar: "4 at (70) → Level 2", with 70 in a yellow score circle (was "4 at 70+ → Level 2").
 # Usage: python3 build-skill/wording.py in.html out.html   (preview: after swapbars.py)
@@ -15,9 +15,9 @@ def R(a, b):
     assert s.count(a) == 1, a[:60]
     s = s.replace(a, b)
 R("<h3>${left === 1 ? 'One photo' : `${left} photos`} to go!</h3><p>Reach 70 to ${goal}.</p>",
-  "<h3>Complete Level ${r.i + 1}</h3><p class=\"gm-ul2\">${r.opens ? `4 at <i class=\"gm-70\">70</i> completes ${r.g.nm}` : `4 at <i class=\"gm-70\">70</i> unlocks Level ${r.i + 2}`}</p>${r.opens ? '' : (window.__gmChips ? window.__gmChips(r.i + 1) : '')}")
+  "<h3>Complete Level ${r.i + 1}</h3><p class=\"gm-ul2\">${r.opens ? `4 photos at <i class=\"gm-70\">70</i> complete ${r.g.nm}` : `4 photos at <i class=\"gm-70\">70</i> unlock Level ${r.i + 2}`}</p>${r.opens ? '' : (window.__gmChips ? window.__gmChips(r.i + 1) : '')}")
 R("<h3>${left === 1 ? 'One photo' : `${left} photos`} to go!</h3><p>Get ${esc(alName(low))} to 70 to ${goal}.</p>",
-  "<h3>Complete Level ${r.i + 1}</h3><p class=\"gm-ul2\">${r.opens ? `4 at <i class=\"gm-70\">70</i> completes ${r.g.nm}` : `4 at <i class=\"gm-70\">70</i> unlocks Level ${r.i + 2}`}</p>${r.opens ? '' : (window.__gmChips ? window.__gmChips(r.i + 1) : '')}")
+  "<h3>Complete Level ${r.i + 1}</h3><p class=\"gm-ul2\">${r.opens ? `4 photos at <i class=\"gm-70\">70</i> complete ${r.g.nm}` : `4 photos at <i class=\"gm-70\">70</i> unlock Level ${r.i + 2}`}</p>${r.opens ? '' : (window.__gmChips ? window.__gmChips(r.i + 1) : '')}")
 # what each level unlocks, as chips under the line
 a = "  shownGems = S.gems;\n})();\n})();"
 R(a, r"""
@@ -29,7 +29,8 @@ R("<em>${st.rows[r.i + 1] && !r.opens ? `4 at 70+ → Level ${r.i + 2}` : `4 at 
   "<em>${st.rows[r.i + 1] && !r.opens ? `4 at <i class=\"gm-70\">70</i> → Level ${r.i + 2}` : `4 at <i class=\"gm-70\">70</i>`}</em>")
 i = s.rfind('</style>'); s = s[:i] + r"""
 /* wording: 70 in the yellow score circle */
-html body .gm-pro .gm-ul2{display:flex !important;align-items:center;gap:5px;flex-wrap:wrap}
+html body .gm-pro .gm-ul2{display:block !important;line-height:1.55 !important}
+html body .gm-pro .gm-ul2 .gm-70{vertical-align:middle;margin:0 3px}
 html body .gm-pro .gm-ul2 .gm-70,html body .gm-v1 em .gm-70{display:inline-grid;flex:none;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE27A,#F2C14E 60%,#E0A82E);color:#14213D;font-style:normal}
 html body .gm-pro .gm-ul2 .gm-70{width:28px;height:28px;font:900 .8rem "Nunito Sans",sans-serif;box-shadow:0 0 0 2px #fff,0 2px 4px rgba(0,0,0,.25)}
 html body .gm-chips{display:flex;gap:6px;margin:-2px 0 12px}
