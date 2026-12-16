@@ -153,9 +153,12 @@ JS = r'''
     if (!back) { S.rvLog[0].key = t.key; S.rvLog[0].src = t.src; } else S.rvLog[0].pid = t.back.id;
     HELD = (S.photos || []).filter(p => p.heldBy).map(p => p.id + ':' + p.heldBy); save();
     RV.fx = { t, me, roll, won, stage: 1 }; renderGalleries();
-    setTimeout(() => { if (!RV.fx) return; RV.fx.stage = 2; renderGalleries(); }, 1400);
-    setTimeout(() => { if (!RV.fx) return; RV.fx.stage = 3; renderGalleries(); try { if (won) celebrateFx(); } catch (e) {} }, 2300); }
-  function celebrateFx() { const g = document.querySelector('#studio .rv-res'); if (!g) return; for (let k = 0; k < 26; k++) { const c = document.createElement('i'); c.className = 'rv-cf'; c.style.left = (Math.random() * 100) + '%'; c.style.background = ['#F2C94C', '#2D4E86', '#8E2530', '#9C6BE0', '#3BAA6A'][k % 5]; c.style.animationDelay = (Math.random() * .4) + 's'; g.appendChild(c); setTimeout(() => c.remove(), 2200); } }
+    // suspense: their score spins, slows down, then lands
+    let el = 0, gap = 55; const spin = () => { if (!RV.fx || RV.fx.stage !== 1) return; const q = document.querySelector('#studio .rv-pp.them .rv-sc2.q'); if (q) q.textContent = 30 + Math.floor(Math.random() * 70); el += gap; gap = Math.min(420, gap * 1.13); if (el < 2900) setTimeout(spin, gap); };
+    setTimeout(spin, 300);
+    setTimeout(() => { if (!RV.fx) return; RV.fx.stage = 2; renderGalleries(); }, 3300);
+    setTimeout(() => { if (!RV.fx) return; RV.fx.stage = 3; renderGalleries(); try { if (won) celebrateFx(); } catch (e) {} }, 4400); }
+  function celebrateFx() { const g = document.querySelector('#studio .rv-res'); if (!g) return; for (let k = 0; k < 70; k++) { const c = document.createElement('i'); c.className = 'rv-cf'; c.style.left = (Math.random() * 100) + '%'; c.style.background = ['#F2C94C', '#2D4E86', '#8E2530', '#9C6BE0', '#3BAA6A'][k % 5]; c.style.animationDelay = (Math.random() * .4) + 's'; g.appendChild(c); setTimeout(() => c.remove(), 2600); } try { const b = document.querySelector('#studio .rv-h'); if (b) { b.classList.add('rv-cheer'); } } catch (e) {} }
   function pickView(h) { const F = RV.fx, t = F ? F.t : curT(); if (!t) { RV.tab = RV.mode === 'back' ? 'rivals' : 'target'; RV.mode = null; return RV.tab === 'rivals' ? rivalsView() : targetView(h); }
     const back = !!t.back, list = mineFor(t), backTo = back ? `<button class="rv-backlk" data-rvt="rivals">‹ Rivals</button>` : `<button class="rv-backlk" data-rv="${h}">‹ Raid ${esc(rvName(h))}</button>`;
     if (!list.length) return `${backTo}<p class="rv-sub">Add a photo first.</p>`;
@@ -163,19 +166,18 @@ JS = r'''
     const title = F ? (F.stage < 3 ? 'Revealing…' : F.won ? (back ? `${esc(alName(me)) && ''}You won it back!` : 'Raid won!') : 'So close!') : back ? `Win ${esc(t.nm)} back` : 'Pick your photo';
     const meWin = F && F.stage >= 2 && F.won, themWin = F && F.stage >= 2 && !F.won;
     const pair = `<div class="rv-pair${F ? ' fx' : ''}"><span class="rv-pp me${meWin ? ' win' : ''}"><img src="${me.src}" alt="">${F ? `<i class="rv-sc2">${me.s.total}</i>` : ''}${meWin ? '<u class="rv-win">WINNER</u>' : ''}<em>${esc(alName(me))}</em></span><span class="rv-x">VS</span>
-      <span class="rv-pp them${themWin ? ' win' : ''}"><img src="${t.src}" alt="">${F ? `<i class="rv-sc2${F.stage < 2 ? ' q' : ''}">${F.stage < 2 ? '?' : F.roll}</i>` : ''}${themWin ? '<u class="rv-win">WINNER</u>' : ''}<em>${back ? `${esc(rvName(t.h))} has it` : esc(t.nm)}</em></span></div>`;
+      <span class="rv-pp them${themWin ? ' win' : ''}"><img src="${t.src}" alt="">${F ? `<i class="rv-sc2${F.stage < 2 ? ' q' : F.stage === 2 ? ' land' : ''}">${F.stage < 2 ? '?' : F.roll}</i>` : ''}${themWin ? '<u class="rv-win">WINNER</u>' : ''}<em>${back ? `${esc(rvName(t.h))}’s` : esc(t.nm)}</em></span></div>`;
     let card;
     if (F && F.stage >= 3) { const r = sc(t.h);
       card = `<div class="rv-card pk rv-res"><p class="rv-big">${F.won ? (back ? `${pn(t.nm)} is back for good` : `${pn(t.nm)} is yours for 4h`) : `${pl(t.h)} kept ${pn(t.nm)}`}</p>
         <p class="rv-pz">${F.won ? (back ? `Earning for you again · ${COIN} ${cardRate(t.sc)} per vote` : `Earns you ${COIN} ${cardRate(t.sc)} every vote it gets`) : `Their ${F.roll} beat your ${me.s.total}`}</p>
-        <div class="rv-vs mini">You <b>${r.me}–${r.them}</b> ${esc(rvName(t.h))}</div>
-        <button class="rv-btn navy" data-done>${F.won ? 'Back to rivals' : back ? 'Try again' : n ? 'Raid again' : 'Back to rivals'}</button>${F.won || !(back || n) ? '' : '<button class="rv-lk" data-done2>Back to rivals</button>'}</div>`; }
-    else if (F) card = `<div class="rv-card pk rv-res"><p class="rv-big dim">Revealing ${back ? esc(rvName(t.h)) + '’s' : 'their'} score…</p><p class="rv-pz">Your ${esc(alName(me))} scored ${me.s.total}</p></div>`;
-    else card = `<div class="rv-card pk"><p class="rv-pkh">Your photos · your chance</p><div class="rv-mine">${list.map(p => `<button class="rv-m${p.id === me.id ? ' on' : ''}" data-me="${p.id}"><img src="${p.src}" alt=""><b>${esc(alName(p))}</b><small>${chance(t, p)}%</small></button>`).join('')}</div>
+        ${F.won ? '<button class="rv-btn navy" data-done>Back to rivals</button>' : `<button class="rv-btn navy" data-imp="${me.id}">Improve ${esc(alName(me))}</button><button class="rv-lk" data-done2>Back to rivals</button>`}</div>`; }
+    else if (F) card = `<div class="rv-card pk rv-res"><p class="rv-big dim rv-drum">Revealing ${back ? esc(rvName(t.h)) + '’s' : 'their'} score<i>.</i><i>.</i><i>.</i></p><p class="rv-pz">Your ${esc(alName(me))} scored ${me.s.total}</p></div>`;
+    else card = `<div class="rv-card pk"><button class="rv-sel" data-pick><img src="${me.src}" alt=""><span><b>${esc(alName(me))}</b><small>${chance(t, me)}% chance to win</small></span><em>${list.length > 1 ? (RV.pickOpen ? 'Close ▴' : 'Change ▾') : ''}</em></button><div class="rv-mine"${RV.pickOpen ? '' : ' hidden'}>${list.map(p => `<button class="rv-m${p.id === me.id ? ' on' : ''}" data-me="${p.id}"><img src="${p.src}" alt=""><b>${esc(alName(p))}</b><small>${chance(t, p)}%</small></button>`).join('')}</div>
         <p class="rv-pz">${back ? `Beat ${esc(rvName(t.h))} to get ${pn(t.nm)} back for good` : `Win ${pn(t.nm)} for 4h · ${COIN} ${cardRate(t.sc)} per vote`}</p>
         <button class="rv-btn navy" data-start ${back || n ? '' : 'disabled'}>${back ? 'Win it back · Free' : n ? 'Start raid · Free' : 'No raids left today'}</button></div>
       <p class="rv-note">${back ? 'Free · doesn’t use a raid' : `Uses 1 of ${n} raid${n === 1 ? '' : 's'} left today`} · votes are simulated</p>`;
-    return `${F ? '' : backTo}<h2 class="rv-h top sm">${title}</h2><div class="rv-vs solo">${av(t.h)} You <b>${sc(t.h).me}–${sc(t.h).them}</b> ${esc(rvName(t.h))}</div>${pair}${card}`; }
+    return `${F ? '' : backTo}<h2 class="rv-h top sm">${title}</h2><div class="rv-vs solo">${av(t.h)} You <b>${(() => { const r = sc(t.h), pre = F && F.stage < 3; return `${r.me - (pre && F.won ? 1 : 0)}–${r.them - (pre && !F.won ? 1 : 0)}`; })()}</b> ${esc(rvName(t.h))}</div>${pair}${card}`; }
   const KIND = { raidedMe: l => `${pl(l.h)} raided ${pn(l.nm)}`, wonBack: l => `You won ${pn(l.nm)} back`, backLost: l => `${pl(l.h)} kept ${pn(l.nm)}`, freeBack: l => `${pn(l.nm)} came back for free`, raidWon: l => `You raided ${pn(l.nm)}`, raidLost: l => `Your raid on ${pn(l.nm)} failed`, duelWon: l => `You beat ${pl(l.h)} in a Photo Duel`, duelLost: l => `${pl(l.h)} won your Photo Duel`, judgeWon: l => `You beat ${pl(l.h)} in a Judge Duel`, judgeLost: l => `${pl(l.h)} won your Judge Duel`, pairsWon: l => `You beat ${pl(l.h)} in a Pairs Duel`, pairsLost: l => `${pl(l.h)} won your Pairs Duel`, pairsDraw: l => `Pairs Duel draw with ${pl(l.h)}` };
   window.__dxRvRes = (g, h, won) => { if (!RIVALS.some(r => r.h === h)) return; const w = won === true || won === 1, d = won === 0; log(h, g + (w ? 'Won' : d ? 'Draw' : 'Lost'), '', w ? true : d ? null : false); };
   // the photo in a history line: yours (held or back) or one of the rival's
@@ -194,7 +196,9 @@ JS = r'''
     g.querySelectorAll('[data-done],[data-done2]').forEach(b => b.onclick = () => { const F = RV.fx; RV.fx = null; const again = b.hasAttribute('data-done') && F && !F.won;
       if (again && F.t.back) { RV.tab = 'pick'; } else if (again && left()) { RV.tab = 'target'; RV.mode = null; } else { RV.tab = 'rivals'; RV.mode = null; } renderGalleries(); g.scrollTop = 0; });
     g.querySelectorAll('[data-tk]').forEach(b => b.onclick = () => { if (!left()) { toast('No raids left today · back tomorrow'); return; } const t = photosOf(RV.h).find(x => x.key === b.dataset.tk); if (t) { RV.tab = 'pick'; RV.mode = null; RV.t = t.key; RV.me = null; RV.fx = null; renderGalleries(); g.scrollTop = 0; } });
-    g.querySelectorAll('[data-me]').forEach(b => b.onclick = () => { RV.me = b.dataset.me; renderGalleries(); });
+    g.querySelectorAll('[data-me]').forEach(b => b.onclick = () => { RV.me = b.dataset.me; RV.pickOpen = false; renderGalleries(); });
+    g.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { if (mineFor(curT() || {}).length < 2) return; RV.pickOpen = !RV.pickOpen; renderGalleries(); });
+    g.querySelectorAll('[data-imp]').forEach(b => b.onclick = () => { RV.fx = null; RV.tab = 'rivals'; RV.mode = null; const id = b.dataset.imp; try { galImprove(id); } catch (e) { try { window.__gmOpenPhoto(id); } catch (e2) {} } });
     g.querySelectorAll('[data-hp]').forEach(b => b.onclick = e => { e.stopPropagation(); const l = (S.rvLog || [])[+b.dataset.hp], ph = l && histPhoto(l); if (!ph) return; RV.h = l.h; if (ph.gone) { toast(`${l.nm} is already yours`); RV.tab = 'target'; renderGalleries(); return; } RV.fx = null; RV.me = null;
       if (ph.mine) { if (ph.mine.heldBy) { RV.tab = 'pick'; RV.mode = 'back'; RV.t = ph.mine.id; } else { toast(`${alName(ph.mine)} is already yours`); return; } }
       else { const t = ph.t, taken = (S.stlTaken || []).includes(t.key); if (t.sc >= 90) { toast(`${t.nm} is protected`); RV.tab = 'target'; } else if (taken) { toast(`${t.nm} is already yours`); RV.tab = 'target'; } else if (!left()) { toast('No raids left today · back tomorrow'); RV.tab = 'target'; } else { RV.tab = 'pick'; RV.mode = null; RV.t = t.key; } }
@@ -281,6 +285,14 @@ html body .rv-pp img{width:100%;height:100%;object-fit:cover;border-radius:16px;
 html body .rv-pp em{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 14px;border-radius:12px;background:inherit;box-shadow:0 0 0 2px #fff;color:#fff;font:900 1rem Fraunces,serif;font-style:normal}
 html body .rv-x{position:relative;z-index:1;display:grid;place-items:center;width:52px;height:52px;margin:0 -14px;border-radius:50%;background:linear-gradient(#FFE58A,#E0A82E);box-shadow:0 0 0 3px #fff;color:#1E2F55;font:italic 900 1.2rem Fraunces,serif}
 html body .rv-card.pk{margin-top:22px;padding-top:10px}html body .rv-pkh{margin:0 0 10px;font-weight:900;color:#1E2F55}
+html body .rv-sel{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:8px 12px 8px 8px;border:0;border-radius:16px;background:#FFF6DA;box-shadow:inset 0 0 0 2.5px #F2C94C;cursor:pointer;text-align:left;font-family:'Nunito Sans',sans-serif;color:#14213D}
+html body .rv-sel img{width:56px;height:56px;object-fit:cover;border-radius:12px;box-shadow:0 0 0 2px #fff}
+html body .rv-sel span{flex:1;min-width:0;display:flex;flex-direction:column}html body .rv-sel b{font:italic 900 1.1rem 'Nunito Sans',sans-serif;color:#8E2530}html body .rv-sel small{font-weight:800;font-size:.9rem;color:#2D4E86}
+html body .rv-sel em{font-style:normal;font-weight:900;font-size:.95rem;color:#2D4E86;white-space:nowrap}
+html body .rv-mine[hidden]{display:none !important}html body .rv-mine{margin-bottom:6px}
+html body .rv-pp .rv-sc2.land{animation:rvLand .6s cubic-bezier(.2,1.6,.4,1)}@keyframes rvLand{0%{transform:scale(2.2);filter:brightness(1.8)}100%{transform:none}}
+html body .rv-drum i{font-style:normal;animation:rvDot 1s infinite}html body .rv-drum i:nth-child(2){animation-delay:.2s}html body .rv-drum i:nth-child(3){animation-delay:.4s}@keyframes rvDot{0%,100%{opacity:.2}50%{opacity:1}}
+html body .rv-cheer{animation:rvCheer .7s cubic-bezier(.2,1.6,.4,1)}@keyframes rvCheer{0%{transform:scale(.6)}100%{transform:none}}
 html body .rv-mine{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 html body .rv-m{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;border:0;border-radius:16px;background:none;cursor:pointer;font-family:"Nunito Sans",sans-serif;color:#1E2F55;position:relative}
 html body .rv-m img{width:100%;aspect-ratio:1.15;object-fit:cover;border-radius:12px;box-shadow:0 0 0 2px #fff,0 3px 6px -3px rgba(0,0,0,.4)}
