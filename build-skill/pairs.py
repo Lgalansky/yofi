@@ -89,13 +89,13 @@ JS = r'''
     const me = d.querySelector('[data-me]'); if (me) me.textContent = n; const msg = d.querySelector('[data-msg]'); if (msg && !G.over) msg.textContent = G.turns === 1 ? 'Last turn!' : 'Flip two cards'; }
   // ---- results ----
   function finish() { const o = G, me = { p: o.got.size, t: o.used };
-    if (o.mode === 'coin') { const win = me.p === o.pairs; const a = P(); a.coinDone = 1; save(); paintBadge();
+    if (o.mode === 'coin') { const win = me.p === o.pairs, REW = o.paid ? COIN_REWARD * 2 : COIN_REWARD; const a = P(); a.coinDone = 1; save(); paintBadge();
       const d = shell(`<span class="pp-tag">COIN CHALLENGE</span><h2 class="rv-h top">${win ? 'Board cleared!' : 'So close!'}</h2><div class="rv-card pp-card">
-          <div class="pp-big">${win ? `${COIN}<b>+${COIN_REWARD}</b>` : `<b>${me.p} / ${o.pairs}</b>`}</div>
-          <p class="pp-p">${win ? `All ${o.pairs} pairs in ${me.t} turn${me.t === 1 ? '' : 's'}.` : `${me.p} of ${o.pairs} pairs. A new free board tomorrow.`}</p>
-          <button class="pp-btn ${win ? 'gold' : 'green'}" data-a ${!win && window.__GM && window.__GM.state().open < 1 ? 'hidden' : ''}>${win ? `Collect ${COIN_REWARD} coins` : `Play a real player · ${money(FEE)}`}</button><button class="rv-lk" data-back>Back to games</button></div>`);
+          <div class="pp-big">${win ? `${COIN}<b>+${REW}</b>` : `<b>${me.p} / ${o.pairs}</b>`}</div>
+          <p class="pp-p">${win ? `All ${o.pairs} pairs in ${me.t} turn${me.t === 1 ? '' : 's'}.` : `${me.p} of ${o.pairs} pairs.`}</p>
+          <button class="pp-btn ${win ? 'gold' : 'green'}" data-a ${!win && window.__GM && window.__GM.state().open < 1 ? 'hidden' : ''}>${win ? `Collect ${REW} coins` : `Play a real player · ${money(FEE)}`}</button><button class="rv-lk" data-back>Back to games</button></div>`);
       d.querySelector('[data-back]').onclick = () => { close(); goGames(); };
-      d.querySelector('[data-a]').onclick = e => { if (win) { S.gems = (S.gems || 0) + COIN_REWARD; save(); try { gemExplosion(COIN_REWARD, { mid: 1, from: e.currentTarget }); } catch (e2) { try { paintGems(); } catch (e3) {} } const op = !window.__GM || window.__GM.state().open >= 1; if (op) { close(); duelSetup(); } else { close(); goGames(); } } else duelSetup(); };
+      d.querySelector('[data-a]').onclick = e => { if (win) { S.gems = (S.gems || 0) + REW; save(); try { gemExplosion(REW, { mid: 1, from: e.currentTarget }); } catch (e2) { try { paintGems(); } catch (e3) {} } const op = !window.__GM || window.__GM.state().open >= 1; if (op) { close(); duelSetup(); } else { close(); goGames(); } } else duelSetup(); };
       return; }
     const b = o.bot, r = RIVALS.find(x => x.h === o.h) || { n: 'Rival' }, res = me.p > b.p || (me.p === b.p && me.t < b.t) ? 1 : me.p === b.p && me.t === b.t ? 0 : -1;
     if (res === 1) S.cash = +((S.cash || 0) + PRIZE).toFixed(2); if (res === 0) S.cash = +((S.cash || 0) + FEE).toFixed(2); save(); try { paintWallet(); } catch (e) {} if (window.__dxRvRes) window.__dxRvRes('pairs', o.h, res);
@@ -167,7 +167,7 @@ JS = r'''
   document.addEventListener('click', ev => { const a = ev.target.closest('[data-c2r="ppduel"]'); if (a) { ev.preventDefault(); ev.stopPropagation(); duelSetup(); return; }
     const b = ev.target.closest('[data-cnpp]'); if (b && !b.disabled) { ev.preventDefault(); try { closeSheet(); } catch (e) {} setTimeout(() => board({ mode: 'coin', pairs: 3, turns: 4 }), 250); } }, true);
   window.__ppDone = () => !!P().coinDone;
-  window.__ppCoin = () => board({ mode: 'coin', pairs: 3, turns: 4 });
+  window.__ppCoin = paid => board({ mode: 'coin', pairs: 3, turns: 4, paid: !!paid });
   window.__ppDuel = h => duelSetup(h);
   window.__ppInvite = k => { invite(); if (k) { const a = P(); a.inbox[a.inbox.length - 1].kind = k; a.inbox[a.inbox.length - 1].hrs = k === 'photo' ? 12 : 24; save(); } }; window.__ppTile = () => { P().coinDone = 0; document.body.classList.add('pp-tiling'); tile(); };
 })();

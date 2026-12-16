@@ -86,7 +86,7 @@ JS = r'''
       <div class="gx-sec"><h2>Quick Duels</h2></div>
       <div class="gx-q3 gxc">
         <button data-gx="cph"><span class="gx-qi pd"><img src="${p1}" alt=""><b>VS</b><img src="${p2}" alt=""></span><b>Photo Duel</b><em class="gold">${C}${CP_COIN}</em></button>
-        <button data-gx="cpp" class="${ppDone ? 'dn' : ''}"><span class="gx-qi pr"><i>★</i><i>★</i></span><b>Pairs Duel</b><em>${ppDone ? 'Tomorrow' : 'Free daily'}</em></button>
+        <button data-gx="cpp"><span class="gx-qi pr"><i>★</i><i>★</i></span><b>Pairs Duel</b><em class="gold">${ppDone ? `${C}${CP_COIN}` : 'Free today'}</em></button>
         <button data-gx="cqs"><span class="gx-qi jd"><img src="${RV('james')}" alt=""><b>VS</b><img src="${RV('sophie')}" alt=""></span><b>Judge Duel</b><em class="gold">${C}${QS_COIN}</em></button></div>
       <button class="gx-fc" data-gx="cfr"><span class="gx-fcp"><img class="a" src="${p1}" alt=""><img class="b" src="${p2}" alt=""><i>VS</i></span><span class="gx-fct"><b>Friend Challenge</b><small>Your friend plays free</small></span><em>${C}100 ›</em></button>
 `;
@@ -99,7 +99,7 @@ JS = r'''
     </div>`; }
   const ACT = { h2h: () => fire('[data-c2r="h2h"]') || fire('[data-c2r="need"]'), pp: () => fire('[data-c2r="ppduel"]'), qs: () => qsSheet(), sprint: () => fire('[data-c2r="sprint"]'), sd: () => fire('[data-c2r="sd"]'), crowd: () => fire('[data-c2r="crowd"]'), streak: () => fire('[data-c2r="streak"]'), friend: () => window.__dxFriend && window.__dxFriend(), my: () => mySheet(), jps: () => jpSheet(), map: () => { try { window.__rvOpen('photos'); } catch (e) {} },
     cph: () => { if (!fighters().length) { gsNeedPhoto(); return; } const g = Math.floor(S.gems || 0); if (g < CP_COIN) { runOut('gems', `You need ${CP_COIN - g} more coins`, null, CP_COIN - g); return; } openGemBattle(CP_COIN); },
-    cpp: () => { if (window.__ppDone && window.__ppDone()) { toast('A new free board tomorrow'); return; } if (window.__ppCoin) window.__ppCoin(); },
+    cpp: () => { if (!window.__ppCoin) return; if (!(window.__ppDone && window.__ppDone())) { window.__ppCoin(); return; } const g = Math.floor(S.gems || 0); if (g < CP_COIN) { runOut('gems', `You need ${CP_COIN - g} more coins`, null, CP_COIN - g); return; } S.gems = g - CP_COIN; save(); try { paintGems(); } catch (e) {} window.__ppCoin(1); },
     coins: () => { S.gxMode = 'coin'; save(); mount(); window.scrollTo(0, 0); },
     cfr: () => { if (window.__dxFriend) window.__dxFriend('gems', 100); },
     vote: () => { try { go('judge'); } catch (e) {} },

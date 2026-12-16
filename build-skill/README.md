@@ -1417,3 +1417,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - Top bar ~27px shorter (102→75px card, smaller photo and button); mission line reads '2 at 70+ → Level 2' so it fits at 393px.
 - 'Tap a photo to earn' pill slimmer (263→206px wide, 40→28px tall).
 - More space between header and Photo Bank tab (margin 38px); mission bar taller (66→76px) with a larger destination name.
+- Coin Play Pairs Duel is always open: first board each day free, then 25 coins a board (win pays 50 on a paid board).
