@@ -78,17 +78,18 @@ JS = r'''
     const C = '<i class="gx-cn">★</i>';
     const today = new Date().toDateString(); if (!S.dt || S.dt.d !== today) { S.dt = { d: today, b: S.votes || 0 }; save(); }
     const dv = Math.max(0, (S.votes || 0) - S.dt.b), DTN = 100, dq = dv >= DTN, h8 = new Date(); h8.setHours(20, 0, 0, 0); const after8 = Date.now() > h8.getTime();
-    const COINVIEW = `<div class="gx-sec"><h2>Quick Duels</h2></div>
+    const COINVIEW = `<div class="gx-dt"><div class="gx-dth"><span>DAILY TOURNAMENT</span><em>🕗 8 PM</em></div>
+        <div class="gx-dtb"><div><b>Crowd Champion</b><strong>$100 USD <small>prize</small></strong></div><span class="gx-dtc">🏆</span></div>
+        <p>${dq ? `You’re in! ${after8 ? 'Results are being counted.' : 'Winners at 8 PM.'}` : 'Cast 100 votes today to qualify'}</p>
+        <div class="gx-dtr"><span class="gx-dtbar"><i style="width:${Math.min(100, dv / DTN * 100)}%"></i></span><em>${Math.min(dv, DTN)} / ${DTN}</em></div>
+        <div class="gx-dtf"><small>${dq ? 'Qualified ✓' : `${DTN - dv} votes to go`}</small><button data-gx="${dq ? 'dtinfo' : 'vote'}">${dq ? 'How it works ›' : 'Vote now ›'}</button></div></div>
+      <div class="gx-sec"><h2>Quick Duels</h2></div>
       <div class="gx-q3 gxc">
         <button data-gx="cph"><span class="gx-qi pd"><img src="${p1}" alt=""><b>VS</b><img src="${p2}" alt=""></span><b>Photo Duel</b><em class="gold">${C}${CP_COIN}</em></button>
         <button data-gx="cpp" class="${ppDone ? 'dn' : ''}"><span class="gx-qi pr"><i>★</i><i>★</i></span><b>Pairs Duel</b><em>${ppDone ? 'Tomorrow' : 'Free daily'}</em></button>
         <button data-gx="cqs"><span class="gx-qi jd"><img src="${RV('james')}" alt=""><b>VS</b><img src="${RV('sophie')}" alt=""></span><b>Judge Duel</b><em class="gold">${C}${QS_COIN}</em></button></div>
       <button class="gx-fc" data-gx="cfr"><span class="gx-fcp"><img class="a" src="${p1}" alt=""><img class="b" src="${p2}" alt=""><i>VS</i></span><span class="gx-fct"><b>Friend Challenge</b><small>Your friend plays free</small></span><em>${C}100 ›</em></button>
-      <div class="gx-dt"><div class="gx-dth"><span>DAILY TOURNAMENT</span><em>🕗 8 PM</em></div>
-        <div class="gx-dtb"><div><b>Crowd Champion</b><strong>$100 USD <small>prize</small></strong></div><span class="gx-dtc">🏆</span></div>
-        <p>${dq ? `You’re in! ${after8 ? 'Results are being counted.' : 'Winners at 8 PM.'}` : 'Cast 100 votes today to qualify'}</p>
-        <div class="gx-dtr"><span class="gx-dtbar"><i style="width:${Math.min(100, dv / DTN * 100)}%"></i></span><em>${Math.min(dv, DTN)} / ${DTN}</em></div>
-        <div class="gx-dtf"><small>${dq ? 'Qualified ✓' : `${DTN - dv} votes to go`}</small><button data-gx="${dq ? 'dtinfo' : 'vote'}">${dq ? 'How it works ›' : 'Vote now ›'}</button></div></div>`;
+`;
     const ORDER = [0, 1, 2, 3];
     const SECS = (coin ? COINVIEW : CP + ORDER.map(k => BLK[k]).map(x => lvl >= x.at ? x.html : lockHtml(x)).join(''));
     return `<div class="gx">
@@ -212,7 +213,7 @@ html body #gallery .gx-fcp .a{left:0;top:2px;transform:rotate(-7deg)}html body #
 html body #gallery .gx-fcp i{position:absolute;left:30px;bottom:-4px;width:30px;height:30px;border-radius:50%;background:#2D4E86;border:2px solid #F2C14E;color:#FFD54A;font:italic 900 .8rem Fraunces,serif;display:flex;align-items:center;justify-content:center}
 html body #gallery .gx-fct{display:flex;flex-direction:column}html body #gallery .gx-fct b{font:900 1.25rem/1.1 Fraunces,serif !important}html body #gallery .gx-fct small{font:800 .88rem 'Nunito Sans',sans-serif !important}
 html body #gallery .gx-fc em{display:inline-flex;align-items:center;gap:5px;font:900 1.05rem 'Nunito Sans',sans-serif !important;font-style:normal;background:linear-gradient(180deg,#FFE07A,#F2B526);color:#14213D;border-radius:999px;padding:8px 12px;box-shadow:0 3px 0 #C98A12;white-space:nowrap}
-html body #gallery .gx-dt{margin-top:14px;border:3px solid #F2C14E;border-radius:24px;background:radial-gradient(120% 90% at 80% 30%,#7B3FC4,#3E1A78 75%);color:#fff;padding:12px 14px 14px;box-shadow:0 6px 16px rgba(60,20,110,.3)}
+html body #gallery .gx-dt{margin:2px 0 4px;border:3px solid #F2C14E;border-radius:24px;background:radial-gradient(120% 90% at 80% 30%,#7B3FC4,#3E1A78 75%);color:#fff;padding:12px 14px 14px;box-shadow:0 6px 16px rgba(60,20,110,.3)}
 html body #gallery .gx-dth{display:flex;justify-content:space-between;align-items:center}
 html body #gallery .gx-dth span{font:900 .95rem 'Nunito Sans',sans-serif !important;letter-spacing:.04em;color:#FFD54A}
 html body #gallery .gx-dth em{font:900 .9rem 'Nunito Sans',sans-serif !important;font-style:normal;background:rgba(20,10,40,.5);border-radius:999px;padding:4px 10px}
