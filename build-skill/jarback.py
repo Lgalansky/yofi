@@ -28,7 +28,10 @@ JS = r'''
     let left = ''; try { left = jarLeft(); } catch (e) {}
     tx.innerHTML = f ? '<b>Jar full!</b><small>Collect to keep earning</small>' : tx.dataset.jbo + (left && (S.vgJar || 0) > 0 ? `<i class="jb-in">Full in ${left}</i>` : '');
     tx.dataset.jb = want; tx.dataset.jbt = String(S.vgJar || 0); };
-  setInterval(() => { try { bar(); } catch (e) {} }, 800);
+  const tab = () => { const b = document.getElementById('eaCard'), pn = document.getElementById('panes'), rr = b && b.getBoundingClientRect(); if (!b || !b.offsetParent || (pn && pn.dataset.at !== 'judge') || !rr.width || rr.left < -5 || rr.right > innerWidth + 5) { const t0 = document.querySelector('.pb-tab'); if (t0) t0.style.display = 'none'; return; }
+    let t = document.querySelector('.pb-tab'); if (!t) { t = document.createElement('button'); t.className = 'pb-tab'; t.type = 'button'; t.textContent = '🏦 PHOTO BANK ›'; t.onclick = () => bank(); document.getElementById('shell').appendChild(t); }
+    const r = b.getBoundingClientRect(), sr = document.getElementById('shell').getBoundingClientRect(); t.style.display = ''; t.style.top = (r.top - sr.top - 12) + 'px'; t.style.left = (r.left - sr.left + r.width / 2) + 'px'; };
+  setInterval(() => { try { bar(); tab(); } catch (e) {} }, 400);
   // the return pop
   const away = !!S.jarAway, AWAY_MIN = 20, minN = () => Math.min(AWAY_MIN, Math.max(3, cap()));
   function pop(force) { const n = Math.floor(S.vgJar || 0); if (!force && (n < minN() || !S.user)) return false;
@@ -64,6 +67,27 @@ JS = r'''
   if (away && (S.vgJar || 0) >= minN()) { try { COIN_POPPED = true; } catch (e) {}
     let tries = 0; const t = setInterval(() => { tries++; const busy = document.querySelector('#coach.on, .gm-pop, .dp-in, #sheet.on, .jb-pop');
       if (!busy || tries > 20) { clearInterval(t); if (!busy) pop(); } }, 700); }
+  // Photo Bank: tap the bar for a breakdown of what earns into it
+  function bank() { const hung = (() => { try { return jarHung(); } catch (e) { return []; } })(), per = p => { try { return GAL.BASE * galMult(p.s.total); } catch (e) { return 0; } };
+    const mine = hung.filter(p => !p.card), won = hung.filter(p => p.card), held = (S.photos || []).filter(p => p.heldBy && p.s);
+    const idle = (S.photos || []).filter(p => p.s && !p.card && !p.heldBy && !hung.includes(p));
+    const tot = hung.reduce((a, p) => a + per(p), 0), n = Math.floor(S.vgJar || 0), c = cap(); let left = ''; try { left = jarLeft(); } catch (e) {}
+    const tl = ms => { const m = Math.max(1, Math.round(Math.max(0, ms) / 6e4)), h = Math.floor(m / 60); return h ? `${h}h ${m % 60}m` : `${m}m`; };
+    const row = (p, sub, right, act) => `<div class="pb-r" data-pid="${p.id}"><span class="pb-im" style="background-image:url('${p.src}')"></span><span class="pb-t"><b class="jb-pn">${esc(alName(p))}</b><small>${sub}</small></span>${act || `<em>${right}</em>`}</div>`;
+    openSheet(`<div class="pb"><h2>🏦 Photo Bank</h2><p class="pb-sub">Your photos earn coins every time someone votes.</p>
+      <div class="pb-jar"><div><b>${n} / ${c} coins</b><small>${full() ? 'Full: collect to keep earning' : left ? `Full in ${left}` : 'Add a photo to start earning'}</small><span class="pb-bar"><i style="width:${c ? Math.min(100, n / c * 100) : 0}%"></i></span></div><button class="pb-col" data-col ${n ? '' : 'disabled'}>Collect</button></div>
+      <p class="pb-tot"><b>${tot}</b> coins per vote from <b>${hung.length}</b> photo${hung.length === 1 ? '' : 's'}</p>
+      ${mine.length ? `<h3>Your photos</h3>${mine.map(p => row(p, `Score ${p.s.total}`, `+${per(p)} per vote`)).join('')}` : ''}
+      ${won.length ? `<h3>Won in raids</h3>${won.map(p => row(p, `From <b class="pb-pl">${esc(rvName(p.card.from))}</b>${p.card.until ? ` · leaves in ${tl(p.card.until - Date.now())}` : ''}`, `+${per(p)} per vote`)).join('')}` : ''}
+      ${held.length ? `<h3>Raided from you</h3>${held.map(p => row(p, `<b class="pb-pl">${esc(rvName(p.heldBy))}</b> is earning from it`, '', `<button class="pb-wb" data-wb="${p.id}">Win back · Free</button>`)).join('')}` : ''}
+      ${idle.length ? `<h3>Not earning yet</h3>${idle.map(p => row(p, 'Below 60, or its gallery is still locked', '+0')).join('')}` : ''}
+      ${!hung.length && !held.length ? `<p class="pb-none">Upload a photo to start filling your bank.</p>` : ''}</div>`);
+    const b = document.querySelector('#sheetBody');
+    const col = b.querySelector('[data-col]'); if (col) col.onclick = () => { closeSheet(); setTimeout(() => { const g = document.querySelector('#eaCard .ea-go'); if (g) g.click(); else try { jarCollect(); } catch (e) {} }, 200); };
+    b.querySelectorAll('[data-wb]').forEach(x => x.onclick = () => { closeSheet(); setTimeout(() => { try { window.__rvBack(x.dataset.wb); } catch (e) {} }, 250); });
+    b.querySelectorAll('.pb-r:not(:has([data-wb]))').forEach(x => x.onclick = () => { closeSheet(); setTimeout(() => { try { window.__gmOpenPhoto(x.dataset.pid); } catch (e) {} }, 250); }); }
+  document.addEventListener('click', e => { const card = e.target.closest && e.target.closest('#eaCard'); if (!card || e.target.closest('.ea-go')) return; e.stopImmediatePropagation(); e.preventDefault(); bank(); }, true);
+  window.__bank = bank;
   window.__jarBack = () => pop(true);
 })();
 '''
@@ -89,6 +113,25 @@ html body #eaCard.ea-full .ea-go{animation:jbPulse 1.2s ease-in-out infinite}
 @keyframes jbPulse{50%{transform:scale(1.06)}}
 html body #eaCard .jb-in{display:block;font:800 .78rem 'Nunito Sans',sans-serif;font-style:normal;color:#8A6A1E;margin-top:1px}
 html body #eaCard.ea-full .ea-tx b{color:#8E2530}
+html body #eaCard{position:relative;cursor:pointer}
+html body .pb-tab{position:absolute;left:50%;transform:translateX(-50%);z-index:6;background:#14213D;color:#FFD54A;font:900 .74rem 'Nunito Sans',sans-serif;letter-spacing:.04em;border-radius:999px;padding:3px 11px;border:2px solid #F2C14E;white-space:nowrap;cursor:pointer}
+html body .pb{padding:2px 2px 10px;font-family:'Nunito Sans',sans-serif;color:#14213D}
+html body .pb h2{margin:0;font:900 1.6rem Fraunces,serif !important;color:#14213D !important}
+html body .pb-sub{margin:2px 0 12px !important;font:700 .95rem 'Nunito Sans',sans-serif !important;color:#5A6B8C !important}
+html body .pb-jar{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,#FFF6D8,#FFEBB0);border:2px solid #E8C25A;border-radius:18px;padding:10px 12px}
+html body .pb-jar > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+html body .pb-jar b{font:900 1.1rem 'Nunito Sans',sans-serif}html body .pb-jar small{font:700 .85rem 'Nunito Sans',sans-serif;color:#7A5B12}
+html body .pb-bar{display:block;height:10px;border-radius:6px;background:#fff;overflow:hidden}html body .pb-bar i{display:block;height:100%;background:linear-gradient(90deg,#F2B526,#E8A91E)}
+html body .pb-col{border:0;border-radius:999px;background:linear-gradient(180deg,#FFE07A,#F2B526);color:#14213D;font:900 1rem 'Nunito Sans',sans-serif;padding:10px 16px;box-shadow:0 3px 0 #C98A12}html body .pb-col[disabled]{opacity:.5}
+html body .pb-tot{margin:10px 2px 0 !important;font:800 .95rem 'Nunito Sans',sans-serif !important;color:#14213D !important}
+html body .pb h3{margin:14px 2px 6px !important;font:900 1.1rem Fraunces,serif !important;color:#14213D !important}
+html body .pb-r{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:10px;background:#FFFDF6;border:2px solid #EBC764;border-radius:16px;padding:7px 10px;margin:0 0 7px;cursor:pointer}
+html body .pb-im{width:48px;height:48px;border-radius:10px;background-size:cover;background-position:center}
+html body .pb-t{display:flex;flex-direction:column;min-width:0}html body .pb-t small{font:700 .82rem 'Nunito Sans',sans-serif;color:#5A6B8C}
+html body .pb-pl{color:#2D4E86;font-weight:900}
+html body .pb-r em{font:900 .9rem 'Nunito Sans',sans-serif;font-style:normal;color:#14213D;white-space:nowrap}
+html body .pb-wb{border:0;border-radius:999px;background:linear-gradient(180deg,#FFE07A,#F2B526);color:#14213D;font:900 .85rem 'Nunito Sans',sans-serif;padding:8px 12px;box-shadow:0 3px 0 #C98A12;white-space:nowrap}
+html body .pb-none{text-align:center;font:700 .95rem 'Nunito Sans',sans-serif !important;color:#5A6B8C !important;margin:14px 0 !important}
 '''
 
 # the jar always fills in 3 hours: no 20-coin floor that stretches a small jar to 10+ hours
