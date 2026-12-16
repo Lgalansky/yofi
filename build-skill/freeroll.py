@@ -12,8 +12,9 @@ def R(a, b):
     assert s.count(a) == 1, a[:60]
     s = s.replace(a, b)
 R('<span>DAILY TOURNAMENT</span><em>🕗 8 PM</em>', '<span>FREE ENTRY</span><em>🕗 8 PM</em>')
-R('<b>Crowd Champion</b><strong>$100 USD <small>prize</small></strong>', '<b>Daily Free Roll</b><strong>$100 <small>cash to win</small></strong>')
+R('<b>Crowd Champion</b><strong>$100 USD <small>prize</small></strong>', '<b>Daily Free Roll</b><strong>$100 <small>cash + coins</small></strong>')
 R('<h1>Crowd Champion</h1>', '<h1>Daily Free Roll</h1>')
-R('that day’s Crowd Champion, free', 'that day’s Daily Free Roll, free')
+R('that day’s Crowd Champion, free', 'that day’s Daily Free Roll, free (enter a photo too: the best photos win coins)')
 R("'Open now: 3 duels +<br>$100 Crowd Champion'", "'Open now: 3 duels +<br>$100 Daily Free Roll'")
+R("'Cast 100 votes today to qualify'", "'Enter a photo + cast 100 votes today'")
 open(p, 'w').write(s); print('freeroll ok')

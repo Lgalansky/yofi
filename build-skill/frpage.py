@@ -11,6 +11,8 @@
 #    and "Not now".
 #  - You must enter a photo too: step 1 "Enter a <category> photo" (pick one of your photos, "Enter photo · Free"),
 #    step 2 "Your votes today N / 100"; you're in when both are done. Entry kept in S.frEntry for the day.
+#  - Two prizes (user: "bbs are coins"): best voters share $100 cash (top 10), and the best photos entered in
+#    today's category win coins (1st 500 · 2nd 300 · 3rd 200), voted on by members. Your entry shows its place.
 #  - "$100" in Lilita One (chunky rounded) with a yellow-to-orange gradient, thick navy outline and drop shadow.
 #  - Vote tab icon is a ❤️; the first-vote screen's two heart buttons are gone (tap the photo).
 #  - Name ribbons on the duel pages shrink their text to fit instead of cutting it off ("@buddy_the_goo…").
@@ -35,7 +37,7 @@ JS = r'''
   const cat = () => CATS[Math.floor(Date.now() / 864e5) % CATS.length];
   const entry = () => { const e = S.frEntry; if (!e || e.d !== new Date().toDateString()) return null; return (S.photos || []).find(p => p.id === e.id) || null; };
   const entryCard = () => { const e = entry(), mine = (S.photos || []).filter(p => p.src && !p.heldBy).slice(0, 4);
-    if (e) return `<div class="frp-card frp-ent ok"><b><i class="frp-st on">✓</i>Your entry</b><div class="frp-er"><img src="${e.src}" alt=""><span><b class="frp-pn">${esc(alName(e))}</b><small>Entered in today’s ${cat()} · free</small></span><em>✓</em></div></div>`;
+    if (e) { const rk = 4 + ((e.id || '').length * 7 + (e.s ? e.s.total : 60)) % 37; return `<div class="frp-card frp-ent ok"><b><i class="frp-st on">✓</i>Your entry</b><div class="frp-er"><img src="${e.src}" alt=""><span><b class="frp-pn">${esc(alName(e))}</b><small>${rk}th of 230 photos · members are voting</small></span><em>✓</em></div></div>`; }
     if (!mine.length) return `<div class="frp-card frp-ent"><b><i class="frp-st">1</i>Enter a photo</b><p class="frp-es">Add a ${cat().toLowerCase()} photo to enter free.</p><button class="frp-eb" data-fradd>+ Add a photo</button></div>`;
     return `<div class="frp-card frp-ent"><b><i class="frp-st">1</i>Enter a ${cat().toLowerCase()} photo</b><div class="frp-th">${mine.map((p, i) => `<button data-frpick="${p.id}" class="${i === 0 ? 'on' : ''}"><img src="${p.src}" alt=""><i>${p.s ? p.s.total : ''}</i></button>`).join('')}</div><button class="frp-eb" data-frenter>Enter photo · Free</button></div>`; };
   window.__frPage = () => {
@@ -48,14 +50,17 @@ JS = r'''
       <span class="frp-cat">Today’s category: ${cat()}</span>
       <div class="frp-hero"><span class="frp-ph l" style="background-image:url('${pA}')"></span><span class="frp-cup">🏆</span><span class="frp-ph r" style="background-image:url('${pB}')"></span></div>
       <div class="frp-big"><i class="b l"></i><span class="frp-num" data-t="$100">$100</span><i class="b r"></i></div>
-      <h2 class="frp-h">Top 10 share the prize</h2>
+      <h2 class="frp-h">+ coins for the best photos</h2>
       <span class="frp-pill">🕗 Free entry · ${tl ? 'Winners at 8 PM' : 'Next one tomorrow at 8 PM'}</span>
       ${entryCard()}
       <div class="frp-card"><div class="frp-r"><b><i class="frp-st">2</i>Your votes today</b><em>${Math.min(dv, N)} / ${N}</em></div><div class="frp-bar"><i style="width:${Math.max(4, Math.min(100, dv / N * 100))}%"><u>🎟️</u></i></div><small>${q && ent ? 'You’re in ✓ Keep voting to climb' : dv >= N ? 'Votes done ✓ Enter a photo to qualify' : `${N - dv} more votes to qualify`}</small></div>
-      <div class="frp-lbh"><span>Today’s leaders</span></div><p class="frp-note">Only votes for the crowd’s favourite count here.</p>
+      <div class="frp-lbh"><span>💵 Today’s top voters</span></div><p class="frp-note">Only votes for the crowd’s favourite count here.</p>
       <div class="frp-lb">${lead.map(([h, v], i) => `<div class="frp-lr"><em class="m${i + 1}">${i + 1}</em>${av(h)}<b>@${h}</b><span>${v} votes</span></div>`).join('')}
         <div class="frp-lr me"><em></em><span class="frp-you">Y</span><b>You</b><span>${mine} votes</span></div></div>
       <div class="frp-split"><div><small>1st</small><b>$40</b></div><div><small>2nd</small><b>$25</b></div><div><small>3rd</small><b>$14</b></div><div><small>4th–10th</small><b>$3 <i>each</i></b></div></div>
+      <div class="frp-lbh"><span>📷 Best photos win coins</span></div><p class="frp-note">Members vote on today’s ${cat().toLowerCase()} entries. Top 3 at 8 PM:</p>
+      <div class="frp-split coins"><div><small>1st</small><b>500 <i class="frp-c"></i></b></div><div><small>2nd</small><b>300 <i class="frp-c"></i></b></div><div><small>3rd</small><b>200 <i class="frp-c"></i></b></div></div>
+
       <button class="frp-go" id="frpGo">${dv ? 'Keep voting' : 'Start voting'} <span>›</span></button></div>`;
     try { openSheet(html, { full: true, cover: true }); } catch (e) { return; }
     const sb = document.getElementById('sheetBody'); if (!sb) return;
@@ -120,6 +125,10 @@ html body #sheetBody .frp-split{display:flex;margin-top:12px;padding:10px 4px;bo
 html body #sheetBody .frp-split div{flex:1;border-right:2px solid #E8C866;padding:0 2px}html body #sheetBody .frp-split div:last-child{border:0}
 html body #sheetBody .frp-split small{display:inline-block;padding:2px 10px;border-radius:99px;background:#F7C843;font:900 .8rem 'Nunito Sans'}
 html body #sheetBody .frp-split b{display:block;margin-top:4px;font:900 1.45rem 'Nunito Sans';color:#14213D}html body #sheetBody .frp-split b i{font-style:normal;font-size:.9rem}
+html body #sheetBody .frp-split.coins{background:linear-gradient(#EAF2FF,#D7E6FF);border-color:#9FBEF2}
+html body #sheetBody .frp-split.coins div{border-color:#B7CDF3}
+html body #sheetBody .frp-split.coins small{background:#2D4E86;color:#fff}
+html body #sheetBody .frp-c{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:-2px;background:radial-gradient(circle at 35% 30%,#FFE27A,#F2C14E 60%,#E0A82E);box-shadow:inset 0 -2px 0 #B8862E}
 html body #sheetBody .frp-go{display:block;width:100%;margin:14px 0 2px;min-height:60px;border:0;border-radius:99px;background:linear-gradient(180deg,#3A7BEA,#1E4FC2);box-shadow:inset 0 3px 0 rgba(255,255,255,.3),0 5px 0 #143A8E;color:#fff;font:900 1.6rem 'Nunito Sans';cursor:pointer}
 
 html body #sheetBody .frp-num{position:relative;display:inline-block;font:400 4.6rem/1 'Lilita One','Nunito Sans',sans-serif;letter-spacing:.01em;background:linear-gradient(180deg,#FFF6A8 0%,#FFE14A 38%,#FFC21A 62%,#F29A00 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:0 !important;text-shadow:none !important}
