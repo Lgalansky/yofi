@@ -135,6 +135,20 @@ JS = r'''
     bind(b); b.querySelector('[data-rules]').onclick = () => { const t = b.querySelector('.gx-rt'); t.hidden = !t.hidden; }; }
   try { const _pc = payCash; payCash = function () { S.gxPaid = 1; return _pc.apply(this, arguments); }; } catch (e) {}
   window.__gxPaid = () => { S.gxPaid = 1; save(); };
+  // the coin balance drop-down: one Coin Play tile, then every photo's progress with Improve
+  try { useGems = function () { const g = Math.floor(S.gems || 0), T = [['silver', 'Silver', 60, '🥈'], ['gold', 'Gold', 70, '🥇'], ['diamond', 'Diamond', 80, '💎'], ['elite', 'Elite', 90, '👑']];
+    const mine = (S.photos || []).filter(p => p.s && !p.card && !p.heldBy).sort((a, b) => a.s.total - b.s.total);
+    const row = p => { const v = p.s.total, ci = T.reduce((a, x, k) => v >= x[2] ? k : a, 0), nx = T[ci + 1], lo = ci ? T[ci][2] : Math.min(v, 50), pct = nx ? Math.max(6, Math.min(100, (v - lo) / (nx[2] - lo) * 100)) : 100, c = v < 99 ? fixCost(p) : 0;
+      return `<div class="cb-ph"><span class="cb-im" style="background-image:url('${p.src}')"></span><div class="cb-tx"><b><i class="cb-pn">${esc(alName(p))}</i> <span>${T[ci][3]} ${v < 60 ? 'Starter' : T[ci][1]}</span></b>
+        ${nx ? `<div class="cbx-bar"><span class="cb-r">${v}</span><span class="cbx-tr"><u style="width:${pct}%"></u></span><span class="cb-r ${nx[0]}">${nx[2]}</span></div><small>${nx[2] - v} point${nx[2] - v === 1 ? '' : 's'} to ${nx[1]}</small>` : `<small>Top level · can’t be raided</small>`}</div>
+        ${c ? `<button class="cb-go ${g < c ? 'need' : ''}" data-cbi="${p.id}">Improve<small><i class="gx-cn">★</i>${c}</small></button>` : ''}</div>`; };
+    openSheet(`<div class="cb"><h2>Your coins · <i class="gx-cn">★</i>${g.toLocaleString()}</h2><p class="cb-sub">Earned by voting. Spend them here.</p>
+      <button class="cb-cp" data-cbplay><span class="cb-cpi"><i class="gx-cn">★</i><i class="gx-cn">★</i><i class="gx-cn">★</i></span><span class="cb-cpt"><b>Play games with coins</b><small>Duels and a daily $100 tournament</small></span><em>Play ›</em></button>
+      <h3 class="cb-h">Your photos</h3>${mine.length ? mine.map(row).join('') : `<p class="cb-none">Upload a photo and your coins can improve it.</p>`}</div>`);
+    const b = document.querySelector('#sheetBody');
+    b.querySelector('[data-cbplay]').onclick = () => { closeSheet(); S.gxMode = 'coin'; save(); try { document.getElementById('segGallery').click(); } catch (e) {} setTimeout(() => { try { mount(); window.scrollTo(0, 0); } catch (e) {} }, 50); };
+    b.querySelectorAll('[data-cbi]').forEach(x => x.onclick = () => { const p = S.photos.find(q => q.id === x.dataset.cbi); if (!p) return; const c = fixCost(p); if ((S.gems || 0) < c) { closeSheet(); runOut('gems', `You need ${c - Math.floor(S.gems || 0)} more coins`, null, c - Math.floor(S.gems || 0)); return; }
+      closeSheet(); try { galImprove(p.id); } catch (e) { S.cur = p.id; save(); } go('studio'); }); }; } catch (e) {}
   window.__gxMy = mySheet; window.__gxJps = jpSheet;
 })();
 '''
@@ -247,6 +261,31 @@ html body #gallery .gx-cc2{display:inline-flex;align-items:center;gap:6px;font:9
 html body #shell#shell#shell#shell > .wallet{gap:0 !important;border-radius:999px;box-shadow:0 3px 0 #D9B65A}
 html body #shell#shell#shell#shell > .wallet > #wCash{border-top-right-radius:0 !important;border-bottom-right-radius:0 !important;border-right:0 !important;box-shadow:none !important}
 html body #shell#shell#shell#shell > .wallet > #gemPill{border-top-left-radius:0 !important;border-bottom-left-radius:0 !important;border-left:1.5px solid rgba(201,138,18,.35) !important;box-shadow:none !important}
+html body .cb{padding:2px 2px 10px;font-family:'Nunito Sans',sans-serif;color:#14213D}
+html body .cb h2{margin:0;font:900 1.6rem Fraunces,serif !important;color:#14213D !important;display:flex;align-items:center;gap:6px}
+html body .cb .gx-cn{display:inline-flex;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE7A0,#E8A91E 70%);border:2px solid #C98A12;color:#B87A0E;font:900 .72rem 'Nunito Sans';font-style:normal;align-items:center;justify-content:center;flex:0 0 auto}
+html body .cb-sub{margin:2px 0 12px !important;font:700 .95rem 'Nunito Sans',sans-serif !important;color:#5A6B8C !important}
+html body .cb-cp{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:10px;width:100%;border:3px solid #F2C14E;border-radius:20px;background:radial-gradient(120% 100% at 20% 30%,#9B4FE0,#5B1E9E 75%);color:#fff;padding:10px 12px;text-align:left;box-shadow:0 4px 12px rgba(60,20,110,.25)}
+html body .cb-cpi{position:relative;height:44px}html body .cb-cpi .gx-cn{position:absolute;width:34px;height:34px;font-size:1rem}
+html body .cb-cpi .gx-cn:nth-child(1){left:0;top:8px}html body .cb-cpi .gx-cn:nth-child(2){left:14px;top:0}html body .cb-cpi .gx-cn:nth-child(3){left:26px;top:10px}
+html body .cb-cpt{display:flex;flex-direction:column}html body .cb-cpt b{font:900 1.15rem Fraunces,serif !important;color:#fff !important}html body .cb-cpt small{font:700 .8rem 'Nunito Sans',sans-serif !important;color:#FFE9A8 !important}
+html body .cb-cp em{font:900 1rem 'Nunito Sans',sans-serif !important;font-style:normal;background:linear-gradient(180deg,#FFE07A,#F2B526);color:#14213D;border-radius:999px;padding:8px 14px;box-shadow:0 3px 0 #C98A12}
+html body .cb-h{margin:16px 2px 8px !important;font:900 1.2rem Fraunces,serif !important;color:#14213D !important}
+html body .cb-ph{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:10px;background:#FFFDF6;border:2px solid #EBC764;border-radius:18px;padding:8px 10px;margin:0 0 8px}
+html body .cb-im{width:58px;height:58px;border-radius:12px;background-size:cover;background-position:center}
+html body .cb-tx{min-width:0;display:flex;flex-direction:column;gap:3px}
+html body .cb-tx b{font:800 .95rem 'Nunito Sans',sans-serif !important;display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+html body .cb-pn{color:#8E2530;font-style:italic;font-weight:900;overflow:hidden;text-overflow:ellipsis}
+html body .cb-tx b span{color:#5A6B8C;font-size:.85rem}
+html body .cbx-bar{display:flex;align-items:center;gap:4px}
+html body .cbx-bar .cbx-tr{flex:1;height:9px;border-radius:5px;background:#E6EDF8;overflow:hidden}html body .cbx-bar u{display:block;height:100%;background:linear-gradient(90deg,#5B8EEA,#2D5FC4);border-radius:5px}
+html body .cb-r{font:900 .78rem 'Nunito Sans',sans-serif !important;width:30px !important;height:30px !important;line-height:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#C9CED8);display:flex;align-items:center;justify-content:center;color:#14213D;flex:0 0 28px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+html body .cb-r.gold{background:radial-gradient(circle at 35% 30%,#FFF0B8,#E8B33C)}html body .cb-r.diamond{background:radial-gradient(circle at 35% 30%,#E8F4FF,#8FC4F2)}html body .cb-r.elite{background:radial-gradient(circle at 35% 30%,#FFE9A8,#C98A12)}
+html body .cb-tx small{font:700 .8rem 'Nunito Sans',sans-serif !important;color:#5A6B8C !important}
+html body .cb-go{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;border-radius:14px;background:linear-gradient(180deg,#FFE07A,#F2B526);color:#14213D;font:900 .9rem 'Nunito Sans',sans-serif;padding:7px 10px;box-shadow:0 3px 0 #C98A12;min-width:74px}
+html body .cb-go small{display:inline-flex;align-items:center;gap:3px;font:900 .8rem 'Nunito Sans',sans-serif}html body .cb-go .gx-cn{width:16px;height:16px;font-size:.55rem}
+html body .cb-go.need{opacity:.6}
+html body .cb-none{font:700 .95rem 'Nunito Sans',sans-serif !important;color:#5A6B8C !important;text-align:center;margin:10px 0 !important}
 '''
 
 a = "  shownGems = S.gems;\n})();\n})();"
