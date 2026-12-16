@@ -28,9 +28,10 @@ JS = r'''
     let left = ''; try { left = jarLeft(); } catch (e) {}
     tx.innerHTML = f ? '<b>Jar full!</b><small>Collect to keep earning</small>' : tx.dataset.jbo + (left && (S.vgJar || 0) > 0 ? `<i class="jb-in">Full in ${left}</i>` : '');
     tx.dataset.jb = want; tx.dataset.jbt = String(S.vgJar || 0); };
-  const tab = () => { const b = document.getElementById('eaCard'), pn = document.getElementById('panes'), rr = b && b.getBoundingClientRect(); if (!b || !b.offsetParent || (pn && pn.dataset.at !== 'judge') || !rr.width || rr.left < -5 || rr.right > innerWidth + 5) { const t0 = document.querySelector('.pb-tab'); if (t0) t0.style.display = 'none'; return; }
-    let t = document.querySelector('.pb-tab'); if (!t) { t = document.createElement('button'); t.className = 'pb-tab'; t.type = 'button'; t.textContent = 'Photo Bank ›'; t.onclick = () => bank(); document.getElementById('shell').appendChild(t); }
-    const r = b.getBoundingClientRect(), sr = document.getElementById('shell').getBoundingClientRect(); t.style.display = ''; t.style.top = (r.bottom - sr.top - 4) + 'px'; t.style.left = (r.left - sr.left + 18) + 'px'; };
+  const shutDD = () => { const d = document.querySelector('.pb-dd'); if (d) d.remove(); const c = document.getElementById('eaCard'); if (c) c.classList.remove('pb-open'); };
+  const tab = () => { const b = document.getElementById('eaCard'), pn = document.getElementById('panes'), rr = b && b.getBoundingClientRect(); if (!b || !b.offsetParent || (pn && pn.dataset.at !== 'judge') || !rr.width || rr.left < -5 || rr.right > innerWidth + 5) { const t0 = document.querySelector('.pb-tab'); if (t0) t0.style.display = 'none'; shutDD(); return; }
+    let t = document.querySelector('.pb-tab'); if (!t) { t = document.createElement('button'); t.className = 'pb-tab'; t.type = 'button'; t.textContent = 'Photo Bank'; t.onclick = e => { e.stopPropagation(); bank(); }; document.getElementById('shell').appendChild(t); }
+    const r = b.getBoundingClientRect(), sr = document.getElementById('shell').getBoundingClientRect(); t.style.display = ''; t.style.top = (r.top - sr.top - t.offsetHeight + 3) + 'px'; const d = document.querySelector('.pb-dd'); if (d) { d.style.top = (r.bottom - sr.top + 6) + 'px'; d.style.left = (r.left - sr.left) + 'px'; d.style.width = r.width + 'px'; } t.style.left = (r.left - sr.left + 18) + 'px'; };
   setInterval(() => { try { bar(); tab(); } catch (e) {} }, 400);
   // the return pop
   const away = !!S.jarAway, AWAY_MIN = 20, minN = () => Math.min(AWAY_MIN, Math.max(3, cap()));
@@ -76,19 +77,21 @@ JS = r'''
     const row = (p, sub, right, act, k) => `<div class="pb-r${k ? ' pb-' + k : ''}" data-pid="${p.id}"><span class="pb-im" style="background-image:url('${p.src}')"><i class="pb-sc">${p.s ? p.s.total : ''}</i></span><span class="pb-t"><b class="jb-pn">${esc(alName(p))}</b>${sub ? `<small>${sub}</small>` : ''}</span>${act || `<em>${right}</em>`}</div>`;
     const pics = hung.concat(S.photos || []).filter((p, i, a) => p && p.src && a.indexOf(p) === i).slice(0, 2);
     const art = `<span class="pb-art">${pics.map((p, i) => `<i class="pb-c pb-c${i}" style="background-image:url('${p.src}')"></i>`).join('') || '<i class="pb-c pb-c0 pb-ce"></i><i class="pb-c pb-c1 pb-ce"></i>'}<i class="pb-coin">★</i></span>`;
-    openSheet(`<div class="pb"><div class="pb-hd">${art}<div><h2>Photo Bank</h2><p class="pb-sub">Your photos earn coins every time someone votes.</p></div></div>
-      <div class="pb-jar"><div><b>${n} of ${c} coins</b><small>${full() ? 'Full: collect to keep earning' : left ? `Holds ${JAR_HRS} hours · full in ${left}` : 'Add a photo to start earning'}</small><span class="pb-bar"><i style="width:${c ? Math.min(100, n / c * 100) : 0}%"></i></span></div><button class="pb-col" data-col ${n ? '' : 'disabled'}>Collect</button></div>
-      <p class="pb-tot"><b>${tot}</b> coins per vote from <b>${hung.length}</b> photo${hung.length === 1 ? '' : 's'}</p>
+    if (document.querySelector('.pb-dd')) { shutDD(); return; }
+    const dd = document.createElement('div'); dd.className = 'pb-dd';
+    dd.innerHTML = `<div class="pb"><div class="pb-hd">${art}<div><b class="pb-tot">${tot} coins per vote</b><p class="pb-sub">from ${hung.length} photo${hung.length === 1 ? '' : 's'} · your bank holds ${JAR_HRS} hours of earning (${c} coins)</p><span class="pb-bar"><i style="width:${c ? Math.min(100, n / c * 100) : 0}%"></i></span></div></div>
       ${mine.length ? `<h3>Your photos</h3>${mine.map(p => row(p, '', `+${per(p)} per vote`)).join('')}` : ''}
       ${won.length ? `<h3>Won in raids</h3>${won.map(p => row(p, `From <b class="pb-pl">${esc(rvName(p.card.from))}</b>${p.card.until ? ` · ${tl(p.card.until - Date.now())} left` : ''}`, `+${per(p)} per vote`, '', 'won')).join('')}` : ''}
       ${held.length ? `<h3>Raided from you</h3>${held.map(p => row(p, `<b class="pb-pl">${esc(rvName(p.heldBy))}</b> is earning from it`, '', `<button class="pb-wb" data-wb="${p.id}">Win back · Free</button>`, 'lost')).join('')}` : ''}
       ${idle.length ? `<h3>Not earning yet</h3>${idle.map(p => row(p, 'Below 60, or its gallery is still locked', '+0', '', 'idle')).join('')}` : ''}
-      ${!hung.length && !held.length ? `<p class="pb-none">Upload a photo to start filling your bank.</p>` : ''}</div>`);
-    const b = document.querySelector('#sheetBody');
-    const col = b.querySelector('[data-col]'); if (col) col.onclick = () => { closeSheet(); setTimeout(() => { const g = document.querySelector('#eaCard .ea-go'); if (g) g.click(); else try { jarCollect(); } catch (e) {} }, 200); };
+      ${!hung.length && !held.length ? `<p class="pb-none">Upload a photo to start filling your bank.</p>` : ''}</div>`;
+    document.getElementById('shell').appendChild(dd); const ec = document.getElementById('eaCard'); if (ec) ec.classList.add('pb-open'); tab();
+    const b = dd, closeSheet = shutDD;
     b.querySelectorAll('[data-wb]').forEach(x => x.onclick = () => { closeSheet(); setTimeout(() => { try { window.__rvBack(x.dataset.wb); } catch (e) {} }, 250); });
     b.querySelectorAll('.pb-r:not(:has([data-wb]))').forEach(x => x.onclick = () => { closeSheet(); setTimeout(() => { try { window.__gmOpenPhoto(x.dataset.pid); } catch (e) {} }, 250); }); }
   document.addEventListener('click', e => { const card = e.target.closest && e.target.closest('#eaCard'); if (!card || e.target.closest('.ea-go')) return; e.stopImmediatePropagation(); e.preventDefault(); bank(); }, true);
+  document.addEventListener('click', e => { if (!document.querySelector('.pb-dd') || (e.target.closest && e.target.closest('.pb-dd,#eaCard,.pb-tab'))) return; shutDD(); }, true);
+  window.__pbShut = shutDD;
   window.__bank = bank;
   window.__jarBack = () => pop(true);
 })();
@@ -116,7 +119,15 @@ html body #eaCard.ea-full .ea-go{animation:jbPulse 1.2s ease-in-out infinite}
 html body #eaCard .jb-in{display:block;font:800 .78rem 'Nunito Sans',sans-serif;font-style:normal;color:#8A6A1E;margin-top:1px}
 html body #eaCard.ea-full .ea-tx b{color:#8E2530}
 html body #eaCard{position:relative;cursor:pointer}
-html body .pb-tab{position:absolute;z-index:6;background:#FFFCF4;color:#14213D;font:900 1.02rem Fraunces,serif;border:3px solid #F2C94C;border-top:0;border-radius:0 0 14px 14px;padding:2px 14px 4px;white-space:nowrap;cursor:pointer;font-size:.92rem !important}
+html body .pb-tab{position:absolute;z-index:6;background:#FFFCF4;color:#14213D;font:900 1.02rem Fraunces,serif !important;border:3px solid #F2C94C;border-bottom:0;border-radius:14px 14px 0 0;padding:4px 14px 3px;white-space:nowrap;cursor:pointer;line-height:1.2}
+html body #shell #eaCard{margin-top:30px !important}
+html body .pb-dd{position:absolute;z-index:40;max-height:62vh;overflow-y:auto;background:#FFFCF4;border:3px solid #F2C94C;border-radius:22px;padding:12px 12px 6px;box-shadow:0 14px 34px rgba(20,33,61,.35);animation:pbDrop .22s ease-out}
+@keyframes pbDrop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+html body .pb-dd .pb-hd{margin-bottom:6px}html body .pb-dd .pb-hd>div{flex:1;min-width:0}
+html body .pb-dd .pb-tot{display:block;margin:0 !important;font:900 1.25rem Fraunces,serif !important;color:#14213D !important}
+html body .pb-dd .pb-sub{margin:2px 0 6px !important;font:700 .82rem 'Nunito Sans',sans-serif !important;color:#5A6B8C !important}
+html body .pb-dd .pb-bar{display:block;height:8px;border-radius:99px;background:#F1E6C8;overflow:hidden}html body .pb-dd .pb-bar i{display:block;height:100%;background:#E0A422;border-radius:99px}
+html body .pb-dd h3{margin:10px 2px 6px;font:900 1.05rem Fraunces,serif;color:#14213D}
 html body .pb{padding:2px 2px 10px;font-family:'Nunito Sans',sans-serif;color:#14213D}
 html body .pb-hd{display:flex;align-items:center;gap:14px;margin:0 0 4px}
 html body .pb-art{position:relative;flex:0 0 84px;width:84px;height:74px}

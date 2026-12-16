@@ -1413,3 +1413,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - Photo Bank: fanned photo-card + coin header art, score centred in gold circle on each photo, raid rows tinted (won = blue, raided = rose), jar line explains the cap (holds 3 hours).
 - Scores everywhere on the map, mission bar and gallery rows are a gold circle centred on the photo (70+ too, no ✓). Map foot and mission say '2 at 70+ to open X' / '4 at 70+' (no 0 of 2). Unlock line is a chip: gold with an open lock when the stop is open, grey with a lock when not.
 - Score circles moved off the picture: gold circle centred on the photo's bottom edge (map, gallery rows, mission bar, Photo Bank).
+- Photo Bank tab now sits above the top bar in the same style as the Your mission tab; tapping the bar (or tab) drops the breakdown down under the bar instead of opening a sheet; tap outside or the bar again to close.
