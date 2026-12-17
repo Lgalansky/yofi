@@ -1479,3 +1479,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - rivalsub.py (Dec 17, user): "Your rivals" subtitle reads "Select a rival to raid · N raids left today". Runs after diamondshield.py.
 - improvegap.py (Dec 17, user): more space between the Improve goal card ("Raid protection at 80") and the touch-up tiles, so the +N pills no longer touch it. Runs after rivalsub.py.
 - frfix.py (Dec 17, user: "Daily free roll add a photo not working"): "+ Add a photo" on the Free Roll page opens the photo picker with today's category chosen, and the new photo is entered in today's Free Roll (toast); today's category accepts the app's current photo categories (e.g. Landscapes takes Nature and Travel). Runs after improvegap.py.
+- nosplit.py (Dec 17, user): no "Crowd split N/N" note after a close vote. Runs after frfix.py.
