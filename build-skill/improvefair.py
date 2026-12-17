@@ -1,0 +1,30 @@
+# Skill preview: touch-ups that can actually reach the next level (Dec 17, user request).
+#  - Every touch-up gives at least +2 (was down to +1 after a couple of uses). Soften background 4/3/2,
+#    Fix lighting 3/2/2, Colour and Detail 2/2/2.
+#  - Price is set by level only: 50 coins under 70, 100 at Gold, and so on. No more +20% for every touch-up done.
+#  - Improve picks the touch-up with the biggest gain by default (was the weakest part), and so does
+#    "Improve again"; each tile shows its gain ("+4") instead of "↑ Improve", as a small navy pill on the tile's top-left corner (the sticky button used to hide the bottom of the tiles).
+#  - Glow-up result: under "7 points to Gold" it now says "Gold: 10 coins per vote" (was the current rate,
+#    which read as what Gold pays); on a level-up "Now earns 10 coins per vote". The repeated
+#    "Next goal: Gold at 70" line is gone.
+# Usage: python3 build-skill/improvefair.py in.html out.html   (preview: after photobank.py)
+import sys
+src = sys.argv[1]; out = sys.argv[2] if len(sys.argv) > 2 else src
+s = open(src).read()
+if '/* improvefair */' in s: sys.exit('improvefair already applied')
+def R(a, b, n=1):
+    global s
+    assert s.count(a) == n, (a[:80], s.count(a)); s = s.replace(a, b)
+R("gain: Math.max(1, e.g - l), price: base };", "gain: Math.max(2, e.g - l), price: base }; /* improvefair */")
+R("return Math.round(25 * 2 * x * (1 + 0.2 * (p.enh || 0)) / 5) * 5; };", "return Math.round(25 * 2 * x / 5) * 5; };")
+R("if (!IM2MAN) { const lo = IM2.EDITS.filter(e => ((p.ed || {})[e.k] || 0) < IM2.LEVELS).sort((a, b) => p.s[a.part] - p.s[b.part])[0]; if (lo) IM2SEL = lo.k; }",
+  "if (!IM2MAN) { const lo = im2Opts(p).filter(o => !o.max).sort((a, b) => b.gain - a.gain || p.s[a.part] - p.s[b.part])[0]; if (lo) IM2SEL = lo.k; }", 2)
+R("const o = im3Opts(p).filter(x => !x.max).sort((a, b) => p.s[a.part] - p.s[b.part])[0]; return o && (S.gems || 0) >= o.price ? o : null;",
+  "const o = im3Opts(p).filter(x => !x.max).sort((a, b) => b.gain - a.gain || p.s[a.part] - p.s[b.part])[0]; return o && (S.gems || 0) >= o.price ? o : null;")
+R("<em>${o.max ? '✓ Great' : '↑ Improve'}</em></button>`; };", "<em>${o.max ? '✓ Great' : `+${o.gain}`}</em></button>`; };")
+R("<h3 class=\"im3-h\">${msg}</h3><p class=\"im3-pay\"><i class=\"im3-coin\"></i>Earn ${pay} coin${pay === 1 ? '' : 's'} per vote</p>${nextLine}</div>",
+  "<h3 class=\"im3-h\">${msg}</h3><p class=\"im3-pay\"><i class=\"im3-coin\"></i>${!up && next ? `${IM3.LV[next]}: ${GAL.BASE * galMult(next)} coins per vote` : `Now earns ${pay} coin${pay === 1 ? '' : 's'} per vote`}</p></div>")
+# the gain sits as a small navy pill on the tile's top-left corner, so the sticky Improve button never hides it
+CSS = '<style>/* improvefair */html body .im3 .im3-t{position:relative!important;overflow:visible!important}html body .im3 .im3-t em{position:absolute!important;top:-9px!important;left:-5px!important;margin:0!important;padding:2px 8px!important;border-radius:999px!important;background:#2D4E86!important;color:#fff!important;font:900 .78rem/1.2 "Nunito Sans",sans-serif!important;font-style:normal!important;box-shadow:0 2px 4px rgba(20,33,61,.25)!important;z-index:2}html body .im3 .im3-t.ok em{background:#E8F3EA!important;color:#2C6B3A!important}</style>'
+R('</body>', CSS + '</body>', s.count('</body>'))
+open(out, 'w').write(s); print('improvefair applied ->', out)
