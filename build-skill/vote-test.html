@@ -10042,7 +10042,7 @@ window.__RVBG = ['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH0AAAGPCAYAAABx
           <div class="rv-tm">Free return in <b data-rvtm="${(held.heldAt || Date.now()) + RH_MS}">--:--:--</b></div>
           <button class="rv-btn navy" data-back="${held.id}">Win ${esc(alName(held))} back · Free</button>
           <button class="rv-lk" data-raid="${held.heldBy}">Raid ${esc(rvName(held.heldBy))}’s gallery</button></div></div>` :
-      `<h2 class="rv-h top">Your rivals</h2><p class="rv-sub">${n ? `${n} raid${n === 1 ? '' : 's'} ready today` : 'No raids left today · back tomorrow'} · your score first</p>`;
+      `<h2 class="rv-h top">Your rivals</h2><p class="rv-sub">${n ? `Select a rival to raid · ${n} raid${n === 1 ? '' : 's'} left today` : 'No raids left today · back tomorrow'}</p>`;
     return `${hero}${held ? `<h3 class="rv-h3">Your rivals <small>${n} raid${n === 1 ? '' : 's'} ready</small></h3>` : ''}<div class="rv-list">${order().length ? '' : '<p class="rv-sub">No rivals yet. Raid, duel or accept a challenge to meet one.</p>'}${order().map(h => `<button class="rv-row${(S.photos || []).some(p => p.heldBy === h) ? ' has' : ''}" data-rv="${h}">${av(h)}<span class="rv-nm"><b>${esc(rvName(h))}</b><small>${line(h)}</small></span>${pill(h)}</button>`).join('')}<button class="rv-row rv-find" data-find><span class="rv-av rv-plus">+</span><span class="rv-nm"><b>Find a rival</b><small>Matched close to your score</small></span></button></div>`; }
   function targetView(h) { const list = photosOf(h), taken = S.stlTaken || [];
     return `<button class="rv-backlk" data-rvt="rivals">‹ Rivals</button><h2 class="rv-h top">Raid ${esc(rvName(h))}</h2><div class="rv-vs solo">${av(h)} You <b class="rv-vsx">vs</b> ${esc(rvName(h))}</div>
