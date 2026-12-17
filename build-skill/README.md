@@ -1480,3 +1480,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - improvegap.py (Dec 17, user): more space between the Improve goal card ("Raid protection at 80") and the touch-up tiles, so the +N pills no longer touch it. Runs after rivalsub.py.
 - frfix.py (Dec 17, user: "Daily free roll add a photo not working"): "+ Add a photo" on the Free Roll page opens the photo picker with today's category chosen, and the new photo is entered in today's Free Roll (toast); today's category accepts the app's current photo categories (e.g. Landscapes takes Nature and Travel). Runs after improvegap.py.
 - nosplit.py (Dec 17, user): no "Crowd split N/N" note after a close vote. Runs after frfix.py.
+- votecoins.py (Dec 17, user agreed): one coin number per vote on the photo you tapped ("+15" with "crowd pick ×2" under it; a miss shows "+5"); the separate crowd-pick bonus pop is merged into it. Same coins. Runs after nosplit.py.

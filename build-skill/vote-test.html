@@ -11327,6 +11327,21 @@ window.__gmChips = lv => { const L = { 1: [['📷', 'Photo Duel'], ['🃏', 'Pai
 setInterval(() => { try { const t0 = window.__frAdd; if (!t0) return; if (Date.now() - t0 > 30 * 60e3) { window.__frAdd = 0; return; }
   const fit = window.__frFit ? window.__frFit() : [], p = (S.photos || []).find(x => x.src && x.s && (x.at || 0) >= t0 && !x.card && fit.includes(x.cat)); if (!p) return;
   window.__frAdd = 0; S.frEntry = { d: new Date().toDateString(), id: p.id }; save(); setTimeout(() => { try { toast(`📸 ${alName(p)} is in today’s Free Roll`); } catch (e) {} }, 1500); } catch (e) {} }, 800);
+
+/* votecoins: the coins of one vote show as one number on the photo you tapped */
+(() => {
+  let buf = null; const WIN = 330;
+  window.addEventListener('click', e => { try { const c = e.target.closest && e.target.closest('#judge #jcard .tot-c'); if (!c || e.target.closest('.jrep')) return;
+    if (c.closest('#jcard').querySelector('.vt-me') || buf) return;
+    buf = { t: Date.now(), x2: (S.boostN || 0) > 0 || (S.x2p || 0) > Date.now(), calls: [] }; setTimeout(flush, WIN); } catch (err) {} }, true);
+  const _g = gemExplosion;
+  gemExplosion = function (n, o) { o = o || {}; if (buf && Date.now() - buf.t < WIN && o.mid && !o.label && n > 0) { buf.calls.push([n, o]); return; } return _g.apply(this, arguments); };
+  function flush() { const b = buf; buf = null; if (!b || !b.calls.length) return;
+    const total = b.calls.reduce((t, c) => t + c[0], 0), onCard = b.calls.find(c => c[1].from && c[1].from.closest && c[1].from.closest('#jcard')) || b.calls[b.calls.length - 1];
+    _g(total, onCard[1]);
+    if (b.calls.length > 1) { const fl = [...document.querySelectorAll('.gemfx .gemfloat')].pop(); if (fl) fl.classList.add('vc2'), fl.insertAdjacentHTML('beforeend', `<small class="vc-why">crowd pick${b.x2 ? ' ×2' : ''}</small>`); } }
+  window.__vcTest = () => !!gemExplosion;
+})();
   shownGems = S.gems;
 })();
 })();
@@ -11463,4 +11478,5 @@ html body #coach .crbox.lvp .bt-cta{background:linear-gradient(180deg,#3E66B0,#2
 <style>/* diamondshield */html body #coach .crbox.lvp .lvp-sh{display:inline-block;margin:8px auto 0!important;padding:6px 14px;border-radius:99px;background:#E6EDF8;color:#2D4E86!important;font:800 .95rem 'Nunito Sans',sans-serif!important}html body #coach .crbox.lvp .lvp-sh b{color:#2D4E86}</style>
 <style>/* improvegap */html body #studio .im3 .im3-foot .im3-card,html body .im3 .im3-foot .im3-card{margin-bottom:18px!important}@media (max-height:780px){html body #studio .im3 .im3-foot .im3-card,html body .im3 .im3-foot .im3-card{margin-bottom:16px!important}}</style>
 <style>/* nosplit */html body .tot-x.nm{display:none!important}</style>
+<style>/* votecoins */html body .gemfloat.vc2{flex-wrap:wrap;justify-content:center;row-gap:2px;padding:8px 18px 7px;border-radius:22px;max-width:none}html body .gemfloat .vc-why{flex-basis:100%;text-align:center;font:900 .85rem/1.1 'Nunito Sans',sans-serif;color:#fff;letter-spacing:.01em;text-shadow:none;white-space:nowrap}</style>
 </body></html>
