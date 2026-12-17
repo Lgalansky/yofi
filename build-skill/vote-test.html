@@ -4683,7 +4683,7 @@ async function vote(pick) {
   const pctA = Math.max(12, Math.min(88, Math.round(50 + (ca - cb) * 12 + (Math.random() * 30 - 15)))), pct = [pctA, 100 - pctA];
   const agree = pct[pick] >= 50, mine = pct[pick]; S.eyeN = (S.eyeN || 0) + 1; if (agree) S.eyeOk = (S.eyeOk || 0) + 1;
   document.querySelectorAll('#judge .tot-c').forEach((b, i) => { b.disabled = true; b.classList.add(i === pick ? 'mine' : 'other'); b.classList.toggle('win', pct[i] >= 50); b.querySelector('.tot-r').innerHTML = `<b data-to="${pct[i]}">50%</b><small>picked this</small>`; });
-  { const t0 = performance.now(), els = [...document.querySelectorAll('#judge .tot-r b[data-to]')]; const step = now => { const k = Math.min(1, (now - t0) / 650), e = 1 - Math.pow(1 - k, 3); els.forEach(el => el.textContent = Math.round(50 + (+el.dataset.to - 50) * e) + '%'); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+  { const t0 = performance.now(), els = [...document.querySelectorAll('#judge .tot-r b[data-to]')]; const step = now => { const k = 1, e = 1 - Math.pow(1 - k, 3); els.forEach(el => el.textContent = Math.round(50 + (+el.dataset.to - 50) * e) + '%'); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
   const ds0 = dailyState(), hasEn = energy() >= 1, prevCombo = S.combo || 0, mult = hasEn ? streakX(agree ? prevCombo + 1 : 0) : 0, live = isLive(), base = mult ? CFG.VOTE * mult : 1, capNow = false;
   const tier = 1, tierLab = '';
   let earn = !agree ? 0 : base + (live ? 5 : 0); const enBack = 0;
@@ -4712,7 +4712,7 @@ async function vote(pick) {
   if (enBack) tr.insertAdjacentHTML('beforeend', `<span class="tot-x en">⚡ +${enBack} energy back</span>`);
   if (false && [1, 3, 5].includes(S.combo)) tr.insertAdjacentHTML('beforeend', `<span class="tot-x lk">1 more for ×${streakX(S.combo + 1)}${S.combo === 5 ? ' + 🧰' : S.combo === 3 ? ' + 🎁' : ''}</span>`);
   if (earn) setTimeout(() => gemExplosion(earn, { mid: true, from: mc }), tier > 1 ? 900 : 0);
-  await sleep(tier === 20 ? 2800 : tier > 1 ? 1800 : 1100);
+  await sleep(tier === 20 ? 2800 : tier > 1 ? 1800 : 1380);
   if (false && window.__meterHit) { window.__meterHit = 0; renderJudge(); judging = false; if (typeof paintTixTag === 'function') paintTixTag(); ticketPop(); return; }
   if (false && !comboHit && tDue()) { renderJudge(); $('#judge').scrollTop = 0; judging = false; if (tPrompt()) { if (S.since >= CFG.BATTLE_EVERY - 1) S.since = Math.max(0, CFG.BATTLE_EVERY - 3); save(); const nx = document.querySelector('#judge .nxu'); if (nx) nx.outerHTML = nextUpHTML(); return; } }
   if (!comboHit && S.votes >= 10 && !S.frIntro && S.gbDone && S.lgPlayed && !popPaced() && S.user && fighters().length) { S.frIntro = 1; S.since = 0; save(); renderJudge(); judging = false;
@@ -11351,8 +11351,8 @@ setInterval(() => { try { const t0 = window.__frAdd; if (!t0) return; if (Date.n
   gemExplosion = function (n, o) { o = o || {}; if (buf && Date.now() - buf.t < WIN && o.mid && !o.label && n > 0) { buf.calls.push([n, o]); return; } return _g.apply(this, arguments); };
   function flush() { const b = buf; buf = null; if (!b || !b.calls.length) return;
     const total = b.calls.reduce((t, c) => t + c[0], 0), onCard = b.calls.find(c => c[1].from && c[1].from.closest && c[1].from.closest('#jcard')) || b.calls[b.calls.length - 1];
-    _g(total, onCard[1]);
-    if (b.calls.length > 1) { const fl = [...document.querySelectorAll('.gemfx .gemfloat')].pop(); if (fl) fl.classList.add('vc2'), fl.insertAdjacentHTML('beforeend', `<small class="vc-why">crowd pick${b.x2 ? ' ×2' : ''}</small>`); } }
+    if (window.__vfFly && onCard[1].from) window.__vfFly(onCard[1].from, total, b.calls.length > 1 ? `crowd pick${b.x2 ? ' ×2' : ''}` : ''); else _g(total, onCard[1]);
+    if (!window.__vfFly && b.calls.length > 1) { const fl = [...document.querySelectorAll('.gemfx .gemfloat')].pop(); if (fl) fl.classList.add('vc2'), fl.insertAdjacentHTML('beforeend', `<small class="vc-why">crowd pick${b.x2 ? ' ×2' : ''}</small>`); } }
   window.__vcTest = () => !!gemExplosion;
 })();
 
@@ -11370,6 +11370,19 @@ setInterval(() => { try { const t0 = window.__frAdd; if (!t0) return; if (Date.n
   // test hook: n won photos from rivals (prototype)
   window.__rwTest = (n = 3) => { const R = ['sophie', 'james', 'maya', 'david', 'zoe']; for (let i = 0; i < n; i++) { const x = SEED[(i * 3 + 1) % SEED.length], at = Date.now() - (i * 50 + 10) * 6e4; S.photos.push({ id: uid(), src: x.src, orig: x.src, cat: 'pets', nm: x.title || 'Won photo', nmAsk: 1, enh: 0, at, gl: [35, 80, 45, 10, 0][i % 5], card: { from: R[i % R.length], until: i === 1 ? Date.now() + 8.4 * 6e4 : at + 4 * 36e5 }, s: { light: 64, comp: 64, colour: 64, tech: 64, total: 64 } }); } save(); };
 })();
+
+/* votefeel: welcome-vote coin flight on the Vote screen */
+window.__vfFly = (card, n, why) => { try {
+  const pill = $('#gemPill'), tg = pill && (pill.querySelector('.vx-coin') || pill.querySelector('svg') || pill), im = card.querySelector('img') || card;
+  const a = im.getBoundingClientRect(), b = tg.getBoundingClientRect();
+  const t = document.createElement('span'); t.className = 'vf-earn'; t.innerHTML = `<b>+${n}</b>${gemIcon('')}${why ? `<small>${why}</small>` : ''}`; card.appendChild(t);
+  const base = S.gems - n; let got = 0;
+  for (let k = 0; k < 4; k++) { const f = document.createElement('i'); f.className = 'vf-fly'; f.innerHTML = gemIcon(''); document.body.appendChild(f);
+    const x0 = a.left + a.width / 2 - 11, y0 = a.top + a.height * .3; f.style.left = x0 + 'px'; f.style.top = y0 + 'px';
+    f.animate([{ transform: 'translate(0,0) scale(.6)', opacity: 0 }, { transform: `translate(${(Math.random() - .5) * 70}px,-40px) scale(1.1)`, opacity: 1, offset: .3 }, { transform: `translate(${b.left + b.width / 2 - 11 - x0}px,${b.top + b.height / 2 - 11 - y0}px) scale(.8)`, opacity: 1 }], { duration: 800, delay: 150 + k * 80, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }).onfinish = () => {
+      f.remove(); got++; const v = got >= 4 ? S.gems : base + Math.round(n * got / 4); shownGems = v; const tx = v.toLocaleString(); const g1 = $('#gemNum'), g2 = $('#gemNum2'); if (g1) g1.textContent = tx; if (g2) g2.textContent = tx;
+      pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); }; }
+} catch (e) { try { paintGems(); } catch (e2) {} } };
   shownGems = S.gems;
 })();
 })();
@@ -11545,4 +11558,16 @@ html body .rw .rw-ct{font:800 .85rem 'Nunito Sans',sans-serif;color:#2D4E86}
 @media (prefers-reduced-motion:reduce){html body .rw .rw-tm.low .rw-clk,html body .rw .rw-plus{animation:none}}
 </style>
 <style>/* packpop */html body #alChip{display:none!important}html body .al-ppk{display:flex;justify-content:center;margin:6px 0 10px}html body .al-ppk svg,html body .al-ppk img{width:110px!important;height:auto!important;filter:drop-shadow(0 8px 14px rgba(60,30,120,.35));animation:ppkBob 2.2s ease-in-out infinite}@keyframes ppkBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}@media (prefers-reduced-motion:reduce){html body .al-ppk svg,html body .al-ppk img{animation:none}}</style>
+<style>/* votefeel */
+html body #shell #jcard .tot-c.vt-me[data-i]{animation:none!important}
+html body #shell #jcard .tot-c.vt-me::after{animation:none!important;opacity:0!important}
+html body .vf-fly{position:fixed;z-index:2147483000;width:22px;height:22px;pointer-events:none}html body .vf-fly svg{width:22px;height:22px}
+html body #jcard .vf-earn{position:absolute;left:50%;top:24%;z-index:4;transform:translateX(-50%);display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:6px;padding:6px 14px;border-radius:22px;background:#2E7D4F;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 6px 14px -6px rgba(0,0,0,.5);color:#fff;white-space:nowrap;pointer-events:none;animation:vfEarn .35s cubic-bezier(.3,1.6,.5,1)}
+html body #jcard .vf-earn b{font:900 1.35rem/1.1 'Nunito Sans',sans-serif;color:#fff}html body #jcard .vf-earn svg{width:22px;height:22px}
+html body #jcard .vf-earn small{flex-basis:100%;text-align:center;font:900 .8rem/1.1 'Nunito Sans',sans-serif;color:#fff}
+@keyframes vfEarn{from{transform:translateX(-50%) scale(.4);opacity:0}}
+html body #judge #jcard:not(.out) .tot-c{animation:vfIn .25s ease-out}
+@keyframes vfIn{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){html body #jcard .vf-earn,html body #judge #jcard .tot-c{animation:none}}
+</style>
 </body></html>
