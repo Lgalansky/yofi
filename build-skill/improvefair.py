@@ -7,7 +7,6 @@
 #  - Glow-up result: under "7 points to Gold" it now says "Gold: 10 coins per vote" (was the current rate,
 #    which read as what Gold pays); on a level-up "Now earns 10 coins per vote". The repeated
 #    "Next goal: Gold at 70" line is gone.
-#  - The touch-up tiles sit in the sticky footer with the Improve button, so short screens never hide them.
 #  - The four touch-up tiles sit in the sticky footer with the Improve button, so short phone screens (the
 #    Claude app viewer) never hide them under the button.
 #  - "Improve again" in the welcome flow opens the Improve screen with the tiles (the same screen as when logged
