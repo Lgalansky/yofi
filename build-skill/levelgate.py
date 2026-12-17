@@ -12,7 +12,7 @@
 #    Free Roll page (was "Duels and a daily $100 tournament", opening the coin duels).
 #  - Coin Play page at Level 1: coin Quick Duels (Photo, Pairs, Judge) and Friend Challenge show locked with the
 #    Level 2 banner, the same way as the cash Quick Duels.
-#  - The Pairs coin card no longer takes over a vote slot at Level 1 (user agreed, Dec 17).
+#  - The Pairs coin card (Coin Challenge) still comes up while voting at Level 1 (user: "I like Pairs in Level 1").
 #  - Daily Free Roll: only photos from today's category can be entered (Landscapes takes landscape, sunrise and
 #    golden-hour photos; Pets takes pets and wildlife; …). With none, step 1 says "Add a landscapes photo".
 #  - The Pairs card toast says "Tap the Pairs card first" (it is a coin game, not a duel).
@@ -43,8 +43,6 @@ i = s.find('      <div class="gx-sec"><h2>Quick Duels</h2></div>\n      <div cla
 j = s.find('<em>${C}100 ›</em></button>\n', i); assert j > 0; j += len('<em>${C}100 ›</em></button>\n')
 blk = s[i:j]; inner = blk[blk.find('<div class="gx-q3 gxc">'):]
 s = s[:i] + "${lvl < 1 ? `      <div class=\"gx-sec\"><h2>Quick Duels</h2></div>${banner(1)}<div class=\"gx-lkb\" data-gxlock=\"1\" style=\"--lv:'🔒  LEVEL 2'\">" + inner + "</div>` : `" + blk + "`}" + s[j:]
-# the Pairs coin card no longer takes over a vote slot at Level 1
-R("function tile() { if (document.getElementById('ppTile') || P().coinDone) return false;", "function tile() { if (document.getElementById('ppTile') || P().coinDone || " + L1 + ") return false;")
 # Daily Free Roll: only photos from today's category can be entered (was any photo, e.g. a puppy in Landscapes)
 R("const entryCard = () => { const e = entry(), mine = (S.photos || []).filter(p => p.src && !p.heldBy).slice(0, 4);",
   "const FRC = { Landscapes: ['landscape', 'sunrise', 'golden'], Pets: ['pets', 'wildlife'], Food: ['food'], Travel: ['travel', 'arch', 'city', 'street'], Night: ['night'], Style: ['style'], People: ['portrait', 'selfie'] };\n  const entryCard = () => { const e = entry(), fit = FRC[cat()] || [], mine = (S.photos || []).filter(p => p.src && !p.heldBy && fit.includes(p.cat)).slice(0, 4);")
