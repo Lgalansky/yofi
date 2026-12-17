@@ -11181,7 +11181,8 @@ window.__gmChips = lv => { const L = { 1: [['📷', 'Photo Duel'], ['🃏', 'Pai
   const CATS = ['Landscapes', 'Pets', 'Food', 'Travel', 'Night', 'Style', 'People'];
   const cat = () => CATS[Math.floor(Date.now() / 864e5) % CATS.length];
   const entry = () => { const e = S.frEntry; if (!e || e.d !== new Date().toDateString()) return null; return (S.photos || []).find(p => p.id === e.id) || null; };
-  const FRC = { Landscapes: ['landscape', 'sunrise', 'golden'], Pets: ['pets', 'wildlife'], Food: ['food'], Travel: ['travel', 'arch', 'city', 'street'], Night: ['night'], Style: ['style'], People: ['portrait', 'selfie'] };
+  const FRC = { Landscapes: ['night', 'travel', 'landscape', 'sunrise', 'golden'], Pets: ['pets', 'wildlife'], Food: ['food'], Travel: ['travel', 'arch', 'city', 'street'], Night: ['night'], Style: ['style'], People: ['selfie', 'portrait'] };
+  window.__frFit = () => FRC[cat()] || [];
   const entryCard = () => { const e = entry(), fit = FRC[cat()] || [], mine = (S.photos || []).filter(p => p.src && !p.heldBy && fit.includes(p.cat)).slice(0, 4);
     if (e) { const rk = 4 + ((e.id || '').length * 7 + (e.s ? e.s.total : 60)) % 37; return `<div class="frp-card frp-ent ok"><b><i class="frp-st on">✓</i>Your entry</b><div class="frp-er"><img src="${e.src}" alt=""><span><b class="frp-pn">${esc(alName(e))}</b><small>${rk}th of 230 photos · members are voting</small></span><em>✓</em></div></div>`; }
     if (!mine.length) return `<div class="frp-card frp-ent"><b><i class="frp-st">1</i>Enter a photo</b><p class="frp-es">Add a ${cat().toLowerCase()} photo to enter free.</p><button class="frp-eb" data-fradd>+ Add a photo</button></div>`;
@@ -11211,7 +11212,7 @@ window.__gmChips = lv => { const L = { 1: [['📷', 'Photo Duel'], ['🃏', 'Pai
     sb.querySelectorAll('[data-shclose]').forEach(b => b.onclick = () => closeSheet());
     sb.querySelectorAll('[data-frpick]').forEach(b => b.onclick = () => { sb.querySelectorAll('[data-frpick]').forEach(x => x.classList.toggle('on', x === b)); });
     const en = sb.querySelector('[data-frenter]'); if (en) en.onclick = () => { const on = sb.querySelector('[data-frpick].on'); if (!on) return; S.frEntry = { d: new Date().toDateString(), id: on.dataset.frpick }; save(); closeSheet(); setTimeout(() => { window.__frPage(); try { toast('Entered! Now cast your 100 votes'); } catch (e) {} }, 320); };
-    const ad = sb.querySelector('[data-fradd]'); if (ad) ad.onclick = () => { closeSheet(); setTimeout(() => { try { openUpload(); } catch (e) { try { go('gallery'); } catch (e2) {} } }, 280); };
+    const ad = sb.querySelector('[data-fradd]'); if (ad) ad.onclick = () => { closeSheet(); window.__frAdd = Date.now(); window.__preCat = (window.__frFit()[0]) || null; setTimeout(() => { try { pickPhoto(false); } catch (e) { try { go('studio'); } catch (e2) {} } }, 280); };
     const g = sb.querySelector('#frpGo'); if (g) g.onclick = () => { closeSheet(); setTimeout(() => { try { go('judge'); renderJudge(); } catch (e) {} }, 250); };
   };
   // the Coin Play card opens the page
@@ -11321,6 +11322,11 @@ window.__gmChips = lv => { const L = { 1: [['📷', 'Photo Duel'], ['🃏', 'Pai
     setTimeout(show, 700); };
   window.__lvPopTest = (v0, v1) => { const p = (S.photos || []).find(x => x.s && !x.card); if (!p) return; p.s.total = v1; save(); window.__lvPop(p, v0, v1); }; // test hook
 })();
+
+/* frfix: a photo added from the Free Roll page enters today's Free Roll */
+setInterval(() => { try { const t0 = window.__frAdd; if (!t0) return; if (Date.now() - t0 > 30 * 60e3) { window.__frAdd = 0; return; }
+  const fit = window.__frFit ? window.__frFit() : [], p = (S.photos || []).find(x => x.src && x.s && (x.at || 0) >= t0 && !x.card && fit.includes(x.cat)); if (!p) return;
+  window.__frAdd = 0; S.frEntry = { d: new Date().toDateString(), id: p.id }; save(); setTimeout(() => { try { toast(`📸 ${alName(p)} is in today’s Free Roll`); } catch (e) {} }, 1500); } catch (e) {} }, 800);
   shownGems = S.gems;
 })();
 })();
