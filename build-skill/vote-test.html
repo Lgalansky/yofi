@@ -7996,8 +7996,8 @@ function raidStart() { const me = S.photos.filter(p => p.s && !p.heldBy).sort((a
   sh.appendChild(el); requestAnimationFrame(() => { el.classList.add('on'); setTimeout(() => el.classList.add('shake'), 420); });
   el.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { if (el.dataset.pick) return; el.dataset.pick = 1; b.classList.add('picked'); el.querySelectorAll('.rd-card').forEach(c => c !== b && c.classList.add('gone'));
     const r = vfRel(b); vfPop(el, r.x + r.w / 2, r.y + r.h / 2, ['#F3D27A', '#fff'], 18); setTimeout(() => raidFight(el, me, wall[+b.dataset.rd], rv), 650); }); }
-function raidFight(el, me, them, rv) { const won = me.s.total >= them.sc;
-  el.classList.remove('shake'); el.classList.add('tense'); rdStage(el).innerHTML = `<div class="rd-ban sm">RAID</div><p class="rd-who" id="rdSay">Match or beat their score to raid their coins</p>
+function raidFight(el, me, them, rv) { const won = me.s.total > them.sc;
+  el.classList.remove('shake'); el.classList.add('tense'); rdStage(el).innerHTML = `<div class="rd-ban sm">RAID</div><p class="rd-who" id="rdSay">Beat their score to raid their coins</p>
     <div class="rd-vs"><figure class="th"><span class="rd-ph"><img src="${them.src}" alt=""><span class="rd-big hide" id="rdTS"><b>?</b><small>score</small></span></span><figcaption>${esc(them.nm)}<small>${rv.n}</small></figcaption></figure><span class="rd-x">VS</span>
       <figure class="me"><span class="rd-ph"><img src="${me.src}" alt=""><span class="rd-big mine"><b>${me.s.total}</b><small>your score</small></span></span><figcaption>${esc(alName(me))}<small>You</small></figcaption></figure></div>
     <p class="rd-drum" id="rdDrum">Revealing their score…</p>`;
@@ -10046,17 +10046,17 @@ window.__RVBG = ['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH0AAAGPCAYAAABx
     return `${hero}${held ? `<h3 class="rv-h3">Your rivals <small>${n} raid${n === 1 ? '' : 's'} ready</small></h3>` : ''}<div class="rv-list">${order().length ? '' : '<p class="rv-sub">No rivals yet. Raid, duel or accept a challenge to meet one.</p>'}${order().map(h => `<button class="rv-row${(S.photos || []).some(p => p.heldBy === h) ? ' has' : ''}" data-rv="${h}">${av(h)}<span class="rv-nm"><b>${esc(rvName(h))}</b><small>${line(h)}</small></span>${pill(h)}</button>`).join('')}<button class="rv-row rv-find" data-find><span class="rv-av rv-plus">+</span><span class="rv-nm"><b>Find a rival</b><small>Matched close to your score</small></span></button></div>`; }
   function targetView(h) { const list = photosOf(h), taken = S.stlTaken || [];
     return `<button class="rv-backlk" data-rvt="rivals">‹ Rivals</button><h2 class="rv-h top">Raid ${esc(rvName(h))}</h2><div class="rv-vs solo">${av(h)} You <b class="rv-vsx">vs</b> ${esc(rvName(h))}</div>
-      <h3 class="rv-h3 rv-cta">Pick a photo to raid</h3><div class="rv-list">${list.map(t => { const safe = t.sc >= 90, mine = taken.includes(t.key);
-        return `<button class="rv-t${safe ? ' safe' : ''}" ${safe || mine ? 'disabled' : `data-tk="${t.key}"`}><img src="${t.src}" alt=""><span class="rv-tm2"><b>${esc(t.nm)}</b><em class="gm-lv ${LVL(t.sc).toLowerCase()}">${LVL(t.sc)} ${t.sc}</em><small>${COIN} ${cardRate(t.sc)} coin${cardRate(t.sc) > 1 ? 's' : ''} per vote</small></span>
-          ${safe ? '<span class="rv-ch safe"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2.5 4.5 5.5v6c0 4.6 3.2 8.4 7.5 10 4.3-1.6 7.5-5.4 7.5-10v-6z" fill="none" stroke="#2D4E86" stroke-width="2"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#2D4E86" stroke-width="2.2" stroke-linecap="round"/></svg><small>Protected</small></span>' : mine ? '<span class="rv-ch"><small>Yours now</small></span>' : `<span class="rv-ch"><b>${chance(t)}%</b><small>chance</small><i class="rv-raid">Raid ›</i></span>`}</button>`; }).join('')}</div>
-      <p class="rv-note">Beat their score on the day to win. Harder photos pay more per vote, and a photo you win earns for you for 4 hours.</p>`; }
+      <h3 class="rv-h3 rv-cta">Pick a photo to raid</h3><div class="rv-list">${list.slice().sort((a, b) => a.sc - b.sc).map(t => { const safe = t.sc >= 90, mine = taken.includes(t.key);
+        return `<button class="rv-t${safe ? ' safe' : ''}" ${safe || mine ? 'disabled' : `data-tk="${t.key}"`}><img src="${t.src}" alt=""><span class="rv-tm2"><b>${esc(t.nm)}</b><small>${COIN} ${cardRate(t.sc)} coin${cardRate(t.sc) > 1 ? 's' : ''} per vote</small></span>
+          ${safe ? '<span class="rv-ch safe"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2.5 4.5 5.5v6c0 4.6 3.2 8.4 7.5 10 4.3-1.6 7.5-5.4 7.5-10v-6z" fill="none" stroke="#2D4E86" stroke-width="2"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#2D4E86" stroke-width="2.2" stroke-linecap="round"/></svg><small>Protected</small></span>' : mine ? '<span class="rv-ch"><small>Yours now</small></span>' : `<span class="rv-ch"><i class="rv-raid">Raid ›</i></span>`}</button>`; }).join('')}</div>
+      <p class="rv-note">Easiest at the top · beat their score on the day to win. Harder photos pay more per vote, and a photo you win earns for you for 4 hours.</p>`; }
   const mineFor = t => (S.photos || []).filter(p => p.s && !p.card && !p.heldBy).sort((a, b) => (+(b.cat === t.cat) - +(a.cat === t.cat)) || b.s.total - a.s.total).slice(0, 4);
   // the target for a raid (one of the rival's photos) or a win back (your photo they hold)
   function curT() { if (RV.mode === 'back') { const p = S.photos.find(x => x.id === RV.t); return p && p.heldBy ? { key: 'back:' + p.id, src: p.src, nm: alName(p), sc: p.s.total, h: p.heldBy, cat: p.cat, back: p } : null; }
     return photosOf(RV.h).find(x => x.key === RV.t) || null; }
   // one fight, in place: their score on the day is revealed, the higher score wins
   function fight(t, me) { const back = !!t.back; if (!back) { if (!left()) { toast('No raids left today · back tomorrow'); return; } stlDay().n++; }
-    const roll = Math.max(40, Math.min(99, t.sc + Math.floor(Math.random() * (2 * SPREAD + 1)) - SPREAD)), won = me.s.total >= roll;
+    const roll = Math.max(40, Math.min(99, t.sc + Math.floor(Math.random() * (2 * SPREAD + 1)) - SPREAD)), won = me.s.total > roll;
     if (won) { if (back) { t.back.heldBy = null; t.back.heldAt = null; if (S.awayNews && S.awayNews.st) S.awayNews.st = null; log(t.h, 'wonBack', t.nm, true); S.rvLog[0].pid = t.back.id; }
       else { S.photos.push({ id: uid(), src: t.src, orig: t.src, cat: t.cat, nm: t.nm, nmAsk: 1, enh: 0, at: Date.now(), card: { from: t.h, until: Date.now() + WIN_MS }, s: { light: t.sc, comp: t.sc, colour: t.sc, tech: t.sc, total: t.sc } }); S.stlTaken = (S.stlTaken || []).concat(t.key); log(t.h, 'raidWon', t.nm, true); } }
     else log(t.h, back ? 'backLost' : 'raidLost', t.nm, false);
@@ -11427,4 +11427,5 @@ html body #coach .lb2 .lb-cf.c1{left:-12px;top:120px;transform:rotate(40deg)}htm
 </style>
 <style>/* raidpick */html body #studio .rv-vs b.rv-vsx{font-size:1.4rem!important;font-style:italic;margin:0 4px}html body #studio .rv-pp em{white-space:nowrap!important;text-overflow:clip!important}</style>
 <script>setInterval(function(){document.querySelectorAll('#studio .rv-pp em').forEach(function(e){if(e.dataset.fit===e.textContent)return;e.style.fontSize='';var f=parseFloat(getComputedStyle(e).fontSize)||20,n=0;while(e.scrollWidth>e.clientWidth+1&&f>11&&n<20){f-=1;n++;e.style.fontSize=f+'px';}e.dataset.fit=e.textContent;});},400);</script>
+<style>/* raidlist */html body #studio .rv-t .rv-ch{justify-content:center}html body .rv-t[data-tk]::after{content:none!important;display:none!important}</style>
 </body></html>
