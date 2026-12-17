@@ -7,6 +7,9 @@
 #  - Glow-up result: under "7 points to Gold" it now says "Gold: 10 coins per vote" (was the current rate,
 #    which read as what Gold pays); on a level-up "Now earns 10 coins per vote". The repeated
 #    "Next goal: Gold at 70" line is gone.
+#  - The touch-up tiles sit in the sticky footer with the Improve button, so short screens never hide them.
+#  - The four touch-up tiles sit in the sticky footer with the Improve button, so short phone screens (the
+#    Claude app viewer) never hide them under the button.
 #  - "Improve again" in the welcome flow opens the Improve screen with the tiles (the same screen as when logged
 #    in) instead of applying the next touch-up straight away.
 # Usage: python3 build-skill/improvefair.py in.html out.html   (preview: after photobank.py)
@@ -30,6 +33,10 @@ R("<h3 class=\"im3-h\">${msg}</h3><p class=\"im3-pay\"><i class=\"im3-coin\"></i
 # so the player chooses the touch-up (biggest gain pre-selected); it used to apply the next one straight away
 R("const ag = st.querySelector('#i3Again'); if (ag) ag.onclick = () => { IM3RES = null; IM2SEL = again.k; IM2MAN = true; save(); if (IM3CTX) IM3CTX.skipLabel = IM3CTX.useLabel || IM3CTX.skipLabel; im3Render(); const o = im3Opts(p).find(x => x.k === again.k); if (o) im3Apply(p, o); };",
   "const ag = st.querySelector('#i3Again'); if (ag) ag.onclick = () => { IM3RES = null; IM2SEL = again.k; IM2MAN = false; save(); if (IM3CTX) IM3CTX.skipLabel = IM3CTX.useLabel || IM3CTX.skipLabel; im3Render(); };")
+# the four touch-up tiles sit in the sticky footer with the Improve button, so on short phone screens (the Claude
+# app viewer is ~700px) they are never hidden under the button (user: "I don't see the options to choose")
+R("<div class=\"im3-tiles\">${opts.filter(o => !o.prem).map(tile).join('')}</div>\n    <div class=\"im3-foot\">${btn}",
+  "<div class=\"im3-foot\"><div class=\"im3-tiles\">${opts.filter(o => !o.prem).map(tile).join('')}</div>${btn}")
 # the gain sits as a small navy pill on the tile's top-left corner, so the sticky Improve button never hides it
 CSS = '<style>/* improvefair */html body .im3 .im3-t{position:relative!important;overflow:visible!important}html body .im3 .im3-t em{position:absolute!important;top:-9px!important;left:-5px!important;margin:0!important;padding:2px 8px!important;border-radius:999px!important;background:#2D4E86!important;color:#fff!important;font:900 .78rem/1.2 "Nunito Sans",sans-serif!important;font-style:normal!important;box-shadow:0 2px 4px rgba(20,33,61,.25)!important;z-index:2}html body .im3 .im3-t.ok em{background:#E8F3EA!important;color:#2C6B3A!important}</style>'
 R('</body>', CSS + '</body>', s.count('</body>'))

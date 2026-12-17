@@ -10914,8 +10914,7 @@ function im3Render() {
   st.innerHTML = `<div class="gl im2 im3${IM3CTX ? ' im3ctx' : ''}" ${bg}><div class="im3-top">${IM3CTX ? '' : `<button class="im3-bk" id="i3Back">‹ ${g ? esc(g.nm) + ' gallery' : 'Gallery'}</button>`}<h2 class="im3-nm">${nm}<i class="im3-fl">🌸</i></h2></div>
     <div class="im3-ph"><i class="im3-spk">✦</i><img id="i3Img" src="${p.src}" alt="" style="filter:${look.f}"><i class="im2-vig" style="opacity:${look.vig}"></i><i class="im2-warm" style="opacity:${look.warm}"></i>${sel ? '<button class="im3-hold" id="i3Hold"><i class="im3-hic">‹|›</i>Hold to compare</button>' : ''}</div>
     <div class="im3-card">${head}</div>
-    <div class="im3-tiles">${opts.filter(o => !o.prem).map(tile).join('')}</div>
-    <div class="im3-foot">${btn}${IM3CTX && IM3CTX.skipLabel ? `<button class="im3-lk" id="i3Skip">${IM3CTX.skipLabel}</button>` : ''}</div></div>`;
+    <div class="im3-foot"><div class="im3-tiles">${opts.filter(o => !o.prem).map(tile).join('')}</div>${btn}${IM3CTX && IM3CTX.skipLabel ? `<button class="im3-lk" id="i3Skip">${IM3CTX.skipLabel}</button>` : ''}</div></div>`;
   if (IM3CTX && IM3CTX.intro) { IM3CTX.intro = false; const ph = st.querySelector('.im3-ph'), sc = st.querySelector('.im3-md.cur b'), bar = st.querySelector('.im3-bar u'), go = st.querySelector('#i3Go');
     if (ph) { ph.classList.add('im3-busy'); ph.insertAdjacentHTML('beforeend', '<i class="im3-scan"></i><span class="im3-step">Scoring your photo…</span>'); }
     if (go) go.disabled = true; if (bar) { bar.style.transition = 'width 1.2s ease'; const w = bar.style.width; bar.style.width = '0%'; setTimeout(() => { bar.style.width = w; }, 1500); }
