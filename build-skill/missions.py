@@ -11,6 +11,7 @@
 #  SIMULATED: the Sunday Mission Freeroll itself (players, results, payout). Prize split is a proposal.
 #  Test hook: window.__wmTest(days, votes, enter) marks the last N days done (not today), adds votes and (enter)
 #  enters your newest photo in today's Free Roll; window.__wmTest(-1) clears.
+#  PARKED (Dec 17): hidden unless the link ends in #mission (then remembered for that browser).
 # Usage: python3 build-skill/missions.py in.html out.html   (preview: run on the current preview)
 import sys
 src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
@@ -24,6 +25,9 @@ def R(a, b):
 JS = r'''
 /* missions: Weekly Mission (4 photos + 100 votes a day, 7 days in a row -> Sunday Mission Freeroll seat) */
 (() => {
+  // parked (Dec 17, user unsure): off unless the link has #mission (remembered in S.wmOn)
+  try { if (/mission/.test(location.hash)) { S.wmOn = 1; save(); } } catch (e) {}
+  const ON = () => !!S.wmOn;
   const VT = 100, DAYS = 7, POOL = 250, SUN_H = 21;
   const W = () => { if (!S.wm || typeof S.wm !== 'object') S.wm = {}; const w = S.wm; delete w.up; w.done = w.done || []; return w; };
   const key = d => todayKey(d);
@@ -68,7 +72,7 @@ JS = r'''
     sb.querySelector('#wmGo').onclick = main[1];
   };
   // Games card (under Coin Play)
-  window.__wmCard = () => { try { const st = state(), nv = Math.min(VT, st.v);
+  window.__wmCard = () => { if (!ON()) return ''; try { const st = state(), nv = Math.min(VT, st.v);
     return `<button class="gx-wm" data-wm><span class="gx-wmt"><b>Weekly Mission</b><small>${st.won ? 'Seat won ✓' : st.dt ? `Day ${st.day} of 7 done ✓` : `Day ${st.day} of 7 · ${nv}/${VT} votes`}</small></span><em>Open ›</em></button>`; } catch (e) { return ''; } };
   document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('[data-wm]'); if (!c) return; e.preventDefault(); e.stopPropagation(); window.__wmPage(); }, true);
   // pops when a day or the week is done
@@ -77,7 +81,7 @@ JS = r'''
   const shown = id => { const e = document.getElementById(id); return !!(e && e.offsetParent !== null && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden'); };
   const busy = () => $('#sheet').classList.contains('on') || $('#coach').classList.contains('on') || (document.getElementById('raid') && document.getElementById('raid').classList.contains('on')) || shown('fv') || shown('flow') && $('#flow').classList.contains('on');
   let pend = null;
-  setInterval(() => { try { if (!S.user) return; const w = W(), k = key(); if (w.done.includes(k)) { if (pend && !busy()) { const f = pend; pend = null; f(); } return; }
+  setInterval(() => { try { if (!S.user || !ON()) return; const w = W(), k = key(); if (w.done.includes(k)) { if (pend && !busy()) { const f = pend; pend = null; f(); } return; }
     if (!entry() || votesToday() < VT) return;
     w.done.push(k); w.done = w.done.slice(-30); const r = run(); let won = false;
     if (r >= DAYS) { w.seat = +sunday(); w.pre = w.done.slice(); won = true; }
@@ -87,7 +91,7 @@ JS = r'''
                : () => pop(dots(st), `Day ${r} done!`, `${DAYS - r} more day${DAYS - r > 1 ? 's' : ''} to a seat in the <b>$${POOL} Sunday Mission Freeroll</b>.`, 'Keep voting', 'See my mission');
   } catch (e) {} }, 1000);
   // Daily Free Roll page: one line that points to the mission
-  setInterval(() => { try { const f = document.querySelector('#sheetBody .frp:not(.wmx)'); if (!f || f.querySelector('.wm-fr')) return; const cards = f.querySelectorAll('.frp-card'); const last = cards[cards.length - 1]; if (!last) return; 
+  setInterval(() => { try { if (!ON()) return; const f = document.querySelector('#sheetBody .frp:not(.wmx)'); if (!f || f.querySelector('.wm-fr')) return; const cards = f.querySelectorAll('.frp-card'); const last = cards[cards.length - 1]; if (!last) return; 
     last.insertAdjacentHTML('afterend', `<button class="wm-fr" data-wm><span>🗓️ Votes count for <b>Weekly Mission</b></span><em>›</em></button>`); } catch (e) {} }, 300);
   // test hook: mark the last N days done (not today); -1 clears the mission
   window.__wmTest = (n, vt, en) => { const w = W(); if (n < 0) { delete S.wm; save(); return; } w.done = []; w.pre = []; for (let i = n; i >= 1; i--) w.done.push(key(dayOff(-i))); if (vt) S.votes = (S.votes || 0) + vt; if (en && S.photos && S.photos[0]) S.frEntry = { d: new Date().toDateString(), id: S.photos[0].id }; save(); };
