@@ -46,6 +46,7 @@ JS = r'''/* the Photo Bank is a jar that fills for 3 hours after you collect.
   @keyframes bjBump{0%{transform:scale(1)}35%{transform:scale(1.12)}70%{transform:scale(.97)}100%{transform:scale(1)}}
   @media (prefers-reduced-motion:reduce){.bj-glint,.bj-tw,.bj-top,.bj-bob,.bj-jar,#eaCard .bj.bump .bj-art{animation:none!important}.bj-tw{opacity:1}}
   html body #shell #judge #eaCard.bj-on .ea-tx > :not(.bjx){display:none!important}
+  html body #shell #judge #eaCard .bjx small u{text-decoration:none;font-style:italic;font-weight:900;color:#8E2530}
   html body #shell #judge #eaCard .bjx{display:flex;flex-direction:column;gap:2px;text-align:left}
   html body #shell #judge #eaCard .bjx b{font:800 1.02rem/1.15 Fraunces,serif;color:#14213D;white-space:nowrap!important}
   html body #shell #judge #eaCard .bjx small{white-space:nowrap!important}
@@ -84,7 +85,7 @@ JS = r'''/* the Photo Bank is a jar that fills for 3 hours after you collect.
       <path class="bj-tw t2" d="M92 22 L94 17.5 L96 22 L100.5 24 L96 26 L94 30.5 L92 26 L87.5 24 Z" fill="#FFD84A" stroke="#E0A82E" stroke-width="1"/></svg>`; };
   // whose photos are earning, in plain words
   const who = () => { let h = []; try { h = jarHung(); } catch (e) {} const one = h.length === 1 ? h[0] : null;
-    return { n: h.length, nm: one ? `<u>${esc(alName(one))}</u>` : 'Your photos', per: one ? GAL.BASE * galMult(one.s.total) : 0 }; };
+    return { n: h.length, nm: one ? `<u>${esc(alName(one))}</u>` : 'Your photos', per: h.reduce((a, p) => a + GAL.BASE * galMult(p.s.total), 0) }; };
   // collecting starts the next 3 hours
   const _jc = jarCollect; jarCollect = function () { S.jarFrom = Date.now(); S.jarF = 0; const r = _jc.apply(this, arguments); try { save(); } catch (e) {} return r; };
   // saves from before whole-vote coins: round the jar to whole votes (e.g. 4 -> 5)
@@ -94,6 +95,22 @@ JS = r'''/* the Photo Bank is a jar that fills for 3 hours after you collect.
     const el = document.getElementById('eaCard'); if (!el) return;
     const txt = el.textContent || ''; const earning = /photos? earning|Jar full|earned you|is earning/.test(txt) && !/raided/i.test(txt);
     let bj = el.querySelector('.bj'), tx = el.querySelector('.ea-tx');
+    // a photo won in a raid: same neat bar as the jar ("You won Sun through cloud" / "from @james"), See it in the jar's spot
+    if (tx && /You won/.test(txt) && !/raided/i.test(txt)) { const go = el.querySelector('.ea-go');
+      el.classList.add('bj-on', 'bj-won'); el.classList.remove('bj-wait', 'bj-full');
+      const u = tx.querySelector(':scope > b u'), from = (txt.match(/from @([A-Za-z0-9._]+)/) || [])[1];
+      const t = `🎉 You won ${u ? u.outerHTML : 'a photo'}`, sub = from ? `from @${from}` : 'It joins your gallery';
+      let x = tx.querySelector('.bjx'); if (!x) { x = document.createElement('span'); x.className = 'bjx'; tx.appendChild(x); }
+      const xk = t + '|' + sub; if (x.dataset.k !== xk) { x.innerHTML = `<b style="white-space:nowrap">${t}</b><small style="white-space:nowrap">${sub}</small>`; x.dataset.k = xk; }
+      x.querySelectorAll('b, small').forEach(y => { if (y.style.getPropertyPriority('white-space') !== 'important') y.style.setProperty('white-space', 'nowrap', 'important'); });
+      if (!bj) { bj = document.createElement('span'); bj.className = 'bj'; el.appendChild(bj); }
+      if (go && go.parentNode !== bj) { bj.innerHTML = ''; bj.dataset.k = 'won'; bj.appendChild(go); }
+      const xb = x.querySelector('b'); if (xb && x.dataset.ck !== xk && (x.dataset.ck = xk)) { const lim = bj.getBoundingClientRect().left - 6;
+        if (xb.getBoundingClientRect().right > lim) { for (const a of ['🎉 You won a photo', 'You won a photo']) { xb.innerHTML = a; if (xb.getBoundingClientRect().right <= lim) break; }
+          // the name moves to the second line when it doesn't fit beside "You won"
+          const xs = x.querySelector('small'); if (u && xs && from) { xs.innerHTML = `${u.outerHTML} · @${from}`; if (xs.getBoundingClientRect().right > lim) { xs.innerHTML = u.outerHTML; if (xs.getBoundingClientRect().right > lim) xs.innerHTML = `from @${from}`; } } } }
+      return; }
+    el.classList.remove('bj-won');
     if (!earning || !tx) { if (bj) bj.remove(); el.classList.remove('bj-wait', 'bj-full', 'bj-on'); return; }
     const n = Math.floor(S.vgJar || 0), full = jarFull() && n > 0, w = who();
     el.classList.add('bj-on'); el.classList.toggle('bj-full', full); el.classList.toggle('bj-wait', !full);
@@ -169,5 +186,8 @@ R("SKIP = '.im2, .cn, .fixbtn, #doFix, #i2Go, [data-fix], [role=tablist], [role=
 # 4) bar, jar and drop-down
 MK = '// ---- the earnings jar brings players back ----'
 R(MK, JS + '\n' + MK)
+# Dec 17 (user): after tapping See it on "You won ...", the message goes and the bar is the jar again
+R("go: 'See it', gc: 'navy', act: () => { try { window.__gmOpenWon(fr.id); } catch (e) {} } };",
+  "go: 'See it', gc: 'navy', act: () => { try { (S.capAt = S.capAt || {})[fr.id] = -1e9; save(); } catch (e) {} try { window.__gmOpenWon(fr.id); } catch (e) {} } };")
 open(out, 'w').write(s)
 print('photobank applied ->', out)
