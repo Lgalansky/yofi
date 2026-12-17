@@ -10227,6 +10227,11 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   // the Vote screen chip
   let CHIP_ON = null;
   function chipVis(on) { if (on !== CHIP_ON) { CHIP_ON = on; setTimeout(() => { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, 30); } }
+  /* packpop */ let PP_SHOWN = '';
+  function packPop(done) { const a = A(), key = done ? 'done' : 'pack:' + (a.got || []).length + ':' + (a.pv || 0) + ':' + (a.lastV || 0 ? Math.floor((a.lastV || 0) / 50) : 0);
+    if (PP_SHOWN === key || document.getElementById('ppTile') || document.getElementById('vfTile') || document.body.classList.contains('pp-tiling') || document.getElementById('pp')) return; PP_SHOWN = key;
+    pop(`<p class="al-k">${done ? 'ALBUM COMPLETE' : 'CARD PACK'}</p><h3>${done ? 'Album complete!' : 'Pack ready!'}</h3><div class="al-ppk">${PACK}</div><p class="al-t">${done ? `All nine cards collected. Collect your ${REWARD} coins.` : '50 votes earned you a pack of cards for your album.'}</p><button class="al-btn" data-go>${done ? `Collect ${REWARD} coins` : 'Reveal my pack'}</button><button class="al-lk" data-x>Later</button>`,
+      (d, close) => { d.querySelector('[data-x]').onclick = close; d.querySelector('[data-go]').onclick = () => { close(); setTimeout(() => { if (done) complete(); else openPack(); }, 230); }; }); }
   function chip() { let el = document.getElementById('alChip'); const strip = document.getElementById('gmV'), at = $('#panes') && $('#panes').dataset.at;
     const over = $('#sheet').classList.contains('on') || $('#coach').classList.contains('on') || $('#flow').classList.contains('on') || document.getElementById('dp') || document.getElementById('alp') || document.getElementById('raid');
     if (!S.user || at !== 'judge' || !strip || strip.style.display === 'none' || document.getElementById('fv') || over) { if (el) el.style.display = 'none'; return; }
@@ -10234,9 +10239,7 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     const a = A(), done = !missing().length;
     // only while there's something to do: a pack to fill today, or a finished album to collect
     if (done ? a.claimed : !a.ready) { el.style.display = 'none'; chipVis(false); return; }
-    el.style.display = ''; chipVis(true);
-    el.innerHTML = `${PACK}<span>${done ? 'Album complete!' : 'Pack ready!'}</span><em>${done ? 'Collect 100' : 'Tap to reveal'}</em>`; el.classList.add('ready');
-    el.style.top = (strip.offsetTop - el.offsetHeight - 10) + 'px'; }
+    el.style.display = 'none'; chipVis(false); packPop(done); }
   const _gt = window.__gmTop; window.__gmTop = () => { const el = document.getElementById('alChip'); if (el && el.style.display !== 'none' && el.getClientRects().length && el.offsetHeight) return el.getBoundingClientRect().top - 64; return _gt ? _gt() : 0; };
   // count votes into today's pack
   setInterval(() => { try { if (!S || !S.user) return; const a = A(), v = S.votes || 0;
@@ -11541,4 +11544,5 @@ html body .rw .rw-sw{flex:1;text-align:center;font:900 italic .95rem 'Nunito San
 html body .rw .rw-ct{font:800 .85rem 'Nunito Sans',sans-serif;color:#2D4E86}
 @media (prefers-reduced-motion:reduce){html body .rw .rw-tm.low .rw-clk,html body .rw .rw-plus{animation:none}}
 </style>
+<style>/* packpop */html body #alChip{display:none!important}html body .al-ppk{display:flex;justify-content:center;margin:6px 0 10px}html body .al-ppk svg,html body .al-ppk img{width:110px!important;height:auto!important;filter:drop-shadow(0 8px 14px rgba(60,30,120,.35));animation:ppkBob 2.2s ease-in-out infinite}@keyframes ppkBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}@media (prefers-reduced-motion:reduce){html body .al-ppk svg,html body .al-ppk img{animation:none}}</style>
 </body></html>
