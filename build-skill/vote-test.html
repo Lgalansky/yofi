@@ -11291,6 +11291,18 @@ window.__gmChips = lv => { const L = { 1: [['📷', 'Photo Duel'], ['🃏', 'Pai
   // test hook: mark the last N days done (not today); -1 clears the mission
   window.__wmTest = (n, vt, en) => { const w = W(); if (n < 0) { delete S.wm; save(); return; } w.done = []; w.pre = []; for (let i = n; i >= 1; i--) w.done.push(key(dayOff(-i))); if (vt) S.votes = (S.votes || 0) + vt; if (en && S.photos && S.photos[0]) S.frEntry = { d: new Date().toDateString(), id: S.photos[0].id }; save(); };
 })();
+
+/* boxwait: combo boxes wait for a special tile on the Vote screen */
+(() => {
+  const special = () => !!(document.getElementById('ppTile') || document.getElementById('vfTile') || document.body.classList.contains('pp-tiling'));
+  const shown = id => { const e = document.getElementById(id); return !!(e && e.offsetParent !== null && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden'); };
+  // also wait while the game the tile opened (Pairs, raid, duel) or any pop is on screen
+  const open = () => $('#coach').classList.contains('on') || $('#sheet').classList.contains('on') || shown('pp') || shown('fv') || ($('#raid') && $('#raid').classList.contains('on')) || ($('#flow') && $('#flow').classList.contains('on'));
+  const later = f => { const t0 = Date.now(); const iv = setInterval(() => { if (special() || open()) { if (Date.now() - t0 > 10 * 60e3) clearInterval(iv); return; } clearInterval(iv); setTimeout(f, 450); }, 400); };
+  const wrap = fn => function () { const args = arguments, self = this; if (!special()) return fn.apply(self, args); later(() => fn.apply(self, args)); };
+  miniDrop = wrap(miniDrop); luckyDrop = wrap(luckyDrop);
+  window.__boxTest = k => miniDrop(k); // test hook: open a combo box (3, 4, 6 or 10) as if earned now
+})();
   shownGems = S.gems;
 })();
 })();
