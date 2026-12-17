@@ -44,7 +44,9 @@ JS = r'''/* the Photo Bank is a jar that fills for 3 hours after you collect.
   @media (prefers-reduced-motion:reduce){.bj-glint,.bj-tw,.bj-top,.bj-bob,.bj-jar,#eaCard .bj.bump .bj-art{animation:none!important}.bj-tw{opacity:1}}
   html body #shell #judge #eaCard.bj-on .ea-tx > :not(.bjx){display:none!important}
   html body #shell #judge #eaCard .bjx{display:flex;flex-direction:column;gap:2px;text-align:left}
-  html body #shell #judge #eaCard .bjx b{font:800 1.02rem/1.15 Fraunces,serif;color:#14213D}
+  html body #shell #judge #eaCard .bjx b{font:800 1.02rem/1.15 Fraunces,serif;color:#14213D;white-space:nowrap!important}
+  html body #shell #judge #eaCard .bjx small{white-space:nowrap!important}
+  html body #shell #judge #eaCard .ea-tx{min-width:0;flex:1 1 auto}
   html body #shell #judge #eaCard .bjx b u{text-decoration:none;font-style:italic;font-weight:900;color:#8E2530}
   html body #shell #judge #eaCard .bjx small{font:800 .85rem "Nunito Sans",sans-serif;color:#5A4A2E}
   html body #shell #judge #eaCard.bj-full .ea-go small{display:none!important}
@@ -92,10 +94,16 @@ JS = r'''/* the Photo Bank is a jar that fills for 3 hours after you collect.
     el.classList.add('bj-on'); el.classList.toggle('bj-full', full); el.classList.toggle('bj-wait', !full);
     const go = el.querySelector('.ea-go'); if (go) { if (full) go.style.removeProperty('display'); else go.style.setProperty('display', 'none', 'important'); }
     // the words: "Milo earned you 15 coins" / "5 coins a vote", and when full just "Collect"
-    const t = n ? `${w.nm} earned you ${n} coin${n === 1 ? '' : 's'}` : `${w.nm} ${w.n === 1 ? 'is' : 'are'} earning`;
+    const t = n ? `${w.nm} earned ${n} coin${n === 1 ? '' : 's'}` : `${w.nm} ${w.n === 1 ? 'is' : 'are'} earning`;
     const sub = w.per ? `${w.per} coins per vote` : 'Coins land when voters pick them';
     let x = tx.querySelector('.bjx'); if (!x) { x = document.createElement('span'); x.className = 'bjx'; tx.appendChild(x); }
-    const xk = t + '|' + sub; if (x.dataset.k !== xk) { x.innerHTML = `<b>${t}</b><small>${sub}</small>`; x.dataset.k = xk; }
+    const xk = t + '|' + sub; if (x.dataset.k !== xk) { x.innerHTML = `<b style="white-space:nowrap">${t}</b><small style="white-space:nowrap">${sub}</small>`; x.dataset.k = xk; }
+    // one line only: if the full title doesn't fit beside the jar, use a shorter one (never shrink the font)
+    x.querySelectorAll('b, small').forEach(y => { if (y.style.getPropertyPriority('white-space') !== 'important') y.style.setProperty('white-space', 'nowrap', 'important'); });
+    const xb = x.querySelector('b'), jb = el.querySelector('.bj'), lim = (jb ? jb.getBoundingClientRect().left : el.getBoundingClientRect().right) - 6;
+    if (xb && jb && jb.querySelector('.bj-art, .ea-go') && x.dataset.sh !== xk && xb.getBoundingClientRect().right > lim) { x.dataset.sh = xk;
+      const alts = n ? [`${w.nm} · ${n} coin${n === 1 ? '' : 's'}`, `Earned ${n} coin${n === 1 ? '' : 's'}`] : [w.n === 1 ? 'Your photo is earning' : 'Your photos are earning', 'Earning coins'];
+      for (const a of alts) { xb.innerHTML = a; if (xb.getBoundingClientRect().right <= lim) break; } }
     document.querySelectorAll('nav button, #nav button, .nav button, [class*=nav] button').forEach(b => { if (!/Vote/.test(b.textContent)) return; b.querySelectorAll('*').forEach(y => { if (!y.children.length && /^\+\d+$/.test((y.textContent || '').trim())) y.style.setProperty('visibility', 'hidden', 'important'); }); });
     if (!bj) { bj = document.createElement('span'); bj.className = 'bj'; el.appendChild(bj); }
     // full: Collect sits where the jar was, with "Jar full" under it (same spot as "Full in")
