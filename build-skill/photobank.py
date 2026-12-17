@@ -10,6 +10,9 @@
 #    replaces the guessed "A full jar becomes N coins".
 #  - Jar art from the user's mock (Dec 17): glass jar, blue lid, star coins that pile up as it fills, a coin
 #    spinning above it, sparkles, and a glimmer across the glass every 4 seconds; navy "Full in 3h 0m" pill.
+#  - Coins land a whole vote at a time (Dec 17, user: "you can't have 4 coins when you earn 5 per vote"): each
+#    photo collects votes at its own pace and every vote pays its per-vote coins, so the jar is always a multiple
+#    (5, 10, 15 …). The first seed coin is one vote's worth; older saves are rounded to whole votes.
 #  - Test hook: __bjSet(0.5) pretends half of the 3 hours has passed.
 # Usage: python3 build-skill/photobank.py in.html out.html   (preview: after the Dec 17 levels.py build)
 import sys
@@ -84,6 +87,8 @@ JS = r'''/* the Photo Bank is a jar that fills for 3 hours after you collect.
     return { n: h.length, nm: one ? `<u>${esc(alName(one))}</u>` : 'Your photos', per: one ? GAL.BASE * galMult(one.s.total) : 0 }; };
   // collecting starts the next 3 hours
   const _jc = jarCollect; jarCollect = function () { S.jarFrom = Date.now(); S.jarF = 0; const r = _jc.apply(this, arguments); try { save(); } catch (e) {} return r; };
+  // saves from before whole-vote coins: round the jar to whole votes (e.g. 4 -> 5)
+  try { const j = S.vgJar || 0; if (j % GAL.BASE) { S.vgJar = Math.max(GAL.BASE, Math.round(j / GAL.BASE) * GAL.BASE); save(); } } catch (e) {}
   let last = null;
   const deco = () => { try {
     const el = document.getElementById('eaCard'); if (!el) return;
@@ -136,7 +141,7 @@ JS = r'''/* the Photo Bank is a jar that fills for 3 hours after you collect.
   } catch (e) { window.__bjErr2 = e.message; } };
   setInterval(head, 150);
   // preview hook: pretend `fr` of the 3 hours has passed since the last collect
-  window.__bjSet = fr => { S.jarFrom = Date.now() - fr * JAR_MS; S.jarAt = Date.now(); S.vgJar = Math.round(jarRate() * JAR_HRS * Math.min(1, fr)); try { vgPaint(); } catch (e) {} return { jar: S.vgJar, left: jarLeft(), full: jarFull(), rate: jarRate() }; };
+  window.__bjSet = fr => { S.jarFrom = Date.now() - fr * JAR_MS; S.jarAt = Date.now(); S.vgJar = Math.round(jarRate() * JAR_HRS * Math.min(1, fr) / GAL.BASE) * GAL.BASE; try { vgPaint(); } catch (e) {} return { jar: S.vgJar, left: jarLeft(), full: jarFull(), rate: jarRate() }; };
 })();
 '''
 
@@ -147,7 +152,13 @@ R("T = [['silver', 'Silver', 60, '60–69', 1], ['gold', 'Gold', 70, '70–79', 
 # 2) the jar is timed
 R("const jarCap = () => Math.max(3, Math.round(jarRate() * JAR_HRS));\nconst jarFull = () => (S.vgJar || 0) >= jarCap();\nconst jarLeft = () => { const r = jarRate(); if (!r) return ''; const h = Math.max(0, (jarCap() - (S.vgJar || 0)) / r), hh = Math.floor(h), mm = Math.round((h - hh) * 60); return hh ? `${hh}h ${mm}m` : `${Math.max(1, mm)}m`; };",
   "const JAR_MS = JAR_HRS * 36e5, jarStart = () => S.jarFrom || (S.jarFrom = Date.now());\nconst jarFull = () => Date.now() - jarStart() >= JAR_MS;\nconst jarCap = () => jarFull() ? (S.vgJar || 0) : 1e9;\nconst jarFrac = () => Math.max(0, Math.min(1, (Date.now() - jarStart()) / JAR_MS));\nconst jarLeft = () => { const m = Math.max(1, Math.ceil((jarStart() + JAR_MS - Date.now()) / 6e4)), hh = Math.floor(m / 60), mm = m % 60; return hh ? `${hh}h ${mm}m` : `${mm}m`; };")
-R("const f = (S.jarF || 0) + r * Math.max(0, now - last) / 36e5,", "const f = (S.jarF || 0) + r * Math.max(0, Math.min(now, jarStart() + JAR_MS) - last) / 36e5,")
+# coins land a whole vote at a time: each photo gets votes at its own pace and every vote pays that photo's
+# per-vote coins (5 at Silver, 10 at Gold, ...), so the jar only ever holds whole votes' worth (never "4 coins")
+R("const f = (S.jarF || 0) + r * Math.max(0, now - last) / 36e5, add = Math.min(room, Math.floor(f)); S.jarF = add < Math.floor(f) ? 0 : f - add;",
+  "const dt = Math.max(0, Math.min(now, jarStart() + JAR_MS) - last) / 36e5, x2 = (S.x2p || 0) > now ? 2 : 1; S.jarVF = S.jarVF || {}; let got = 0;\n"
+  "  jarHung().forEach(p => { const u = GAL.BASE * galMult(p.s.total) * x2, vph = Math.max(.5, 1 + (p.s.total - 55) / 15), f = (S.jarVF[p.id] || 0) + vph * dt, k = Math.floor(f); S.jarVF[p.id] = f - k; got += k * u; });\n"
+  "  const add = Math.min(room, got); S.jarF = 0;")
+R("S.vgJar = (S.vgJar || 0) + 2; S.vgSeed2 = 1;", "S.vgJar = (S.vgJar || 0) + GAL.BASE; S.vgSeed2 = 1;")
 # 3) jar-full pop: Collect first, Improve as the link, no guessed jar size
 R("<p>At ${Q}, <i class=\"jb-pn\">${ln}</i> earns <b>${x}× more</b>. A full jar becomes <b>${newCap} coins</b>.</p></div>\n        <button class=\"jb-go\">Improve ${ln} to ${Q}</button><button class=\"jb-lk\">Just collect ${n} coins</button></div>`;",
   "<p>At ${Q}, <i class=\"jb-pn\">${ln}</i> earns <b>${GAL.BASE * galMult(Q)} coins per vote</b>.</p></div>\n        <button class=\"jb-go\">Collect ${n} coins</button><button class=\"jb-lk\">Improve ${ln} to ${Q}</button></div>`;")
