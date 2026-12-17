@@ -10905,7 +10905,7 @@ window.__perVote = v => GAL.BASE * galMult(v);
 /* ---------- Improve, take 3 (mock-up) ---------- */
 const IM3 = { ICON: { light: '☀️', colour: '🎨', sharp: '🔍', bg: '🖼️' }, NAME: { light: 'Light', colour: 'Colour', sharp: 'Detail', bg: 'Backdrop' },
   TIP: { light: 'Brighter subject, softer shadows.', colour: 'Richer, warmer colours.', sharp: 'Crisper detail and texture.', bg: 'Softer background, subject pops.' },
-  LV: { 70: 'Gold', 80: 'Diamond', 90: 'Platinum' } };
+  LV: { 70: 'Gold', 80: 'Diamond', 90: 'Elite' } };
 let IM3RES = null, IM3CTX = null;
 // first upload: welcome touch-ups cost 25 each, so the gift covers a few in a row
 const im3Opts = p => im2Opts(p).map(o => IM3CTX && IM3CTX.push ? { ...o, price: Math.min(o.price, 25) } : o);
@@ -10970,7 +10970,7 @@ function im3Apply(p, o) {
 function im3Result(p) {
   const st = im3El(), R = IM3RES, v0 = R.v0, v1 = p.s.total, d = v1 - v0, t0 = galTier(v0), t1 = galTier(v1), up = t1 && t1 !== t0;
   const nm = esc(alName(p)), g = im3Dest(p), next = [70, 80, 90].find(b => v1 < b), pay = GAL.BASE * galMult(v1);
-  const msg = up ? `<i class="im3-st">✦</i>${t1} unlocked!<i class="im3-st">✦</i>` : next ? `${next - v1} point${next - v1 === 1 ? '' : 's'} to ${IM3.LV[next]}` : 'Platinum · top level';
+  const msg = up ? `<i class="im3-st">✦</i>${t1 === 'Platinum' ? 'Elite' : t1} unlocked!<i class="im3-st">✦</i>` : next ? `${next - v1} point${next - v1 === 1 ? '' : 's'} to ${IM3.LV[next]}` : 'Elite · top level';
   const nextLine = v1 < 90 ? `<p class="im3-shd"><svg class="im3-shs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="#2F7BEA" stroke="#fff" stroke-width="1.4"/><rect x="8.3" y="11" width="7.4" height="6" rx="1.4" fill="#fff"/><path d="M9.8 11V9.4a2.2 2.2 0 0 1 4.4 0V11" fill="none" stroke="#fff" stroke-width="1.6"/></svg>Next goal: ${next === 90 || !next ? 'Raid protection at 90' : `${IM3.LV[next]} at ${next}`}</p>` : '';
   const bg = g && g.img ? `style="--i3bg:url('${g.img}')"` : '';
   // first upload: keep offering the next touch-up while the welcome coins last
@@ -10987,7 +10987,7 @@ function im3Result(p) {
   const fresh = R.fresh; R.fresh = 0; if (fresh) { box.classList.add('sweep'); setTimeout(() => box.classList.remove('sweep'), 1700); const md = st.querySelector('.im3-md.new'); if (md) md.classList.add('pop'); }
   if (fresh) setTimeout(() => { try { const c = st.querySelector('.im3-card'); for (let k = 0; k < (up ? 60 : 24); k++) { const f = document.createElement('i'); f.className = 'rv-cf'; f.style.left = Math.random() * 100 + '%'; f.style.background = ['#F2C94C', '#2D4E86', '#8E2530', '#9C6BE0'][k % 4]; f.style.animationDelay = Math.random() * .4 + 's'; c.appendChild(f); setTimeout(() => f.remove(), 2400); } } catch (e) {} }, 200);
   const sc = st.querySelector('.im3-md.new b'); if (sc) { const t = performance.now(); const tick = n => { const k = Math.min(1, (n - t) / 800); sc.textContent = Math.round(v0 + d * k); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
-  st.querySelector('#i3Use').onclick = () => { if (IM3CTX) { const f = IM3CTX.onUse; IM3CTX = null; IM3RES = null; save(); f && f(); return; } IM3RES = null; save(); im3Render(); try { galCheck(); } catch (e) {} try { paintEnhBadge(); } catch (e) {} };
+  st.querySelector('#i3Use').onclick = () => { if (up && window.__lvPop) window.__lvPop(p, v0, v1); if (IM3CTX) { const f = IM3CTX.onUse; IM3CTX = null; IM3RES = null; save(); f && f(); return; } IM3RES = null; save(); im3Render(); try { galCheck(); } catch (e) {} try { paintEnhBadge(); } catch (e) {} };
   const ag = st.querySelector('#i3Again'); if (ag) ag.onclick = () => { IM3RES = null; IM2SEL = again.k; IM2MAN = false; save(); if (IM3CTX) IM3CTX.skipLabel = IM3CTX.useLabel || IM3CTX.skipLabel; im3Render(); };
   if (st.querySelector('#i3Keep')) st.querySelector('#i3Keep').onclick = () => { const o = R.before; p.src = o.src; p.s = o.s; p.ed = o.ed; p.enh = o.enh; p.tu1 = o.tu1; p.q = o.q; S.gems = (S.gems || 0) + R.price; IM3RES = null; save(); try { paintGems(); } catch (e) {} im3Render(); toast(`Kept the original · ${R.price} coins back`); };
 }
@@ -11299,6 +11299,20 @@ window.__gmChips = lv => { const L = { 1: [['📷', 'Photo Duel'], ['🃏', 'Pai
   miniDrop = wrap(miniDrop); luckyDrop = wrap(luckyDrop);
   window.__boxTest = k => miniDrop(k); // test hook: open a combo box (3, 4, 6 or 10) as if earned now
 })();
+
+/* lvpop: congratulations when a photo reaches Gold (70), Diamond (80) or Elite (90) */
+(() => {
+  const LV = v => v >= 90 ? ['Elite', '👑', 'elite'] : v >= 80 ? ['Diamond', '💎', 'diamond'] : v >= 70 ? ['Gold', '🥇', 'gold'] : null;
+  const busy = () => $('#coach').classList.contains('on') || $('#sheet').classList.contains('on') || document.querySelector('.gm-pop') || (document.getElementById('fv') && document.getElementById('fv').offsetParent !== null);
+  window.__lvPop = (p, v0, v1) => { const L = LV(v1); if (!L || (LV(v0) || [])[0] === L[0]) return; const id = p.id;
+    const show = () => { if (busy()) { setTimeout(show, 600); return; } const q = (S.photos || []).find(x => x.id === id); if (!q || !q.s || q.s.total < v1) return;
+      const per = GAL.BASE * galMult(q.s.total), nm = esc(alName(q));
+      celebrate({ src: q.src, score: q.s.total, title: `<i class="lvp-nm">${nm}</i> is ${L[0]}!`, text: `Now earns you <b>${per} coins</b> every vote${q.s.total >= 90 ? ' · safe from raids' : ''}`,
+        cta: 'Back to voting', onCta: () => { try { go('judge'); renderJudge(); } catch (e) {} }, later: q.s.total < 90 ? 'Keep improving' : null });
+      try { const b = document.querySelector('#coach .crbox'); b.classList.add('lvp', 'lvp-' + L[2]); b.querySelector('.cr-crown').remove(); b.querySelector('.cr-photo').insertAdjacentHTML('beforeend', `<span class="lvp-md" aria-hidden="true">${L[1]}</span>`); b.querySelector('h2').insertAdjacentHTML('beforebegin', `<span class="lvp-k">${L[0]} unlocked</span>`); } catch (e) {} };
+    setTimeout(show, 700); };
+  window.__lvPopTest = (v0, v1) => { const p = (S.photos || []).find(x => x.s && !x.card); if (!p) return; p.s.total = v1; save(); window.__lvPop(p, v0, v1); }; // test hook
+})();
   shownGems = S.gems;
 })();
 })();
@@ -11420,4 +11434,16 @@ html body #coach .lb2 .lb-cf.c1{left:-12px;top:120px;transform:rotate(40deg)}htm
 <style>/* raidpick */html body #studio .rv-vs b.rv-vsx{font-size:1.4rem!important;font-style:italic;margin:0 4px}html body #studio .rv-pp em{white-space:nowrap!important;text-overflow:clip!important}</style>
 <script>setInterval(function(){document.querySelectorAll('#studio .rv-pp em').forEach(function(e){if(e.dataset.fit===e.textContent)return;e.style.fontSize='';var f=parseFloat(getComputedStyle(e).fontSize)||20,n=0;while(e.scrollWidth>e.clientWidth+1&&f>11&&n<20){f-=1;n++;e.style.fontSize=f+'px';}e.dataset.fit=e.textContent;});},400);</script>
 <style>/* raidlist */html body #studio .rv-t .rv-ch{justify-content:center}html body .rv-t[data-tk]::after{content:none!important;display:none!important}</style>
+<style>/* lvpop */
+html body #coach .crbox.lvp .cr-photo{position:relative;overflow:visible}
+html body #coach .crbox.lvp .lvp-md{position:absolute;left:-18px;bottom:-14px;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:2.2rem;background:radial-gradient(circle at 35% 30%,#FFF6C8,#F2C14E 60%,#C98A12);box-shadow:0 0 0 4px #fff,0 6px 14px rgba(120,80,0,.35);animation:lvpIn .7s cubic-bezier(.3,1.7,.5,1) .2s both}
+html body #coach .crbox.lvp-diamond .lvp-md{background:radial-gradient(circle at 35% 30%,#F1FBFF,#9FD8F2 60%,#4A9CC8)}
+html body #coach .crbox.lvp-elite .lvp-md{background:radial-gradient(circle at 35% 30%,#F6EEFF,#C9A6F2 60%,#7B4FC4)}
+@keyframes lvpIn{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+html body #coach .crbox.lvp .lvp-k{display:inline-block;margin:14px auto 0;padding:4px 14px;border-radius:99px;background:#2D4E86;color:#fff;font:900 .85rem 'Nunito Sans',sans-serif;letter-spacing:.02em}
+html body #coach .crbox.lvp h2{margin-top:6px!important}
+html body #coach .crbox.lvp .lvp-nm{font-style:italic;color:#8E2530}
+html body #coach .crbox.lvp .bt-cta{background:linear-gradient(180deg,#3E66B0,#2D4E86)!important;box-shadow:0 4px 0 #1C3563!important;color:#fff!important}
+@media (prefers-reduced-motion:reduce){html body #coach .crbox.lvp .lvp-md{animation:none}}
+</style>
 </body></html>
