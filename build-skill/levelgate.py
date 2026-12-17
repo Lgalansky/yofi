@@ -12,6 +12,9 @@
 #    Free Roll page (was "Duels and a daily $100 tournament", opening the coin duels).
 #  - Coin Play page at Level 1: coin Quick Duels (Photo, Pairs, Judge) and Friend Challenge show locked with the
 #    Level 2 banner, the same way as the cash Quick Duels.
+#  - The Pairs coin card no longer takes over a vote slot at Level 1 (user agreed, Dec 17).
+#  - Daily Free Roll: only photos from today's category can be entered (Landscapes takes landscape, sunrise and
+#    golden-hour photos; Pets takes pets and wildlife; …). With none, step 1 says "Add a landscapes photo".
 #  - The Pairs card toast says "Tap the Pairs card first" (it is a coin game, not a duel).
 # Usage: python3 build-skill/levelgate.py in.html out.html   (preview: after improvefair.py)
 import sys
@@ -40,10 +43,16 @@ i = s.find('      <div class="gx-sec"><h2>Quick Duels</h2></div>\n      <div cla
 j = s.find('<em>${C}100 ›</em></button>\n', i); assert j > 0; j += len('<em>${C}100 ›</em></button>\n')
 blk = s[i:j]; inner = blk[blk.find('<div class="gx-q3 gxc">'):]
 s = s[:i] + "${lvl < 1 ? `      <div class=\"gx-sec\"><h2>Quick Duels</h2></div>${banner(1)}<div class=\"gx-lkb\" data-gxlock=\"1\" style=\"--lv:'🔒  LEVEL 2'\">" + inner + "</div>` : `" + blk + "`}" + s[j:]
-R("Get it to <b>${CFG.QUALIFY}</b> to challenge for real cash.", "Get it to <b>${CFG.QUALIFY}</b> for Gold: <b>${GAL.BASE * galMult(CFG.QUALIFY)} coins</b> per vote.")
+# the Pairs coin card no longer takes over a vote slot at Level 1
+R("function tile() { if (document.getElementById('ppTile') || P().coinDone) return false;", "function tile() { if (document.getElementById('ppTile') || P().coinDone || " + L1 + ") return false;")
+# Daily Free Roll: only photos from today's category can be entered (was any photo, e.g. a puppy in Landscapes)
+R("const entryCard = () => { const e = entry(), mine = (S.photos || []).filter(p => p.src && !p.heldBy).slice(0, 4);",
+  "const FRC = { Landscapes: ['landscape', 'sunrise', 'golden'], Pets: ['pets', 'wildlife'], Food: ['food'], Travel: ['travel', 'arch', 'city', 'street'], Night: ['night'], Style: ['style'], People: ['portrait', 'selfie'] };\n  const entryCard = () => { const e = entry(), fit = FRC[cat()] || [], mine = (S.photos || []).filter(p => p.src && !p.heldBy && fit.includes(p.cat)).slice(0, 4);")
+R("Get it to <b>${CFG.QUALIFY}</b> to challenge for real cash.", "Get it to <b>${CFG.QUALIFY}</b> for Gold: <b>${window.__perVote ? window.__perVote(CFG.QUALIFY) : 10} coins</b> per vote.")
 JS = r'''
 /* levelgate: Level 1 is Paris (the first open gallery); duels and cash pops wait for Level 2 */
 window.__lv1 = () => { try { return window.__GM.state().open < 1; } catch (e) { return false; } };
+window.__perVote = v => GAL.BASE * galMult(v);
 (() => { const _t = toast; toast = function (m) { if (/streak|🔥/i.test(String(m || ''))) return; return _t.apply(this, arguments); }; })();
 '''
 MK = '// ---- the earnings jar brings players back ----'
