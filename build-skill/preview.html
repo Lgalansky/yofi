@@ -6799,7 +6799,7 @@ const TIER_IC = { Gold: '🥇', Diamond: '💎', Platinum: '🏆' };
 function stLine(v, from) {
   const t = galTier(v), t0 = from == null ? t : galTier(from), pay = GAL.BASE * galMult(v);
   if (from != null && t && t !== t0) return `${TIER_IC[t]} Becomes ${t} · ${pay} coins per vote`;
-  return t ? `${TIER_IC[t]} ${t} · ${pay} coins per vote` : 'Reach 90 · <i class="rh-shi"></i>can’t be raided';
+  return t ? `${TIER_IC[t]} ${t} · ${pay} coins per vote` : 'Reach 80 · <i class="rh-shi"></i>can’t be raided';
 }
 // big card in the gallery: one status line instead of two
 const _renderGalleriesST = renderGalleries;
@@ -7597,13 +7597,13 @@ const cardRate = sc => GAL.BASE * galMult(sc);
 const stlDay = () => { if (!S.stl || S.stl.d !== todayKey()) S.stl = { d: todayKey(), n: 0 }; return S.stl; };
 const stlLeft = () => Math.max(0, 3 - stlDay().n);
 const myCards = () => GAL.PATH.filter(galOpen).flatMap(c => galRoom(c).ph);
-const isSafe = p => p && p.s && p.s.total >= 90; // Platinum cards can't be stolen
+const isSafe = p => p && p.s && p.s.total >= 80; // Diamond+ photos have a permanent shield
 const riskable = () => myCards().filter(p => !isSafe(p));
 // rival cards you could steal: other players' photos in your open categories
 function rivalCards() { const mine = new Set(S.photos.flatMap(p => [p.src, p.orig, p.seedSrc])), out = [];
   GAL.PATH.filter(galOpen).forEach((c, ci) => { SEED.filter(x => x.cat === BATTLE_POOL[c] && !mine.has(x.src)).slice(0, 2).forEach((x, i) => { const r = RIVALS[(hsh(x.id) + i) % RIVALS.length];
     out.push({ key: x.id, src: x.src, nm: x.title || 'Photo', cat: c, sc: 70 + hsh(x.id) % 18, h: r.h }); }); });
-  return out.filter(x => !(S.stlTaken || []).includes(x.key) && x.sc < 90); }
+  return out.filter(x => !(S.stlTaken || []).includes(x.key) && x.sc < 80); }
 // a rival steals one of your cards while you're away (2h+), one at a time
 function stealAway(force) { if (!S.user) return; const now = Date.now(), last = S.lastSeen || now; S.lastSeen = now; save();
   const away = now - last; if (!force && away < 2 * 36e5) return;
@@ -8122,7 +8122,7 @@ setTimeout(() => { try { gsBinder(); } catch (e) {} }, 300);
       const sh = document.querySelector('#studio .im2-sh'); if (sh && pp && pp.s) { const v = pp.s.total, t0 = galTier(v), TI = { Gold: '🥇', Diamond: '💎', Platinum: '🏆' }, nm = esc(alName(pp));
         const to = op ? im2Proj(pp, op) : v, t1 = galTier(to);
         sh.innerHTML = op && t1 && t1 !== t0 ? (!t0 ? `${esc(op.v)} could make ${nm} 🥇 <b>Gold</b> · more coins a vote` : t1 === 'Platinum' ? `${esc(op.v)} could make ${nm} ${TI[t1]} <b>${t1}</b> · ${GAL.BASE * galMult(to)} coins a vote` : `${esc(op.v)} could make ${nm} ${TI[t1]} <b>${t1}</b> · ${GAL.BASE * galMult(to)} coins a vote`)
-          : t0 === 'Platinum' ? `${nm} is ${TI[t0]} <b>${t0}</b> · <i class="rh-shi"></i>can’t be raided` : t0 ? `${nm} is ${TI[t0]} <b>${t0}</b> · earns ${GAL.BASE * galMult(v)} coins a vote` : `Get ${nm} to <b>90</b> · <i class="rh-shi"></i>can’t be raided`; }
+          : t0 === 'Platinum' || t0 === 'Diamond' ? `${nm} is ${TI[t0]} <b>${t0}</b> · <i class="rh-shi"></i>can’t be raided` : t0 ? `${nm} is ${TI[t0]} <b>${t0}</b> · earns ${GAL.BASE * galMult(v)} coins a vote` : `Get ${nm} to <b>80</b> · <i class="rh-shi"></i>can’t be raided`; }
     } catch (e) {}
     return r; };
   const _rv = renderVariants;
@@ -8237,7 +8237,7 @@ new MutationObserver(() => { try { auCrowd(); } catch (e) {} }).observe($('#shee
   // Gallery: shielded badge, trophies row, "Shield Milo" chip
   function shGal() { const st = document.querySelector('#studio'); if (!st) return; const page = st.querySelector('.gs-page'); if (!page) return;
     st.querySelectorAll('.a2-sl[data-alc]').forEach(b => { const p = S.photos.find(x => x.id === b.dataset.alc); const has = b.querySelector('.sh-bdg');
-      const shd = p && (p.shield || (p.s && !p.card && !p.heldBy && p.s.total >= RH_SAFE)); if (shd && !has) { const ph = b.querySelector('.a2-ph') || b; ph.insertAdjacentHTML('beforeend', `<i class="sh-bdg" title="${p.shield ? 'Shielded' : '90+ · can’t be raided'}">🛡</i>`); } else if (!shd && has) has.parentNode.removeChild(has); });
+      const shd = p && (p.shield || (p.s && !p.card && !p.heldBy && p.s.total >= RH_SAFE)); if (shd && !has) { const ph = b.querySelector('.a2-ph') || b; ph.insertAdjacentHTML('beforeend', `<i class="sh-bdg" title="${p.shield ? 'Shielded' : 'Diamond · can’t be raided'}">🛡</i>`); } else if (!shd && has) has.parentNode.removeChild(has); });
     const c = S.galCat, tro = S.photos.filter(p => p.card && !p.heldBy && p.s && (!c || p.cat === c)), sig = tro.map(p => p.id).join(',') + '|' + (S.shields || 0);
     let row = page.querySelector('.tro-row'); if (row && row.dataset.sig === sig) return; if (row) row.parentNode.removeChild(row);
     const t = shTarget(), chip = (S.shields || 0) > 0 && t ? `<button class="sh-chip" data-shput="${t.id}">🛡 Shield ${esc(alName(t))}</button>` : '';
@@ -9161,7 +9161,7 @@ window.openLogin = function () {
 
 
 // ---- raids hold a photo for 24 hours ----
-const RH_MS = 24 * 36e5, RH_SAFE = 90, BB_COST = 1000, BB_CUT = 500; const bbTxt = () => `${BB_COST.toLocaleString('en-US')} 🪙`;
+const RH_MS = 24 * 36e5, RH_SAFE = 80, BB_COST = 1000, BB_CUT = 500; const bbTxt = () => `${BB_COST.toLocaleString('en-US')} 🪙`;
 const rhVg = () => [...document.querySelectorAll('#eaCard, #vgGoal')].find(e => e.offsetParent) || document.querySelector('#vgGoal');
 function rhLeft(p) { const end = p.card ? (p.card.until || 0) : (p.heldAt || 0) + RH_MS, ms = Math.max(0, end - Date.now()), h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4);
   return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${Math.max(1, m)}m`; }
@@ -9208,10 +9208,10 @@ const rdTake = rv => Math.min(rdCap(rv), Math.max(10, Math.round(rdBal(rv) * (.1
         const two = n => String(n).padStart(2, '0'), parts = () => { const ms = Math.max(0, end - Date.now()); return [Math.floor(ms / 36e5), Math.floor(ms % 36e5 / 6e4), Math.floor(ms % 6e4 / 1e3)]; }, [a0, b0, c0] = parts();
         tx.insertAdjacentHTML('afterend', `<div class="rh-cd"><b class="rh-cdh">RETURNS FREE IN</b><div class="rh-cdt"><span><b data-cd="0">${two(a0)}</b><small>HOURS</small></span><i>:</i><span><b data-cd="1">${two(b0)}</b><small>MINUTES</small></span><i>:</i><span><b data-cd="2">${two(c0)}</b><small>SECONDS</small></span></div><p>${pn} returns automatically.</p></div>
           ${hp ? `<p class="rh-cw">Can’t wait? Buy ${pn} back now.<br><b>${esc(who)}</b> keeps ${BB_CUT} 🪙 of it.</p>` : ''}`);
-        const b = co.querySelector('#crGo, .bt-cta'); if (b && hp) { b.classList.add('bb-gold'); b.insertAdjacentHTML('afterend', '<p class="rh-fine">Instant · <i class="rh-shi"></i>photos at 90+ can’t be raided</p>'); }
+        const b = co.querySelector('#crGo, .bt-cta'); if (b && hp) { b.classList.add('bb-gold'); b.insertAdjacentHTML('afterend', '<p class="rh-fine">Instant · <i class="rh-shi"></i>photos at 80+ can’t be raided</p>'); }
         const iv = setInterval(() => { if (!co.classList.contains('on') || !co.querySelector('[data-cd]')) { clearInterval(iv); return; } const v = parts(); co.querySelectorAll('[data-cd]').forEach(e => { e.textContent = two(v[+e.dataset.cd]); }); }, 1000); }, 30);
       return; }
-    if (st.blocked && st.gold) { celebrate({ src: (me || {}).src, score: '🛡', title: 'Raid blocked!', text: `While you were away <b>${esc(who)}</b> tried to raid you. Your photos are all 90+, so they can’t be raided${coins ? `, and they earned <b>+${coins} 🪙</b>` : ''}.`, cta: 'Back to voting', onCta: () => {} }); return; }
+    if (st.blocked && st.gold) { celebrate({ src: (me || {}).src, score: '🛡', title: 'Raid blocked!', text: `While you were away <b>${esc(who)}</b> tried to raid you. Your photos are all Diamond or better, so they can’t be raided${coins ? `, and they earned <b>+${coins} 🪙</b>` : ''}.`, cta: 'Back to voting', onCta: () => {} }); return; }
     if (st.blocked) celebrate({ src: (me || {}).src, score: '🛡', title: 'Raid blocked!', text: `While you were away <b>${esc(who)}</b> tried to raid you. Your shield stopped it${coins ? `, and your photos earned <b>+${coins} 🪙</b>` : ''}.`, cta: 'Back to voting', onCta: () => {} });
     else celebrate({ src: (me || {}).src, score: '💰', title: `${who} raided you!`, text: `While you were away <b>${esc(who)}</b> took <b>${st.amt} 🪙</b> from your coins. Your photos are safe${coins ? `, and they earned <b>+${coins} 🪙</b>` : ''}.<br><br><span class="aw-prot">🛡 Shields block raids · win them from ✨ tiles while you vote</span>`,
       cta: 'Get it back · $1', onCta: () => window.__rvRaid(), later: 'Back to voting' });
@@ -9308,7 +9308,7 @@ const rdTake = rv => Math.min(rdCap(rv), Math.max(10, Math.round(rdBal(rv) * (.1
           <div class="rp rp-res rh-won"><div class="rp-big">RAID WON!</div><p class="rh-sub">You raided ${esc(who)} back</p>
           <div class="rh-rev"><span class="rh-fr"><img src="${p.src}" alt=""><i class="rh-sc">${p.s.total}</i></span><i class="rh-rib">🏠 BACK IN YOUR GALLERY</i></div>
           <h2 class="rh-nm">${esc(nm)} is home!</h2>
-          ${p.s.total < RH_SAFE ? `<div class="rh-prot"><b><i class="rh-shi"></i>Get it to 90 and it can’t be raided</b><div class="rh-bar"><i style="width:${Math.round(p.s.total / RH_SAFE * 100)}%"></i><span>${p.s.total} / 70</span></div></div>
+          ${p.s.total < RH_SAFE ? `<div class="rh-prot"><b><i class="rh-shi"></i>Get it to 80 and it can’t be raided</b><div class="rh-bar"><i style="width:${Math.round(p.s.total / RH_SAFE * 100)}%"></i><span>${p.s.total} / 80</span></div></div>
           <div class="rp-acts"><button class="rd-go rp-gold rh-imp">✨ Improve ${esc(nm)}</button><button class="rd-back rh-lk">Back to voting</button></div>`
           : `<div class="rh-row"><div class="rh-earn"><b>+${cardRate(p.s.total)} 🪙</b><small>every vote it gets, from now</small></div></div><div class="rp-acts"><button class="rd-go rp-free">Back to voting</button></div>`}</div>`;
         st.querySelector('.rd-go').onclick = p.s.total < RH_SAFE ? () => { el.classList.remove('on'); setTimeout(() => el.remove(), 300); S.cur = p.id; try { TU_GAL = false; WALL = false; AL_OPEN = null; } catch (e) {} save(); go('studio'); try { renderStudio(); } catch (e) {} } : close;
@@ -9691,7 +9691,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
             </div></div>
           <div class="fv-exp" data-ex="s"><button class="fv-exh" data-exp><i class="fv-shi">🛡️</i><b>Shields · ${shN}/3</b><em>⌄</em></button>
             <div class="fv-exb"><div class="fv-shs"><div class="fv-shh"><b>${nm}’s shields</b><span>${[0, 1, 2].map(k => `<i class="${k < shN ? 'on' : ''}">🛡️</i>`).join('')}</span><b>${shN}/3</b></div>
-                <ul><li>🗳️ Vote to earn shields.</li><li>🛡️ Each shield blocks one raid.</li><li>👑 Elite (90+) can’t be raided.</li></ul>
+                <ul><li>🗳️ Vote to earn shields.</li><li>🛡️ Each shield blocks one raid.</li><li>💎 Diamond (80+) can’t be raided.</li></ul>
                 ${v < 100 ? `<button class="fv-imp" data-imp>🪄 Improve ${nm}</button>` : ''}</div></div></div>`; })()}
       <button class="fv-gold" id="fvGoV">💙 Keep voting</button>
       <button class="fv-link" id="fvGal">🖼️ My gallery</button>`, 'live');
@@ -10038,7 +10038,7 @@ window.__RVBG = ['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH0AAAGPCAYAAABx
     return `${hero}${held ? `<h3 class="rv-h3">Your rivals <small>${n} raid${n === 1 ? '' : 's'} ready</small></h3>` : ''}<div class="rv-list">${order().length ? '' : '<p class="rv-sub">No rivals yet. Raid, duel or accept a challenge to meet one.</p>'}${order().map(h => `<button class="rv-row${(S.photos || []).some(p => p.heldBy === h) ? ' has' : ''}" data-rv="${h}">${av(h)}<span class="rv-nm"><b>${esc(rvName(h))}</b><small>${line(h)}</small></span>${pill(h)}</button>`).join('')}<button class="rv-row rv-find" data-find><span class="rv-av rv-plus">+</span><span class="rv-nm"><b>Find a rival</b><small>Matched close to your score</small></span></button></div>`; }
   function targetView(h) { const list = photosOf(h), taken = S.stlTaken || [];
     return `<button class="rv-backlk" data-rvt="rivals">‹ Rivals</button><h2 class="rv-h top">Raid ${esc(rvName(h))}</h2><div class="rv-vs solo">${av(h)} You <b class="rv-vsx">vs</b> ${esc(rvName(h))}</div>
-      <h3 class="rv-h3 rv-cta">Pick a photo to raid</h3><div class="rv-list">${list.slice().sort((a, b) => a.sc - b.sc).map(t => { const safe = t.sc >= 90, mine = taken.includes(t.key);
+      <h3 class="rv-h3 rv-cta">Pick a photo to raid</h3><div class="rv-list">${list.slice().sort((a, b) => a.sc - b.sc).map(t => { const safe = t.sc >= 80, mine = taken.includes(t.key);
         return `<button class="rv-t${safe ? ' safe' : ''}" ${safe || mine ? 'disabled' : `data-tk="${t.key}"`}><img src="${t.src}" alt=""><span class="rv-tm2"><b>${esc(t.nm)}</b><small>${COIN} ${cardRate(t.sc)} coin${cardRate(t.sc) > 1 ? 's' : ''} per vote</small></span>
           ${safe ? '<span class="rv-ch safe"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2.5 4.5 5.5v6c0 4.6 3.2 8.4 7.5 10 4.3-1.6 7.5-5.4 7.5-10v-6z" fill="none" stroke="#2D4E86" stroke-width="2"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#2D4E86" stroke-width="2.2" stroke-linecap="round"/></svg><small>Protected</small></span>' : mine ? '<span class="rv-ch"><small>Yours now</small></span>' : `<span class="rv-ch"><i class="rv-raid">Raid ›</i></span>`}</button>`; }).join('')}</div>
       <p class="rv-note">Easiest at the top · beat their score on the day to win. Harder photos pay more per vote, and a photo you win earns for you for 4 hours.</p>`; }
@@ -10104,7 +10104,7 @@ window.__RVBG = ['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH0AAAGPCAYAAABx
     g.querySelectorAll('[data-imp]').forEach(b => b.onclick = () => { RV.fx = null; RV.tab = 'rivals'; RV.mode = null; const id = b.dataset.imp; try { galImprove(id); } catch (e) { try { window.__gmOpenPhoto(id); } catch (e2) {} } });
     g.querySelectorAll('[data-hp]').forEach(b => b.onclick = e => { e.stopPropagation(); const l = (S.rvLog || [])[+b.dataset.hp], ph = l && histPhoto(l); if (!ph) return; RV.h = l.h; if (ph.gone) { toast(`${l.nm} is already yours`); RV.tab = 'target'; renderGalleries(); return; } RV.fx = null; RV.me = null;
       if (ph.mine) { if (ph.mine.heldBy) { RV.tab = 'pick'; RV.mode = 'back'; RV.t = ph.mine.id; } else { toast(`${alName(ph.mine)} is already yours`); return; } }
-      else { const t = ph.t, taken = (S.stlTaken || []).includes(t.key); if (t.sc >= 90) { toast(`${t.nm} is protected`); RV.tab = 'target'; } else if (taken) { toast(`${t.nm} is already yours`); RV.tab = 'target'; } else if (!left()) { toast('No raids left today · back tomorrow'); RV.tab = 'target'; } else { RV.tab = 'pick'; RV.mode = null; RV.t = t.key; } }
+      else { const t = ph.t, taken = (S.stlTaken || []).includes(t.key); if (t.sc >= 80) { toast(`${t.nm} is protected`); RV.tab = 'target'; } else if (taken) { toast(`${t.nm} is already yours`); RV.tab = 'target'; } else if (!left()) { toast('No raids left today · back tomorrow'); RV.tab = 'target'; } else { RV.tab = 'pick'; RV.mode = null; RV.t = t.key; } }
       renderGalleries(); g.scrollTop = 0; });
     g.querySelectorAll('[data-start]').forEach(b => b.onclick = () => { const t = curT(), me = S.photos.find(x => x.id === RV.me); if (t && me) fight(t, me); });
     clearInterval(TM); tick(); TM = setInterval(tick, 1000); }
@@ -10924,7 +10924,7 @@ function im3Render() {
   const look = im2Look(sel && sel.k), w0 = goal ? Math.max(4, Math.min(100, (v - (goal - 10)) * 10)) : 100, w1 = goal ? Math.max(w0, Math.min(100, (to - (goal - 10)) * 10)) : 100;
   const pay = goal ? GAL.BASE * galMult(goal) : GAL.BASE * galMult(v);
   const head = goal ? `<div class="im3-goal">${im3Medal(v, 0, 'cur')}<span class="im3-bar"><u style="width:${w0}%"></u>${to > v ? `<s style="left:${w0}%;width:${Math.max(0, w1 - w0)}%"></s>` : ''}</span></div>
-      <h3 class="im3-h"><i class="im3-st">✦</i>Unlock ${IM3.LV[goal]} at ${im3Medal(goal, 0, 'inl')}<i class="im3-st">✦</i></h3><p class="im3-pay"><i class="im3-coin"></i>Earn ${pay} coins per vote</p>${v < 90 && goal !== 90 ? '<p class="im3-shd"><svg class="im3-shs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="#2F7BEA" stroke="#fff" stroke-width="1.4"/><rect x="8.3" y="11" width="7.4" height="6" rx="1.4" fill="#fff"/><path d="M9.8 11V9.4a2.2 2.2 0 0 1 4.4 0V11" fill="none" stroke="#fff" stroke-width="1.6"/></svg>Raid protection at 90</p>' : ''}`
+      <h3 class="im3-h"><i class="im3-st">✦</i>Unlock ${IM3.LV[goal]} at ${im3Medal(goal, 0, 'inl')}<i class="im3-st">✦</i></h3><p class="im3-pay"><i class="im3-coin"></i>Earn ${pay} coins per vote</p>${v < 80 && goal !== 80 ? '<p class="im3-shd"><svg class="im3-shs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="#2F7BEA" stroke="#fff" stroke-width="1.4"/><rect x="8.3" y="11" width="7.4" height="6" rx="1.4" fill="#fff"/><path d="M9.8 11V9.4a2.2 2.2 0 0 1 4.4 0V11" fill="none" stroke="#fff" stroke-width="1.6"/></svg>Raid protection at 80</p>' : ''}`
     : `<div class="im3-goal top">${im3Medal(v, 1)}</div><h3 class="im3-h">Platinum</h3><p class="im3-pay"><i class="im3-coin"></i>Earns ${pay} coins per vote · can’t be raided</p>`;
   const tile = o => { const on = sel && sel.k === o.k; return `<button class="im3-t${on ? ' on' : ''}${o.max ? ' ok' : ''}" data-i3="${o.k}" ${o.max || lk ? 'disabled' : ''}><span class="im3-ti">${IM3.ICON[o.k]}</span><b>${IM3.NAME[o.k]}</b><em>${o.max ? '✓ Great' : `+${o.gain}`}</em></button>`; };
   const price = sel ? sel.price : fixCost(p);
@@ -10971,7 +10971,7 @@ function im3Result(p) {
   const st = im3El(), R = IM3RES, v0 = R.v0, v1 = p.s.total, d = v1 - v0, t0 = galTier(v0), t1 = galTier(v1), up = t1 && t1 !== t0;
   const nm = esc(alName(p)), g = im3Dest(p), next = [70, 80, 90].find(b => v1 < b), pay = GAL.BASE * galMult(v1);
   const msg = up ? `<i class="im3-st">✦</i>${t1 === 'Platinum' ? 'Elite' : t1} unlocked!<i class="im3-st">✦</i>` : next ? `${next - v1} point${next - v1 === 1 ? '' : 's'} to ${IM3.LV[next]}` : 'Elite · top level';
-  const nextLine = v1 < 90 ? `<p class="im3-shd"><svg class="im3-shs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="#2F7BEA" stroke="#fff" stroke-width="1.4"/><rect x="8.3" y="11" width="7.4" height="6" rx="1.4" fill="#fff"/><path d="M9.8 11V9.4a2.2 2.2 0 0 1 4.4 0V11" fill="none" stroke="#fff" stroke-width="1.6"/></svg>Next goal: ${next === 90 || !next ? 'Raid protection at 90' : `${IM3.LV[next]} at ${next}`}</p>` : '';
+  const nextLine = v1 < 80 ? `<p class="im3-shd"><svg class="im3-shs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="#2F7BEA" stroke="#fff" stroke-width="1.4"/><rect x="8.3" y="11" width="7.4" height="6" rx="1.4" fill="#fff"/><path d="M9.8 11V9.4a2.2 2.2 0 0 1 4.4 0V11" fill="none" stroke="#fff" stroke-width="1.6"/></svg>Next goal: ${next === 80 || !next ? 'Raid protection at 80' : `${IM3.LV[next]} at ${next}`}</p>` : '';
   const bg = g && g.img ? `style="--i3bg:url('${g.img}')"` : '';
   // first upload: keep offering the next touch-up while the welcome coins last
   const again = IM3CTX && IM3CTX.push ? (() => { const o = im3Opts(p).filter(x => !x.max).sort((a, b) => b.gain - a.gain || p.s[a.part] - p.s[b.part])[0]; return o && (S.gems || 0) >= o.price ? o : null; })() : null;
@@ -11307,9 +11307,9 @@ window.__gmChips = lv => { const L = { 1: [['📷', 'Photo Duel'], ['🃏', 'Pai
   window.__lvPop = (p, v0, v1) => { const L = LV(v1); if (!L || (LV(v0) || [])[0] === L[0]) return; const id = p.id;
     const show = () => { if (busy()) { setTimeout(show, 600); return; } const q = (S.photos || []).find(x => x.id === id); if (!q || !q.s || q.s.total < v1) return;
       const per = GAL.BASE * galMult(q.s.total), nm = esc(alName(q));
-      celebrate({ src: q.src, score: q.s.total, title: `<i class="lvp-nm">${nm}</i> is ${L[0]}!`, text: `Now earns you <b>${per} coins</b> every vote${q.s.total >= 90 ? ' · safe from raids' : ''}`,
+      celebrate({ src: q.src, score: q.s.total, title: `<i class="lvp-nm">${nm}</i> is ${L[0]}!`, text: `Now earns you <b>${per} coins</b> every vote`,
         cta: 'Back to voting', onCta: () => { try { go('judge'); renderJudge(); } catch (e) {} }, later: q.s.total < 90 ? 'Keep improving' : null });
-      try { const b = document.querySelector('#coach .crbox'); b.classList.add('lvp', 'lvp-' + L[2]); b.querySelector('.cr-crown').remove(); b.querySelector('.cr-photo').insertAdjacentHTML('beforeend', `<span class="lvp-md" aria-hidden="true">${L[1]}</span>`); b.querySelector('h2').insertAdjacentHTML('beforebegin', `<span class="lvp-k">${L[0]} unlocked</span>`); } catch (e) {} };
+      try { const b = document.querySelector('#coach .crbox'); b.classList.add('lvp', 'lvp-' + L[2]); b.querySelector('.cr-crown').remove(); b.querySelector('.cr-photo').insertAdjacentHTML('beforeend', `<span class="lvp-md" aria-hidden="true">${L[1]}</span>`); b.querySelector('h2').insertAdjacentHTML('beforebegin', `<span class="lvp-k">${L[0]} unlocked</span>`); if (L[0] === 'Diamond') b.querySelector('p').insertAdjacentHTML('afterend', '<p class="lvp-sh">🛡 <b>Permanent shield</b> · can’t be raided</p>'); } catch (e) {} };
     setTimeout(show, 700); };
   window.__lvPopTest = (v0, v1) => { const p = (S.photos || []).find(x => x.s && !x.card); if (!p) return; p.s.total = v1; save(); window.__lvPop(p, v0, v1); }; // test hook
 })();
@@ -11446,4 +11446,5 @@ html body #coach .crbox.lvp .lvp-nm{font-style:italic;color:#8E2530}
 html body #coach .crbox.lvp .bt-cta{background:linear-gradient(180deg,#3E66B0,#2D4E86)!important;box-shadow:0 4px 0 #1C3563!important;color:#fff!important}
 @media (prefers-reduced-motion:reduce){html body #coach .crbox.lvp .lvp-md{animation:none}}
 </style>
+<style>/* diamondshield */html body #coach .crbox.lvp .lvp-sh{display:inline-block;margin:8px auto 0!important;padding:6px 14px;border-radius:99px;background:#E6EDF8;color:#2D4E86!important;font:800 .95rem 'Nunito Sans',sans-serif!important}html body #coach .crbox.lvp .lvp-sh b{color:#2D4E86}</style>
 </body></html>
