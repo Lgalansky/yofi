@@ -1452,3 +1452,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - frpage.py (Dec 16): Daily Freeroll tournament page (banner, trophy rosette, progress, $100 prize pool and split, today's leaders, Vote now) opened from the Coin Play card and once a day before voting; duel name ribbons shrink to fit. Preview is built from p26.
 - frpage.py update + pairsbig.py (Dec 16): Free Roll needs a photo entry (step 1) plus 100 votes (step 2); $100 in Lilita One gradient; Vote tab icon is a heart; first-vote hearts removed. Pairs: Coin Challenge 6 pairs/9 turns, Duel 8 pairs/12 turns (4 across). Preview is built from p27.
 - Dec 16: Free Roll best photos win coins (500/300/200), voters share $100 cash; Coin Play card "$100 cash + coins"; Coin Challenge pays 50.
+- Dec 17: levels.py no longer opens Quick Duels at Level 1; they unlock at Level 2 again (user decision).
