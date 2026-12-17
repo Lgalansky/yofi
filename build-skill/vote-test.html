@@ -10081,7 +10081,7 @@ window.__RVBG = ['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH0AAAGPCAYAAABx
   function celebrateFx() { const g = document.querySelector('#studio .rv-res'); if (!g) return; for (let k = 0; k < 70; k++) { const c = document.createElement('i'); c.className = 'rv-cf'; c.style.left = (Math.random() * 100) + '%'; c.style.background = ['#F2C94C', '#2D4E86', '#8E2530', '#9C6BE0', '#3BAA6A'][k % 5]; c.style.animationDelay = (Math.random() * .4) + 's'; g.appendChild(c); setTimeout(() => c.remove(), 2600); } try { const b = document.querySelector('#studio .rv-h'); if (b) { b.classList.add('rv-cheer'); } } catch (e) {} }
   function pickView(h) { const F = RV.fx, t = F ? F.t : curT(); if (!t) { RV.tab = RV.mode === 'back' ? 'rivals' : 'target'; RV.mode = null; return RV.tab === 'rivals' ? rivalsView() : targetView(h); }
     const back = !!t.back, list = mineFor(t), backTo = back ? `<button class="rv-backlk" data-rvt="rivals">‹ Rivals</button>` : `<button class="rv-backlk" data-rv="${h}">‹ Raid ${esc(rvName(h))}</button>`;
-    if (!list.length) return `${backTo}<p class="rv-sub">Add a photo first.</p>`;
+    if (!list.length) return `${backTo}<h2 class="rv-h top sm">You need a photo</h2><div class="rv-card pk rv-empty"><span class="rv-ee"><img src="${t.src}" alt=""><em>${esc(t.nm)}</em></span><p class="rv-big">Raid with your own photo</p><p class="rv-pz">Its score has to beat ${esc(rvName(t.h))}’s photo to win it.</p><button class="rv-btn navy" data-rvadd>Add a photo</button><button class="rv-lk" data-rvt="rivals">Back to rivals</button></div>`;
     const me = F ? F.me : (list.find(p => p.id === RV.me) || list.slice().sort((a, b) => chance(t, b) - chance(t, a))[0]); RV.me = me.id; const n = left();
     const title = F ? (F.stage < 3 ? 'Revealing…' : F.won ? (back ? `${esc(alName(me)) && ''}You won it back!` : 'Raid won!') : 'So close!') : back ? `Win ${esc(t.nm)} back` : 'Pick your photo';
     const meWin = F && F.stage >= 2 && F.won, themWin = F && F.stage >= 2 && !F.won;
@@ -11383,6 +11383,8 @@ window.__vfFly = (card, n, why) => { try {
       f.remove(); got++; const v = got >= 4 ? S.gems : base + Math.round(n * got / 4); shownGems = v; const tx = v.toLocaleString(); const g1 = $('#gemNum'), g2 = $('#gemNum2'); if (g1) g1.textContent = tx; if (g2) g2.textContent = tx;
       pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); }; }
 } catch (e) { try { paintGems(); } catch (e2) {} } };
+
+window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('studio'); } catch (e2) {} } };
   shownGems = S.gems;
 })();
 })();
@@ -11570,4 +11572,6 @@ html body #judge #jcard:not(.out) .tot-c{animation:vfIn .25s ease-out}
 @keyframes vfIn{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){html body #jcard .vf-earn,html body #judge #jcard .tot-c{animation:none}}
 </style>
+<style>/* raidempty */html body #studio .rv-empty{text-align:center}html body #studio .rv-ee{position:relative;display:block;width:150px;margin:4px auto 10px}html body #studio .rv-ee img{width:150px;height:150px;object-fit:cover;border-radius:18px;box-shadow:0 0 0 4px #fff,0 6px 14px rgba(20,33,61,.2)}html body #studio .rv-ee em{display:block;margin-top:8px;font:900 italic 1rem 'Nunito Sans',sans-serif;color:#8E2530}</style>
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rvadd]');if(!b)return;e.preventDefault();try{document.getElementById('segStudio');}catch(x){}window.__rvAddPhoto&&window.__rvAddPhoto();},true);</script>
 </body></html>
