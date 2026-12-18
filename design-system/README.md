@@ -87,7 +87,7 @@ Screens where the player spends coins on their photo (Improve) are **action pops
 
 ## Medals
 
-Scores and goals are **medals**: a round medal with an inner ring and blue ribbon tails, the number in Fraunces 900. Silver below 70, gold at 70+. Used on the Improve pop ("62 → 66 | Gold at 70") and the glow-up (old → new score, the goal at the end of the bar). Never coins for scores; coins are only for coin amounts.
+Scores and goals are **medals**: a round medal with an inner ring and blue ribbon tails, the number in Fraunces 900. Silver below 70, gold at 70+. Used on the Improve pop ("62 → 66 | Gold at 70") and the glow-up (old → new score, the goal at the end of the bar). Never coins for scores; coins are only for coin amounts. **Small thumbnails** (mission card, Gallery map, photo lists, photo pickers) show the score as a plain white chip with a navy number instead: medals are too busy at that size.
 
 **The improve flow stays gold:** Improve ("Improve to 66 · 50") and the glow-up that follows ("Use improved photo", no price shown) both use the gold coin button, so the flow reads as one purchase.
 
