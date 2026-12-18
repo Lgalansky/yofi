@@ -71,6 +71,14 @@ Stage pops size to their content and sit centred on the stage (blue shows above 
 
 Everyday screens (Vote, Gallery) stay calm: no stage, no rays, no bursts, no tilt. Cards there have **blue tabs** (`y-card__tab--blue`), one title size and one line size, and the same glossy buttons.
 
+## Action pops (signed off Dec 18)
+
+Screens where the player spends coins on their photo (Improve) are **action pops**: a cream pop over the dimmed voting background (never the blue stage), starting just under the top menu, with the curved ribbon title straddling its top edge and a ✕ in the corner. Inside: a wide rounded photo (straight, not tilted), one cream panel, the choice tiles (name with a pale blue +N chip), one glossy gold button with the price inside, one underlined link.
+
+## Medals
+
+Scores and goals are **medals**: a round medal with an inner ring and blue ribbon tails, the number in Fraunces 900. Silver below 70, gold at 70+. Used on the Improve pop ("62 → 66 | Gold at 70") and the glow-up (old → new score, the goal at the end of the bar). Never coins for scores; coins are only for coin amounts.
+
 ## Pops
 
 Every pop uses the `Pop` component: kicker (optional), title, photo, one line, one button, one link. On the Vote screen pops take turns: raid news, level-up, shield, Lucky Box, card pack, at least 3 votes apart, never over a game tile or a game.
