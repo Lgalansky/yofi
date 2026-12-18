@@ -43,7 +43,7 @@ HELPERS
     sync(pj);
     const fit = () => { const z = pj.querySelector('.stj-pz'), h = pj.querySelector('.stj-head'); if (z && h) pj.style.setProperty('--stj-ct', (h.offsetTop + z.offsetTop + z.offsetHeight + 14) + 'px'); }; fit(); setTimeout(fit, 300); setTimeout(fit, 1200);
   }
-  setInterval(() => { try { document.querySelectorAll('#sheet.on .pj[data-dsj]:not([data-stj])').forEach(deco); document.querySelectorAll('#sheet.on .pj.stj').forEach(sync); } catch (e) {} }, 150);
+  setInterval(() => { try { document.querySelectorAll('#sheet.on .pj[data-dsj]:not(.gs):not(.jcs):not([data-stj])').forEach(deco); document.querySelectorAll('#sheet.on .pj.stj').forEach(sync); } catch (e) {} }, 150);
 })();
 </script>
 """

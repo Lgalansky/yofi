@@ -12619,7 +12619,7 @@ html body #sheet .pj.stj .stj-head .pj-x{top:-14px!important}
     sync(pj);
     const fit = () => { const z = pj.querySelector('.stj-pz'), h = pj.querySelector('.stj-head'); if (z && h) pj.style.setProperty('--stj-ct', (h.offsetTop + z.offsetTop + z.offsetHeight + 14) + 'px'); }; fit(); setTimeout(fit, 300); setTimeout(fit, 1200);
   }
-  setInterval(() => { try { document.querySelectorAll('#sheet.on .pj[data-dsj]:not([data-stj])').forEach(deco); document.querySelectorAll('#sheet.on .pj.stj').forEach(sync); } catch (e) {} }, 150);
+  setInterval(() => { try { document.querySelectorAll('#sheet.on .pj[data-dsj]:not(.gs):not(.jcs):not([data-stj])').forEach(deco); document.querySelectorAll('#sheet.on .pj.stj').forEach(sync); } catch (e) {} }, 150);
 })();
 </script>
 <style>/* stagefrp */
@@ -12844,4 +12844,7 @@ html body .gm-ms em[data-mg]::after,html body .gm-rt > b[data-mg]::after,html bo
 <script>/* galmedals */
 setInterval(() => { try { document.querySelectorAll('.gm-ms em, .gm-rt > b, .dp-p > b').forEach(b => { const n = parseInt(b.textContent, 10); if (!n) return; const k = n >= 70 ? 'g' : 's'; if (b.dataset.mg !== k) b.dataset.mg = k; }); } catch (e) {} }, 200);
 </script>
+<style>/* tourtop */
+html body #sheet .stt-wrap{justify-content:flex-start!important;padding-top:20px!important}
+</style>
 </body></html>

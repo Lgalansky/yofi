@@ -1528,3 +1528,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - stagefrp.py update (Dec 18, user "we need the how it works"): "How it works ⌄" pill centred under the ribbon; opens top voters and payouts over the screen.
 - stagefrp.py update (Dec 18, user): How it works = 3 rules (enter one photo free / 100 votes / crowd-favourite picks: top 3 cash, 4th–20th coins); top voters and payouts shown on the screen under the button.
 - galmedals.py (Dec 18, user "use medals"): Gallery map, destination photo list and duel photo picker scores are medals. Runs after stagemeet.py. Jackpot Duel and Free Roll pills now read "How to play".
+- stagejack.py fix: only the Jackpot Duel (not Knockout/Showdown/Championships, which share .pj). tourtop.py (Dec 18): tournament screens start at the top. Runs after galmedals.py.
