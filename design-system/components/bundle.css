@@ -1,0 +1,36 @@
+/* Yofi components: plain CSS on the Yofi tokens. Fonts: Fraunces (display) and Nunito Sans (ui) from Google Fonts. */
+.y-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:0 20px;border:0;border-radius:var(--radius-pill);cursor:pointer;font:900 18px/1 var(--font-ui);text-decoration:none;transition:transform .12s}
+.y-btn:active{transform:translateY(3px)}
+.y-btn--free{background:var(--navy);color:var(--white);box-shadow:var(--ledge-navy)}
+.y-btn--coin{background:linear-gradient(180deg,var(--gold-200),var(--gold-400));color:var(--ink-soft);box-shadow:inset 0 0 0 1.5px #d9a02a,var(--ledge-gold)}
+.y-btn--cash{background:linear-gradient(180deg,var(--cash-500),var(--cash-600));color:var(--white);box-shadow:var(--ledge-cash)}
+.y-btn--sm{width:auto;min-height:40px;padding:0 16px;font-size:15px}
+.y-btn[disabled]{opacity:.55;cursor:default;transform:none}
+.y-btn .y-price{display:inline-flex;align-items:center;gap:6px;padding-left:12px;border-left:2px solid currentColor;opacity:.9}
+.y-coin{display:inline-block;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b8,var(--gold-400) 55%,var(--gold-600));box-shadow:inset 0 0 0 1.5px var(--gold-600);vertical-align:-4px}
+.y-link{display:block;margin:12px auto 0;padding:6px 10px;border:0;background:none;cursor:pointer;font:800 16px var(--font-ui);color:var(--navy);text-decoration:underline;text-underline-offset:4px}
+
+.y-pop{position:relative;width:100%;max-width:345px;margin:0 auto;padding:var(--space-6) 20px 20px;background:var(--card);border-radius:var(--radius-pop);box-shadow:var(--pop);text-align:center;font-family:var(--font-ui);color:var(--ink)}
+.y-pop__kicker{margin:0 0 var(--space-2);font:900 12px/16px var(--font-ui);letter-spacing:.14em;color:var(--navy);text-transform:uppercase}
+.y-pop__title{margin:0 0 var(--space-3);font:700 28px/1.1 var(--font-display);color:var(--ink)}
+.y-pop--win .y-pop__title{font-weight:900;font-size:38px;line-height:1;color:var(--win-red);-webkit-text-stroke:1.5px var(--white);paint-order:stroke fill;text-shadow:0 4px 0 var(--win-red-deep)}
+.y-pop__photo{position:relative;width:200px;aspect-ratio:1;margin:0 auto var(--space-4);border-radius:var(--radius-photo);border:5px solid var(--white);box-shadow:0 10px 22px -10px rgba(20,33,61,.5);background:var(--line) center/cover}
+.y-pop__line{margin:0 0 var(--space-4);font:700 16px/22px var(--font-ui);color:var(--muted)}
+.y-pop__line b:not([class]){color:var(--ink)}
+
+.y-card{position:relative;margin-top:14px;padding:var(--space-4);background:var(--card);border:2px solid var(--line);border-radius:var(--radius-card);box-shadow:var(--ledge-card);font-family:var(--font-ui);color:var(--ink)}
+.y-card__tab{position:absolute;top:-14px;left:14px;padding:2px 14px;background:var(--card);border:2px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;font:700 17px/1.4 var(--font-display);color:var(--ink)}
+.y-card__row{display:flex;align-items:center;gap:var(--space-3)}
+.y-card__title{margin:0;font:700 20px/1.15 var(--font-display)}
+.y-card__line{margin:2px 0 0;font:700 14px/19px var(--font-ui);color:var(--muted)}
+
+.y-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--radius-pill);background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font:800 14px/1 var(--font-ui);color:var(--ink);white-space:nowrap}
+.y-chip--navy{background:var(--navy);color:var(--white);box-shadow:none}
+.y-chip--cash b{color:var(--cash-600)}
+
+.y-shield{position:absolute;top:4px;right:4px;width:28px;height:32px;filter:drop-shadow(0 2px 3px rgba(20,33,61,.38))}
+.y-shield svg{display:block;width:100%;height:100%}
+.y-photo-name{color:var(--burgundy);font-style:italic;font-weight:900}
+.y-player{color:var(--navy);font-weight:900;font-style:normal}
+
+@media (prefers-reduced-motion:reduce){.y-btn{transition:none}.y-btn:active{transform:none}}
