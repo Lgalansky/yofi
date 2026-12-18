@@ -79,6 +79,8 @@ Screens where the player spends coins on their photo (Improve) are **action pops
 
 Scores and goals are **medals**: a round medal with an inner ring and blue ribbon tails, the number in Fraunces 900. Silver below 70, gold at 70+. Used on the Improve pop ("62 → 66 | Gold at 70") and the glow-up (old → new score, the goal at the end of the bar). Never coins for scores; coins are only for coin amounts.
 
+**The improve flow stays gold:** Improve ("Improve to 66 · 50") and the glow-up that follows ("Use improved photo", no price shown) both use the gold coin button, so the flow reads as one purchase.
+
 ## Pops
 
 Every pop uses the `Pop` component: kicker (optional), title, photo, one line, one button, one link. On the Vote screen pops take turns: raid news, level-up, shield, Lucky Box, card pack, at least 3 votes apart, never over a game tile or a game.
