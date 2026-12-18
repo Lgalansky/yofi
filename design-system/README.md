@@ -75,6 +75,8 @@ Everyday screens (Vote, Gallery) stay calm: no stage, no rays, no bursts, no til
 
 Every win, game and action screen puts its curved ribbon title across the **top edge of its card**, and the card starts just under the app's top bar (no empty space above it). Prize screens (Jackpot Duel, Daily Free Roll) carry the prize on a **blue band inside the card** under the ribbon: label, big gold amount between sparkles, one line, the time. The card is cream with a gold edge; the photos overlap from the blue band into the cream part; then one cream panel, one button, one link.
 
+**Backgrounds (signed off Dec 18):** win screens (glow-up, Shield won, Raid blocked, "Milo is live!") keep the full bright blue stage with rays behind the card, so wins feel like a celebration. Prize-game pops (Jackpot Duel, Daily Free Roll) and action pops (Improve, Meet Milo) sit over the dimmed app with a gold-edged card.
+
 ## Vote screen (signed off Dec 18)
 
 Mission and Photo Bank are calm cream cards (#FFFCF4, soft 1.5px #E8DCC2 border, no gold frame) with gold tabs in Fraunces 900 navy text. The Yofi wordmark is blue #1C3F9E with no stroke.
