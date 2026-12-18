@@ -1521,3 +1521,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - stagejack.py update (Dec 18, user): cream card starts right under the jackpot; photos sized to sit inside the card.
 - stagejack.py update (Dec 18, user "we need how it works"): "How it works ⌄" pill centred under the ribbon, opens the 3 steps over the screen.
 - stagejack.py update (Dec 18, user): cream panel box back around the heading and entries, like the other duels.
+- stagefrp.py (Dec 18, user mock): Daily Free Roll as a stage screen (prize on stage, cream card, photo cards with medals, votes panel, blue "Enter photo for free", How to play with top voters and payouts). Runs after stagejack.py.
