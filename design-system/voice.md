@@ -11,7 +11,7 @@ Yofi talks like a friendly fair host: warm, quick and clear about money.
 | One line under the title | Paragraphs, or two lines of help |
 | Buttons: a verb first, at most 3 words: "Back to voting", "Collect" | "OK", "Continue", vague labels |
 | Prices inside buttons: "Play · $2" | A price floating next to the button |
-| Excitement for real wins only ("Milo's glow-up!") | Exclamation marks on routine screens |
+| Excitement for real wins only, on the navy ribbon ("Milo's glow-up!") | Exclamation marks on routine screens |
 | Plain money words: "coins", "$2 entry", "win $100" | Hiding a cost, or calling cash "credits" |
 
 ## Names

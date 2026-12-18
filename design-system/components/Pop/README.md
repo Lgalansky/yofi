@@ -3,7 +3,7 @@ The one shell for every pop: optional kicker, title, the photo or art it is abou
 
 Anatomy, top to bottom
 1. `y-pop__kicker` (optional): 1–4 words in capitals saying where this comes from ("WHILE YOU WERE AWAY").
-2. `y-pop__title`: 2–4 words. Info pops use the plain title in ink. Win moments add `y-pop--win` for the celebration title (win-red, white stroke, 3D drop).
+2. `y-pop__title`: 2–4 words. Info pops use the plain title in ink. Win moments add `y-pop--win`: the title becomes white on a tilted navy ribbon.
 3. `y-pop__photo`: the player's photo, or one piece of art. Badges such as the shield sit on it.
 4. `y-pop__line`: one line, whose photo plus what they get ("**Luna** is protected from the next raid.").
 5. One `y-btn` and at most one `y-link`.

@@ -9,7 +9,7 @@ Use this system for every screen, pop, card and new feature in Yofi - Skill. If 
 1. **Colour says what it costs.** Navy = free, gold = coins, green = real money. A player should know the price of a tap before reading the label.
 2. **The photo is the hero.** Pops and cards are built around the player's photo; everything else frames it.
 3. **One thing at a time.** One pop on screen, one main button and one link per pop or card, one line of text under a title.
-4. **Earned delight, honest money.** Celebrate real wins loudly (the celebration title); keep costs, prizes and odds plain and visible.
+4. **Earned delight, honest money.** Celebrate real wins loudly (the navy ribbon title); keep costs, prizes and odds plain and visible.
 
 ## Colour
 
@@ -25,7 +25,6 @@ Use this system for every screen, pop, card and new feature in Yofi - Skill. If 
 | Cash buttons and $ | `cash-500` → `cash-600` | #2e9a5c → #21784a |
 | Photo names | `burgundy` | #8e2530 |
 | Wordmark | `brand-red` | #9e2f2a |
-| Celebration titles | `win-red` + `win-red-deep` | #d0142c, #9e0e22 |
 | Shields | `shield` | #3d73c4 |
 
 Never put `ink` (#14213d) on a button: free buttons are `navy`. White on `cash-500` is 3.6:1, so cash labels stay 18px+ and 900 weight.
@@ -34,7 +33,7 @@ Never put `ink` (#14213d) on a button: free buttons are `navy`. White on `cash-5
 
 - **Fraunces** (`--font-display`): titles, card tabs, big numbers. Never on buttons.
 - **Nunito Sans** (`--font-ui`), bold and up: buttons, chips, labels, body.
-- The celebration title (`celebrate` style, `y-pop--win`) is only for wins.
+- Win titles (`celebrate` style, `y-pop--win`): white Fraunces 900 on a tilted navy ribbon. Only for real wins; every other title is plain Fraunces in ink.
 
 ## Shape and depth
 
