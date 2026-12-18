@@ -21,7 +21,7 @@ html body #sheet .hp-in{position:static!important;margin:12px 0 0!important;padd
 html body #sheet .hp-in .dx-hh,html body #sheet .hp-in .stj-hb,html body #sheet .hp-in .sf-hb{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;margin:0 auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font:900 18px 'Nunito Sans',sans-serif!important;color:#2A5FDC!important;text-decoration:none!important}
 html body #sheet .hp-in .dx-hh .dx-hic,html body #sheet .hp-in .dx-hh em{display:none!important}
 html body #sheet .hp-in .dx-hh b{font:inherit!important;color:inherit!important}
-html body #sheet .hp-in{display:flex!important;flex-direction:column;align-items:center}
+html body #sheet .hp-in{display:flex!important;flex-direction:column;align-items:center;order:0!important}
 html body #sheet .hp-in .dx-hh i{display:none!important}
 html body #sheet .hp-in .dx-hh::after{content:'⌄';display:inline!important;position:static!important;font:900 18px 'Nunito Sans';color:#2A5FDC;border:0!important;background:none!important;width:auto!important;height:auto!important;transform:none!important}
 html body #sheet .dx.stg.dc .hp-in:not(.stg-panel .hp-in){border-top:0!important;margin:0 0 12px!important;padding:0!important}

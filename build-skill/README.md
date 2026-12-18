@@ -1535,3 +1535,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - tourcard.py + duelcard.py update (Dec 18, user mocks): Knockout/Showdown/Championships keep the trophy + white prize on the blue band and How to play inside the panel; Photo Duel photos bigger.
 - howpanel.py (Dec 18, user): "How to play ⌄" moves from the pill under the ribbon into the cream panel as a blue link on the duels, Jackpot Duel and Free Roll (like the tournaments); the blue band shrinks to close the gap. Runs after duelcard.py.
 - ribgap.py (Dec 18, user): every game screen puts its first line under the ribbon at the Jackpot Duel distance (6px into the ribbon tail area) and the ribbon at the same height (bottom at 120px). Runs after howpanel.py.
+- pairscta.py (Dec 18, user): Pairs Duel button reads "Enter duel · $1" (not "Add cash to play"); tapping still opens Add cash when short. howpanel fix: the moved link keeps its place in the column. Runs after ribgap.py.
