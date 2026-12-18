@@ -12614,7 +12614,7 @@ html body #sheet .pj.stj .stj-head .pj-x{top:-14px!important}
     const panel = document.createElement('div'); panel.className = 'stj-panel';
     panel.innerHTML = `<h3 class="stj-h">Win the ribbon and earn stars</h3><p class="stj-ln">More stars mean a bigger jackpot share.</p>`;
     sk.parentNode.insertBefore(panel, sk); panel.appendChild(sk);
-    if (hw) { const how = document.createElement('div'); how.className = 'stj-how'; how.innerHTML = '<button class="stj-hb" type="button">How it works <em>⌄</em></button>'; head.insertBefore(how, head.querySelector('.stj-pz')); how.appendChild(hw);
+    if (hw) { const how = document.createElement('div'); how.className = 'stj-how'; how.innerHTML = '<button class="stj-hb" type="button">How to play <em>⌄</em></button>'; head.insertBefore(how, head.querySelector('.stj-pz')); how.appendChild(hw);
       how.querySelector('.stj-hb').onclick = () => how.classList.toggle('open'); }
     sync(pj);
     const fit = () => { const z = pj.querySelector('.stj-pz'), h = pj.querySelector('.stj-head'); if (z && h) pj.style.setProperty('--stj-ct', (h.offsetTop + z.offsetTop + z.offsetHeight + 14) + 'px'); }; fit(); setTimeout(fit, 300); setTimeout(fit, 1200);
@@ -12764,7 +12764,7 @@ html body #sheet .frp.sf .sf-lbw .frp-lbh{justify-content:center;text-align:cent
       panel.innerHTML = `<h4>Cast 100 votes to qualify</h4>`; if (bar) panel.appendChild(bar); panel.insertAdjacentHTML('beforeend', `<p>${em ? em.textContent.replace(/\s/g, ' ') : '0 / 100'} votes today</p>`); card.appendChild(panel); votes.remove(); }
     const eb = ent.querySelector('.frp-eb'); if (eb) { eb.textContent = 'Enter photo for free'; card.appendChild(eb); }
     ent.remove();
-    const how = document.createElement('div'); how.className = 'sf-how'; how.innerHTML = '<button class="sf-hb" type="button">How it works <em>⌄</em></button><div class="sf-hx"></div>';
+    const how = document.createElement('div'); how.className = 'sf-how'; how.innerHTML = '<button class="sf-hb" type="button">How to play <em>⌄</em></button><div class="sf-hx"></div>';
     how.querySelector('.sf-hx').innerHTML = `<ol class="sf-rules"><li><i>📷</i>Enter one ${sing || 'photo'} photo, free</li><li><i>🗳️</i>Cast 100 votes today to qualify</li><li><i>🏆</i>Pick the crowd’s favourite most: top 3 voters win cash, 4th–20th win coins</li></ol>`;
     const lbw = document.createElement('div'); lbw.className = 'sf-lbw';
     ['.frp-lbh', '.frp-note', '.frp-lb', '.frp-split'].forEach(q => { const x = f.querySelector(':scope > ' + q); if (x) lbw.appendChild(x); });
@@ -12833,5 +12833,15 @@ html body #fv .fv-pop.sm-pop .sm-cc{position:fixed!important;top:10px;right:12px
   setInterval(() => { try { document.querySelectorAll('#fv .fv-card:not([data-sm])').forEach(c => { if (c.querySelector('#fvScore') && c.querySelector('#fvChg')) deco(c); });
     document.querySelectorAll('#fv .fv-pop.sm-pop').forEach(p => { if (!p.querySelector('.fv-card.sm')) { p.classList.remove('sm-pop'); p.querySelectorAll('.sm-cc').forEach(e => e.remove()); } }); } catch (e) {} }, 100);
 })();
+</script>
+<style>/* galmedals */
+html:is(#gmZa,#gmZb,html) body:is(#gmZc,body) .gm-ms em[data-mg][data-mg],html:is(#gmZa,#gmZb,html) body:is(#gmZc,body) .gm-rt > b[data-mg][data-mg],html:is(#gmZa,#gmZb,html) body:is(#gmZc,body) .dp-p > b[data-mg][data-mg]{overflow:visible!important;font-family:Fraunces,Georgia,serif!important;font-weight:900!important;font-style:normal!important;color:#14213D!important;background:radial-gradient(circle at 35% 28%,#fff,#E3E7EF 55%,#B9C0CF)!important;box-shadow:inset 0 0 0 2px #C9CFDB,inset 0 0 0 4px #fff,inset 0 0 0 5px #C9CFDB,0 2px 3px rgba(20,33,61,.35)!important;border:0!important;border-radius:50%!important}
+html:is(#gmZa,#gmZb,html) body:is(#gmZc,body) .gm-ms em[data-mg="g"][data-mg="g"],html:is(#gmZa,#gmZb,html) body:is(#gmZc,body) .gm-rt > b[data-mg="g"][data-mg="g"],html:is(#gmZa,#gmZb,html) body:is(#gmZc,body) .dp-p > b[data-mg="g"][data-mg="g"]{background:radial-gradient(circle at 35% 28%,#FFF7C2,#FFD24A 45%,#F0A818)!important;box-shadow:inset 0 0 0 2px #E39A12,inset 0 0 0 4px #FFE88A,inset 0 0 0 5px #E39A12,0 2px 3px rgba(20,33,61,.35)!important}
+html body .gm-ms em[data-mg]::before,html body .gm-ms em[data-mg]::after,html body .gm-rt > b[data-mg]::before,html body .gm-rt > b[data-mg]::after,html body .dp-p > b[data-mg]::before,html body .dp-p > b[data-mg]::after{content:""!important;position:absolute!important;z-index:-1;top:72%;width:24%;height:38%;background:#2A5FDC;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);display:block!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html body .gm-ms em[data-mg]::before,html body .gm-rt > b[data-mg]::before,html body .dp-p > b[data-mg]::before{left:22%;transform:rotate(18deg)}
+html body .gm-ms em[data-mg]::after,html body .gm-rt > b[data-mg]::after,html body .dp-p > b[data-mg]::after{right:22%;left:auto!important;transform:rotate(-18deg);background:#1C45B5}
+</style>
+<script>/* galmedals */
+setInterval(() => { try { document.querySelectorAll('.gm-ms em, .gm-rt > b, .dp-p > b').forEach(b => { const n = parseInt(b.textContent, 10); if (!n) return; const k = n >= 70 ? 'g' : 's'; if (b.dataset.mg !== k) b.dataset.mg = k; }); } catch (e) {} }, 200);
 </script>
 </body></html>

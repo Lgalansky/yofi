@@ -38,7 +38,7 @@ HELPERS
     const panel = document.createElement('div'); panel.className = 'stj-panel';
     panel.innerHTML = `<h3 class="stj-h">Win the ribbon and earn stars</h3><p class="stj-ln">More stars mean a bigger jackpot share.</p>`;
     sk.parentNode.insertBefore(panel, sk); panel.appendChild(sk);
-    if (hw) { const how = document.createElement('div'); how.className = 'stj-how'; how.innerHTML = '<button class="stj-hb" type="button">How it works <em>⌄</em></button>'; head.insertBefore(how, head.querySelector('.stj-pz')); how.appendChild(hw);
+    if (hw) { const how = document.createElement('div'); how.className = 'stj-how'; how.innerHTML = '<button class="stj-hb" type="button">How to play <em>⌄</em></button>'; head.insertBefore(how, head.querySelector('.stj-pz')); how.appendChild(hw);
       how.querySelector('.stj-hb').onclick = () => how.classList.toggle('open'); }
     sync(pj);
     const fit = () => { const z = pj.querySelector('.stj-pz'), h = pj.querySelector('.stj-head'); if (z && h) pj.style.setProperty('--stj-ct', (h.offsetTop + z.offsetTop + z.offsetHeight + 14) + 'px'); }; fit(); setTimeout(fit, 300); setTimeout(fit, 1200);

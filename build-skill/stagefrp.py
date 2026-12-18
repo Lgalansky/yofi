@@ -34,7 +34,7 @@ HELPERS
       panel.innerHTML = `<h4>Cast 100 votes to qualify</h4>`; if (bar) panel.appendChild(bar); panel.insertAdjacentHTML('beforeend', `<p>${em ? em.textContent.replace(/\s/g, ' ') : '0 / 100'} votes today</p>`); card.appendChild(panel); votes.remove(); }
     const eb = ent.querySelector('.frp-eb'); if (eb) { eb.textContent = 'Enter photo for free'; card.appendChild(eb); }
     ent.remove();
-    const how = document.createElement('div'); how.className = 'sf-how'; how.innerHTML = '<button class="sf-hb" type="button">How it works <em>⌄</em></button><div class="sf-hx"></div>';
+    const how = document.createElement('div'); how.className = 'sf-how'; how.innerHTML = '<button class="sf-hb" type="button">How to play <em>⌄</em></button><div class="sf-hx"></div>';
     how.querySelector('.sf-hx').innerHTML = `<ol class="sf-rules"><li><i>📷</i>Enter one ${sing || 'photo'} photo, free</li><li><i>🗳️</i>Cast 100 votes today to qualify</li><li><i>🏆</i>Pick the crowd’s favourite most: top 3 voters win cash, 4th–20th win coins</li></ol>`;
     const lbw = document.createElement('div'); lbw.className = 'sf-lbw';
     ['.frp-lbh', '.frp-note', '.frp-lb', '.frp-split'].forEach(q => { const x = f.querySelector(':scope > ' + q); if (x) lbw.appendChild(x); });
