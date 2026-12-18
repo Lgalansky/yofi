@@ -71,6 +71,10 @@ Stage pops size to their content and sit centred on the stage (blue shows above 
 
 Everyday screens (Vote, Gallery) stay calm: no stage, no rays, no bursts, no tilt. Cards there have **blue tabs** (`y-card__tab--blue`), one title size and one line size, and the same glossy buttons.
 
+## Ribbon always on the card's top edge (signed off Dec 18)
+
+Every win, game and action screen puts its curved ribbon title across the **top edge of its card**, and the card starts just under the app's top bar (no empty space above it). Prize screens (Jackpot Duel, Daily Free Roll) carry the prize on a **blue band inside the card** under the ribbon: label, big gold amount between sparkles, one line, the time. The card is cream with a gold edge; the photos overlap from the blue band into the cream part; then one cream panel, one button, one link.
+
 ## Vote screen (signed off Dec 18)
 
 Mission and Photo Bank are calm cream cards (#FFFCF4, soft 1.5px #E8DCC2 border, no gold frame) with gold tabs in Fraunces 900 navy text. The Yofi wordmark is blue #1C3F9E with no stroke.

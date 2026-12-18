@@ -123,6 +123,17 @@ html body .frp.sf .sf-panel{margin:0 4px 14px!important}
 html body .frp.sf .sf-panel h4{font-size:20px!important}
 html body .frp.sf .frp-eb{min-height:62px!important;font-size:25px!important;margin:0 4px!important;width:calc(100% - 8px)!important}
 html body .frp.sf .sf-how{margin-top:12px!important}
+
+/* ribbon on the card's top edge, card from the top of the screen, blue band inside the card (Dec 18, user) */
+html body #sheet.on:has(.frp.sf){background:rgba(11,20,48,.88)!important}
+html body #sheet.on:has(.frp.sf) #sheetBody{padding-top:52px!important}
+html body #sheet .frp.sf{position:relative;margin:0 8px 16px!important;padding:0 0 14px!important;overflow:visible!important;border-radius:30px!important;background:linear-gradient(180deg,#FFFBF0,#FFF4DE)!important;box-shadow:0 0 0 3px #E8B640,0 0 0 6px rgba(255,255,255,.3),0 18px 40px -12px rgba(0,0,0,.6)!important}
+html body .frp.sf .sf-head{margin:0;padding:36px 12px 12px!important;border-radius:28px 28px 0 0;background:radial-gradient(circle at 50% 100%,rgba(255,220,120,.55),transparent 45%),repeating-conic-gradient(from 0deg at 50% 100%,rgba(255,255,255,.12) 0 7deg,transparent 7deg 16deg),linear-gradient(#4A8BFF,#2457E6 60%,#1C45B5)}
+html body #sheet .frp.sf .sf-head .stg-rib{position:absolute!important;inset:auto!important;left:-16px!important;right:-16px!important;top:-46px!important;margin:0!important;z-index:6}
+html body #sheet.on:has(.frp.sf) #sheetBody{padding-top:62px!important}
+html body .frp.sf .sf-card{background:none!important;box-shadow:none!important;border-radius:0!important;padding:14px 10px 0!important;overflow:visible!important}
+html body .frp.sf .sf-card::before{top:120px!important}
+html body #sheet.on:has(.frp.sf) .ceg-x{position:fixed!important;top:62px!important;right:16px!important;z-index:30}
 </style>
 """
 JS = JS.replace('HELPERS', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stg_helpers.js')).read())

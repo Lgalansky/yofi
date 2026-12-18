@@ -141,6 +141,17 @@ html body #sheet .pj.stj .stj-head .stj-hb{padding:6px 16px!important;border-rad
 html body #sheet .pj.stj .stj-head .stj-how .hw{position:absolute;left:0;right:0;top:40px;margin:0!important;padding:12px 14px!important;border-radius:20px!important;background:#FFFBF0!important;box-shadow:0 0 0 3px #fff,0 14px 30px -8px rgba(10,20,60,.55)!important;text-align:left;z-index:12}
 html body #sheet .pj.stj .stj-head:has(.stj-how.open){z-index:30!important}
 html body #sheet .pj.stj .stj-head .stj-how .hw ol{margin:0!important;padding:0!important}
+
+/* ribbon on the card's top edge, card from the top of the screen, blue band inside the card (Dec 18, user) */
+html body #sheet.on:has(.pj.stj){background:rgba(11,20,48,.88)!important}
+html body #sheet.on:has(.pj.stj) #sheetBody{padding-top:62px!important}
+html body #sheet.on:has(.pj.stj){top:0!important;bottom:0!important;height:auto!important;max-height:none!important;border-radius:0!important;margin:0!important;transform:none!important}
+html body #sheet.on:has(.pj.stj)::before,html body #sheet.on:has(.pj.stj) .grab,html body #sheet.on:has(.pj.stj) .sheet-grab,html body #sheet.on:has(.pj.stj) .handle{display:none!important}
+html body #sheet .pj.stj{border-radius:30px!important;background:linear-gradient(180deg,#FFFBF0,#FFF4DE)!important;box-shadow:0 0 0 3px #E8B640,0 0 0 6px rgba(255,255,255,.3),0 18px 40px -12px rgba(0,0,0,.6)!important}
+html body #sheet .pj.stj::before{display:none!important}
+html body #sheet .pj.stj .stj-head{background:radial-gradient(circle at 50% 100%,rgba(255,220,120,.55),transparent 45%),repeating-conic-gradient(from 0deg at 50% 100%,rgba(255,255,255,.12) 0 7deg,transparent 7deg 16deg),linear-gradient(#4A8BFF,#2457E6 60%,#1C45B5)!important;border-radius:28px 28px 0 0!important;padding:36px 16px 60px!important}
+html body #sheet .pj.stj .stj-head .stg-rib{top:-46px!important}
+html body #sheet .pj.stj .stj-head .pj-x{top:-14px!important}
 </style>
 """
 JS = JS.replace('HELPERS', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stg_helpers.js')).read())
