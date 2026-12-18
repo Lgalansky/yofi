@@ -71,6 +71,10 @@ Stage pops size to their content and sit centred on the stage (blue shows above 
 
 Everyday screens (Vote, Gallery) stay calm: no stage, no rays, no bursts, no tilt. Cards there have **blue tabs** (`y-card__tab--blue`), one title size and one line size, and the same glossy buttons.
 
+## Vote screen (signed off Dec 18)
+
+Mission and Photo Bank are calm cream cards (#FFFCF4, soft 1.5px #E8DCC2 border, no gold frame) with gold tabs in Fraunces 900 navy text. The Yofi wordmark is blue #1C3F9E with no stroke.
+
 ## Action pops (signed off Dec 18)
 
 Screens where the player spends coins on their photo (Improve) are **action pops**: a cream pop over the dimmed voting background (never the blue stage), starting just under the top menu, with the curved ribbon title straddling its top edge and a ✕ in the corner. Inside: a wide rounded photo (straight, not tilted), one cream panel, the choice tiles (name with a pale blue +N chip), one glossy gold button with the price inside, one underlined link.

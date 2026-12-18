@@ -1511,3 +1511,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - improvemock.py v2 (Dec 18, user mock 2): laurel medals with blue ribbon tails (silver current/target, gold goal), "N more points" line removed. TODO: add the medal to the design system and reuse it on glow-up/duels.
 - glowmedals.py (Dec 18, user: "we should use medals"): glow-up scores and goal use the Improve-pop medals. Runs after improvemock.py.
 - glowgold.py (Dec 18, user): glow-up "Use improved photo" is gold, consistent with the Improve button. Runs after glowmedals.py.
+- votecalm.py (Dec 18, user "C and A"): Vote screen calm cream Mission and Photo Bank cards with gold tabs; Yofi wordmark blue app-wide. Runs after glowgold.py.
