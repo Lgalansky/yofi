@@ -11398,7 +11398,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     ${k === 'd' ? '<path d="M14.5 19.5 17.6 15.5h4.8l3.1 4-5.5 7.3z" fill="#fff"/><path d="M14.5 19.5h11L20 26.8z" fill="#FCE6A0" opacity=".9"/>'
       : '<path d="M20 13.2l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" fill="#fff"/>'}</svg>`;
   window.__shSvg = SH;
-  const kindOf = p => !p || p.heldBy || p.card || !p.s ? null : p.shield ? 'b' : null; /* shieldone */
+  const kindOf = p => !p || p.heldBy || p.card || !p.s ? null : p.shield || p.s.total >= SAFE ? 'b' : null; /* shieldone */
   const mine = () => (S.photos || []).filter(p => p.s && !p.card && !p.heldBy);
   const target = () => mine().filter(p => !p.shield && p.s.total < SAFE).sort((a, b) => b.s.total - a.s.total)[0] || null;
   const placed = () => mine().filter(p => p.shield);
