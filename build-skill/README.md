@@ -1497,3 +1497,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - panelcream.py (Dec 18, user: "inner tile was never white"): the stage inner panel is the app cream (#FBF1DF, soft gold edge), not white. Runs after stageglow.py.
 - gamechips.py (Dec 18, user kept the existing Games list and Photo Duel): cash game tiles get the glossy green price chip. Runs after panelcream.py.
 - wordfix.py (Dec 18): "Head-to-head" removed from player text (Duels are open, Quick Duels, 4 rounds, face off); top-level photo earns 20 coins per vote (was 4). Runs after gamechips.py.
+- stageshield.py (Dec 18, design system v3): Shield won! and Raid blocked! as stage screens (stage under the top bar, ribbon, 200px tilted frame with the shield, cream panel heading + line, coins-away chip, glossy blue button, one link). Runs after wordfix.py.
