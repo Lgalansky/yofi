@@ -1502,3 +1502,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - howplay.py (Dec 18, user: need rules on screen): stage duel screens keep How to play as a compact cream card under the button and Full rules link. Runs after stageduel.py.
 - howfold.py (Dec 18, user: How to play as a drop-down): How to play folds to one row by default; tap to open/close. Runs after howplay.py.
 - howtop.py (Dec 18, user: "add on top"): How to play drop-down moves under the ribbon and holds the full rules too; the Full rules link goes. Runs after howfold.py.
+- howcenter.py (Dec 18): folded How to play is a centred pill under the ribbon. Runs after howtop.py.

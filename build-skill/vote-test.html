@@ -12023,4 +12023,9 @@ html body .dx.dxk-pd.stg .dx-go{margin-bottom:6px!important}
 setInterval(() => { try { document.querySelectorAll('.dx.dxk-pd.stg[data-hp]:not([data-ht])').forEach(dx => { const h = dx.querySelector('.dx-how'), vs = dx.querySelector('.dx-vs'), t = dx.querySelector('.dx-rtx'); if (!h || !vs) return; dx.dataset.ht = 1;
   vs.parentNode.insertBefore(h, vs); if (t && !h.querySelector('.stg-full')) { const f = document.createElement('p'); f.className = 'stg-full'; f.textContent = t.textContent.trim(); h.appendChild(f); } }); } catch (e) {} }, 150);
 </script>
+<style>/* howcenter */
+html body .dx.dxk-pd.stg .dx-how:not(.open){display:table!important;margin:-8px auto 30px!important;padding:7px 16px!important;border-radius:99px!important}
+html body .dx.dxk-pd.stg .dx-how:not(.open) .dx-hh{justify-content:center}
+html body .dx.dxk-pd.stg .dx-how:not(.open) .dx-hh em{display:none!important}
+</style>
 </body></html>
