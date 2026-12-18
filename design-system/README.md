@@ -71,6 +71,17 @@ Stage pops size to their content and sit centred on the stage (blue shows above 
 
 Everyday screens (Vote, Gallery) stay calm: no stage, no rays, no bursts, no tilt. Cards there have **blue tabs** (`y-card__tab--blue`), one title size and one line size, and the same glossy buttons.
 
+## Game screen spacing (signed off Dec 18)
+
+Every game and prize screen (Photo, Pairs, Judge and Jackpot Duel, Knockout, Showdown, Championships, Daily Free Roll) uses one layout and one rhythm, top to bottom, with no empty bands:
+1. Dimmed app behind; the card starts just under the app's top bar, cream with a gold edge.
+2. Ribbon title across the card's top edge, ✕ on its right end.
+3. Blue band inside the card, only as tall as its content: label ("Winner gets", "Prize pool", "Tonight's jackpot"), the big prize, one line. No pill here.
+4. The two photos (or avatars) overlap the band's bottom edge, half blue, half cream, with the coral VS between; names and small links under them.
+5. One cream panel: the heading if the prize isn't already in the band, the entries or leaderboard, the status line, then **"How to play ⌄" as a blue link at the bottom of the panel**.
+6. One button (green = cash, blue = free), nothing after it.
+When anything is removed or moved, close the gap it leaves: everything below moves up.
+
 ## Ribbon always on the card's top edge (signed off Dec 18)
 
 Every win, game and action screen puts its curved ribbon title across the **top edge of its card**, and the card starts just under the app's top bar (no empty space above it). Prize screens (Jackpot Duel, Daily Free Roll) carry the prize on a **blue band inside the card** under the ribbon: label, big gold amount between sparkles, one line, the time. The card is cream with a gold edge; the photos overlap from the blue band into the cream part; then one cream panel, one button, one link.
