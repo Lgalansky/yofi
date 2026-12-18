@@ -12475,7 +12475,7 @@ html body #sheet.on:has(.pj.stj) #sheetBody::before{display:none!important}
 html body #sheet .pj.stj{position:relative;display:flex!important;flex-direction:column;margin:0 8px 16px!important;padding:0 16px 16px!important;border-radius:30px!important;background:linear-gradient(180deg,#FFFBF0,#FFF4DE)!important;box-shadow:0 0 0 3px #E8B640,0 0 0 6px #fff3,0 18px 40px -12px rgba(0,0,0,.6)!important;text-align:center;isolation:isolate;overflow:visible!important}
 html body #sheet .pj.stj::before,html body #sheet .pj.stj::after{display:none!important}
 html body #sheet .pj.stj > .pj-top,html body #sheet .pj.stj > .gs-what,html body #sheet .pj.stj > .pj-pot,html body #sheet .pj.stj > .pj-win,html body #sheet .pj.stj > .pj-how{display:none!important}
-html body #sheet .pj.stj > .stj-head{order:0!important}html body #sheet .pj.stj > .pj-vs{order:1!important}html body #sheet .pj.stj > .dp-strip{order:2!important}html body #sheet .pj.stj > .stj-panel{order:3!important}html body #sheet .pj.stj > .pj-go{order:4!important}html body #sheet .pj.stj > .stj-how{order:5!important}
+html body #sheet .pj.stj > .stj-head{order:0!important}html body #sheet .pj.stj > .pj-vs{order:1!important}html body #sheet .pj.stj > .dp-strip{order:2!important}html body #sheet .pj.stj > .stj-panel{order:3!important}html body #sheet .pj.stj > .pj-go{order:4!important}html body #sheet .pj.stj .stj-how{order:5!important}
 html body .pj.stj .stj-head{position:relative;margin:0 -16px;padding:46px 16px 72px;border-radius:28px 28px 0 0;background:radial-gradient(circle at 50% 100%,rgba(255,220,120,.5),transparent 45%),repeating-conic-gradient(from 0deg at 50% 100%,rgba(255,255,255,.09) 0 7deg,transparent 7deg 16deg),linear-gradient(#2F67E2,#1C45B5)}
 html body .pj.stj .stj-head .stg-rib{position:absolute;left:-14px;right:-14px;top:-50px;display:flex;justify-content:center;pointer-events:none;z-index:6}
 html body .pj.stj .stj-head .stg-rsvg{width:100%;height:auto;filter:drop-shadow(0 6px 6px rgba(10,20,60,.4))}
@@ -12555,6 +12555,13 @@ html body #sheet .pj.stj .sk-row button b{font-size:28px!important}
 html body #sheet .pj.stj .sk-row button small{font-size:15px!important}
 html body #sheet .pj.stj .pj-go{min-height:66px!important;font-size:30px!important}
 html body #sheet .pj.stj .stj-how{margin:16px 0 4px!important}
+
+/* How it works pill centred under the ribbon (design system), opens the 3 steps over the stage */
+html body #sheet .pj.stj .stj-head .stj-how{position:relative;z-index:12;margin:-6px 0 8px!important}
+html body #sheet .pj.stj .stj-head .stj-hb{padding:6px 16px!important;border-radius:99px!important;background:#fff!important;box-shadow:0 2px 6px rgba(10,20,60,.25)!important;text-decoration:none!important;font:900 15px 'Nunito Sans',sans-serif!important;color:#14213D!important}
+html body #sheet .pj.stj .stj-head .stj-how .hw{position:absolute;left:0;right:0;top:40px;margin:0!important;padding:12px 14px!important;border-radius:20px!important;background:#FFFBF0!important;box-shadow:0 0 0 3px #fff,0 14px 30px -8px rgba(10,20,60,.55)!important;text-align:left;z-index:12}
+html body #sheet .pj.stj .stj-head:has(.stj-how.open){z-index:30!important}
+html body #sheet .pj.stj .stj-head .stj-how .hw ol{margin:0!important;padding:0!important}
 </style>
 <script>/* stagejack */
 (() => {
@@ -12596,7 +12603,7 @@ html body #sheet .pj.stj .stj-how{margin:16px 0 4px!important}
     const panel = document.createElement('div'); panel.className = 'stj-panel';
     panel.innerHTML = `<h3 class="stj-h">Win the ribbon and earn stars</h3><p class="stj-ln">More stars mean a bigger jackpot share.</p>`;
     sk.parentNode.insertBefore(panel, sk); panel.appendChild(sk);
-    if (hw) { const how = document.createElement('div'); how.className = 'stj-how'; how.innerHTML = '<button class="stj-hb" type="button">How to play <em>⌄</em></button>'; pj.appendChild(how); how.appendChild(hw);
+    if (hw) { const how = document.createElement('div'); how.className = 'stj-how'; how.innerHTML = '<button class="stj-hb" type="button">How it works <em>⌄</em></button>'; head.insertBefore(how, head.querySelector('.stj-pz')); how.appendChild(hw);
       how.querySelector('.stj-hb').onclick = () => how.classList.toggle('open'); }
     sync(pj);
     const fit = () => { const z = pj.querySelector('.stj-pz'), h = pj.querySelector('.stj-head'); if (z && h) pj.style.setProperty('--stj-ct', (h.offsetTop + z.offsetTop + z.offsetHeight + 14) + 'px'); }; fit(); setTimeout(fit, 300); setTimeout(fit, 1200);
