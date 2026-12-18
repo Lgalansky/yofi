@@ -1518,3 +1518,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - stagejack.py (Dec 18, user mock): Jackpot Duel pop with blue jackpot top, tilted photos, orange VS, "Win the ribbon and earn stars", Play for $2, How to play link. Runs after missionmedals.py.
 - stagejack.py update (Dec 18, user picked option 1 + "ribbon higher, colours more vibrant, less space between card and jackpot"): full brighter stage, jackpot on the stage, cream card from the photos down, coral VS, cream panel; fits a phone screen.
 - stagejack.py update (Dec 18, user: "look at spacing here and copy"): spacing from the mock (bigger jackpot and photos, loose heading under a thin divider, roomier entries and button).
+- stagejack.py update (Dec 18, user): cream card starts right under the jackpot; photos sized to sit inside the card.
