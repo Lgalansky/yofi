@@ -1516,3 +1516,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - stagelive.py (Dec 18, user): "Milo is live!" as a stage screen with medals, one panel, How it works pill (coins table + shields), blue Keep voting, My gallery link. Runs after stgfvz.py.
 - missionmedals.py (Dec 18, user approved): mission photo scores on the Vote screen are small medals (silver <70, gold 70+). Runs after stagelive.py. 
 - stagejack.py (Dec 18, user mock): Jackpot Duel pop with blue jackpot top, tilted photos, orange VS, "Win the ribbon and earn stars", Play for $2, How to play link. Runs after missionmedals.py.
+- stagejack.py update (Dec 18, user picked option 1 + "ribbon higher, colours more vibrant, less space between card and jackpot"): full brighter stage, jackpot on the stage, cream card from the photos down, coral VS, cream panel; fits a phone screen.

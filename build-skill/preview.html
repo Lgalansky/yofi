@@ -12508,6 +12508,25 @@ html body #sheet .pj.stj .stj-hb{display:inline-flex;align-items:center;gap:6px;
 html body #sheet .pj.stj .stj-hb em{font-style:normal;transition:transform .2s}html body #sheet .pj.stj .stj-how.open .stj-hb em{transform:rotate(180deg)}
 html body #sheet .pj.stj .stj-how .hw{display:none!important;margin:12px 0 0!important;text-align:left}html body #sheet .pj.stj .stj-how.open .hw{display:block!important}
 html body #sheet .pj.stj .stj-how .hw > b{display:none!important}
+
+/* option 1 (user, Dec 18): full stage, jackpot on the stage, cream card from the photos down, panel, coral VS */
+html body #sheet.on:has(.pj.stj){background:radial-gradient(circle at 50% 22%,rgba(255,226,120,.7),transparent 34%),repeating-conic-gradient(from 0deg at 50% 22%,rgba(255,255,255,.14) 0 7deg,transparent 7deg 16deg),linear-gradient(#4A8BFF,#2457E6 55%,#1A3FBF)!important}
+html body #sheet.on:has(.pj.stj) #sheetBody{padding-top:34px!important}
+html body #sheet .pj.stj{background:none!important;box-shadow:none!important}
+html body #sheet .pj.stj::before{display:block!important;content:""!important;position:absolute!important;-webkit-mask:none!important;mask:none!important;opacity:1!important;filter:none!important;left:0!important;right:0!important;width:auto!important;height:auto!important;top:var(--stj-ct,150px)!important;bottom:0!important;transform:none!important;border-radius:30px!important;background:linear-gradient(180deg,#FFFBF0,#FFF4DE)!important;box-shadow:0 0 0 4px #fff,0 18px 40px -12px rgba(0,0,0,.45)!important;z-index:-1}
+html body .pj.stj .stj-head{background:none!important;padding:30px 16px 62px!important;border-radius:0!important}
+html body .pj.stj .stj-head .stg-rib{top:-40px!important}
+html body .pj.stj .stj-head .pj-x{top:-22px!important}
+html body .pj.stj .stj-pz small{font-size:16px!important}
+html body .pj.stj .stj-pz b{color:#FFDD3C!important;text-shadow:0 3px 0 #C77A00,0 0 18px rgba(255,210,60,.55),0 6px 10px rgba(10,20,60,.35)!important}
+html body .pj.stj .pj-vs{margin:-48px 0 4px!important}
+html body #sheet .pj.stj .pj-vs .pj-x2{background:none!important;box-shadow:none!important;border-radius:0!important;width:86px!important;height:80px!important;margin:-56px -32px 0!important;transform:rotate(-6deg);filter:drop-shadow(0 4px 4px rgba(160,40,20,.4))}
+html body #sheet .pj.stj .pj-vs .pj-x2 svg{display:block;width:100%;height:100%}
+html body .pj.stj .stg-glow{display:none!important}
+html body #sheet .pj.stj .stj-panel{margin:6px 0 14px!important;padding:12px 10px!important;border:0!important;background:#FBF1DF;border-radius:22px;box-shadow:inset 0 0 0 2px #EBD9B4,0 3px 0 #E2CDA0}
+html body #sheet .pj.stj .stj-h{font-size:19px!important}
+html body #sheet .pj.stj .stj-ln{font-size:15px!important;margin-bottom:10px!important}
+html body #sheet .pj.stj .pj-go{box-shadow:inset 0 0 0 2px #1C8A4C,0 6px 0 #116A36,0 12px 18px -8px rgba(10,90,40,.55)!important}
 </style>
 <script>/* stagejack */
 (() => {
@@ -12540,7 +12559,7 @@ html body #sheet .pj.stj .stj-how .hw > b{display:none!important}
     if (when) new MutationObserver(() => { head.querySelector('.stj-pz em').textContent = '🕘 ' + when.textContent.replace('⏱', '').trim(); }).observe(when, { childList: true, characterData: true, subtree: true });
     pj.insertBefore(head, pj.firstChild);
     const x = pj.querySelector('.pj-top .pj-x'); if (x) head.appendChild(x);
-    const mid = vs.querySelector('.pj-x2'); if (mid) mid.textContent = 'VS';
+    const mid = vs.querySelector('.pj-x2'); if (mid) mid.innerHTML = '<svg viewBox="0 0 90 86" aria-hidden="true"><polygon points="45.0,7.0 54.3,14.4 71.4,12.9 69.3,24.3 87.8,30.9 73.5,38.0 87.8,49.1 69.3,55.7 71.4,67.1 54.3,61.6 45.0,79.0 35.7,61.6 18.6,67.1 20.7,55.7 2.2,49.1 16.5,38.0 2.2,30.9 20.7,24.3 18.6,12.9 35.7,14.4" fill="#EE5A45" stroke="#fff" stroke-width="3"/><text x="45" y="50" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="22" fill="#fff">VS</text></svg>';
     vs.insertAdjacentHTML('afterbegin', '<i class="stg-glow"></i>');
     const chg = vs.querySelector('.dp-chg'); if (chg) chg.textContent = '⇄ Change photo';
     const n = st ? (st.querySelector('.pj-stars b') || {}).textContent || '0' : '0';
@@ -12552,6 +12571,7 @@ html body #sheet .pj.stj .stj-how .hw > b{display:none!important}
     if (hw) { const how = document.createElement('div'); how.className = 'stj-how'; how.innerHTML = '<button class="stj-hb" type="button">How to play <em>⌄</em></button>'; pj.appendChild(how); how.appendChild(hw);
       how.querySelector('.stj-hb').onclick = () => how.classList.toggle('open'); }
     sync(pj);
+    const fit = () => { const v = pj.querySelector('.pj-vs'); if (v) pj.style.setProperty('--stj-ct', (v.offsetTop + 40) + 'px'); }; fit(); setTimeout(fit, 300); setTimeout(fit, 1200);
   }
   setInterval(() => { try { document.querySelectorAll('#sheet.on .pj[data-dsj]:not([data-stj])').forEach(deco); document.querySelectorAll('#sheet.on .pj.stj').forEach(sync); } catch (e) {} }, 150);
 })();
