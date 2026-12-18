@@ -1512,3 +1512,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - glowmedals.py (Dec 18, user: "we should use medals"): glow-up scores and goal use the Improve-pop medals. Runs after improvemock.py.
 - glowgold.py (Dec 18, user): glow-up "Use improved photo" is gold, consistent with the Improve button. Runs after glowmedals.py.
 - votecalm.py (Dec 18, user "C and A"): Vote screen calm cream Mission and Photo Bank cards with gold tabs; Yofi wordmark blue app-wide. Runs after glowgold.py.
+- stgfvz.py (Dec 18, bug "got stuck improving"): the welcome-flow glow-up stage was under the welcome overlay; #stgHost now sits above #fv when the stage comes from it. Runs after votecalm.py.
