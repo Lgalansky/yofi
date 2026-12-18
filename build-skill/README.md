@@ -1525,3 +1525,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - stagemeet.py (Dec 18, user mock): "Meet Milo" as an action pop (gold-edged cream card, ribbon, taped tilted photo with sparkles/hearts/paws, Change photo pill, blue "Score my photo", coin balance top right). Runs after stagefrp.py.
 - stagefrp.py update (Dec 18, user: "does not look as good as the upload"): tighter, Jackpot Duel spacing, rays behind the photos, everything on one screen.
 - stagefrp.py + stagejack.py update (Dec 18, user: "ribbon at the top of the cards, everything moved up; the design system should always have the ribbon at the top"): card starts at the top of the screen, ribbon on its top edge, prize on a blue band inside the card, dimmed app behind, no sheet handle.
+- stagefrp.py update (Dec 18, user "we need the how it works"): "How it works ⌄" pill centred under the ribbon; opens top voters and payouts over the screen.

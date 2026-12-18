@@ -12713,6 +12713,12 @@ html body #sheet.on:has(.frp.sf) #sheetBody{padding-top:62px!important}
 html body .frp.sf .sf-card{background:none!important;box-shadow:none!important;border-radius:0!important;padding:14px 10px 0!important;overflow:visible!important}
 html body .frp.sf .sf-card::before{top:120px!important}
 html body #sheet.on:has(.frp.sf) .ceg-x{position:fixed!important;top:62px!important;right:16px!important;z-index:30}
+
+/* How it works pill centred under the ribbon (Dec 18, user), opens over the screen */
+html body #sheet .frp.sf .sf-head .sf-how{position:relative;z-index:12;margin:0 0 6px!important}
+html body #sheet .frp.sf .sf-head:has(.sf-how.open){z-index:30;position:relative}
+html body #sheet .frp.sf .sf-head .sf-hb{padding:6px 16px!important;border-radius:99px!important;background:#fff!important;box-shadow:0 2px 6px rgba(10,20,60,.25)!important;text-decoration:none!important;font:900 15px 'Nunito Sans',sans-serif!important;color:#14213D!important}
+html body #sheet .frp.sf .sf-head .sf-hx{position:absolute;left:-4px;right:-4px;top:40px;max-height:60vh;overflow-y:auto;margin:0!important;padding:12px!important;border-radius:20px;background:#FFFBF0;box-shadow:0 0 0 3px #fff,0 14px 30px -8px rgba(10,20,60,.55);text-align:left;z-index:12}
 </style>
 <script>/* stagefrp */
 (() => {
@@ -12750,9 +12756,9 @@ html body #sheet.on:has(.frp.sf) .ceg-x{position:fixed!important;top:62px!import
       panel.innerHTML = `<h4>Cast 100 votes to qualify</h4>`; if (bar) panel.appendChild(bar); panel.insertAdjacentHTML('beforeend', `<p>${em ? em.textContent.replace(/\s/g, ' ') : '0 / 100'} votes today</p>`); card.appendChild(panel); votes.remove(); }
     const eb = ent.querySelector('.frp-eb'); if (eb) { eb.textContent = 'Enter photo for free'; card.appendChild(eb); }
     ent.remove();
-    const how = document.createElement('div'); how.className = 'sf-how'; how.innerHTML = '<button class="sf-hb" type="button">How to play <em>⌄</em></button><div class="sf-hx"></div>';
+    const how = document.createElement('div'); how.className = 'sf-how'; how.innerHTML = '<button class="sf-hb" type="button">How it works <em>⌄</em></button><div class="sf-hx"></div>';
     ['.frp-lbh', '.frp-note', '.frp-lb', '.frp-split'].forEach(q => { const x = f.querySelector(':scope > ' + q); if (x) how.querySelector('.sf-hx').appendChild(x); });
-    card.appendChild(how); how.querySelector('.sf-hb').onclick = () => how.classList.toggle('open');
+    head.insertBefore(how, head.querySelector('.sf-pz')); how.querySelector('.sf-hb').onclick = () => how.classList.toggle('open');
     const go = f.querySelector(':scope > .frp-go'); if (go) card.insertBefore(go, how);
   }
   setInterval(() => { try { document.querySelectorAll('#sheet.on .frp:not([data-sf])').forEach(deco); } catch (e) {} }, 120);
