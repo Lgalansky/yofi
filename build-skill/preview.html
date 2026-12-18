@@ -10934,7 +10934,7 @@ function im3Render() {
   if (!IM2MAN) { const lo = im2Opts(p).filter(o => !o.max).sort((a, b) => b.gain - a.gain || p.s[a.part] - p.s[b.part])[0]; if (lo) IM2SEL = lo.k; }
   const v = p.s.total, opts = im3Opts(p), sel = IM2SEL && opts.find(o => o.k === IM2SEL && !o.max), to = sel ? im2Proj(p, sel) : v;
   const goal = [70, 80, 90].find(b => v < b), g = im3Dest(p), nm = esc(alName(p)), lk = photoLock(p), maxed = opts.every(o => o.max);
-  const look = im2Look(sel && sel.k), w0 = goal ? Math.max(4, Math.min(100, (v - (goal - 10)) * 10)) : 100, w1 = goal ? Math.max(w0, Math.min(100, (to - (goal - 10)) * 10)) : 100;
+  const look = im2Look(sel && sel.k), lo = goal === 70 ? 40 : goal - 10, w0 = goal ? Math.max(4, Math.min(100, (v - lo) / (goal - lo) * 100)) : 100, w1 = goal ? Math.max(w0, Math.min(100, (to - lo) / (goal - lo) * 100)) : 100; /* improvebar */
   const pay = goal ? GAL.BASE * galMult(goal) : GAL.BASE * galMult(v);
   const head = goal ? `<div class="im3-goal">${im3Medal(v, 0, 'cur')}<span class="im3-bar"><u style="width:${w0}%"></u>${to > v ? `<s style="left:${w0}%;width:${Math.max(0, w1 - w0)}%"></s>` : ''}</span></div>
       <h3 class="im3-h"><i class="im3-st">✦</i>Unlock ${IM3.LV[goal]} at ${im3Medal(goal, 0, 'inl')}<i class="im3-st">✦</i></h3><p class="im3-pay"><i class="im3-coin"></i>Earn ${pay} coins per vote</p>${v < 80 && goal !== 80 ? '<p class="im3-shd"><svg class="im3-shs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="#2F7BEA" stroke="#fff" stroke-width="1.4"/><rect x="8.3" y="11" width="7.4" height="6" rx="1.4" fill="#fff"/><path d="M9.8 11V9.4a2.2 2.2 0 0 1 4.4 0V11" fill="none" stroke="#fff" stroke-width="1.6"/></svg>Raid protection at 80</p>' : ''}`
