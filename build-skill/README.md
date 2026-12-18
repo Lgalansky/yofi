@@ -1520,3 +1520,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - stagejack.py update (Dec 18, user: "look at spacing here and copy"): spacing from the mock (bigger jackpot and photos, loose heading under a thin divider, roomier entries and button).
 - stagejack.py update (Dec 18, user): cream card starts right under the jackpot; photos sized to sit inside the card.
 - stagejack.py update (Dec 18, user "we need how it works"): "How it works ⌄" pill centred under the ribbon, opens the 3 steps over the screen.
+- stagejack.py update (Dec 18, user): cream panel box back around the heading and entries, like the other duels.
