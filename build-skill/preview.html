@@ -9783,7 +9783,8 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
     if (sh && img !== lastImg && sh.classList.contains('scn-on')) { sh.style.setProperty('--scn', `url("${img}")`); } lastImg = img; }
   // per-vote earnings come from photos in open galleries
   try { galPick = function () { const st = state(), pool = st.rows.filter(r => r.open).flatMap(r => r.list).filter(p => !p.heldBy); if (!pool.length || Math.random() > GAL.PICK) return;
-    const p = pool[Math.floor(Math.random() * pool.length)], m = PER(p.s.total), d = todayKey(); if (p.gd !== d) { p.gd = d; p.gt = 0; } p.gt += m; p.gl = (p.gl || 0) + m; p.gv = (p.gv || 0) + 1; S.gems += m; save();
+    const p = pool[Math.floor(Math.random() * pool.length)], m = PER(p.s.total), d = todayKey(); if (p.gd !== d) { p.gd = d; p.gt = 0; } p.gt += m; p.gl = (p.gl || 0) + m; p.gv = (p.gv || 0) + 1; S.gems += m; save(); /* photobank */
+    try { jarAdd(m, p); paintGems(); vgPaint(); return; } catch (e) {}
     setTimeout(() => { try { gemExplosion(m, { mid: 1, from: document.querySelector('#gmV') || undefined }); } catch (e) { try { paintGems(); } catch (e2) {} } }, 120); }; } catch (e) {}
   // category collection pops are replaced by the gallery-open pop
   try { galCele = function () {}; } catch (e) {}
