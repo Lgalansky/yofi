@@ -1491,3 +1491,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - shieldcrack.py (Dec 18, user: "why no shield icon for raid blocked"): on "Raid blocked!" the shield takes the hit and cracks but stays on the photo (it used to fall off and leave none). Runs after shieldsplus.py.
 - shieldone.py (Dec 18, user: "1 colour"): Diamond 80+ photos show the same blue shield badge as a photo protected by a won shield (no gold). Runs after shieldcrack.py.
 - photobank.py (Dec 18, user: "why are coins appearing from mission bar"): when a voter picks one of your photos, the coins drop into the Photo Bank jar (up to its cap) instead of bursting out of the Your mission bar into your balance. Runs after shieldone.py.
+- backvote.py (Dec 18, user): welcome-flow Improve screen link "Enter improved photo" -> "Back to voting" (keeps the improved photo, returns to voting as a guest; sign-up comes at the next step that needs an account). Runs after photobank.py.
