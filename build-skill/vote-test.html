@@ -4318,7 +4318,7 @@ function tHowOpen() { const c = $('#coach'), coin = gemIcon('');
     <h2 class="th-h" id="thH">How tournaments work</h2><p class="th-sub">Four kinds of tournament. Each row on the schedule is colour coded.</p>
     ${T('t-ch', '🏆', 'Crowd Championship', 'Every hour · top of the schedule', `$${CH_ENTRY}`, [`<b>${CH_N} photo pairs.</b> Pick the photo the crowd chose.`, 'Book ahead, then play any time during the hour. We remind you when it’s live.', '<b>85%</b> of entries go into the prize pool, so it grows as people join.', 'Most right wins, ties go to the fastest. Results at the end of the hour.'])}
     ${T('t-fr', '🎟️', 'Free cash challenge', 'From your coin balance', '🎟️ Free', [`Use <b>${FC_COINS} coins</b>, once an hour. Coins are earned by ${isYoungW() ? 'judging' : 'voting'}.`, 'A <b>real $1 challenge</b>: your photo against a rival, decided live by member votes.', 'Win and <b>$1.60 real cash</b> goes straight into your wallet.', 'You stay a coin player until you add cash.'])}
-    ${T('t-ko', '⚔️', 'Knockout tournament', `Every 30 minutes · ${isYoungW() ? 'pink' : 'blue'} rows`, '$1', [`<b>${T_N} players</b>, your best photo against theirs.`, '<b>4 head-to-head rounds</b>, each decided live by member votes.', 'Win every round to take the <b>guaranteed prize</b>.', '<b>$25</b> every half hour, <b>$100</b> on the hour.'])}
+    ${T('t-ko', '⚔️', 'Knockout tournament', `Every 30 minutes · ${isYoungW() ? 'pink' : 'blue'} rows`, '$1', [`<b>${T_N} players</b>, your best photo against theirs.`, '<b>4 rounds</b>, each decided live by member votes.', 'Win every round to take the <b>guaranteed prize</b>.', '<b>$25</b> every half hour, <b>$100</b> on the hour.'])}
     ${T('t-gm', coin, 'Coin tournament', 'Every hour · purple rows', `${coin} 100`, ['Same knockout format, played for coins.', `Win the <b>${coin} 5,000</b> prize.`, 'Good practice before cash tournaments.'])}
     <p class="th-ft">Cash prizes go straight to your cash balance. 18+ only, and cash tournaments aren’t available in every state.</p>
     <button class="bt-cta" id="thOk">Got it</button></div>`;
@@ -5263,7 +5263,7 @@ function openKing(cat) {
       <b class="kg-x">VS</b>
       <div class="kg-ph me"><img src="${mine.src}" alt="Your photo"><span class="kg-tag">You · ${mine.s.total}</span></div>
     </div>
-    <p class="kg-how">Both photos go head-to-head in front of real members. Win the votes and you take the whole bounty and the blue ribbon. Lose and your entry grows the bounty.</p>
+    <p class="kg-how">Both photos face off in front of real members. Win the votes and you take the whole bounty and the blue ribbon. Lose and your entry grows the bounty.</p>
     <button class="btn block kg-go" id="kgGo">Challenge for $1 · win ${money(K.bounty)}</button>
     <div style="text-align:center"><button class="link" data-shclose>Not now</button></div></div>`, { full: true, cover: true });
   document.querySelectorAll('#sheetBody [data-kc]').forEach(b => b.onclick = () => openKing(b.dataset.kc));
@@ -9693,7 +9693,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
         return `<div class="fv-lvtop"><div class="fv-live2"><img src="${P.src}" alt="">${ros(cur[0], v, 1)}<i class="fv-cn c1"></i><i class="fv-cn c2"></i></div>
           <div class="fv-lvtx"><h2 class="fv-lvh">${nm} is live!</h2><span class="fv-rib">${IC(P.cat)} ${cn} competition</span></div></div>
           <p class="fv-tier"><i class="gm-coin"></i><b>${cur[1]}</b> · ${cur[4]} coin${cur[4] > 1 ? 's' : ''} per vote</p>
-          <div class="fv-prog">${nx ? `<h4>${nx[2] - v} point${nx[2] - v === 1 ? '' : 's'} to ${nx[1]}!</h4><div class="fv-pb">${ros(cur[0], v)}<span><u style="width:${pct}%"></u></span>${ros(nx[0], nx[2])}</div><p>${nx[1]} earns ${nx[4]} coins per vote</p>` : `<h4>Top level!</h4><p>${nm} earns 4 coins per vote and can’t be raided</p>`}</div>
+          <div class="fv-prog">${nx ? `<h4>${nx[2] - v} point${nx[2] - v === 1 ? '' : 's'} to ${nx[1]}!</h4><div class="fv-pb">${ros(cur[0], v)}<span><u style="width:${pct}%"></u></span>${ros(nx[0], nx[2])}</div><p>${nx[1]} earns ${nx[4]} coins per vote</p>` : `<h4>Top level!</h4><p>${nm} earns 20 coins per vote and can’t be raided</p>`}</div>
           <div class="fv-exp open" data-ex="c"><button class="fv-exh" data-exp><i class="fv-shi">🪙</i><b>Coins per level</b><em>⌄</em></button>
             <div class="fv-exb"><table class="fv-tab"><tr><th>Status</th><th>AI score</th><th>Coins per vote</th></tr>${T.map((x, k) => `<tr class="${k === ci ? 'on' : ''}"><td>${ICN[x[0]]} ${x[1]}${k === ci ? ' <i class="fv-ck">✓</i>' : ''}</td><td>${x[3]}</td><td><i class="gm-coin"></i> ${x[4]}</td></tr>`).join('')}</table>
             </div></div>
@@ -9783,7 +9783,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
   function state() { const ph = mine(); let open = 0; const rows = G.map((g, i) => { const list = ph.slice(i * 4, i * 4 + 4); const ok = list.filter(p => p.s.total >= 70 && !p.heldBy).length; return { g, i, list, ok, done: list.length === 4 && ok === 4, opens: ok >= 4 }; });
     while (open < G.length - 1 && rows[open].opens) open++; rows.forEach(r => { r.open = r.i <= open; r.cur = r.i === open; }); return { rows, open, cur: rows[open] }; }
   const UNL = ['Raids, rivals and coin bonuses', 'Photo, Pairs and Judge Duels', 'Jackpot Duels', 'Sit and go tournaments', 'Hourly Championships and the Finals'];
-  const POPU = ['', 'Head-to-head duels are open: Photo Duel, Pairs Duel and Judge Duel.', 'Jackpot Duels are open: a jackpot in every category, paid out every day.', 'Sit and go tournaments are open: Photo Knockout and Showdown.', 'Hourly Championships are open, and so is the Finals qualifier.'];
+  const POPU = ['', 'Duels are open: Photo Duel, Pairs Duel and Judge Duel.', 'Jackpot Duels are open: a jackpot in every category, paid out every day.', 'Sit and go tournaments are open: Photo Knockout and Showdown.', 'Hourly Championships are open, and so is the Finals qualifier.'];
   window.__GM = { state, G, UNL, scene: () => G[state().open].img };
   // backdrop: every vote scene shows your newest open gallery
   let lastImg = null;
@@ -10567,7 +10567,7 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     const ko = price('[data-c2r="sprint"]', /Entry (\$\d+)/, '$2'), sd = price('[data-c2r="sd"]', /Entry (\$\d+)/, '$1'), cr = price('[data-c2r="crowd"]', /(\$\d+)\s*$/, '$2'), st = price('[data-c2r="streak"]', /(\$\d+)\s*$/, '$2');
     const OPT = window.__GX_OPT || '';
     const GMS = window.__GM ? window.__GM.state() : null, lvl = GMS ? GMS.open : 4, NM = window.__GM ? window.__GM.G.map(g => g.nm) : ['Paris', 'Santorini', 'Sunlit Coast', 'Meadow Days', 'Alpine Glow'];
-    const BLK = [{ at: 1, nm: 'Head-to-head duels', sub: 'Photo, Pairs and Judge Duel', html: `      <div class="gx-sec"><h2>Quick Duels</h2><button class="gx-lk" data-gx="friend">👥 Challenge a friend ›</button></div>
+    const BLK = [{ at: 1, nm: 'Quick Duels', sub: 'Photo, Pairs and Judge Duel', html: `      <div class="gx-sec"><h2>Quick Duels</h2><button class="gx-lk" data-gx="friend">👥 Challenge a friend ›</button></div>
       <div class="gx-q3">
         <button data-gx="h2h"><span class="gx-qi pd"><img src="${p1}" alt=""><b>VS</b><img src="${p2}" alt=""></span><b>Photo Duel</b><em>From $1</em></button>
         <button data-gx="pp"><span class="gx-qi pr"><i>★</i><i>★</i></span><b>Pairs Duel</b><em>$1 entry</em></button>
@@ -11847,4 +11847,5 @@ html body .stg-sheet .im3-lk{display:block;width:100%;margin:14px 0 2px!importan
 html body #gallery .gx-q3 button em,html body #gallery .gx-t2 button em{position:relative;overflow:hidden;display:inline-block;padding:5px 12px 6px!important;border:0!important;border-radius:99px!important;background:linear-gradient(#4FD083,#23A05A 55%,#178045)!important;color:#fff!important;font:900 14px/1.1 'Nunito Sans',sans-serif!important;font-style:normal!important;text-shadow:0 1px 0 rgba(0,70,30,.35);box-shadow:inset 0 0 0 1.5px #1C8A4C,0 3px 0 #116A36!important;white-space:nowrap}
 html body #gallery .gx-q3 button em::before,html body #gallery .gx-t2 button em::before{content:"";position:absolute;left:8px;right:8px;top:2px;height:5px;border-radius:99px;background:rgba(255,255,255,.4)}
 </style>
+<script>/* wordfix */</script>
 </body></html>
