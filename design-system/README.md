@@ -26,6 +26,8 @@ Use this system for every screen, pop, card and new feature in Yofi - Skill. If 
 | Photo names | `burgundy` | #8e2530 |
 | Wordmark | `brand-red` | #9e2f2a |
 | Shields | `shield` | #3d73c4 |
+| Celebration accent (tags, VS, sparkles; never buttons) | `coral` | #dc4b3e |
+| Win ribbon | `ribbon-top` → `navy`, tails `ribbon-tail` | #3f6fc0 → #2d4e86, #1e3a6e |
 
 Never put `ink` (#14213d) on a button: free buttons are `navy`. White on `cash-500` is 3.6:1, so cash labels stay 18px+ and 900 weight.
 
@@ -33,11 +35,21 @@ Never put `ink` (#14213d) on a button: free buttons are `navy`. White on `cash-5
 
 - **Fraunces** (`--font-display`): titles, card tabs, big numbers. Never on buttons.
 - **Nunito Sans** (`--font-ui`), bold and up: buttons, chips, labels, body.
-- Win titles (`celebrate` style, `y-pop--win`): white Fraunces 900 on a tilted navy ribbon. Only for real wins; every other title is plain Fraunces in ink.
+- Win and game titles (`celebrate` style): white Fraunces 900 on the navy ribbon banner with folded ends (`y-ribbon`). Every other title is plain Fraunces in ink.
+- Buttons stay Nunito Sans.
 
 ## Shape and depth
 
 Pills for buttons and chips (`radius-pill`), 16px cards, 24px pops, 12px photos. Depth comes from a solid ledge under each element (`ledge-card`, `ledge-navy`, `ledge-gold`, `ledge-cash`), not soft blur, except the `pop` shadow over the dimmed screen.
+
+## The fair look
+
+Wins should feel like a prize at a county fair:
+- **Ribbon banner** (`y-ribbon`) for win titles and game titles.
+- **Tilted photo frames** (`y-frame`): the player's photo as a printed entry, white border, about 2.5° tilt; captions in Fraunces ("You", "Opponent").
+- **Celebration accents** only around wins and VS: gold rays (`y-rays`), sparkles (`y-spark`), the coral `+4 points` tag (`y-tag`) on the photo, the coral VS burst (`y-vs`).
+- **Progress to the goal** (`y-goal`): the bar runs from the level start to the goal medal (70 Gold), with the gain striped in green; text says points ("9 points to Gold"), never percentages.
+- Normal screens stay calm: no sparkles, no rays, no tilt on cards.
 
 ## Pops
 
