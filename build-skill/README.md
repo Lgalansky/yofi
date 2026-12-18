@@ -1530,3 +1530,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - galmedals.py (Dec 18, user "use medals"): Gallery map, destination photo list and duel photo picker scores are medals. Runs after stagemeet.py. Jackpot Duel and Free Roll pills now read "How to play".
 - stagejack.py fix: only the Jackpot Duel (not Knockout/Showdown/Championships, which share .pj). tourtop.py (Dec 18): tournament screens start at the top. Runs after galmedals.py.
 - smallscore.py (Dec 18, user): small thumbnails (mission card, Gallery map, photo list, duel picker) show the score as a plain white chip, not a medal. Runs after tourtop.py.
+- tourcard.py (Dec 18, user approved): Photo Knockout, Showdown, Crowd and Streak Championship take the Jackpot Duel layout (card from the top, ribbon on its edge, blue prize band with How to play pill, photos overlapping, one panel, green Play). Runs after smallscore.py.
