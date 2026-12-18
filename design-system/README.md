@@ -62,6 +62,11 @@ Hierarchy: only two serif levels on a stage screen (ribbon, heading). Everything
 
 Decoration, always in the same places: a burst mark at each ribbon end; around the photo a gold sparkle top-left, a coral squiggle left and a coral sparkle bottom-right; for a duel, a burst over each frame. The `+N points` coral tag hangs off the photo's bottom-right. Shield badge: big (≈70px) when the shield is the reward, small (≈34px) everywhere else.
 
+
+Stage pops size to their content and sit centred on the stage (blue shows above and below a short pop). The result, heading and line sit together in one **inner panel** (`y-stage__panel`: white, 22px corners, soft gold edge), with the photo above it and the button below: photo → panel → button → link on every pop.
+
+**Vote screen (option A, Dec 18):** calm cream cards (`card`, 2px `line` border, `ledge-card`) with blue tabs; cream top bar with the blue wordmark; the two vote photos tilted ±2.5°; the Photo Bank card anchored just above the bottom menu; the bottom menu (Vote, Games, Gallery) always visible. No gold frames on everyday cards.
+
 Everyday screens (Vote, Gallery) stay calm: no stage, no rays, no bursts, no tilt. Cards there have **blue tabs** (`y-card__tab--blue`), one title size and one line size, and the same glossy buttons.
 
 ## Pops
