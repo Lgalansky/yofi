@@ -14,13 +14,9 @@ JS = r"""<script>/* tourcard */
     w.dataset.tc = 1; w.classList.add('tc');
     const rib = w.querySelector('.stt-rib'), pz = w.querySelector('.stt-pz'), how = w.querySelector('.stt-how'), st = w.querySelector('.stt-st'), card = w.querySelector('.stt-card');
     if (!rib || !pz || !card) return;
-    const amt = (pz.querySelector('b') || {}).textContent || '', lbl = (pz.querySelector('small') || {}).textContent || 'Prize pool';
     const band = document.createElement('div'); band.className = 'tc-band';
-    band.innerHTML = `<div class="tc-pz"><small>${lbl}</small><b>${star('a')}<span>${amt}</span>${star('b')}</b>${st ? `<em>${st.textContent.trim()}</em>` : ''}</div>`;
-    if (how) band.insertBefore(how, band.firstChild);
-    rib.after(band); pz.remove(); if (st) st.remove();
+    rib.after(band); band.appendChild(pz);
     const x = document.querySelector('#sheet.on .pj-x, #sheet.on [data-shclose]'); if (x && !w.contains(x)) { x.classList.add('tc-x'); rib.appendChild(x); }
-    if (how) { const h = how.querySelector('.stt-hh'); if (h) h.onclick = e => { e.stopPropagation(); how.classList.toggle('open'); }; }
   }
   setInterval(() => { try { document.querySelectorAll('#sheet.on .stt-wrap:not([data-tc])').forEach(deco); } catch (e) {} }, 120);
 })();
@@ -50,6 +46,11 @@ html body #sheet .stt-wrap.tc .stt-card::before,html body #sheet .stt-wrap.tc .s
 html body #sheet .stt-wrap.tc .stt-ph{position:relative!important;top:auto!important;left:auto!important;right:auto!important;z-index:2;margin:0 0 16px!important}
 html body #sheet .stt-wrap.tc .stt-panel{margin:0 0 14px!important}
 html body #sheet .stt-wrap.tc .stt-go{margin:0!important;padding:0!important}
+
+/* user's Knockout mock (Dec 18): trophy + white prize + "Prize pool" on the band; start line and How to play stay in the panel */
+html body #sheet .stt-wrap.tc .tc-band{padding:34px 14px 84px!important}
+html body #sheet .stt-wrap.tc .tc-band .stt-pz{margin:0!important;color:#fff}
+html body #sheet .stt-wrap.tc .tc-band .stt-pz b{font-size:56px!important;color:#fff!important}
 </style>
 """
 k = s.rfind('</body>'); s = s[:k] + CSS + JS + s[k:]

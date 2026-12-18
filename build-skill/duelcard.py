@@ -49,6 +49,13 @@ html body #sheet .dx.stg.dc .dx-how{margin-top:0!important;margin-bottom:4px!imp
 html body #sheet .dx.stg.dc .dc-pz{margin:0 0 2px!important}
 html body #sheet .dx.stg.dc .dc-pz b{font-size:46px!important}
 html body #sheet .dx.stg.dc .dx-vs{margin-top:4px!important}
+
+/* user's duel mocks (Dec 18): bigger photo frames, more room for names */
+html body #sheet .dx.stg.dc.dxk-pd .dx-fig{width:168px!important}
+html body #sheet .dx.stg.dc.dxk-pd .dx-fr img{width:152px!important;height:152px!important}
+html body #sheet .dx.stg.dc.dxk-pd .dx-rib{top:170px!important}
+html body #sheet .dx.stg.dc.dxk-pd .dx-fr{padding-bottom:44px!important}
+html body #sheet .dx.stg.dc.dxk-pd .dx-mid{margin:-24px -40px 0!important}
 </style>
 """
 k = s.rfind('</body>'); s = s[:k] + CSS + JS + s[k:]
