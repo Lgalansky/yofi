@@ -11993,4 +11993,15 @@ html body .dx.dxk-pd.stg .dx-how p span{flex:none;font-size:18px!important}
 <script>/* howplay */
 setInterval(() => { try { document.querySelectorAll('.dx.dxk-pd.stg:not([data-hp])').forEach(dx => { const h = dx.querySelector('.dx-how'), r = dx.querySelector('.dx-rules'); if (!h || !r) return; dx.dataset.hp = 1; r.insertAdjacentElement('afterend', h); }); } catch (e) {} }, 150);
 </script>
+<style>/* howfold */
+html body .dx.dxk-pd.stg .dx-how .dx-hh{cursor:pointer;margin:0!important}
+html body .dx.dxk-pd.stg .dx-how .dx-hh::after{content:"⌄";margin-left:8px;font:900 18px/1 'Nunito Sans',sans-serif;color:#2A5FDC;transition:transform .2s}
+html body .dx.dxk-pd.stg .dx-how.open .dx-hh::after{transform:rotate(180deg)}
+html body .dx.dxk-pd.stg .dx-how .dx-hh em{margin-left:auto}
+html body .dx.dxk-pd.stg .dx-how:not(.open) p{display:none!important}
+html body .dx.dxk-pd.stg .dx-how.open .dx-hh{margin-bottom:4px!important}
+</style>
+<script>/* howfold */
+document.addEventListener('click', e => { const hh = e.target.closest && e.target.closest('.dx.dxk-pd.stg .dx-how .dx-hh'); if (!hh) return; hh.parentElement.classList.toggle('open'); }, true);
+</script>
 </body></html>
