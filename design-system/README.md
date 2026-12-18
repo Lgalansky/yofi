@@ -60,6 +60,8 @@ Every win and every game screen is a **stage screen**, built from one template, 
 
 Hierarchy: only two serif levels on a stage screen (ribbon, heading). Everything else is the line or the small style.
 
+Game entry screens add a **How to play** card under the link: a compact cream card (same as the panel) with up to 3 short numbered steps, so the rules are always on screen.
+
 Decoration, always in the same places: a burst mark at each ribbon end; around the photo a gold sparkle top-left, a coral squiggle left and a coral sparkle bottom-right; for a duel, a burst over each frame. The `+N points` coral tag hangs off the photo's bottom-right. Shield badge: big (≈70px) when the shield is the reward, small (≈34px) everywhere else.
 
 
