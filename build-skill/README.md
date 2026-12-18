@@ -1514,3 +1514,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - votecalm.py (Dec 18, user "C and A"): Vote screen calm cream Mission and Photo Bank cards with gold tabs; Yofi wordmark blue app-wide. Runs after glowgold.py.
 - stgfvz.py (Dec 18, bug "got stuck improving"): the welcome-flow glow-up stage was under the welcome overlay; #stgHost now sits above #fv when the stage comes from it. Runs after votecalm.py.
 - stagelive.py (Dec 18, user): "Milo is live!" as a stage screen with medals, one panel, How it works pill (coins table + shields), blue Keep voting, My gallery link. Runs after stgfvz.py.
+- missionmedals.py (Dec 18, user approved): mission photo scores on the Vote screen are small medals (silver <70, gold 70+). Runs after stagelive.py. (stagejack.py = Jackpot Duel stage proposal, NOT applied yet.)
