@@ -1,7 +1,7 @@
 # Ribbon
-The navy ribbon banner with folded ends, used for win titles and game titles.
+The curved royal ribbon with folded ends: the title of every stage screen (win or game).
 
 Rules
-- Markup: `<span class="y-ribbon"><b>Title</b></span>`; `y-ribbon--sm` for game titles on screens.
-- 2–4 words, one line, never wraps; shorten the title instead.
-- Only for wins and game titles. Info pops and screens use the plain Fraunces title.
+- Always in the same spot: straddling the top of the stage sheet, ends over the stage.
+- 2–3 words, one line: Milo’s glow-up!, Photo Duel, Shield won!
+- White Fraunces 900 32px on a curved path. Use the SVG in the Stage component.

@@ -27,6 +27,19 @@ Don't wait to be asked, and don't batch several changes into one commit at the e
 
 Commits are authored as the user (Larry). Do not rewrite history or force-push to change authors, even if a check reports commits as "Unverified" on GitHub (user decision).
 
+## Design system (signed off Dec 18, 2026): use it for every change
+The Yofi design system is the source of truth for colours, type, buttons, cards, pops and copy:
+- Page: https://claude.ai/artifact/AdnyqcgdZWjKGNL6XqnEPe ("Yofi" design system)
+- Copy in the repo: `design-system/` (tokens.json, README.md, voice.md, components/), sign-off board `design-system/stage-signoff.png`.
+
+Rules:
+- Every change uses its tokens and components. If something is missing, add it to the design system first (page and `design-system/`), then build.
+- Every win and game screen is a **stage screen**: Yofi blue stage → curved ribbon title → optional small label → photo (200px tilted frame, or the duel pair with the coral VS) → optional result → one heading (30px serif) → one line (19px) → optional chip → one glossy button by cost → one link.
+- Buttons are glossy Fraunces 900: blue = free, gold = coins, green = cash. Coral only for +points tags, VS and burst marks.
+- Everyday screens (Vote, Gallery) stay calm: blue card tabs, one title size, one line size, no stage or bursts.
+- The Yofi wordmark is blue (white on the stage), not red.
+- This replaces older style-guide lines below where they conflict (serif buttons are now allowed; free buttons are glossy royal blue rather than flat navy).
+
 ## Product principle: a skill site, not a social game
 Use this to frame every piece of product advice.
 - Yofi is a real-money skill site. It is not a social game that makes players burn coins so they buy more.

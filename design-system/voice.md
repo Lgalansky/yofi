@@ -19,6 +19,10 @@ Yofi talks like a friendly fair host: warm, quick and clear about money.
 - Photo names: bold italic burgundy (**_Milo_**). Player names: bold navy (**Emma**).
 - Game names: Photo Duel, Photo Knockout, Showdown, Judge Duel, Crowd Championship. Never "Head-to-head", "Sprint" or "Quick Sprint".
 
+## Text hierarchy
+
+One heading (one line, 30px serif), one line under it (19px), then small labels only for secondary facts. Never a second heading.
+
 ## Tone by moment
 
 | Moment | Tone | Example |

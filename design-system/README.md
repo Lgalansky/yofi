@@ -6,7 +6,7 @@ Use this system for every screen, pop, card and new feature in Yofi - Skill. If 
 
 ## Principles
 
-1. **Colour says what it costs.** Navy = free, gold = coins, green = real money. A player should know the price of a tap before reading the label.
+1. **Colour says what it costs.** Blue = free, gold = coins, green = real money. A player should know the price of a tap before reading the label.
 2. **The photo is the hero.** Pops and cards are built around the player's photo; everything else frames it.
 3. **One thing at a time.** One pop on screen, one main button and one link per pop or card, one line of text under a title.
 4. **Earned delight, honest money.** Celebrate real wins loudly (the navy ribbon title); keep costs, prizes and odds plain and visible.
@@ -20,11 +20,13 @@ Use this system for every screen, pop, card and new feature in Yofi - Skill. If 
 | Borders and ledges | `line` | #e2d5be |
 | Text | `ink` | #14213d |
 | Helper line | `muted` | #5d4b44 |
-| Free actions, links, player names | `navy` | #2d4e86 |
+| Free buttons, ribbons, progress | `royal-300` → `royal-700` (glossy) | #4c86f5 → #1c45b5 |
+| Text navy, player names | `navy` | #2d4e86 |
+| Stage background | `stage-top` → `stage-bottom` | #3c74e8 → #1c3f9e |
 | Coin buttons | `gold-200` → `gold-400` | #fbe28a → #f3c04a |
 | Cash buttons and $ | `cash-500` → `cash-600` | #2e9a5c → #21784a |
 | Photo names | `burgundy` | #8e2530 |
-| Wordmark | `brand-red` | #9e2f2a |
+| Wordmark | `royal-700` (white on the stage) | #1c3f9e |
 | Shields | `shield` | #3d73c4 |
 | Celebration accent (tags, VS, sparkles; never buttons) | `coral` | #dc4b3e |
 | Win ribbon | `ribbon-top` → `navy`, tails `ribbon-tail` | #3f6fc0 → #2d4e86, #1e3a6e |
@@ -33,23 +35,34 @@ Never put `ink` (#14213d) on a button: free buttons are `navy`. White on `cash-5
 
 ## Type
 
-- **Fraunces** (`--font-display`): titles, card tabs, big numbers. Never on buttons.
-- **Nunito Sans** (`--font-ui`), bold and up: buttons, chips, labels, body.
+- **Fraunces** (`--font-display`): ribbons, headings, card tabs, big numbers and **buttons** (glossy, 25px; 19px small).
+- **Nunito Sans** (`--font-ui`), bold and up: the line under a heading (19px), labels, chips, links.
 - Win and game titles (`celebrate` style): white Fraunces 900 on the navy ribbon banner with folded ends (`y-ribbon`). Every other title is plain Fraunces in ink.
 - Buttons stay Nunito Sans.
 
 ## Shape and depth
 
-Pills for buttons and chips (`radius-pill`), 16px cards, 24px pops, 12px photos. Depth comes from a solid ledge under each element (`ledge-card`, `ledge-navy`, `ledge-gold`, `ledge-cash`), not soft blur, except the `pop` shadow over the dimmed screen.
+Pills for buttons and chips, 16px cards, 30px stage sheets, tilted white frames for hero photos. Buttons, coins and medals are glossy: a highlight across the top, a solid ledge under, a soft shadow.
 
-## The fair look
+## Stage screens (v3, signed off Dec 18)
 
-Wins should feel like a prize at a county fair:
-- **Ribbon banner** (`y-ribbon`) for win titles and game titles.
-- **Tilted photo frames** (`y-frame`): the player's photo as a printed entry, white border, about 2.5° tilt; captions in Fraunces ("You", "Opponent").
-- **Celebration accents** only around wins and VS: gold rays (`y-rays`), sparkles (`y-spark`), the coral `+4 points` tag (`y-tag`) on the photo, the coral VS burst (`y-vs`).
-- **Progress to the goal** (`y-goal`): the bar runs from the level start to the goal medal (70 Gold), with the gain striped in green; text says points ("9 points to Gold"), never percentages.
-- Normal screens stay calm: no sparkles, no rays, no tilt on cards.
+Every win and every game screen is a **stage screen**, built from one template, top to bottom:
+
+1. Top bar (white Yofi wordmark, balances) on the **Yofi stage**: royal-blue gradient with soft gold lights and rays (`y-stage`). The same stage everywhere, never the gallery scene.
+2. **Ribbon** (`y-stage__ribbon`): the curved royal ribbon with folded ends, always in the same spot, straddling the top of the cream sheet with its ends over the stage. 2–3 words.
+3. **Label** (optional, small style): "⛰ Landscapes", "Photo score".
+4. **Photo**: one photo in a tilted white frame, 200px, or the duel pair with the coral VS burst. Gold rays behind (`y-stage__glow`).
+5. **Result** (optional): score → score coins and the bar to the goal medal.
+6. **Heading** (`y-stage__heading`, 30px Fraunces): one line. "9 points to Gold", "Winner gets $3.60", "*Luna* is protected".
+7. **Line** (`y-stage__line`, 19px): one sentence. "Earn 10 coins per vote at Gold".
+8. **Chip** (optional, small style): "⏱ Results in 20 min".
+9. **One glossy button**, colour by cost (blue free, gold coins, green cash), then **one link**.
+
+Hierarchy: only two serif levels on a stage screen (ribbon, heading). Everything else is the line or the small style.
+
+Decoration, always in the same places: a burst mark at each ribbon end; around the photo a gold sparkle top-left, a coral squiggle left and a coral sparkle bottom-right; for a duel, a burst over each frame. The `+N points` coral tag hangs off the photo's bottom-right. Shield badge: big (≈70px) when the shield is the reward, small (≈34px) everywhere else.
+
+Everyday screens (Vote, Gallery) stay calm: no stage, no rays, no bursts, no tilt. Cards there have **blue tabs** (`y-card__tab--blue`), one title size and one line size, and the same glossy buttons.
 
 ## Pops
 
