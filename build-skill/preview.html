@@ -12004,4 +12004,15 @@ html body .dx.dxk-pd.stg .dx-how.open .dx-hh{margin-bottom:4px!important}
 <script>/* howfold */
 document.addEventListener('click', e => { const hh = e.target.closest && e.target.closest('.dx.dxk-pd.stg .dx-how .dx-hh'); if (!hh) return; hh.parentElement.classList.toggle('open'); }, true);
 </script>
+<style>/* howtop */
+html body .dx.dxk-pd.stg .dx-how{margin:-6px 0 30px!important}
+html body .dx.dxk-pd.stg .dx-rules{display:none!important}
+html body .dx.dxk-pd.stg .dx-how .stg-full{display:none;margin:6px 0 2px;padding-top:8px;border-top:1px solid #EBD9B4;font:700 14px/1.4 'Nunito Sans',sans-serif;color:#5D4B44}
+html body .dx.dxk-pd.stg .dx-how.open .stg-full{display:block}
+html body .dx.dxk-pd.stg .dx-go{margin-bottom:6px!important}
+</style>
+<script>/* howtop */
+setInterval(() => { try { document.querySelectorAll('.dx.dxk-pd.stg[data-hp]:not([data-ht])').forEach(dx => { const h = dx.querySelector('.dx-how'), vs = dx.querySelector('.dx-vs'), t = dx.querySelector('.dx-rtx'); if (!h || !vs) return; dx.dataset.ht = 1;
+  vs.parentNode.insertBefore(h, vs); if (t && !h.querySelector('.stg-full')) { const f = document.createElement('p'); f.className = 'stg-full'; f.textContent = t.textContent.trim(); h.appendChild(f); } }); } catch (e) {} }, 150);
+</script>
 </body></html>

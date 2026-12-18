@@ -1501,3 +1501,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - stageduel.py (+ stg_helpers.js) (Dec 18): Photo Duel entry as a v3 stage screen: ribbon, tilted frames captioned You / rival name (real rival photo), coral VS, cream panel with Winner gets $X (follows the entry), Voters pick the winner, $1/$5/$10; glossy green Enter duel; Full rules. Question line, record and How to play removed. Runs after stageshield.py.
 - howplay.py (Dec 18, user: need rules on screen): stage duel screens keep How to play as a compact cream card under the button and Full rules link. Runs after stageduel.py.
 - howfold.py (Dec 18, user: How to play as a drop-down): How to play folds to one row by default; tap to open/close. Runs after howplay.py.
+- howtop.py (Dec 18, user: "add on top"): How to play drop-down moves under the ribbon and holds the full rules too; the Full rules link goes. Runs after howfold.py.
