@@ -1537,3 +1537,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - ribgap.py (Dec 18, user): every game screen puts its first line under the ribbon at the Jackpot Duel distance (6px into the ribbon tail area) and the ribbon at the same height (bottom at 120px). Runs after howpanel.py.
 - pairscta.py (Dec 18, user): Pairs Duel button reads "Enter duel · $1" (not "Add cash to play"); tapping still opens Add cash when short. howpanel fix: the moved link keeps its place in the column. Runs after ribgap.py.
 - bandgap.py (Dec 19, user mock): 24px between the last line on the blue band and the top of the photos; 20px between the photos and the links under them; band follows the photos. Runs after pairscta.py.
+- dpcard.py (Dec 19, user mock): "While you were away" as a prize pop: ribbon, blue band "Your photos earned 120 coins / 8 votes across 4 photos", photo fan, "Milo led with N votes!", rows, glossy gold Collect. Runs after bandgap.py.
