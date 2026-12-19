@@ -13220,4 +13220,70 @@ const b=document.createElement('div');b.className='mk-band';b.innerHTML=`<small>
 c.prepend(b);c.prepend(r);const x=c.querySelector('.fv-x2');if(x)r.appendChild(x);const p=c.querySelector('p');if(p)p.textContent='Create your free account to enter and see how many votes you get.';})()
 }catch(e){}},120);
 </script>
+<style>/* profilepop */
+#sheet.on:has(.pf2){top:0!important;bottom:0!important;height:auto!important;max-height:none!important;border-radius:0!important;transform:none!important;background:rgba(11,20,48,.88)!important;overflow-y:auto!important}#sheet.on:has(.pf2)::before{display:none!important}
+#sheet.on:has(.pf2) #sheetBody{background:none!important;box-shadow:none!important;padding:56px 8px 16px!important}
+.pf2{position:relative;padding:0 14px 14px;border-radius:30px;background:linear-gradient(180deg,#FFFBF0,#FFF4DE);box-shadow:0 0 0 3px #E8B640,0 0 0 6px rgba(255,255,255,.3),0 18px 40px -12px rgba(0,0,0,.6);text-align:center;font-family:'Nunito Sans',sans-serif;color:#14213D}
+.pf2 .rib{position:absolute;left:-14px;right:-14px;top:-46px;z-index:6}
+.pf2 .x{position:absolute;right:6px;top:-4px;z-index:9;width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);display:grid;place-items:center;font:900 17px 'Nunito Sans'}
+.pf2 .band{margin:0 -14px;padding:34px 14px 16px;border-radius:28px 28px 0 0;background:radial-gradient(circle at 50% 100%,rgba(255,220,120,.5),transparent 45%),repeating-conic-gradient(from 0deg at 50% 100%,rgba(255,255,255,.12) 0 7deg,transparent 7deg 16deg),linear-gradient(#4A8BFF,#2457E6 60%,#1C45B5);color:#fff}
+.pf2 .av{width:64px;height:64px;margin:0 auto 4px;border-radius:50%;background:#1C3F9E;box-shadow:0 0 0 4px #fff;display:grid;place-items:center;font:900 30px Fraunces,Georgia,serif;color:#fff}
+.pf2 .band h2{margin:0;font:900 24px Fraunces,Georgia,serif;color:#fff}.pf2 .band p{margin:2px 0 0;font:900 15px 'Nunito Sans';color:#DCE7FF}
+.pf2 .money{display:flex;gap:10px;margin:14px 0 10px}.pf2 .money div{flex:1;padding:10px 6px;border-radius:18px;background:#FFFDF9;box-shadow:inset 0 0 0 2px #EBD9B4}
+.pf2 .money b{display:block;font:900 26px Fraunces,Georgia,serif}.pf2 .money .c b{color:#178045}.pf2 .money small{font:800 13px 'Nunito Sans';color:#6B5A50}
+.pf2 .go{position:relative;overflow:hidden;width:100%;min-height:58px;border:0;border-radius:99px;background:linear-gradient(#4FD083,#23A05A 55%,#178045);color:#fff;font:900 24px Fraunces,Georgia,serif;text-shadow:0 2px 0 rgba(0,70,30,.35);box-shadow:inset 0 0 0 2px #1C8A4C,0 6px 0 #116A36,0 12px 18px -8px rgba(10,90,40,.55)}
+.pf2 .go::before{content:"";position:absolute;left:18px;right:18px;top:5px;height:11px;border-radius:99px;background:rgba(255,255,255,.45)}
+.pf2 .panel{margin:16px 0 12px;padding:12px;border-radius:22px;background:#FBF1DF;box-shadow:inset 0 0 0 2px #EBD9B4,0 3px 0 #E2CDA0}
+.pf2 .acc b{display:block;font:900 44px/1 Fraunces,Georgia,serif}.pf2 .acc span{font:900 16px 'Nunito Sans'}.pf2 .acc small{display:block;margin:2px 0 6px;font:800 14px 'Nunito Sans';color:#6B5A50}
+.pf2 .acc i{display:inline-block;padding:3px 12px;border-radius:99px;background:#1C3F9E;color:#fff;font:900 13px 'Nunito Sans';font-style:normal}
+.pf2 .row{display:flex;margin-top:12px;padding-top:10px;border-top:1px solid #E2CDA0}.pf2 .row div{flex:1}.pf2 .row b{display:block;font:900 20px Fraunces,Georgia,serif}.pf2 .row small{font:800 12px 'Nunito Sans';color:#6B5A50}
+.pf2 .best{display:flex;align-items:center;gap:12px;text-align:left;padding:10px;border-radius:18px;background:#FFFCF4;box-shadow:0 0 0 1.5px #E8DCC2}
+.pf2 .best img{width:64px;height:64px;object-fit:cover;border:4px solid #fff;border-radius:4px;box-shadow:0 6px 10px -6px rgba(20,33,61,.6);transform:rotate(-3deg)}
+.pf2 .best b{display:block;font:900 17px Fraunces,Georgia,serif}.pf2 .best small{font:800 13px 'Nunito Sans';color:#2A5FDC;text-decoration:underline}
+.pf2 .best .md{margin-left:auto;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:900 17px Fraunces,Georgia,serif;background:radial-gradient(circle at 35% 28%,#FFF7C2,#FFD24A 45%,#F0A818);box-shadow:inset 0 0 0 2px #E39A12,inset 0 0 0 4px #FFE88A,inset 0 0 0 5px #E39A12}
+.pf2 .next{margin:12px 0 4px;font:800 15px 'Nunito Sans'}.pf2 .next b{color:#2A5FDC}
+.pf2 .set{display:block;margin:10px auto 0;border:0;background:none;font:900 16px 'Nunito Sans';color:#2A5FDC;text-decoration:underline}
+.pf2 .go:disabled{filter:grayscale(.8);opacity:.55}.pf2 .note{margin:6px 0 0;font:800 13px 'Nunito Sans';color:#6B5A50}
+.pf2 .acc .wait{display:block;margin:4px 0;font:900 17px 'Nunito Sans';color:#14213D}
+.pf2 .setbox{display:none;margin-top:10px;text-align:center}.pf2.sopen .setbox{display:block}
+.pf2 .setbox .btn{margin:6px 0!important}.pf2 .x{cursor:pointer}html body #sheet.on:has(.pf2) .grab,html body #sheet.on:has(.pf2) [class*=grab],html body #sheet.on:has(.pf2) [class*=handle]{display:none!important}.pf2 .best{cursor:pointer}
+</style>
+<script>/* profilepop */
+(() => {
+  const K = 'yofi.acc.v1'; const get = () => { try { return JSON.parse(localStorage.getItem(K)) || { n: 0, h: 0 }; } catch (e) { return { n: 0, h: 0 }; } };
+  new MutationObserver(ms => { for (const m of ms) for (const nd of m.addedNodes) { if (nd.nodeType !== 1) continue; const v = nd.matches && nd.matches('.tot-v') ? nd : nd.querySelector && nd.querySelector('.tot-v'); if (!v || v.dataset.acc) continue; v.dataset.acc = 1; const a = get(); a.n++; if (v.classList.contains('hit')) a.h++; try { localStorage.setItem(K, JSON.stringify(a)); } catch (e) {} } }).observe(document.body, { childList: true, subtree: true });
+  const W = 370, RIB = t => `<svg viewBox="0 0 ${W} 96" style="width:100%;height:auto;filter:drop-shadow(0 6px 6px rgba(10,20,60,.4))"><defs><linearGradient id="pfR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C86F5"/><stop offset=".5" stop-color="#2A5FDC"/><stop offset="1" stop-color="#1C45B5"/></linearGradient><path id="pfP" d="M 40 60 Q ${W/2} 28 ${W-40} 60"/></defs><path d="M4 46 L46 40 L46 84 L4 90 L20 68 Z" fill="#163A99"/><path d="M${W-4} 46 L${W-46} 40 L${W-46} 84 L${W-4} 90 L${W-20} 68 Z" fill="#163A99"/><path d="M30 30 Q ${W/2} -4 ${W-30} 30 L ${W-30} 76 Q ${W/2} 42 30 76 Z" fill="url(#pfR)" stroke="#163A99" stroke-width="2"/><path d="M34 34 Q ${W/2} 2 ${W-34} 34 L ${W-34} 40 Q ${W/2} 9 34 40 Z" fill="#fff" opacity=".28"/><text font-family="Fraunces,Georgia,serif" font-weight="900" font-size="32" fill="#fff" text-anchor="middle"><textPath href="#pfP" startOffset="50%">${t}</textPath></text></svg>`;
+  const txt = q => { const e = document.querySelector(q); return e ? e.textContent.trim() : ''; };
+  function build(sb) {
+    const top = sb.querySelector('.pf-top'); if (!top) return; sb.dataset.pf2 = 1;
+    const name = (top.querySelector('h2') || {}).textContent || '@you', av = top.querySelector('.pf-av'), avImg = av && av.querySelector('img');
+    const stats = [...sb.querySelectorAll('.stats > div')].map(d => ({ b: (d.querySelector('b') || {}).textContent || '', l: (d.querySelector('span') || {}).textContent || '' }));
+    const menu = sb.querySelector('.menu'); const cashTxt = (txt('#wCash').match(/\$[\d.,]+/) || ['$0.00'])[0], cashN = parseFloat(cashTxt.replace(/[$,]/g, '')) || 0;
+    const coinEl = [...document.querySelectorAll('body *')].find(e => e.children.length == 0 && /^\d[\d,]*$/.test(e.textContent.trim()) && e.getBoundingClientRect().top < 40 && e.getBoundingClientRect().top > 0 && e.getBoundingClientRect().left > 200);
+    const th = [...document.querySelectorAll('#shell .gm-v .gm-th')].map(t => ({ img: (t.querySelector('img') || {}).src, n: +((t.querySelector('b') || {}).textContent || 0) })).filter(t => t.img).sort((a, b) => b.n - a.n)[0];
+    const lv = txt('#shell .gm-mis + * .gm-lv, #shell .gm-v .gm-lv') || 'Level 1', dest = (txt('#shell .gm-v .gm-dn, #shell .gm-v b') || 'Paris').split(/\s/)[0];
+    const ths = [...document.querySelectorAll('#shell .gm-v .gm-th b')].map(b => +b.textContent || 0), at70 = ths.filter(n => n >= 70).length, need = Math.max(0, 4 - at70), goal = ths.length ? (need ? `${need} more photo${need === 1 ? '' : 's'} at 70 to reach the next level` : 'your next gallery is ready') : '';
+    const a = get(), acc = a.n >= 20 ? Math.round(100 * a.h / a.n) : null;
+    const md = n => `<span class="md" style="${n < 70 ? 'background:radial-gradient(circle at 35% 28%,#fff,#E3E7EF 55%,#B9C0CF);box-shadow:inset 0 0 0 2px #C9CFDB,inset 0 0 0 4px #fff,inset 0 0 0 5px #C9CFDB' : ''}">${n}</span>`;
+    const wrap = document.createElement('div'); wrap.className = 'pf2';
+    wrap.innerHTML = `<div class="rib">${RIB('Your profile')}</div><span class="x" role="button" aria-label="Close">✕</span>
+      <div class="band"><div class="av">${avImg ? `<img src="${avImg.src}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : name.replace('@', '')[0].toUpperCase()}</div><h2>${name}</h2><p>${/Lv\s*(\d+)/i.test(lv) ? 'Level ' + lv.match(/\d+/)[0] : 'Level 1'} · ${dest}</p></div>
+      <div class="money"><div class="c"><b>${cashTxt}</b><small>Cash</small></div><div><b>${coinEl ? coinEl.textContent.trim() : '0'}</b><small>Coins</small></div></div>
+      <button class="go" ${cashN > 0 ? '' : 'disabled'}>Cash out</button>${cashN > 0 ? '' : '<p class="note">Win a cash game to cash out</p>'}
+      <div class="panel"><div class="acc"><span>Voting accuracy</span>${acc != null ? `<b>${acc}%</b><small>Picked the crowd’s favourite ${a.h} of ${a.n} times</small>` : `<span class="wait">Vote ${20 - a.n} more time${20 - a.n === 1 ? '' : 's'} to see it</span><small>How often you pick the crowd’s favourite</small>`}</div>
+        <div class="row">${stats.slice(0, 3).map(x => `<div><b>${x.b}</b><small>${x.l}</small></div>`).join('')}</div></div>
+      ${th ? `<div class="best"><img src="${th.img}" alt=""><div><b>Your best photo</b><small>My gallery ›</small></div>${md(th.n)}</div>` : ''}
+      ${goal ? `<p class="next">Next: <b>${goal}</b></p>` : ''}
+      <button class="set" type="button">Settings</button><div class="setbox"></div>`;
+    if (menu) { menu.querySelectorAll('.pay-coin').forEach(b => b.remove()); wrap.querySelector('.setbox').appendChild(menu); }
+    const pfc = top.querySelector('#pfChg'); if (pfc) { pfc.classList.add('link'); wrap.querySelector('.setbox').prepend(pfc); }
+    sb.innerHTML = ''; sb.appendChild(wrap);
+    wrap.querySelector('.x').onclick = () => { try { closeSheet(); } catch (e) { document.getElementById('sheet').classList.remove('on'); } };
+    wrap.querySelector('.set').onclick = () => wrap.classList.toggle('sopen');
+    const go = wrap.querySelector('.go'); go.onclick = () => { const w = document.getElementById('wCash'); w && w.click(); };
+    const best = wrap.querySelector('.best'); if (best) best.onclick = () => { try { closeSheet(); } catch (e) {} setTimeout(() => { const g = [...document.querySelectorAll('button')].find(b => b.offsetParent && /Gallery/.test(b.textContent) && b.getBoundingClientRect().top > 700); g && g.click(); }, 250); };
+  }
+  setInterval(() => { try { const sb = document.querySelector('#sheet.on #sheetBody'); if (sb && !sb.dataset.pf2 && sb.querySelector(':scope > .pf-top')) build(sb); const s2 = document.querySelector('#sheetBody[data-pf2]'); if (s2 && !s2.querySelector('.pf2')) delete s2.dataset.pf2; } catch (e) {} }, 100);
+})();
+</script>
 </body></html>
