@@ -1551,3 +1551,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - tilepairs.py: Free Roll and new Pairs Duel reveal tiles in the shared neon tile style (art/frl-tile, art/pairs-tile); Pairs tile can appear while voting and opens the Pairs Duel.
 - minichip.py: mission thumbnail scores are small corner badges (bottom-right) so the photo shows; gold at 70+.
 - tilehide.py: special tiles no longer vanish after a duel screen has been opened and closed (a closed sheet's leftover content was hiding them).
+- pptile.py: the coin Pairs tile now hides behind the crack-to-reveal back like the other special tiles, with neon-style art (art/ppc-tile); revealing it opens the 6-pair coin board.
