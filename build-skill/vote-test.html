@@ -4669,8 +4669,9 @@ function paintEnhBadge() { const b = $('#segStudio'); if (!b) return; const p = 
 setInterval(() => { if (S && S.user) paintEnhBadge(); }, 1000);
 function enhanceReadyPop(p) {
   if ($('#coach').classList.contains('on')) return;
-  celebrate({ src: p.src, score: p.s.total, title: 'Ready to enhance!', text: `You earned enough coins to improve your photo. It’s at <b>${p.s.total}</b>. Get it to <b>${CFG.QUALIFY}</b> for Gold: <b>${window.__perVote ? window.__perVote(CFG.QUALIFY) : 10} coins</b> per vote.`, cta: 'Touch up now', onCta: () => { S.cur = p.id; WALL = false; save(); go('studio'); renderStudio(); }, later: 'Keep judging' });
+  celebrate({ src: p.src, score: p.s.total, title: 'Ready to improve!', text: `You earned enough coins to improve your photo. It’s at <b>${p.s.total}</b>. Get it to <b>${CFG.QUALIFY}</b> for Gold: <b>${window.__perVote ? window.__perVote(CFG.QUALIFY) : 10} coins</b> per vote.`, cta: 'Touch up now', onCta: () => { S.cur = p.id; WALL = false; save(); go('studio'); renderStudio(); }, later: 'Keep voting' });
 }
+window.__crTest = () => { const p = (S.photos || [])[0]; if (p) enhanceReadyPop(p); };
 function maybeEnhanceNudge() {
   const from = nudgeFrom; nudgeFrom = null;
   const p = waitingPhoto(); if (!p) return; const cost = fixCost(p);
@@ -13284,6 +13285,51 @@ c.prepend(b);c.prepend(r);const x=c.querySelector('.fv-x2');if(x)r.appendChild(x
     const best = wrap.querySelector('.best'); if (best) best.onclick = () => { try { closeSheet(); } catch (e) {} setTimeout(() => { const g = [...document.querySelectorAll('button')].find(b => b.offsetParent && /Gallery/.test(b.textContent) && b.getBoundingClientRect().top > 700); g && g.click(); }, 250); };
   }
   setInterval(() => { try { const sb = document.querySelector('#sheet.on #sheetBody'); if (sb && !sb.dataset.pf2 && sb.querySelector(':scope > .pf-top')) build(sb); const s2 = document.querySelector('#sheetBody[data-pf2]'); if (s2 && !s2.querySelector('.pf2')) delete s2.dataset.pf2; } catch (e) {} }, 100);
+})();
+</script>
+<style>/* crpop */
+html body #coach.on.cr{background:rgba(11,20,48,.88)!important;backdrop-filter:none!important}
+html body #coach .crbox.crp{display:flex!important;flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;box-sizing:border-box;width:calc(100% - 28px)!important;max-width:400px!important;position:relative;overflow:visible!important;margin-top:40px!important;padding:52px 18px 16px!important;border:0!important;border-radius:30px!important;background:linear-gradient(180deg,#FFFBF0,#FFF4DE)!important;box-shadow:0 0 0 3px #E8B640,0 0 0 6px rgba(255,255,255,.3),0 18px 40px -12px rgba(0,0,0,.6)!important;text-align:center}
+html body #coach .crbox.crp .cr-rays,html body #coach .crbox.crp .cr-crown,html body #coach .crbox.crp > h2{display:none!important}
+html body #coach .crbox.crp .crp-rib{position:absolute;left:-14px;right:-14px;top:-46px;z-index:6;pointer-events:none}
+html body #coach .crbox.crp .crp-rib svg{width:100%;height:auto;filter:drop-shadow(0 6px 6px rgba(10,20,60,.4))}
+html body #coach .crbox.crp .cr-photo{position:relative;flex:none!important;align-self:center!important;width:max-content!important;height:auto!important;margin:0 auto 18px!important;padding:0!important;border:9px solid #fff!important;border-radius:4px!important;background:#fff!important;box-shadow:0 14px 26px -12px rgba(20,33,61,.6)!important;transform:rotate(-3deg)}
+html body #coach .crbox.crp .cr-photo img{display:block;width:190px!important;height:190px!important;object-fit:cover;border-radius:2px!important;border:0!important}
+html body #coach .crbox.crp .cr-score{position:absolute;right:-26px;bottom:-22px;top:auto;left:auto;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:900 24px Fraunces,Georgia,serif!important;color:#14213D!important;background:radial-gradient(circle at 35% 28%,#fff,#E3E7EF 55%,#B9C0CF)!important;box-shadow:inset 0 0 0 3px #C9CFDB,inset 0 0 0 6px #fff,inset 0 0 0 7px #C9CFDB,0 3px 6px rgba(20,33,61,.4)!important;border:0!important;transform:rotate(3deg)}
+html body #coach .crbox.crp .cr-score.g{background:radial-gradient(circle at 35% 28%,#FFF7C2,#FFD24A 45%,#F0A818)!important;box-shadow:inset 0 0 0 3px #E39A12,inset 0 0 0 6px #FFE88A,inset 0 0 0 7px #E39A12,0 3px 6px rgba(20,33,61,.4)!important}
+html body #coach .crbox.crp > p{margin:0 0 16px!important;padding:12px!important;background:#FBF1DF;border-radius:22px;box-shadow:inset 0 0 0 2px #EBD9B4,0 3px 0 #E2CDA0;font:800 17px/1.4 'Nunito Sans',sans-serif!important;color:#14213D!important}
+html body #coach .crbox.crp #crGo{position:relative;overflow:hidden;width:100%;min-height:62px!important;border:0!important;border-radius:99px!important;font:900 25px Fraunces,Georgia,serif!important}
+html body #coach .crbox.crp #crGo::before{content:"";position:absolute;left:18px;right:18px;top:5px;height:12px;border-radius:99px;background:rgba(255,255,255,.45);pointer-events:none}
+html body #coach .crbox.crp #crGo.blue{background:linear-gradient(#4C86F5,#2A5FDC 55%,#1C45B5)!important;color:#fff!important;text-shadow:0 2px 0 rgba(10,30,90,.4);box-shadow:inset 0 0 0 2px #163A99,0 6px 0 #123080,0 12px 18px -8px rgba(15,40,120,.55)!important}
+html body #coach .crbox.crp #crGo.gold{background:linear-gradient(#FFE780,#FFC93C 55%,#F2A818)!important;color:#1A2A5A!important;box-shadow:inset 0 0 0 2px #E8A21A,0 6px 0 #C47E0C,0 12px 18px -8px rgba(160,100,0,.55)!important}
+html body #coach .crbox.crp #crGo.green{background:linear-gradient(#4FD083,#23A05A 55%,#178045)!important;color:#fff!important;text-shadow:0 2px 0 rgba(0,70,30,.35);box-shadow:inset 0 0 0 2px #1C8A4C,0 6px 0 #116A36,0 12px 18px -8px rgba(10,90,40,.55)!important}
+html body #coach .crbox.crp #crLater{margin-top:12px!important;background:none!important;border:0!important;font:900 18px 'Nunito Sans',sans-serif!important;color:#2A5FDC!important;text-decoration:underline;text-underline-offset:4px}
+/* mission chips: gold circle when the photo is 70+ (user) */
+html:is(#ssZa,#ssZb,#ssZc,html) body:is(#ssZd,#ssZe,body) #shell .gm-v .gm-th b.ok,html:is(#ssZa,#ssZb,#ssZc,html) body:is(#ssZd,#ssZe,body) .gm-ms em[data-mg="g"],html:is(#ssZa,#ssZb,#ssZc,html) body:is(#ssZd,#ssZe,body) .gm-rt > b[data-mg="g"],html:is(#ssZa,#ssZb,#ssZc,html) body:is(#ssZd,#ssZe,body) .dp-p > b[data-mg="g"]{background:radial-gradient(circle at 35% 28%,#FFF7C2,#FFD24A 45%,#F0A818)!important;box-shadow:0 0 0 1.5px #E39A12,0 2px 4px rgba(20,33,61,.25)!important}
+</style>
+<script>/* crpop */
+(() => {
+  const ribbon = (text) => { const w = 370, n = [...text].length, fs = Math.min(34, Math.round(34 * 13 / Math.max(13, n)));
+    return `<svg class="stg-rsvg" viewBox="0 0 ${w} 96" aria-hidden="true"><defs><linearGradient id="stdR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C86F5"/><stop offset=".5" stop-color="#2A5FDC"/><stop offset="1" stop-color="#1C45B5"/></linearGradient><path id="stdP" d="M 40 60 Q ${w / 2} 28 ${w - 40} 60"/></defs>
+      <path d="M4 46 L46 40 L46 84 L4 90 L20 68 Z" fill="#163A99"/><path d="M${w - 4} 46 L${w - 46} 40 L${w - 46} 84 L${w - 4} 90 L${w - 20} 68 Z" fill="#163A99"/>
+      <path d="M30 40 L46 40 L46 84 Z" fill="#0F2C7A"/><path d="M${w - 30} 40 L${w - 46} 40 L${w - 46} 84 Z" fill="#0F2C7A"/>
+      <path d="M30 30 Q ${w / 2} -4 ${w - 30} 30 L ${w - 30} 76 Q ${w / 2} 42 30 76 Z" fill="url(#stdR)" stroke="#163A99" stroke-width="2"/>
+      <path d="M34 34 Q ${w / 2} 2 ${w - 34} 34 L ${w - 34} 40 Q ${w / 2} 9 34 40 Z" fill="#fff" opacity=".28"/>
+      <text font-family="Fraunces,Georgia,serif" font-weight="900" font-size="${fs}" fill="#123080" opacity=".55" text-anchor="middle" dy="3"><textPath href="#stdP" startOffset="50%"></textPath></text>
+      <text font-family="Fraunces,Georgia,serif" font-weight="900" font-size="${fs}" fill="#fff" text-anchor="middle"><textPath href="#stdP" startOffset="50%"></textPath></text></svg>`; };
+  const burst = (cls, col) => `<svg class="stg-bu ${cls}" viewBox="0 0 40 40" aria-hidden="true"><g stroke="${col}" stroke-width="4.5" stroke-linecap="round"><path d="M20 4v9"/><path d="M6 12l6 6"/><path d="M34 12l-6 6"/></g></svg>`;
+  const star = (cls, col) => `<svg class="stg-bu ${cls}" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0 12.4 7.6 20 10 12.4 12.4 10 20 7.6 12.4 0 10 7.6 7.6Z" fill="${col}"/></svg>`;
+  const squig = cls => `<svg class="stg-bu ${cls}" viewBox="0 0 30 44" aria-hidden="true"><path d="M8 4c11 0 15 9 6 13S4 27 15 31s12 5 9 9" fill="none" stroke="#EE5A45" stroke-width="4.5" stroke-linecap="round"/></svg>`;
+
+  setInterval(() => { try { const b = document.querySelector('#coach.cr .crbox:not([data-crp])'); if (!b) return; b.dataset.crp = 1; b.classList.add('crp');
+    const h = b.querySelector('h2'), t = h ? h.textContent.trim() : '';
+    const r = document.createElement('div'); r.className = 'crp-rib'; r.innerHTML = ribbon(t).replace(/id="(\w+)"/g, 'id="$1Cr"').replace(/#(\w+)\)/g, '#$1Cr)').replace(/href="#(\w+)"/g, 'href="#$1Cr"');
+    const fs = Math.min(32, Math.round(470 / Math.max(10, t.length))); r.querySelectorAll('text').forEach(x => x.setAttribute('font-size', fs)); r.querySelectorAll('textPath').forEach(x => x.textContent = t);
+    b.prepend(r);
+    const sc = b.querySelector('.cr-score'); if (sc) { const n = parseInt(sc.textContent, 10); if (n >= 70) sc.classList.add('g'); }
+    const go = b.querySelector('#crGo'); if (go) { const g = go.textContent; go.classList.add(/\$|cash|real money/i.test(g + ' ' + t) ? 'green' : /touch up|improve|coins?\b.*spend|spend/i.test(g) ? 'gold' : 'blue'); }
+    const lt = b.querySelector('#crLater'); if (lt && /keep judging/i.test(lt.textContent)) lt.textContent = 'Keep voting';
+  } catch (e) {} }, 80);
 })();
 </script>
 </body></html>
