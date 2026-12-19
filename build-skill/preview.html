@@ -7519,7 +7519,7 @@ useGems = function () { const g = Math.floor(S.gems || 0), p = coinTU(), best = 
   $('#cnCash').onclick = () => { closeSheet(); goCash(); GV.tab = 'battle'; go('gallery'); renderGallery(); }; };
 // ---- the moment: the usual celebration pop at key coin milestones ----
 let COIN_POPPED = false;
-function coinMoment() { if (COIN_POPPED || !S.user || $('#panes').dataset.at !== 'judge') return;
+function coinMoment() { if (COIN_POPPED || !S.user || $('#panes').dataset.at !== 'judge') return; if (window.__msL1 && window.__msL1()) return;
   if ($('#coach').classList.contains('on') || $('#sheet').classList.contains('on') || $('#flow').classList.contains('on')) return;
   const g = Math.floor(S.gems || 0), p = coinTU(), steps = [QS_COIN, 500, 1000, 2500]; // high levels only: the top card already nudges touch-ups
   const hit = steps.filter(v => g >= v).pop(); if (!hit || (S.coinPop || 0) >= hit) return;
@@ -9692,6 +9692,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
   function live(P, solo) {
     if (solo) { if (root) root.remove(); root = el(`<div id="fv" class="fv fv-solo" role="dialog"></div>`); document.body.appendChild(root); }
     const shut = () => { if (solo) { if (root) root.remove(); root = null; } else close(); };
+    try { if (window.__msOwns && window.__msOwns(P)) { shut(); return; } } catch (e) {}
     const nm = esc(P.nm || alName(P)), cn = CN(P.cat);
     const d = pop(`<button class="fv-x2 tr" data-x aria-label="Close">✕</button>${solo ? '' : '<span class="fv-demo">DEMO ENTRY</span>'}
       ${(() => { const v = P.s.total, T = [['silver', 'Silver', 60, '60–69', 5], ['gold', 'Gold', 70, '70–79', 10], ['diamond', 'Diamond', 80, '80–89', 15], ['elite', 'Elite', 90, '90+', 20]];
@@ -11151,7 +11152,7 @@ window.__gmChips = lv => { const L = { 1: [['📷', 'Photo Duel'], ['🃏', 'Pai
 
 /* raidguard: no pops in the middle of a raid */
 (() => {
-  window.__rgBusy = () => !!document.querySelector('#panes [data-tk], #panes [data-start], #panes [data-me], .rv-fun, #raid');
+  window.__rgBusy = () => [...document.querySelectorAll('#panes [data-tk], #panes [data-start], #panes [data-me], .rv-fun, #raid')].some(e => { const r = e.getBoundingClientRect(); return r.width && r.height && r.right > 1 && r.left < innerWidth - 1 && getComputedStyle(e).visibility !== 'hidden'; });
   try { const _cel = celebrate; celebrate = function (o) { if (!window.__rgBusy()) return _cel.apply(this, arguments);
     const args = arguments, self = this, t0 = Date.now(), iv = setInterval(() => { if (Date.now() - t0 > 60000) { clearInterval(iv); return; }
       if (window.__rgBusy() || $('#coach').classList.contains('on')) return; clearInterval(iv); _cel.apply(self, args); }, 1200); }; } catch (e) {}
@@ -11354,7 +11355,7 @@ window.__gmChips = lv => { const L = { 1: [['📷', 'Photo Duel'], ['🃏', 'Pai
   const LV = v => v >= 90 ? ['Elite', '👑', 'elite'] : v >= 80 ? ['Diamond', '💎', 'diamond'] : v >= 70 ? ['Gold', '🥇', 'gold'] : null;
   const busy = () => $('#coach').classList.contains('on') || $('#sheet').classList.contains('on') || document.querySelector('.gm-pop') || (document.getElementById('fv') && document.getElementById('fv').offsetParent !== null);
   window.__lvPop = (p, v0, v1) => { const L = LV(v1); if (!L || (LV(v0) || [])[0] === L[0]) return; const id = p.id;
-    const show = () => { if (busy()) { setTimeout(show, 600); return; } const q = (S.photos || []).find(x => x.id === id); if (!q || !q.s || q.s.total < v1) return;
+    const show = () => { if (busy()) { setTimeout(show, 600); return; } const q = (S.photos || []).find(x => x.id === id); if (!q || !q.s || q.s.total < v1) return; /* onepop */ try { if (window.__msOwns && window.__msOwns(q)) return; } catch (e) {}
       const per = GAL.BASE * galMult(q.s.total), nm = esc(alName(q));
       celebrate({ src: q.src, score: q.s.total, title: `${nm} is ${L[0]}!`, text: `Now earns you <b>${per} coins</b> every vote`,
         cta: 'Back to voting', onCta: () => { try { go('judge'); renderJudge(); } catch (e) {} }, later: q.s.total < 90 && (q.enh || 0) < 2 ? 'Keep improving' : null });
@@ -11539,6 +11540,9 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const best = () => mine().reduce((a, p) => (!a || p.s.total > a.s.total ? p : a), null);
     const frC = () => (window.__frCat ? window.__frCat() : 'Pets'), fitPh = () => { const f = window.__frFit ? window.__frFit() : []; return mine().filter(p => !f.length || f.includes(p.cat)); };
     const bestFit = () => fitPh().reduce((a, p) => (!a || p.s.total > a.s.total ? p : a), null);
+    window.__msOwns = q0 => { try { const m = M(), q = (q0 && (S.photos || []).find(x => x.id === q0.id)) || q0; if (!q || !q.s || q.s.total < 70 || m.lv !== 1) return false; if (m.i === 1) return fitPh().some(x => x.id === q.id); return m.i === 2 && m.p2 === q.id && Date.now() - (m.p2t || 0) < 120000; } catch (e) { return false; } };
+    const goldPop = (p, kicker, o) => { const v = p.s.total, per = v >= 90 ? 20 : v >= 80 ? 15 : v >= 70 ? 10 : 5; cel(Object.assign({ src: p.src, score: p.s.total, title: `${esc(p.nm || alName(p))} is Gold!` }, o(per)));
+      try { const b = document.querySelector('#coach .crbox'); b.classList.add('lvp', 'lvp-gold'); const cr = b.querySelector('.cr-crown'); if (cr) cr.remove(); b.querySelector('.cr-photo').insertAdjacentHTML('beforeend', '<span class="lvp-md" aria-hidden="true">🥇</span>'); b.querySelector('h2').insertAdjacentHTML('beforebegin', `<span class="lvp-k">${kicker}</span>`); } catch (e) {} };
     const at70 = () => mine().filter(p => p.s.total >= 70).length;
     const grabs = () => (S.stlTaken || []).length;
     const dayVotes = () => { const d = td(); if (!S.dt || S.dt.d !== d) { S.dt = { d, b: S.votes || 0 }; save(); } return Math.max(0, (S.votes || 0) - S.dt.b); };
@@ -11564,8 +11568,10 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
         win: () => { coins(100); cel({ title: 'Mission complete!', text: `<b>+100 coins.</b> ${bestFit() ? `Spend them getting your ${frC()} photo to 70` : `Today’s Free Roll is <b>${frC()}</b>. Add a ${frC().toLowerCase()} photo to spend them on`} and unlock tonight’s <b>$100 Free Roll</b>.`,
           cta: bestFit() ? 'Improve my photo' : 'Add my photo', onCta: () => { const b = bestFit(); if (b) { S.cur = b.id; save(); try { go('studio'); } catch (e) {} } else addPhoto(); }, later: bestFit() ? 'Keep voting' : 'Use a Yofi demo photo', onLater: () => { if (!bestFit()) demoPhoto(); } }); } },
       { ic: '📸', t: () => `Get a ${frC()} photo to 70`, n: 70, p: () => (bestFit() ? bestFit().s.total : 0), lab: v => bestFit() ? `${v}/70` : 'No photo yet', fr: 1, tap: () => { const b = bestFit(); if (b) { S.cur = b.id; save(); try { go('studio'); } catch (e) {} } else { window.__preCat = (window.__frFit ? window.__frFit()[0] : null) || null; addPhoto(); } }, nx: 'Reward: your photo in the $100 Free Roll',
-        win: () => { const p = fitPh().filter(q => q.s.total >= 70).sort((a, b) => b.s.total - a.s.total)[0]; const m = M(); m.frOn = 1; m.frDay0 = td();
-          if (p && !p.demo) { S.frEntry = { d: td(), id: p.id }; save();
+        win: () => { const p = fitPh().filter(q => q.s.total >= 70).sort((a, b) => b.s.total - a.s.total)[0]; const m = M(); m.frOn = 1; m.frDay0 = td(); if (p) { m.p2 = p.id; m.p2t = Date.now(); }
+          if (p && !p.demo) { S.frEntry = { d: td(), id: p.id }; save(); goldPop(p, 'Free Roll unlocked', per => ({ text: `Now earns you <b>${per} coins</b> every vote, and it’s in tonight’s <b>$100 Free Roll</b>. Vote 50 times today to qualify.`, cta: 'See the Free Roll', onCta: () => { if (window.__frPage) window.__frPage(); }, later: 'Keep voting', onLater: () => {} })); }
+          else if (p) goldPop(p, 'Mission complete', per => ({ text: `Now earns you <b>${per} coins</b> every vote. Add your own ${frC().toLowerCase()} photo to enter tonight’s <b>$100 Free Roll</b>.`, cta: 'Add my photo', onCta: addPhoto, later: 'Keep voting', onLater: () => {} })); },
+        winOld: () => { const p = null; if (p) {
             cel({ src: p.src, score: p.s.total, title: 'Free Roll unlocked!', text: `<b>${esc(p.nm || alName(p))}</b> is in tonight’s <b>$100 Free Roll</b>. Vote 50 times today to qualify.`, cta: 'See the Free Roll', onCta: () => { if (window.__frPage) window.__frPage(); }, later: 'Keep voting', onLater: () => {} }); }
           else cel({ src: p ? p.src : null, score: p ? p.s.total : null, title: 'Mission complete!', text: 'Your demo photo hit 70. Add your own photo to enter tonight’s <b>$100 Free Roll</b>.', cta: 'Add my photo', onCta: addPhoto, later: 'Keep voting', onLater: () => {} }); } },
       { ic: '🤝', t: 'Challenge a friend', n: 1, p: m => m.fch ? 1 : 0, lab: v => v ? 'Sent' : 'Not sent yet', tap: friend, nx: 'Reward: Level 2 opens',
@@ -11606,7 +11612,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
       if (window.__msDemoAt && Date.now() - window.__msDemoAt < 60000) { const p = (S.photos || []).find(q => (q.at || 0) >= window.__msDemoAt - 2000 && !q.demo); if (p) { p.demo = 1; window.__msDemoAt = 0; save(); } }
       const cs = +(S.cash || 0); if (m.cl != null && cs < m.cl - 0.001) m.duel = 1; m.cl = cs;   // a cash entry spent counts as playing
       paint();
-      if (Date.now() - T0 < 4000 || busy()) return; const c = cur(); if (!c) return;
+      if (Date.now() - T0 < 4000 || busy() || ((document.getElementById('panes') || {}).dataset || {}).at !== 'judge') return; const c = cur(); if (!c) return;
       if (c.k.daily) { if (val(c.k, m) >= c.k.n) { m.frDone = td(); save(); toast('🏆 You’re in tonight’s $100 Free Roll'); } return; }
       if (val(c.k, m) < c.k.n) return;
       const k = c.k, lv0 = m.lv; m.i++; base(m); save(); try { k.win(); } catch (e) {} if (m.lv !== lv0) { m.i = 0; base(m); } save(); paint(); }
