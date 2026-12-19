@@ -12977,4 +12977,18 @@ setInterval(() => { try { document.querySelectorAll('#sheet.on .dx [data-dxgo], 
   if (!/Add cash to play/.test(b.textContent)) return; const d = b.closest('.dx'), fee = d && (d.textContent.match(/Entry each\s*\$([\d.]+)/) || [])[1];
   b.innerHTML = `Enter duel · $${fee || 1}`; b.disabled = false; }); } catch (e) {} }, 150);
 </script>
+<style>/* bandgap */
+html body #sheet .dx.stg.dc .dx-vs{margin-bottom:20px!important}
+html body #sheet .dx.stg.dc .dx-chg.mid .dx-mini,html body #sheet .dx.stg.dc .dx-chg.mid > i:first-child{display:none!important}
+</style>
+<script>/* bandgap */
+(() => { const GAP = 24;
+  const pairs = [['.dc-pz', '.dx-vs'], ['.stj-pz', '.pj-vs'], ['.tc-band .stt-pz', '.stt-ph']];
+  setInterval(() => { try { const sh = document.querySelector('#sheet.on'); if (!sh) return;
+    for (const [tq, pq] of pairs) { const t = sh.querySelector(tq), ph = sh.querySelector(pq); if (!t || !ph) continue;
+      const last = t.lastElementChild || t; const tb = last.getBoundingClientRect().bottom, pt = ph.getBoundingClientRect().top; if (!tb || !pt) continue;
+      const d = GAP - (pt - tb); if (Math.abs(d) >= 1) { const m = parseFloat(getComputedStyle(last).marginBottom) || 0; last.style.setProperty('margin-bottom', (m + d) + 'px', 'important'); }
+      const dx = ph.closest('.dx.dc'); if (dx) { const h = (ph.offsetTop + 46) + 'px'; if (dx.style.getPropertyValue('--dcH') !== h) dx.style.setProperty('--dcH', h); } }
+  } catch (e) {} }, 150); })();
+</script>
 </body></html>

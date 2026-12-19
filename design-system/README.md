@@ -77,7 +77,7 @@ Every game and prize screen (Photo, Pairs, Judge and Jackpot Duel, Knockout, Sho
 1. Dimmed app behind; the card starts just under the app's top bar, cream with a gold edge.
 2. Ribbon title across the card's top edge, ✕ on its right end.
 3. Blue band inside the card, only as tall as its content; its first line sits **6px into the ribbon's tail area** (the Jackpot Duel's "Tonight's jackpot" spacing), the same on every screen, and every ribbon sits at the same height: label ("Winner gets", "Prize pool", "Tonight's jackpot"), the big prize, one line. No pill here.
-4. The two photos (or avatars) overlap the band's bottom edge, half blue, half cream, with the coral VS between; names and small links under them.
+4. **24px between the band's last line and the top of the photos** (never tight against them). The two photos (or avatars) overlap the band's bottom edge, half blue, half cream, with the coral VS between; names under them, and the small links (Milo ✎, Change rival) **20px below the photos**.
 5. One cream panel: the heading if the prize isn't already in the band, the entries or leaderboard, the status line, then **"How to play ⌄" as a blue link at the bottom of the panel**.
 6. One button (green = cash, blue = free), nothing after it.
 When anything is removed or moved, close the gap it leaves: everything below moves up.
