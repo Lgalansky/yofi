@@ -7666,7 +7666,7 @@ function stealDone(me, them, back, won, mv, tv) { const rn = rvName(them.h);
 // Compete: a Steal a card row; Gallery: a banner when one of your cards is held
 const _c2PhotoS = c2Photo;
 c2Photo = function () { let h = _c2PhotoS.apply(this, arguments); const held = S.photos.find(p => p.heldBy), rc = rivalCards()[0];
-  const row = held ? `<button class="c3-sdr stl-row" data-c2r="steal"><span class="c3-sdi">🃏</span><span class="c3-sdt"><b>Win ${esc(alName(held))} back</b><small>Held by ${esc(rvName(held.heldBy))} · first to 5 votes</small></span><i>${stlLeft()} left</i><em>Play</em></button>`
+  const row = held ? `<button class="c3-sdr stl-row" data-c2r="steal"><span class="c3-sdi">🃏</span><span class="c3-sdt"><b>Buy ${esc(alName(held))} back</b><small>Held by ${esc(rvName(held.heldBy))} · ${window.__bbTxt ? window.__bbTxt() : '1,000 🪙'}</small></span><i>${stlLeft()} left</i><em>Play</em></button>`
     : rc ? `<button class="c3-sdr stl-row" data-c2r="steal"><span class="c3-sdi">🃏</span><span class="c3-sdt"><b>Steal a card</b><small>${esc(rc.nm)} · held by ${esc(rvName(rc.h))}</small></span><i>${stlLeft()} left</i><em>Play</em></button>` : '';
   return h.replace('<h3 class="c2-h">🏆 Tournaments</h3>', `<h3 class="c2-h">🃏 Cards</h3>${row}<h3 class="c2-h">🏆 Tournaments</h3>`); };
 const _c2RenderS = c2Render;
@@ -7695,7 +7695,7 @@ c2Photo = function () { const L = lgS(), best = fighters()[0], cat = best ? (bes
   const incRow = inc ? `<button class="c4-row" data-c2r="inc"><img class="c4-th" src="${inc.theirSrc}" alt=""><span class="c4-tx"><b>@${esc(inc.f)} challenged you</b><small>${stakeTxt(inc.stake)} each · winner takes ${prizeTxt(inc.stake)}</small></span><span class="c4-go">View</span></button>` : '';
   const fr = best ? `<div class="c4-row"><span class="c4-wa">${WA_ICON}</span><span class="c4-tx"><b>Challenge a friend</b><small>Entry $1 · Win <b class="g">${win}</b></small></span><button class="c4-go" data-c2r="friend">Invite</button></div>` : '';
   const held = S.photos.find(p => p.heldBy), rc = typeof rivalCards === 'function' ? rivalCards()[0] : null;
-  const cards = (held || rc) ? `<h3 class="c2-h">🃏 Card challenges</h3><div class="c4-panel">${held ? `<div class="c4-crow"><img class="c4-card1" src="${held.src}" alt=""><span class="c4-tx"><b>Win ${esc(alName(held))} back</b><small>${esc(rvName(held.heldBy))} won ${(S.awayNews && S.awayNews.st && S.awayNews.st.score) || '5–4'}</small></span><button class="c4-go nav" data-c2r="steal">Rematch</button></div>` : ''}
+  const cards = (held || rc) ? `<h3 class="c2-h">🃏 Card challenges</h3><div class="c4-panel">${held ? `<div class="c4-crow"><img class="c4-card1" src="${held.src}" alt=""><span class="c4-tx"><b>Buy ${esc(alName(held))} back</b><small>${esc(rvName(held.heldBy))} won ${(S.awayNews && S.awayNews.st && S.awayNews.st.score) || '5–4'}</small></span><button class="c4-go nav" data-c2r="steal">Rematch</button></div>` : ''}
     ${rc ? `<button class="c4-crow" data-c2r="stealnew"><span class="c4-fan"><img src="${rc.src}" alt=""><img src="${(rivalCards()[1] || rc).src}" alt=""></span><span class="c4-tx"><b>Steal a card</b><small>Free try · first to 5 votes</small></span><span class="c4-arr">›</span></button>` : ''}</div>` : '';
   const T = tSlots(), spr = T.find(x => x.gtd < 100);
   const tour = (id, ic, nm, det, win, entry) => `<button class="c4-t" data-c2r="${id}"><span class="c4-ti">${ic}</span><span class="c4-tt"><b>${nm}</b><small>${det}</small><em>Win ${win}</em></span><span class="c4-te">Entry ${entry}</span></button>`;
@@ -8853,7 +8853,7 @@ seedAt = function () { const pr = seedPair(); return pr[0]; };
     const RD = S.raided; if (RD && !RD.done && Date.now() - RD.at < 864e5) return { k: 'raid', cls: 'rose', fan: fan.slice(0, 3), t: `${esc(rvName(RD.h))} raided you`, s: `took <em>${RD.amt} ${C()}</em>`, go: 'Get it back<small>$1</small>', gc: 'green', act: () => { try { window.__rvRaid(); } catch (e) {} } };
     if (held) { const can = earners.length > 0, cn = (galNm(held.cat) || 'photo').toLowerCase().replace(/s$/, '');
       return { k: 'cap', cls: 'rose', fan: fan.concat([{ p: held, held: 1 }]), t: `${nm(held)} raided`, s: `back in ${Math.max(1, Math.ceil(((held.heldAt || 0) + RH_MS - Date.now()) / 36e5))}h`,
-        go: 'Win back', gc: 'navy', act: () => { try { window.__rvOpen('rivals'); } catch (e) {} } }; }
+        go: 'Buy back', gc: '', act: () => { try { window.__bbBuy(held.id); } catch (e) {} } }; }
     if (jar > 0 && n) return { k: 'earn', cls: '', fan, t: frT || word, s: frLine || `<em>${per} ${C()}</em> per vote`, go: `Collect<small>+${jar} ${C()}</small>`, gc: '', act: () => { try { jarCollect(); } catch (e) {} } };
     if (n && fr) return { k: 'earn', cls: '', fan, t: frT, s: frLine, go: 'See it', gc: 'navy', act: () => { try { (S.capAt = S.capAt || {})[fr.id] = -1e9; save(); } catch (e) {} try { window.__gmOpenWon(fr.id); } catch (e) {} } };
     if (n) return { k: 'earn', cls: '', fan, t: frT || word, s: frLine || `<em>${per} ${C()}</em> per vote`, go: `Collect<small>+0 ${C()}</small>`, gc: '', act: () => toast('Coins land here each time someone picks your photo.') };
@@ -9175,7 +9175,7 @@ window.openLogin = function () {
 
 
 // ---- raids hold a photo for 24 hours ----
-const RH_MS = 24 * 36e5, RH_SAFE = 80, BB_COST = 1000, BB_CUT = 500; const bbTxt = () => `${BB_COST.toLocaleString('en-US')} 🪙`;
+const RH_MS = 24 * 36e5, RH_SAFE = 80, BB_COST = 1000, BB_CUT = 500; const bbTxt = () => `${BB_COST.toLocaleString('en-US')} 🪙`; window.__bbTxt = bbTxt; /* grabbuy */
 const rhVg = () => [...document.querySelectorAll('#eaCard, #vgGoal')].find(e => e.offsetParent) || document.querySelector('#vgGoal');
 function rhLeft(p) { const end = p.card ? (p.card.until || 0) : (p.heldAt || 0) + RH_MS, ms = Math.max(0, end - Date.now()), h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4);
   return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${Math.max(1, m)}m`; }
@@ -9950,14 +9950,14 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
         <div class="dp-cap"><img src="${p.src}" alt=""><span class="dp-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5" fill="none" stroke="#B8780B" stroke-width="2.6"/><rect x="4.5" y="10" width="15" height="11" rx="3" fill="#F4BE36" stroke="#B8780B" stroke-width="1.4"/><circle cx="12" cy="14.6" r="1.7" fill="#7A4E00"/><path d="M12 15.6v2.6" stroke="#7A4E00" stroke-width="1.8" stroke-linecap="round"/></svg></span><em>${LVL(p.s.total)} · ${p.s.total}</em>${window.__rvAv ? window.__rvAv(p.heldBy, 1) : ''}</div>
         <div class="dp-card">${window.__rvScore ? window.__rvScore(p.heldBy) : ''}<div class="dp-tm"><span aria-hidden="true">⏱</span>Free return in <b data-tm>--:--:--</b></div>
           <p class="dp-tx">The coins ${pn(p)} earned are yours. ${esc(rvName(p.heldBy))} earns from it until it comes back.</p>
-          <button class="dp-btn navy" data-win>Win ${esc(alName(p))} back · Free</button><button class="dp-lk" data-wait>Wait and keep voting</button></div>
+          <button class="dp-btn gold" data-win>Buy ${esc(alName(p))} back · ${window.__bbTxt ? window.__bbTxt() : '1,000 🪙'}</button><button class="dp-lk" data-wait>Wait and keep voting</button></div>
         ${O.coins ? `<div class="dp-strip"><div><b>Overnight earnings</b><small>${O.votes} vote${O.votes === 1 ? '' : 's'}</small></div><span class="dp-add" data-add>+${O.coins} ${COIN} added</span></div>` : ''}</div>`;
       document.getElementById('shell').appendChild(d);
       const tm = d.querySelector('[data-tm]'), end = (p.heldAt || Date.now()) + RH_MS;
       const tick = () => { const ms = Math.max(0, end - Date.now()), h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4), s2 = Math.floor(ms % 6e4 / 1e3); tm.textContent = [h, m, s2].map(x => String(x).padStart(2, '0')).join(':'); };
       tick(); TICK = setInterval(tick, 1000);
       setTimeout(() => fly(O.coins, d.querySelector('[data-add]')), 700);
-      d.querySelector('[data-win]').onclick = () => { close(d); setTimeout(() => { try { window.__rvBack(p.id); } catch (e) {} }, 280); };
+      d.querySelector('[data-win]').onclick = () => { close(d); setTimeout(() => { try { window.__bbBuy(p.id); } catch (e) {} }, 280); };
       d.querySelector('[data-wait]').onclick = () => close(d);
     } else { const top = O.list.slice(0, 3), lead = top[0], fan = [top[1], lead, top[2]].filter(Boolean);
       d.innerHTML = `<div class="dp-in"><h2 class="dp-h">While you<br>were away</h2>
@@ -10059,7 +10059,7 @@ window.__RVBG = ['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH0AAAGPCAYAAABx
         <div class="rv-duo"><span class="rv-ph"><img src="${held.src}" alt=""><i class="rv-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5" fill="none" stroke="#7A4E00" stroke-width="2.4"/><rect x="5" y="10" width="14" height="10.5" rx="3" fill="none" stroke="#7A4E00" stroke-width="2.2"/><circle cx="12" cy="15" r="1.6" fill="#7A4E00"/></svg></i></span>${av(held.heldBy, 1)}</div>
         <div class="rv-card"><div class="rv-vs">You <b>${sc(held.heldBy).me}–${sc(held.heldBy).them}</b> ${esc(rvName(held.heldBy))}</div>
           <div class="rv-tm">Free return in <b data-rvtm="${(held.heldAt || Date.now()) + RH_MS}">--:--:--</b></div>
-          <button class="rv-btn navy" data-back="${held.id}">Win ${esc(alName(held))} back · Free</button>
+          <button class="rv-btn" data-back="${held.id}">Buy ${esc(alName(held))} back · ${window.__bbTxt ? window.__bbTxt() : '1,000 🪙'}</button>
           <button class="rv-lk" data-raid="${held.heldBy}">Raid ${esc(rvName(held.heldBy))}’s gallery</button></div></div>` :
       `<h2 class="rv-h top">Your rivals</h2><p class="rv-sub">${n ? `Select a rival to raid · ${n} raid${n === 1 ? '' : 's'} left today` : 'No raids left today · back tomorrow'}</p>`;
     return `${hero}${held ? `<h3 class="rv-h3">Your rivals <small>${n} raid${n === 1 ? '' : 's'} ready</small></h3>` : ''}<div class="rv-list">${order().length ? '' : '<p class="rv-sub">No rivals yet. Raid, duel or accept a challenge to meet one.</p>'}${order().map(h => `<button class="rv-row${(S.photos || []).some(p => p.heldBy === h) ? ' has' : ''}" data-rv="${h}">${av(h)}<span class="rv-nm"><b>${esc(rvName(h))}</b><small>${line(h)}</small></span>${pill(h)}</button>`).join('')}<button class="rv-row rv-find" data-find><span class="rv-av rv-plus">+</span><span class="rv-nm"><b>Find a rival</b><small>Matched close to your score</small></span></button></div>`; }
@@ -10121,7 +10121,7 @@ window.__RVBG = ['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH0AAAGPCAYAAABx
   function bind(g) { g.querySelectorAll('[data-rvt]').forEach(b => b.onclick = () => { RV.tab = b.dataset.rvt; renderGalleries(); g.scrollTop = 0; });
     g.querySelectorAll('[data-find]').forEach(b => b.onclick = () => { if (findRival()) renderGalleries(); });
     g.querySelectorAll('[data-rv],[data-raid]').forEach(b => b.onclick = () => { RV.tab = 'target'; RV.h = b.dataset.rv || b.dataset.raid; renderGalleries(); g.scrollTop = 0; });
-    g.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { RV.tab = 'pick'; RV.mode = 'back'; RV.t = b.dataset.back; RV.me = null; RV.fx = null; renderGalleries(); g.scrollTop = 0; });
+    g.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { try { window.__bbBuy(b.dataset.back); return; } catch (e) {} RV.tab = 'pick'; RV.mode = 'back'; RV.t = b.dataset.back; RV.me = null; RV.fx = null; renderGalleries(); g.scrollTop = 0; });
     /* raidfix */ g.querySelectorAll('[data-vote]').forEach(b => b.onclick = () => { RV.fx = null; RV.tab = 'rivals'; RV.mode = null; save(); try { go('judge'); } catch (e) {} });
     g.querySelectorAll('[data-done],[data-done2]').forEach(b => b.onclick = () => { const F = RV.fx; RV.fx = null; const again = b.hasAttribute('data-done') && F && !F.won;
       if (again && F.t.back) { RV.tab = 'pick'; } else if (again && left()) { RV.tab = 'target'; RV.mode = null; } else { RV.tab = 'rivals'; RV.mode = null; } renderGalleries(); g.scrollTop = 0; });
@@ -10906,13 +10906,13 @@ window.__perVote = v => GAL.BASE * galMult(v);
     dd.innerHTML = `<div class="pb"><div class="pb-hd">${art}<div><b class="pb-tot">${tot} coins per vote</b><p class="pb-sub">from ${hung.length} photo${hung.length === 1 ? '' : 's'} · your bank holds ${JAR_HRS} hours of earning (${c} coins)</p><span class="pb-bar"><i style="width:${c ? Math.min(100, n / c * 100) : 0}%"></i></span></div></div>
       ${mine.length ? `<h3>Your photos</h3>${mine.map(p => row(p, `+${per(p)} per vote${prog(p)}`, '', p.s.total < 100 ? imp(p) : `<em>Top score</em>`)).join('')}` : ''}
       ${won.length ? `<h3>Won in raids</h3>${won.map(p => row(p, `From <b class="pb-pl">${esc(rvName(p.card.from))}</b>${p.card.until ? ` · ${tl(p.card.until - Date.now())} left` : ''}`, `+${per(p)} per vote`, '', 'won')).join('')}` : ''}
-      ${held.length ? `<h3>Raided from you</h3>${held.map(p => row(p, `<b class="pb-pl">${esc(rvName(p.heldBy))}</b> is earning from it`, '', `<button class="pb-wb" data-wb="${p.id}">Win back · Free</button>`, 'lost')).join('')}` : ''}
+      ${held.length ? `<h3>Raided from you</h3>${held.map(p => row(p, `<b class="pb-pl">${esc(rvName(p.heldBy))}</b> is earning from it`, '', `<button class="pb-wb" data-wb="${p.id}">Buy back</button>`, 'lost')).join('')}` : ''}
       ${idle.length ? `<h3>Not earning yet</h3>${idle.map(p => row(p, 'Below 60, or its gallery is still locked', '+0', '', 'idle')).join('')}` : ''}
       ${!hung.length && !held.length ? `<p class="pb-none">Upload a photo to start filling your bank.</p>` : ''}</div>`;
     document.getElementById('shell').appendChild(dd); const ec = document.getElementById('eaCard'); if (ec) ec.classList.add('pb-open'); tab();
     const b = dd, closeSheet = shutDD;
     b.querySelectorAll('[data-pimp]').forEach(x => x.onclick = e => { e.stopPropagation(); closeSheet(); const id = x.dataset.pimp; setTimeout(() => { try { galImprove(id); } catch (e3) { S.cur = id; save(); } try { go('studio'); } catch (e4) {} }, 150); });
-    b.querySelectorAll('[data-wb]').forEach(x => x.onclick = () => { closeSheet(); setTimeout(() => { try { window.__rvBack(x.dataset.wb); } catch (e) {} }, 250); });
+    b.querySelectorAll('[data-wb]').forEach(x => x.onclick = () => { closeSheet(); setTimeout(() => { try { window.__bbBuy(x.dataset.wb); } catch (e) {} }, 250); });
     b.querySelectorAll('.pb-r:not(:has([data-wb])):not(:has([data-pimp]))').forEach(x => x.onclick = () => { closeSheet(); setTimeout(() => { try { window.__gmOpenPhoto(x.dataset.pid); } catch (e) {} }, 250); }); }
   document.addEventListener('click', e => { const card = e.target.closest && e.target.closest('#eaCard'); if (!card || e.target.closest('.ea-go')) return; e.stopImmediatePropagation(); e.preventDefault(); bank(); }, true);
   document.addEventListener('click', e => { if (!document.querySelector('.pb-dd') || (e.target.closest && e.target.closest('.pb-dd,#eaCard,.pb-tab'))) return; shutDD(); }, true);
@@ -13787,5 +13787,17 @@ html:is(#mcA,#mcB,#mcC,#mcD,#mcE,#mcK,html) body:is(#mcF,#mcG,#mcH,#mcI,#mcJ,#mc
 #gmV .ms-rw.ms-lvc{background:#EEF3FF;box-shadow:inset 0 0 0 2px #D5E1FA}
 #gmV .ms-rw.ms-lvc b{color:#2D4E86}
 html.ms-l1 #wCash,html.ms-l1 #segGallery .pp-badge,html.ms-l1 #segGallery .gb-n,html.ms-m1 #eaCard{display:none!important}
+</style>
+<script>/* grabbuy */
+// any remaining way into the free win-back fight opens the buy-back pop instead
+document.addEventListener('click', e => { try { const t = e.target.closest && e.target.closest('[data-c2r="steal"], .c4-crow'); if (!t) return;
+  const h = (window.__msTest ? window.__msTest.S() : {}).photos; const p = (h || []).find(x => x.heldBy); if (!p || !window.__bbBuy) return;
+  e.preventDefault(); e.stopImmediatePropagation(); window.__bbBuy(p.id); } catch (err) {} }, true);
+setTimeout(() => { try { if (window.__bbBuy) window.__rvBack = id => window.__bbBuy(id); } catch (e) {} }, 400);
+// a pop's main button that spends coins is gold (design system: gold = coins)
+setInterval(() => { try { const g = document.querySelector('#coach.on #crGo'); if (g) g.classList.toggle('gb-gold', !/\$/.test(g.textContent) && /🪙|🟡|·\s*[\d,]+\s*(coins?)?\s*$/.test(g.textContent.trim())); } catch (e) {} }, 150);
+</script>
+<style>/* grabbuy */
+html:is(#gbA,#gbB,html) body:is(#gbC,#gbD,body) #coach #crGo.gb-gold{background:linear-gradient(#FFE38A,#FFC93C 55%,#F2A818)!important;color:#1A2A5A!important;text-shadow:none!important;box-shadow:inset 0 0 0 2px #E8A21A,0 6px 0 #C47E0C,0 12px 18px -8px rgba(160,100,0,.55)!important}
 </style>
 </body></html>
