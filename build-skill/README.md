@@ -1556,3 +1556,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - improvelayout.py: Improve pop per user mock: taller rounded photo with no white frame, sitting below the ribbon; tighter score card and tiles.
 - improvewide.py: Improve pop card nearly edge to edge with less side padding, so the photo spans almost the full card (user mock).
 - improvewide.py update: photo, score card, tiles and button share the same left/right edges (user).
+- improvewide.py update: ribbon narrower (82% of card), straddles the card's top edge and sits fully above the photo (user).

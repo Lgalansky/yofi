@@ -10,6 +10,9 @@ CSS = f"""<style>/* improvewide */
 {Z} .im3-card,{Z} .im3-tiles,{Z} .im3-foot{{margin-left:0!important;margin-right:0!important;box-sizing:border-box!important;width:auto!important}}
 {Z} .im3-foot{{padding-left:0!important;padding-right:0!important}}
 {Z} .im3-go{{margin-left:0!important;margin-right:0!important;width:100%!important;box-sizing:border-box!important}}
+{Z} .sti-rib{{width:82%!important;left:9%!important;right:auto!important;top:-49px!important;height:auto!important}}
+{Z} .sti-rib svg.stg-rsvg{{width:100%!important;height:auto!important;display:block!important}}
+{Z} .im3-ph{{margin-top:34px!important}}
 </style>
 """
 k = s.rfind('</body>'); s = s[:k] + CSS + s[k:]
