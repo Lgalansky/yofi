@@ -1561,3 +1561,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - improvecap.py (Dec 19, user chose '2 steps reach Gold'): under 70 the 1st Improve adds about half the gap to 70, the 2nd lands exactly on 70; at Gold after 2 improves every tile is done and the Gold pop drops 'Keep improving'.
 - improveanim.py: glow-up result counts the new score up from the old one, fills the green bar, pops the +N tag and bumps the medal (gold flash at 70).
 - ribname.py: photo names no longer vanish from ribbon titles (name colouring skipped SVG text).
+- halls.py (Dec 19, user chose 'drop places'): galleries renamed Lobby, Studio, Salon, Atrium, Grand Hall (were Paris, Santorini, Sunlit Coast, Meadow Days, Alpine Glow); Eiffel icon is now a gold picture frame; 'Each room holds 4 of your photos'. Scenes stay as backgrounds.
