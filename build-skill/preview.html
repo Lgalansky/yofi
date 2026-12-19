@@ -4236,7 +4236,7 @@ function sprDone(id, right, ms) { const pr = window.__qsPractice, O = Object.ass
   const sub = won ? (diff ? `You beat ${oh} by ${pk(diff)}` : `Same score, you were ${((O.ms - ms) / 1000).toFixed(1)}s faster`) : (diff ? `${oh} won by ${pk(diff)}` : `Same score, ${oh} was ${((ms - O.ms) / 1000).toFixed(1)}s faster`);
   const side = (nm, sc, t, w) => `<div class="${w ? 'w' : ''}"><small>${nm}</small><b>${sc}<em>/${SPR_N}</em></b><span>⏱ ${(t / 1000).toFixed(1)}s</span>${w ? '<i class="qs3-badge">Winner</i>' : ''}</div>`;
   const split = mine.map((v, j) => v !== O.seq[j]), row = (nm, arr) => `<div><b>${nm}</b><span>${arr.map((v, j) => `<i class="${v ? 'ok' : 'bad'} ${split[j] ? 'df' : ''}">${v ? '✓' : '✕'}</i>`).join('')}</span></div>`;
-  const up = pr && !isCash() ? '' : pr ? `<div class="qs3-up"><span class="qs3-upi">🎯</span><div><b>Ready for real cash?</b><small>$2 entry · 1 vs 1 · winner gets <b>${qsM(qsPay(2)[0])}</b></small></div></div>`
+  const up = pr ? `<div class="qs3-up"><span class="qs3-upi">🎯</span><div><b>Ready for real cash?</b><small>$2 entry · 1 vs 1 · winner gets <b>${qsM(qsPay(2)[0])}</b></small></div></div>`
     : won ? `<div class="qs3-up win"><span class="qs3-upi">💵</span><div><b>${qsM(pay)} added to your cash</b><small>Play again or keep voting</small></div></div>` : '';
   c.innerHTML = `<div class="cpr qs2 qs3 ${won ? 'won' : 'lost'}" role="dialog" aria-modal="true"><button class="qs2-x" id="qsX" aria-label="Close">${QS_X}</button>
     ${won ? '<div class="wr-cf" aria-hidden="true">' + [...Array(10)].map((_, i) => `<i style="left:${(i * 37) % 95}%;animation-delay:${(i * .13).toFixed(2)}s"></i>`).join('') + '</div>' : ''}
@@ -10417,6 +10417,8 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   const side = (cls, inner, rib, under) => `<figure class="dx-fig ${cls}"><span class="dx-fr">${inner}</span><span class="dx-rib"><b>${rib}</b></span>${under ? `<div class="dx-under">${under}</div>` : ''}</figure>`;
   // the screen itself
   function DX(o) {
+    LASTCOIN = o.coin || null;
+    if (o.coin) { o = Object.assign({}, o, { toggle: tgl() }); if (DXC() === 'gems') o = Object.assign(o, { stakes: [{ v: o.coin.fee, lab: `${o.coin.fee} ${COINI}`, sub: `Win ${o.coin.win} 🟡` }], sel: o.coin.fee, entry: 'Entry', boxes: '', bal: `Your coins <b>${(S.gems || 0).toLocaleString('en-US')}</b>`, goCls: 'gold', go: `Enter duel · ${o.coin.fee} ${COINI} <span class="dx-ch">›</span>` }); }
     const how = `<div class="dx-how"><div class="dx-hh"><span class="dx-hic">${o.hic}</span><b>How to play</b><i></i><em>${o.tag}</em></div>${o.steps.map((t, i) => `<p><span>${i + 1}</span>${t}</p>`).join('')}</div>`;
     const stakes = o.stakes ? `<div class="dx-st" role="radiogroup" aria-label="Entry">${o.stakes.map(x => `<button role="radio" aria-checked="${x.v === o.sel}" class="${x.v === o.sel ? 'on' : ''}${x.lock ? ' lock' : ''}" data-dxs="${x.v}"><b>${x.lab}</b><small>${x.sub}</small></button>`).join('')}</div>` : '';
     return `<div class="dx${o.cls ? ' ' + o.cls : ''}">
@@ -10443,12 +10445,20 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       row.hidden = false; row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       row.querySelectorAll('[data-dxh]').forEach(x => x.onclick = () => { let h = x.dataset.dxh; if (h === '+') { h = window.__rvFind && window.__rvFind(); if (!h) return; } o.onRival(h); }); });
     root.querySelectorAll('[data-dxme]').forEach(b => b.onclick = o.onMe);
+    const lc = LASTCOIN; if (lc) { root.querySelectorAll('[data-dxcur2]').forEach(b => b.onclick = () => { window.__dxCur = b.dataset.dxcur2; lc.reopen(); });
+      if (DXC() === 'gems') { if (g) g.onclick = lc.go; root.querySelectorAll('[data-dxs]').forEach(b => b.onclick = () => {}); } }
   }
   const open = (html, o) => { openSheet(html, { full: true, cover: true }); const b = document.querySelector('#sheetBody'); if (b) { b.closest('#sheet').classList.add('dxs'); bind(b, o); } };
   const rival = k => { const L = (window.__rvOrder && window.__rvOrder()) || []; let h = window.__dvGet && window.__dvGet(k); if (!h || !L.includes(h)) h = L[0] || (window.__rvFind && window.__rvFind()) || 'maya'; if (window.__dvSet) window.__dvSet(k, h); return h; };
   const recTxt = h => { const r = window.__rvSc ? window.__rvSc(h) : { me: 0, them: 0 }; return `You <b>${r.me}–${r.them}</b> ${esc(rvName(h))}`; };
   const stk = o => (o.stakes || []).map(x => ({ v: x.v, lab: '$' + x.v, lock: x.lock, sub: x.lock ? x.sub : x.sub.replace(/^win/, 'Win').replace(/\.00\b/, '') }));
   const priceOf = o => /Free/.test(o.go || '') ? 'Free 🎟️' : '$' + o.sel;
+  /* coinduel */
+  const DXC = () => window.__dxCur || 'gems', COINI = '<i class="dx-coin"></i>'; let LASTCOIN = null;
+  const tgl = () => `<div class="dx-tg"><button class="${DXC() === 'gems' ? 'on' : ''}" data-dxcur2="gems">${COINI} Coins</button><button class="${DXC() === 'gems' ? '' : 'on'}" data-dxcur2="cash">💵 Cash</button></div>`;
+  const cbox = (fee, win) => `<div class="dx-box"><div><small>Entry</small><b>${fee} ${COINI}</b></div><div><small>Winner gets</small><b>${win} ${COINI}</b></div><div><small>Net win</small><b>+${win - fee} ${COINI}</b></div></div>`;
+  const coinPlay = (fee, fn) => { const g = S.gems || 0; if (g < fee) { closeSheet(); runOut('gems', `You need ${fee - g} more coins`, null, fee - g); return; }
+    try { window.__msDuel && window.__msDuel(); } catch (e) {} closeSheet(); setTimeout(fn, 260); };
   // Photo Duel and Judge Duel come through the shared game sheet
   try { const _gs = gameSheet; gameSheet = function (o) {
     const kind = o && /^Photo Duel$/.test(o.nm || '') ? 'h2h' : o && /^Judge Duel$/.test(o.nm || '') ? 'qs' : null;
@@ -10459,6 +10469,7 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       const rs = ((o.left || '').match(/src="([^"]+)"/) || [])[1] || '', ms = ((o.right || '').match(/src="([^"]+)"/) || [])[1] || '', sc = ((o.right || '').match(/pj-sc">(\d+)/) || [])[1];
       const F = fighters(), me = F.find(p => p.src === ms) || F[0];
       open(DX({ cls: 'dxk-pd', title: 'Photo Duel', q: 'Whose photo will win the vote?', rv: h,
+        coin: { fee: CC_COIN, win: CC_COIN * 2, reopen: back, go: () => coinPlay(CC_COIN, () => { openGemBattle(CC_COIN, null, { photo: me }); setTimeout(() => { const b = $('#gbGo'); if (b) b.click(); }, 60); }) },
         left: side('me sq', `<img src="${ms}" alt="">${sc ? `<i class="dx-sc">${sc}</i>` : ''}`, 'You', `<button class="dx-name" data-dxme>${esc(me ? alName(me) : 'Your photo')}${F.length > 1 ? ' <span>✎</span>' : ''}</button>`),
         right: side('them sq', `<img src="${rs}" alt="">`, esc(rvName(h)), `<button class="dx-chg" data-dxrv>Change rival <span>⌄</span></button>`),
         rec: recTxt(h), hic: '📷', tag: '🕑 ~2 min', steps: ['Enter one photo each.', 'Voters pick their favourite.', 'The photo with more votes wins.'],
@@ -10469,6 +10480,7 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       const lab = s => ((s || '').match(/<b>([^<]*)<\/b>/) || [])[1] || '?';
       const acc = v => v === '?' ? 'New judge' : `${v} accuracy`;
       open(DX({ cls: 'dxk-jd', title: 'Judge Duel', q: 'Who knows the crowd better?', rv: h,
+        coin: { fee: QS_COIN, win: QS_COIN_PAY[0], reopen: back, go: () => coinPlay(QS_COIN, () => sprPractice()) },
         left: side('me', youPic(), 'You', `<span class="dx-acc">${acc(lab(o.right))}</span>`),
         right: side('them', rvAv(h), esc(rvName(h)), `<span class="dx-acc">${acc(lab(o.left))}</span>`),
         center: `<button class="dx-chg mid" data-dxrv><span class="dx-mini">${rvAv(h)}</span>Change rival <span>⌄</span></button>`,
@@ -10481,7 +10493,7 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   window.__dxPairs = (h, inv, k) => { let L = k.MET(); if (!L.length && window.__rvFind) { window.__rvFind(); L = k.MET(); }
     const r = RIVALS.find(x => x.h === h && (inv || L.some(y => y.h === h))) || L[0] || RIVALS[0]; h = r.h;
     const bal = S.cash || 0, ok = bal >= k.FEE;
-    openSheet(DX({ cls: 'dxk-pr', title: 'Pairs Duel', q: inv ? `${esc(r.n)} matched ${inv.p} pairs in ${inv.t} turns. Beat it?` : `Can you beat ${esc(r.n)} on the same board?`, rv: h,
+    openSheet(DX({ cls: 'dxk-pr', title: 'Pairs Duel', coin: inv ? null : { fee: 25, win: 50, reopen: () => window.__dxPairs(h, inv, k), go: () => coinPlay(25, () => { S.gems = (S.gems || 0) - 25; save(); try { paintGems(); } catch (e) {} window.__ppCoin(false); }) }, q: inv ? `${esc(r.n)} matched ${inv.p} pairs in ${inv.t} turns. Beat it?` : `Can you beat ${esc(r.n)} on the same board?`, rv: h,
       left: side('me', youPic(), 'You'), right: side('them', rvAv(h), esc(r.n)),
       center: inv ? '' : `<button class="dx-chg mid" data-dxrv><span class="dx-mini">${rvAv(h)}</span>Change rival <span>⌄</span></button>`,
       hic: '🃏', tag: '8 pairs · 12 turns', steps: ['Study the board for 2 seconds.', 'Match more pairs to win.', 'Tied? Fewer turns win.', 'Still tied? Both get a refund.'],
@@ -10577,9 +10589,9 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     const GMS = window.__GM ? window.__GM.state() : null, lvl = GMS ? GMS.open : 4, NM = window.__GM ? window.__GM.G.map(g => g.nm) : ['Lobby', 'Studio', 'Salon', 'Atrium', 'Grand Hall'];
     const BLK = [{ at: 1, nm: 'Quick Duels', sub: 'Photo, Pairs and Judge Duel', html: `      <div class="gx-sec"><h2>Quick Duels</h2><button class="gx-lk" data-gx="friend">👥 Challenge a friend ›</button></div>
       <div class="gx-q3">
-        <button data-gx="h2h"><span class="gx-qi pd"><img src="${p1}" alt=""><b>VS</b><img src="${p2}" alt=""></span><b>Photo Duel</b><em>From $1</em></button>
-        <button data-gx="pp"><span class="gx-qi pr"><i>★</i><i>★</i></span><b>Pairs Duel</b><em>$1 entry</em></button>
-        <button data-gx="qs"><span class="gx-qi jd"><img src="${RV('james')}" alt=""><b>VS</b><img src="${RV('sophie')}" alt=""></span><b>Judge Duel</b><em>From $2</em></button></div>
+        <button data-gx="h2h"><span class="gx-qi pd"><img src="${p1}" alt=""><b>VS</b><img src="${p2}" alt=""></span><b>Photo Duel</b><em>Coins or $1</em></button>
+        <button data-gx="pp"><span class="gx-qi pr"><i>★</i><i>★</i></span><b>Pairs Duel</b><em>Coins or $1</em></button>
+        <button data-gx="qs"><span class="gx-qi jd"><img src="${RV('james')}" alt=""><b>VS</b><img src="${RV('sophie')}" alt=""></span><b>Judge Duel</b><em>Coins or $2</em></button></div>
 ` },
       { at: 2, nm: 'Jackpot Duels', sub: 'A jackpot in every category', html: `      ${hero ? `<div class="gx-sec"><h2>Jackpot Duels</h2><button class="gx-lk" data-gx="jps">All ${jp.length} categories ›</button></div>
       <button class="gx-hero" data-gxk="${hero.k}"><span class="gx-hp">${hp ? `<img class="a" src="${hp}" alt="">` : ''}<img class="b" src="${hero.img}" alt=""><i class="gx-ros">★</i></span>
@@ -11559,7 +11571,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const L2 = [
       { ic: '🦝', t: 'Try a photo grab', n: 1, p: m => (m.grab || grabs() - m.g0 > 0) ? 1 : 0, lab: v => v ? 'Done' : 'Not yet', rw: 50, tap: grab,
         win: () => { coins(50); cel({ title: 'Mission complete!', text: '<b>+50 coins.</b> Next mission: play your first duel.', cta: 'Next mission', onCta: () => {}, later: '', onLater: null }); } },
-      { ic: '⚔️', t: 'Play your first duel', n: 1, p: m => m.duel ? 1 : 0, lab: v => v ? 'Done' : 'Photo Duel from $1', rw: 50, tap: duel,
+      { ic: '⚔️', t: 'Play your first duel', n: 1, p: m => m.duel ? 1 : 0, lab: v => v ? 'Done' : 'Play for coins', rw: 50, tap: duel,
         win: () => { coins(50); cel({ title: 'Mission complete!', text: '<b>+50 coins.</b> Next mission: get a second photo to 70.', cta: 'Next mission', onCta: () => {}, later: '', onLater: null }); } },
       { ic: '📸', t: 'Get a 2nd photo to 70', n: 2, p: () => at70(), lab: v => `${v}/2 photos`, tap: () => (mine().length < 2 ? addPhoto() : improve()), nx: 'Reward: Level 3 opens', win: () => { M().lv = 3; } }];
     const LN = lv => [{ ic: '📸', t: `Get ${lv} photos to 70`, n: lv, p: () => at70(), lab: v => `${v}/${lv} photos`, tap: () => (mine().length < lv ? addPhoto() : improve()), nx: `Reward: Level ${lv + 1} opens`, win: () => { M().lv = lv + 1; } }];
@@ -12075,7 +12087,7 @@ html body .dx.dxk-pd.stg .dx-rules{display:block;width:100%;text-align:center!im
   const squig = cls => `<svg class="stg-bu ${cls}" viewBox="0 0 30 44" aria-hidden="true"><path d="M8 4c11 0 15 9 6 13S4 27 15 31s12 5 9 9" fill="none" stroke="#EE5A45" stroke-width="4.5" stroke-linecap="round"/></svg>`;
 
   const VS = '<svg viewBox="0 0 90 76" aria-hidden="true"><polygon points="45.0,7.0 54.3,14.4 71.4,12.9 69.3,24.3 87.8,30.9 73.5,38.0 87.8,49.1 69.3,55.7 71.4,67.1 54.3,61.6 45.0,79.0 35.7,61.6 18.6,67.1 20.7,55.7 2.2,49.1 16.5,38.0 2.2,30.9 20.7,24.3 18.6,12.9 35.7,14.4" fill="#EE5A45" stroke="#fff" stroke-width="3"/><text x="45" y="49" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="26" fill="#fff">VS</text></svg>';
-  function win(dx) { const on = dx.querySelector('.dx-st button.on small') || dx.querySelector('.dx-st button small'); const m = on && on.textContent.match(/\$[\d.,]+/); return m ? m[0] : ''; }
+  function win(dx) { const on = dx.querySelector('.dx-st button.on small') || dx.querySelector('.dx-st button small'), t = on ? on.textContent : ''; const m = t.match(/\$[\d.,]+/); if (m) return m[0]; const c = t.match(/Win\s*([\d,]+)/); return c ? c[1] + ' coins' : ''; }
   function deco(dx) {
     dx.dataset.stg = 1;
     const h = dx.querySelector('.dx-top h2'), vs = dx.querySelector('.dx-vs'), st = dx.querySelector('.dx-st'), go = dx.querySelector('.dx-go');
@@ -12207,7 +12219,7 @@ html body .dx:not(.dxk-pd).stg .dx-rules{display:block;width:100%;text-align:cen
   const squig = cls => `<svg class="stg-bu ${cls}" viewBox="0 0 30 44" aria-hidden="true"><path d="M8 4c11 0 15 9 6 13S4 27 15 31s12 5 9 9" fill="none" stroke="#EE5A45" stroke-width="4.5" stroke-linecap="round"/></svg>`;
 
   const VS = '<svg viewBox="0 0 90 76" aria-hidden="true"><polygon points="45.0,7.0 54.3,14.4 71.4,12.9 69.3,24.3 87.8,30.9 73.5,38.0 87.8,49.1 69.3,55.7 71.4,67.1 54.3,61.6 45.0,79.0 35.7,61.6 18.6,67.1 20.7,55.7 2.2,49.1 16.5,38.0 2.2,30.9 20.7,24.3 18.6,12.9 35.7,14.4" fill="#EE5A45" stroke="#fff" stroke-width="3"/><text x="45" y="49" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="26" fill="#fff">VS</text></svg>';
-  function win(dx) { const on = dx.querySelector('.dx-st button.on small') || dx.querySelector('.dx-st button small'); const m = on && on.textContent.match(/\$[\d.,]+/); return m ? m[0] : ''; }
+  function win(dx) { const on = dx.querySelector('.dx-st button.on small') || dx.querySelector('.dx-st button small'), t = on ? on.textContent : ''; const m = t.match(/\$[\d.,]+/); if (m) return m[0]; const c = t.match(/Win\s*([\d,]+)/); return c ? c[1] + ' coins' : ''; }
   function deco(dx) {
     dx.dataset.stg2 = 1;
     const h = dx.querySelector('.dx-top h2'), vs = dx.querySelector('.dx-vs'), st = dx.querySelector('.dx-st'), go = dx.querySelector('.dx-go');
@@ -13799,5 +13811,14 @@ setInterval(() => { try { const g = document.querySelector('#coach.on #crGo'); i
 </script>
 <style>/* grabbuy */
 html:is(#gbA,#gbB,html) body:is(#gbC,#gbD,body) #coach #crGo.gb-gold{background:linear-gradient(#FFE38A,#FFC93C 55%,#F2A818)!important;color:#1A2A5A!important;text-shadow:none!important;box-shadow:inset 0 0 0 2px #E8A21A,0 6px 0 #C47E0C,0 12px 18px -8px rgba(160,100,0,.55)!important}
+</style>
+<script>/* coinduel */
+// opening a duel from Games starts on Coins; a "play for real" button after a coin game opens it on Cash
+document.addEventListener('click', e => { try { const t = e.target.closest && e.target.closest('button, a'); if (!t) return;
+  if (t.matches('[data-gx]')) window.__dxCur = 'gems';
+  else if (/Play for cash|Play a real player|real cash/i.test(t.textContent || '') || t.id === 'gbCash') window.__dxCur = 'cash'; } catch (err) {} }, true);
+</script>
+<style>/* coinduel */
+html:is(#cdA,#cdB,html) body:is(#cdC,#cdD,body) #sheet .dx .dx-go.gold{background:linear-gradient(#FFE38A,#FFC93C 55%,#F2A818)!important;color:#1A2A5A!important;text-shadow:none!important;box-shadow:inset 0 0 0 2px #E8A21A,0 6px 0 #C47E0C,0 12px 18px -8px rgba(160,100,0,.55)!important}
 </style>
 </body></html>
