@@ -1,6 +1,7 @@
 # improveanim (Dec 19, user: "the improve screen 2 needs an animation with the score increasing"): on the glow-up
 # result, the new score medal counts up from the old score, the green part of the bar fills, the "+N points" tag pops
-# in, and the medal bumps when it lands (with a gold flash when it reaches Gold).
+# in, and the medal bumps when it lands (with a gold flash when it reaches Gold). Update (user): only that one medal
+# shows (the old-score medal and arrow are hidden), so the number itself goes 57 → 65.
 import sys
 src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
 s = open(src, encoding='utf-8').read()
@@ -14,6 +15,9 @@ X = """<style>/* improveanim */
 .im3r .im3-jump .gm-md.new{position:relative}
 @keyframes iaFlash{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
 .im3r .im3-ar.ia-wait,.im3r .stg-tag.ia-wait{opacity:0}
+/* update (user): one medal only, counting up from the old score */
+.im3r .im3-jump > .gm-md:first-child,.im3r .im3-jump > .im3-ar{display:none!important}
+.im3r .im3-jump{justify-content:center!important}
 </style>
 <script>/* improveanim */
 (() => {

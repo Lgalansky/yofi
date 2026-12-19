@@ -1579,3 +1579,5 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - frfunnel.py update (Dec 19, user: 'don't repeat the page'): the Free Roll page no longer reopens after the opening votes; the gift pop keeps 'Add my photo' and its Milo link becomes 'Use a Yofi demo photo' (today's category); both enter today's Free Roll.
 - pawbadge.py (Dec 19, user): Guard Dog badge = blue shield with a white paw (B); the Yofi demo photo no longer enters the Free Roll (it's just a way to get started); Level 1 friend challenge reveal is 25 coins to win 50.
 - imscore.py (Dec 19, user mock): Improve score panel = current medal + 'Photo score' | 'Gold at 70' (no arrow or projected medal; the gain shows on the bar and the button).
+- coachtop.py (Dec 19, user: 'hanged'): pops opened during the opening (e.g. 'Almost there! You need 25 more coins' after Improve with no coins) now show above it instead of underneath.
+- improveanim.py update (Dec 19, user): glow-up shows one medal that counts up from the old score (old medal and arrow hidden).
