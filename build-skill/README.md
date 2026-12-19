@@ -1546,3 +1546,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - profilepop.py (Dec 19, user: "Ok"): profile as a prize pop with Cash/Coins, Cash out (greyed at $0), Voting accuracy (tracked from real votes, shown after 20), stats, best photo, next goal, Settings (holds the old menu + reset). Runs after signpop.py.
 - crpop.py (Dec 19, user): every celebrate() pop standardised (ribbon, tilted photo + medal, cream panel, button by cost, link); Ready to improve / Keep voting wording; gold mission chips at 70+. Runs after profilepop.py.
 - stagefrp fix (Dec 19, user: "moves in the frame"): no sideways drift; ribbon kept inside the screen.
+- frtile.py (Dec 19, user: "use the tile"): Free Roll no longer auto-opens daily; slim tile on the Vote screen above Photo Bank with votes-today bar; opens once by itself at 100 votes. Runs after crpop.py.
