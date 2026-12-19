@@ -13655,4 +13655,12 @@ setInterval(() => { try { const l1 = window.__lv1 && window.__lv1(); document.qu
 #sheet .frf-lk{text-align:center;margin:10px 0 2px}
 #sheet .frf-lk button{background:none;border:0;padding:4px 8px;font:800 17px 'Nunito Sans',sans-serif;color:#2F6FE4;text-decoration:underline;cursor:pointer}
 </style>
+<style>/* imscore */
+html body .imk-row .imk-ar,html body .imk-row .imk-ar + .imk-m{display:none!important}
+html body .imk-row .imk-ps{flex:1;font:900 21px/1.05 Fraunces,serif;color:#14213D;text-align:center;margin:0 4px}
+</style>
+<script>/* imscore */
+(() => { const fix = () => { document.querySelectorAll('.imk-row').forEach(r => { if (r.querySelector('.imk-ps')) return; const m = r.querySelector('.imk-m'); if (m) m.insertAdjacentHTML('afterend', '<span class="imk-ps">Photo<br>score</span>'); }); };
+  new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true }); })();
+</script>
 </body></html>
