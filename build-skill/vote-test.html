@@ -12322,12 +12322,12 @@ html body .im3.sti .im3-lk{margin-top:12px!important;background:none!important;f
   const star = (cls, col) => `<svg class="stg-bu ${cls}" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0 12.4 7.6 20 10 12.4 12.4 10 20 7.6 12.4 0 10 7.6 7.6Z" fill="${col}"/></svg>`;
   const squig = cls => `<svg class="stg-bu ${cls}" viewBox="0 0 30 44" aria-hidden="true"><path d="M8 4c11 0 15 9 6 13S4 27 15 31s12 5 9 9" fill="none" stroke="#EE5A45" stroke-width="4.5" stroke-linecap="round"/></svg>`;
 
-  setInterval(() => { try { document.querySelectorAll('.im3:not(.im3r):not([data-sti])').forEach(r => {
+  (f => { (window.__i3fx = window.__i3fx || []).push(f); setInterval(f, 120); })(() => { try { document.querySelectorAll('.im3:not(.im3r):not([data-sti])').forEach(r => {
     const h = r.querySelector('.im3-nm'); if (!h) return; r.dataset.sti = 1; r.classList.add('sti');
     const nm = (h.childNodes[0] && h.childNodes[0].textContent || h.textContent).replace(/[^\p{L}\p{N}\s'’-]/gu, '').trim();
     const t = 'Improve ' + nm, rib = document.createElement('div'); rib.className = 'sti-rib';
     rib.innerHTML = ribbon(t) + burst('b1', '#F7B500') + burst('b2', '#EE5A45'); rib.querySelectorAll('textPath').forEach(x => { x.textContent = t; });
-    h.parentNode.insertBefore(rib, h); }); } catch (e) {} }, 120);
+    h.parentNode.insertBefore(rib, h); }); } catch (e) {} });
 })();
 </script>
 <style>/* improvemock */ /* improvemock2 */
@@ -12351,7 +12351,7 @@ const MED = (k, n) => { const L = k === 'g' ? '#B8860B' : '#8A93A3', T = '#2A5FD
   const leaves = [...Array(6)].map((_, i) => { const a = 120 + i * 22; const r = a * Math.PI / 180; const x = 50 + 38 * Math.cos(r), y = 50 + 38 * Math.sin(r);
     return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.2" ry="7" transform="rotate(${a + 90} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${L}" opacity=".75"/><ellipse cx="${(100 - x).toFixed(1)}" cy="${y.toFixed(1)}" rx="3.2" ry="7" transform="rotate(${-(a + 90)} ${(100 - x).toFixed(1)} ${y.toFixed(1)})" fill="${L}" opacity=".75"/>`; }).join('');
   return `<span class="imk-m ${k}"><svg viewBox="0 0 100 120" aria-hidden="true"><path d="M30 78 20 116 34 106 42 118 50 82Z" fill="${T}"/><path d="M70 78 80 116 66 106 58 118 50 82Z" fill="#1C45B5"/><circle cx="50" cy="50" r="46" fill="url(#imk${k})"/><circle cx="50" cy="50" r="46" fill="none" stroke="${k === 'g' ? '#E39A12' : '#C9CFDB'}" stroke-width="4"/><circle cx="50" cy="50" r="36" fill="none" stroke="${k === 'g' ? '#E39A12' : '#B9C0CF'}" stroke-width="2" opacity=".8"/><defs><radialGradient id="imk${k}" cx=".35" cy=".28" r=".8">${k === 'g' ? '<stop offset="0" stop-color="#FFF7C2"/><stop offset=".45" stop-color="#FFD24A"/><stop offset="1" stop-color="#F0A818"/>' : '<stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#E3E7EF"/><stop offset="1" stop-color="#B9C0CF"/>'}</radialGradient></defs></svg><b>${n}</b></span>`; };
-setInterval(() => { try { document.querySelectorAll('.im3.sti .im3-card').forEach(c => {
+(f => { (window.__i3fx = window.__i3fx || []).push(f); setInterval(f, 150); })(() => { try { document.querySelectorAll('.im3.sti .im3-card').forEach(c => {
   const tg = document.querySelector('.im3.sti #i3Go .im3-tgt'), cur = c.querySelector('.im3-goal .im3-md b'), g = c.querySelector('.im3-h .im3-md b'), h = c.querySelector('.im3-h'), pay = c.querySelector('.im3-pay');
   if (!cur || !g || !h) return;
   const to = tg ? +tg.textContent : +cur.textContent, goal = +g.textContent, lv = (h.textContent.match(/Unlock\s+(\w+)/) || [])[1] || 'Gold';
@@ -12360,7 +12360,7 @@ setInterval(() => { try { document.querySelectorAll('.im3.sti .im3-card').forEac
   const left = goal - to, line = left > 0 ? `${left} more point${left === 1 ? '' : 's'} to ${lv} after upgrade` : `Reaches ${lv}!`;
   c.insertAdjacentHTML('afterbegin', `<div class="imk-row">${MED('s', cur.textContent)}<b class="imk-ar">→</b>${MED('s', to)}<i class="imk-dv"></i><span class="imk-gl">${lv} at</span>${MED('g', goal)}</div>`);
   if (pay && !/at \w+$/.test(pay.textContent.trim())) pay.lastChild.textContent = pay.textContent.trim() + ' at ' + lv;
-}); } catch (e) {} }, 150);
+}); } catch (e) {} });
 </script>
 <style>/* glowmedals */
 html body .stg-sheet .gm-md{position:relative;display:block;flex:none;width:62px;height:74px;margin-bottom:-12px}
@@ -12374,11 +12374,11 @@ html body .stg-sheet .gm-md.new b{font-size:31px}html body .stg-sheet .gm-md.goa
 (() => {
   const M = (k, n) => `<svg viewBox="0 0 100 120" aria-hidden="true"><defs><radialGradient id="gmd${k}" cx=".35" cy=".28" r=".8">${k === 'g' ? '<stop offset="0" stop-color="#FFF7C2"/><stop offset=".45" stop-color="#FFD24A"/><stop offset="1" stop-color="#F0A818"/>' : '<stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#E3E7EF"/><stop offset="1" stop-color="#B9C0CF"/>'}</radialGradient></defs><path d="M30 78 20 116 34 106 42 118 50 82Z" fill="#2A5FDC"/><path d="M70 78 80 116 66 106 58 118 50 82Z" fill="#1C45B5"/><circle cx="50" cy="50" r="46" fill="url(#gmd${k})"/><circle cx="50" cy="50" r="46" fill="none" stroke="${k === 'g' ? '#E39A12' : '#C9CFDB'}" stroke-width="4"/><circle cx="50" cy="50" r="36" fill="none" stroke="${k === 'g' ? '#E39A12' : '#B9C0CF'}" stroke-width="2" opacity=".8"/></svg><b>${n}</b>`;
   const kind = n => n >= 70 ? 'g' : 's';
-  setInterval(() => { try { document.querySelectorAll('.stg-sheet').forEach(sh => {
+  (f => { (window.__i3fx = window.__i3fx || []).push(f); setInterval(f, 150); })(() => { try { document.querySelectorAll('.stg-sheet').forEach(sh => {
     const cur = sh.querySelector('.im3-jump .im3-md.cur b, .im3-jump .gm-md:not(.new) b'), gain = +(((sh.querySelector('.stg-tag') || {}).textContent || '').match(/\d+/) || [0])[0];
     sh.querySelectorAll('.im3-jump .im3-md:not([data-gm])').forEach(m => { let n = +(m.querySelector('b') || m).textContent; if (m.classList.contains('new') && cur && gain) n = +cur.textContent + gain; if (!n) return; m.dataset.gm = 1; m.className = 'gm-md ' + kind(n) + (m.classList.contains('new') ? ' new' : ''); m.innerHTML = M(kind(n), n); });
     sh.querySelectorAll('.stg-med:not([data-gm])').forEach(m => { const n = +(m.querySelector('b') || m).textContent; if (!n) return; m.dataset.gm = 1; m.className = 'gm-md g goal'; m.innerHTML = M('g', n); });
-  }); } catch (e) {} }, 150);
+  }); } catch (e) {} });
 })();
 </script>
 <style>/* glowgold */
@@ -13356,4 +13356,18 @@ html:is(#mcZa,#mcZb,#mcZc,#mcZd,html) body:is(#mcZe,#mcZf,#mcZg,body) #shell .gm
 </style>
 <style>/* tilehide */</style>
 <style>/* pptile */</style>
+<script>/* imflash */
+(() => { let mo; const run = () => { mo.disconnect(); try { (window.__i3fx || []).forEach(f => f()); } catch (e) {} mo.takeRecords(); watch(); };
+  const watch = () => mo.observe(document.body, { childList: true, subtree: true });
+  mo = new MutationObserver(recs => { if (recs.some(r => { const t = r.target; return t.nodeType === 1 && (t.closest('.im3, .stg-sheet, .im3host') || [...r.addedNodes].some(n => n.nodeType === 1 && (n.matches('.im3, .stg-sheet') || n.querySelector('.im3, .stg-sheet')))); })) run(); });
+  watch(); })();
+</script>
+<style>/* improvelayout */
+html:is(#ilZa,#ilZb,#ilZc,#ilZd,#ilZe,html) body:is(#ilZf,#ilZg,#ilZh,#ilZi,body) .im3.sti .im3-ph{height:auto!important;aspect-ratio:1.62/1!important;border:0!important;border-radius:18px!important;overflow:hidden!important;background:#E9E1D3!important;box-shadow:0 2px 8px rgba(31,49,87,.14)!important;transform:none!important;margin-left:0!important;margin-right:0!important}
+html:is(#ilZa,#ilZb,#ilZc,#ilZd,#ilZe,html) body:is(#ilZf,#ilZg,#ilZh,#ilZi,body) .im3.sti .im3-ph > img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:18px!important;border:0!important}
+html:is(#ilZa,#ilZb,#ilZc,#ilZd,#ilZe,html) body:is(#ilZf,#ilZg,#ilZh,#ilZi,body) .im3.sti .im3-ph .im3-hold{bottom:12px!important}
+html:is(#ilZa,#ilZb,#ilZc,#ilZd,#ilZe,html) body:is(#ilZf,#ilZg,#ilZh,#ilZi,body) .im3.sti .im3-ph{margin-top:26px!important;margin-bottom:12px!important}
+html:is(#ilZa,#ilZb,#ilZc,#ilZd,#ilZe,html) body:is(#ilZf,#ilZg,#ilZh,#ilZi,body) .im3.sti .im3-card{margin-bottom:12px!important;padding-bottom:10px!important}
+html:is(#ilZa,#ilZb,#ilZc,#ilZd,#ilZe,html) body:is(#ilZf,#ilZg,#ilZh,#ilZi,body) .im3.sti .im3-tiles{margin-top:0!important;margin-bottom:14px!important}
+</style>
 </body></html>
