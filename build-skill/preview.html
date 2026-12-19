@@ -11541,7 +11541,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const best = () => mine().reduce((a, p) => (!a || p.s.total > a.s.total ? p : a), null);
     const frC = () => (window.__frCat ? window.__frCat() : 'Pets'), fitPh = () => { const f = window.__frFit ? window.__frFit() : []; return mine().filter(p => !f.length || f.includes(p.cat)); };
     const bestFit = () => fitPh().reduce((a, p) => (!a || p.s.total > a.s.total ? p : a), null);
-    window.__msOwns = q0 => { try { const m = M(), q = (q0 && (S.photos || []).find(x => x.id === q0.id)) || q0; if (!q || !q.s || q.s.total < 70 || m.lv !== 1) return false; if (m.i === 1) return fitPh().some(x => x.id === q.id); return m.i === 2 && m.p2 === q.id && Date.now() - (m.p2t || 0) < 120000; } catch (e) { return false; } };
+    window.__msOwns = q0 => { try { if (window.__msOff) return false; const m = M(), q = (q0 && (S.photos || []).find(x => x.id === q0.id)) || q0; if (!q || !q.s || q.s.total < 70 || m.lv !== 1) return false; if (m.i === 1) return fitPh().some(x => x.id === q.id); return m.i === 2 && m.p2 === q.id && Date.now() - (m.p2t || 0) < 120000; } catch (e) { return false; } };
     const goldPop = (p, kicker, o) => { const v = p.s.total, per = v >= 90 ? 20 : v >= 80 ? 15 : v >= 70 ? 10 : 5; cel(Object.assign({ src: p.src, score: p.s.total, title: `${esc(p.nm || alName(p))} is Gold!` }, o(per)));
       try { const b = document.querySelector('#coach .crbox'); b.classList.add('lvp', 'lvp-gold'); const cr = b.querySelector('.cr-crown'); if (cr) cr.remove(); b.querySelector('.cr-photo').insertAdjacentHTML('beforeend', '<span class="lvp-md" aria-hidden="true">🥇</span>'); b.querySelector('h2').insertAdjacentHTML('beforebegin', `<span class="lvp-k">${kicker}</span>`); } catch (e) {} };
     const at70 = () => mine().filter(p => p.s.total >= 70).length;
@@ -11594,7 +11594,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const busy = () => [...document.querySelectorAll('#coach.on, #sheet.on, #flow.on, .jb-pop, .gm-pop, #fv, #dp, #vfTile, .rv-fun, #pp')].some(e => { const r = e.getBoundingClientRect(); return r.width && r.right > 1 && r.left < innerWidth - 1 && getComputedStyle(e).visibility !== 'hidden'; });
 
     // ---- mission card (inside the existing #gmV card) ----
-    function paint() { const el = document.getElementById('gmV'); if (!el || el.style.display === 'none') return; const c = cur(); el.classList.toggle('ms-on', !!c); if (!c) return;
+    function paint() { if (window.__msOff) return; const el = document.getElementById('gmV'); if (!el || el.style.display === 'none') return; const c = cur(); el.classList.toggle('ms-on', !!c); if (!c) return;
       const m = M(), k = c.k, v = Math.min(val(k, m), k.n), pct = Math.max(4, Math.round(v / k.n * 100)), t = typeof k.t === 'function' ? k.t() : k.t;
       const lab = k.lab ? k.lab(v) : `${v}/${k.n}`, tag = k.daily ? 'Daily mission' : `Mission ${c.i + 1} of ${c.of}`;
       const rw = k.rw ? `<span class="ms-rw">${COIN}<b>+${k.rw}</b></span>` : k.fr || k.daily ? '<span class="ms-rw ms-frc">🏆<b>$100</b></span>' : '<span class="ms-rw ms-lvc">🔓<b>' + (UNLK[c.lv + 1] || 'New games') + '</b></span>';
@@ -11605,7 +11605,9 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
 
     // ---- progress, rewards, level gating ----
     const T0 = Date.now();
-    function tick() { if (!S || !S.user) return; const m = M();
+    window.__msOff = 1; /* mission4 */
+    function tick() { if (window.__msOff) { const h0 = document.documentElement; h0.classList.remove('ms-l1', 'ms-m1'); const g0 = document.getElementById('gmV'); if (g0) g0.classList.remove('ms-on'); const e0 = document.getElementById('eaCard'); if (e0 && e0.dataset.msHid) { e0.style.removeProperty('display'); delete e0.dataset.msHid; } return; }
+      if (!S || !S.user) return; const m = M();
                  // older saves that opened levels by photos
       const L1now = m.lv < 2; const h = document.documentElement;
       const m1 = L1now && m.i === 0 && !mine().length; h.classList.toggle('ms-l1', L1now); h.classList.toggle('ms-m1', m1);
@@ -11622,7 +11624,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     tick(); setInterval(() => { try { tick(); } catch (e) {} }, 700);
 
     // ---- hooks: special tiles wait for Level 2, friend invite and duel count for missions ----
-    window.__msL1 = () => { try { return !!(S.user && M().lv < 2); } catch (e) { return false; } };
+    window.__msL1 = () => { try { return !window.__msOff && !!(S.user && M().lv < 2); } catch (e) { return false; } };
     document.addEventListener('click', e => { try { const a = e.target.closest && e.target.closest('a, button'); if (a && /Invite on WhatsApp/.test(a.textContent || '')) { M().fch = 1; save(); } if (a && /Start grab/.test(a.textContent || '')) { M().grab = 1; save(); } } catch (err) {} }, true);
     window.__msFriend = () => { try { M().fch = 1; save(); } catch (e) {} };
     window.__msDuel = () => { try { M().duel = 1; save(); } catch (e) {} };
