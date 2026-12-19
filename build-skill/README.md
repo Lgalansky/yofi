@@ -1549,3 +1549,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - frtile.py (Dec 19, user: "use the tile"): Free Roll no longer auto-opens daily; slim tile on the Vote screen above Photo Bank with votes-today bar; opens once by itself at 100 votes. Runs after crpop.py.
 - frtile.py v2 (Dec 19, user: "a reveal tile in voting"): no bar tile; after the 10th vote of the day a SPECIAL reveal tile on a vote photo opens the Free Roll. Opens by itself again at 100 votes. Test: __frlTest().
 - tilepairs.py: Free Roll and new Pairs Duel reveal tiles in the shared neon tile style (art/frl-tile, art/pairs-tile); Pairs tile can appear while voting and opens the Pairs Duel.
+- minichip.py: mission thumbnail scores are small corner badges (bottom-right) so the photo shows; gold at 70+.
