@@ -1540,3 +1540,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - dpcard.py (Dec 19, user mock): "While you were away" as a prize pop: ribbon, blue band "Your photos earned 120 coins / 8 votes across 4 photos", photo fan, "Milo led with N votes!", rows, glossy gold Collect. Runs after bandgap.py.
 - auditfix.py (Dec 19, user signed off): Welcome vote (blue Yofi, white pills, Welcome gift card with gold tab), First deposit bonus prize pop, "<gallery> is open!" win screen. Runs after dpcard.py.
 - shieldpop.py (Dec 19, user mock): Shields sheet as a prize pop (ribbon, "Ready to use N/3", three shield slots, "Protect your photos", blue Keep voting). Runs after auditfix.py.
+- shieldpop.py update (Dec 19, user mock): "Active shields" label, glossy filled shield with sparkles. rivalcalm.py: Rivals/History keep navy score pills (user choice), cards get the soft cream edge, Find a rival is cream. Runs after shieldpop.py.

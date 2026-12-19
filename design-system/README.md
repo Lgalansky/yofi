@@ -88,6 +88,10 @@ Every win, game and action screen puts its curved ribbon title across the **top 
 
 **Backgrounds (signed off Dec 18):** win screens (glow-up, Shield won, Raid blocked, "Milo is live!") keep the full bright blue stage with rays behind the card, so wins feel like a celebration. Prize-game pops (Jackpot Duel, Daily Free Roll) and action pops (Improve, Meet Milo) sit over the dimmed app with a gold-edged card.
 
+## Pills on cream cards (signed off Dec 19)
+
+On cream cards, small status pills (rival scores 1–1 / 3–1, history results) are **glossy navy with white serif numbers**: they read as a strong, tappable marker on the calm card. Small score chips sitting on photo thumbnails stay white (they sit on a busy photo, not on cream).
+
 ## Vote screen (signed off Dec 18)
 
 Mission and Photo Bank are calm cream cards (#FFFCF4, soft 1.5px #E8DCC2 border, no gold frame) with gold tabs in Fraunces 900 navy text. The Yofi wordmark is blue #1C3F9E with no stroke.

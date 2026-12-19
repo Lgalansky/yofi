@@ -13134,16 +13134,26 @@ html body .shs.sp .shs-go::before{content:"";position:absolute;left:18px;right:1
   const star = (cls, col) => `<svg class="stg-bu ${cls}" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0 12.4 7.6 20 10 12.4 12.4 10 20 7.6 12.4 0 10 7.6 7.6Z" fill="${col}"/></svg>`;
   const squig = cls => `<svg class="stg-bu ${cls}" viewBox="0 0 30 44" aria-hidden="true"><path d="M8 4c11 0 15 9 6 13S4 27 15 31s12 5 9 9" fill="none" stroke="#EE5A45" stroke-width="4.5" stroke-linecap="round"/></svg>`;
 
-  const slot = on => `<svg class="sp-slot ${on ? 'on' : ''}" viewBox="0 0 60 70" aria-hidden="true"><path d="M30 3 55 12v20c0 17-11 29-25 35C16 61 5 49 5 32V12Z" fill="${on ? '#2A5FDC' : 'rgba(255,255,255,.12)'}" stroke="${on ? '#fff' : '#8FB4FF'}" stroke-width="3"/>${on ? '<path d="M30 20 34 29 44 30 36.5 36.5 39 46 30 41 21 46 23.5 36.5 16 30 26 29Z" fill="#fff"/>' : '<path d="M30 10 49 17v15c0 13-8 23-19 28C19 55 11 45 11 32V17Z" fill="none" stroke="#8FB4FF" stroke-width="2" stroke-dasharray="5 4"/>'}</svg>`;
+  const slot = on => `<svg class="sp-slot ${on ? 'on' : ''}" viewBox="0 0 60 70" aria-hidden="true">${on ? '<defs><linearGradient id="spG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FA2FF"/><stop offset=".55" stop-color="#2A5FDC"/><stop offset="1" stop-color="#173FA8"/></linearGradient><linearGradient id="spE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#B9C6DE"/></linearGradient></defs>' : ''}<path d="M30 3 55 12v20c0 17-11 29-25 35C16 61 5 49 5 32V12Z" fill="${on ? 'url(#spG)' : 'rgba(255,255,255,.12)'}" stroke="${on ? 'url(#spE)' : '#8FB4FF'}" stroke-width="${on ? 4 : 3}"/>${on ? '<path d="M12 15 30 8 48 15v6C38 17 22 17 12 23Z" fill="#fff" opacity=".28"/><path d="M30 20 34 29 44 30 36.5 36.5 39 46 30 41 21 46 23.5 36.5 16 30 26 29Z" fill="#fff"/><path d="M47 9l1.6 3.4 3.4 1.6-3.4 1.6L47 19l-1.6-3.4-3.4-1.6 3.4-1.6Z" fill="#FFD24A"/><path d="M13 48l1.2 2.6 2.6 1.2-2.6 1.2L13 56l-1.2-2.6-2.6-1.2 2.6-1.2Z" fill="#FFD24A"/>' : '<path d="M30 10 49 17v15c0 13-8 23-19 28C19 55 11 45 11 32V17Z" fill="none" stroke="#8FB4FF" stroke-width="2" stroke-dasharray="5 4"/>'}</svg>`;
   setInterval(() => { try { const s = document.querySelector('#sheet.on .shs:not([data-sp])'); if (!s) return; s.dataset.sp = 1; s.classList.add('sp');
     const n = Math.min(3, +((s.querySelector('.shs-row b') || {}).textContent || 0));
     const r = document.createElement('div'); r.className = 'sp-rib'; r.innerHTML = ribbon('Shields').replace(/id="(\w+)"/g, 'id="$1Sp"').replace(/#(\w+)\)/g, '#$1Sp)').replace(/href="#(\w+)"/g, 'href="#$1Sp"'); r.querySelectorAll('textPath').forEach(t => t.textContent = 'Shields');
     const b = document.createElement('div'); b.className = 'sp-band';
-    b.innerHTML = `<small>Ready to use</small><b>${star('a', '#FFD24A')}<span>${n}/3</span>${star('b', '#FFD24A')}</b><div class="sp-slots">${[0, 1, 2].map(i => slot(i < n)).join('')}</div>`;
+    b.innerHTML = `<small>Active shields</small><b>${star('a', '#FFD24A')}<span>${n}/3</span>${star('b', '#FFD24A')}</b><div class="sp-slots">${[0, 1, 2].map(i => slot(i < n)).join('')}</div>`;
     const x = document.createElement('button'); x.className = 'sp-x'; x.type = 'button'; x.textContent = '✕'; x.onclick = () => { const k = s.querySelector('[data-shclose]'); k && k.click(); }; r.appendChild(x);
     s.prepend(b); s.prepend(r);
     const p = s.querySelector('.shs-p'); if (p) { p.insertAdjacentHTML('beforebegin', '<h3 class="sp-h">Protect your photos</h3>'); p.textContent = 'A shield blocks one raid on a photo while you’re away, then breaks.'; }
   } catch (e) {} }, 120);
 })();
+</script>
+<style>/* rivalcalm */
+html body .rc-card.rc-card{background:#FFFCF4!important;border:0!important;box-shadow:0 0 0 1.5px #E8DCC2,0 6px 14px -8px rgba(20,33,61,.35)!important}
+</style>
+<script>/* rivalcalm */
+setInterval(() => { try { document.querySelectorAll('#gal b, #gal span, #gal em, #gal i, .gm b, .gm span, .gm em').forEach(p => {
+  if (p.dataset.rc || p.children.length || !/^\d+–\d+$/.test(p.textContent.trim()) || !p.getClientRects().length) return; p.dataset.rc = 1; p.classList.add('rc-chip');
+  let r = p; for (let i = 0; i < 6 && r; i++) { r = r.parentElement; if (r && r.getBoundingClientRect().width > 300) break; } if (r) r.classList.add('rc-card'); });
+  document.querySelectorAll('button, div').forEach(f => { if (f.dataset.rcf || f.children.length > 4 || !/^\+?\s*Find a rival/.test(f.textContent.trim()) || f.getBoundingClientRect().width < 300) return; f.dataset.rcf = 1; f.classList.add('rc-card'); });
+} catch (e) {} }, 250);
 </script>
 </body></html>
