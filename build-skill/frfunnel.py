@@ -4,8 +4,8 @@
 #  - On that page, under "Enter photo for free" there is a link "Use a Yofi demo photo". Either one runs the photo
 #    flow (score, improve, live) and enters that photo in today's Free Roll. The demo photo is a sample from today's
 #    category (Food: Night market, Pets: Sunset smile, ...). ✕ goes back to voting.
-#  - After the five opening votes, the welcome gift shows for a moment, then the same Free Roll page opens (5/50 votes:
-#    the opening votes now count toward today's 50). Closing it then goes to the app's Vote.
+#  - The five opening votes count toward today's 50. Update (user: "don't repeat the page"): after them the normal gift
+#    pop shows; the Free Roll page is not opened a second time.
 #  - The small Free Roll pop now only shows for links ending #freeroll.
 # Runs after homesite.py, frrules.py and onboardcopy.py.
 import sys
@@ -38,12 +38,16 @@ JS = r"""<script>/* frfunnel */
     const fg = sh.querySelector('#frpGo'); if (fg) fg.style.display = 'none'; };
   window.__frFunnel = (fromSite) => { try { if (fromSite && window.__fvEarn) window.__fvEarn(); } catch (e) {}
     setTimeout(() => { if (!window.__frPage) return; window.__frPage(); lift(); dress(); setTimeout(dress, 300); }, fromSite ? 450 : 0); };
+  // the gift pop's "Try with Milo" becomes "Use a Yofi demo photo" (today's category) and both buttons enter the Free Roll
+  setInterval(() => { try { const gp = [...document.querySelectorAll('#fv .fv-pop')].find(x => x.querySelector('#fvMilo') && !x.dataset.frd); if (!gp) return; gp.dataset.frd = 1;
+    const m = gp.querySelector('#fvMilo'), a = gp.querySelector('#fvAdd'), dm = demo(); if (m && dm) { m.innerHTML = 'Use a Yofi demo photo'; m.onclick = e => { e.preventDefault(); window.__frWant = 1; window.__fvDemo(dm.src, dm.cat, dm.nm); }; }
+    if (a) a.addEventListener('click', () => { window.__frWant = 1; }, true); } catch (e) {} }, 250);
   setInterval(() => { try {
     if (lifted && !document.querySelector('#sheet.on')) { drop(); if (afterGift && !window.__frWant) { afterGift = false; setTimeout(() => { if (window.__fvRoot && window.__fvRoot() && window.__fvClose) window.__fvClose(); }, 200); } }
     dress();
     // after the five opening votes: let the gift show, then hand over to the Free Roll page
     const gp = [...document.querySelectorAll('#fv .fv-pop')].find(x => x.querySelector('#fvAdd') && !x.dataset.frf);
-    if (gp) { gp.dataset.frf = 1; setTimeout(() => { if (!gp.isConnected) return; gp.remove(); afterGift = true; window.__frFunnel(false); }, 1800); }
+    if (false && gp) { gp.dataset.frf = 1; } /* user: don't repeat the Free Roll page after the opening votes */
   } catch (e) {} }, 250);
 })();
 </script>
