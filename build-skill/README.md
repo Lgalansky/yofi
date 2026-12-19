@@ -1550,3 +1550,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - frtile.py v2 (Dec 19, user: "a reveal tile in voting"): no bar tile; after the 10th vote of the day a SPECIAL reveal tile on a vote photo opens the Free Roll. Opens by itself again at 100 votes. Test: __frlTest().
 - tilepairs.py: Free Roll and new Pairs Duel reveal tiles in the shared neon tile style (art/frl-tile, art/pairs-tile); Pairs tile can appear while voting and opens the Pairs Duel.
 - minichip.py: mission thumbnail scores are small corner badges (bottom-right) so the photo shows; gold at 70+.
+- tilehide.py: special tiles no longer vanish after a duel screen has been opened and closed (a closed sheet's leftover content was hiding them).

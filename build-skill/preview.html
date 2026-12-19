@@ -11139,7 +11139,7 @@ window.__gmChips = lv => { const L = { 1: [['📷', 'Photo Duel'], ['🃏', 'Pai
 /* vfhide: the special tile only shows on the Vote screen */
 (() => {
   window.__vfHide = () => { const pn = document.getElementById('panes'), sh = document.getElementById('shell');
-    const off = !pn || pn.dataset.at !== 'judge' || !!document.querySelector('#pp, .rv-fun, .dx, .pp-game, #sheet.on, #flow.on, #coach.on, .jb-pop, .gm-pop');
+    const off = !pn || pn.dataset.at !== 'judge' || !!document.querySelector('#pp, .rv-fun, #sheet.on .dx, .pp-game, #sheet.on, #flow.on, #coach.on, .jb-pop, .gm-pop');
     const t = document.getElementById('vfTile'); if (t) t.classList.toggle('vf-off', off);
     if (sh) sh.classList.toggle('vt-off', !pn || pn.dataset.at !== 'judge' || !!document.querySelector('#pp, .rv-fun')); };
   setInterval(window.__vfHide, 150);
@@ -13344,4 +13344,5 @@ html:is(#ssZa,#ssZb,#ssZc,html) body:is(#ssZd,#ssZe,body) #shell .gm-v .gm-th b.
 html:is(#mcZa,#mcZb,#mcZc,#mcZd,html) body:is(#mcZe,#mcZf,#mcZg,body) #shell .gm-v .gm-th{overflow:visible!important}
 html:is(#mcZa,#mcZb,#mcZc,#mcZd,html) body:is(#mcZe,#mcZf,#mcZg,body) #shell .gm-v .gm-th b{left:auto!important;top:auto!important;right:-6px!important;bottom:-6px!important;transform:none!important;width:auto!important;min-width:22px!important;height:18px!important;padding:0 4px!important;border-radius:9px!important;font:900 11px/18px 'Nunito Sans',sans-serif!important;z-index:2}
 </style>
+<style>/* tilehide */</style>
 </body></html>
