@@ -13148,4 +13148,47 @@ setInterval(() => { try { document.querySelectorAll('#gal b, #gal span, #gal em,
   document.querySelectorAll('button, div').forEach(f => { if (f.dataset.rcf || f.children.length > 4 || !/^\+?\s*Find a rival/.test(f.textContent.trim()) || f.getBoundingClientRect().width < 300) return; f.dataset.rcf = 1; f.classList.add('rc-card'); });
 } catch (e) {} }, 250);
 </script>
+<style>/* framepop */
+html body #fv .fv-pop:has(.frp2){background:rgba(11,20,48,.88)!important;backdrop-filter:none!important}
+html body #fv .fv-card.frp2{position:relative;overflow:visible!important;max-height:none!important;padding:0 16px 14px!important;border-radius:30px!important;background:linear-gradient(180deg,#FFFBF0,#FFF4DE)!important;box-shadow:0 0 0 3px #E8B640,0 0 0 6px rgba(255,255,255,.3),0 18px 40px -12px rgba(0,0,0,.6)!important;text-align:center}
+html body #fv .fv-card.frp2 > h2,html body #fv .fv-card.frp2 > .fv-plus,html body #fv .fv-card.frp2 [data-keep]{display:none!important}
+html body #fv .frp2-rib{position:absolute;left:-14px;right:-14px;top:-46px;z-index:6;pointer-events:none}
+html body #fv .frp2-rib svg{width:100%;height:auto;filter:drop-shadow(0 6px 6px rgba(10,20,60,.4))}
+html body #fv .frp2-rib .fv-x2{pointer-events:auto;position:absolute!important;right:20px!important;top:44px!important;left:auto!important;width:36px;height:36px;border-radius:50%!important;background:#fff!important;color:#14213D!important;box-shadow:0 2px 6px rgba(0,0,0,.3)!important;z-index:9}
+html body #fv .frp2-band{margin:0 -16px;padding:36px 14px 84px;border-radius:28px 28px 0 0;background:radial-gradient(circle at 50% 100%,rgba(255,220,120,.55),transparent 45%),repeating-conic-gradient(from 0deg at 50% 100%,rgba(255,255,255,.12) 0 7deg,transparent 7deg 16deg),linear-gradient(#4A8BFF,#2457E6 60%,#1C45B5)}
+html body #fv .fv-card.frp2 .frp2-band small{display:block!important;font:900 18px 'Nunito Sans',sans-serif!important;color:#fff!important}
+html body #fv .frp2-band b{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:24px;font:900 48px/1.1 Fraunces,Georgia,serif;color:#FFDD3C;text-shadow:0 3px 0 #C77A00,0 0 18px rgba(255,210,60,.55)}
+html body #fv .frp2-band .stg-bu{position:static;width:18px;height:18px}
+html body #fv .fv-card.frp2 .fv-fan{margin:-84px 0 12px!important;position:relative;z-index:2}
+html body #fv .fv-card.frp2 p{margin:0 0 14px!important;font:800 18px/1.35 'Nunito Sans',sans-serif!important;color:#14213D!important}
+html body #fv .fv-card.frp2 #fvAdd{position:relative;overflow:hidden;width:100%;min-height:62px!important;border:0!important;border-radius:99px!important;background:linear-gradient(#4C86F5,#2A5FDC 55%,#1C45B5)!important;color:#fff!important;font:900 24px Fraunces,Georgia,serif!important;text-shadow:0 2px 0 rgba(10,30,90,.4);box-shadow:inset 0 0 0 2px #163A99,0 6px 0 #123080,0 12px 18px -8px rgba(15,40,120,.55)!important}
+html body #fv .fv-card.frp2 #fvAdd svg path{stroke:#fff!important}
+html body #fv .fv-card.frp2 #fvMilo{display:block;width:100%;margin:12px 0 4px!important;background:none!important;border:0!important;box-shadow:none!important;font:900 18px 'Nunito Sans',sans-serif!important;color:#2A5FDC!important;text-decoration:underline;text-underline-offset:4px}
+html body #fv .fv-card.frp2 small{font:700 13px 'Nunito Sans'!important;color:#6B5A50!important}
+</style>
+<script>/* framepop */
+(() => {
+  const ribbon = (text) => { const w = 370, n = [...text].length, fs = Math.min(34, Math.round(34 * 13 / Math.max(13, n)));
+    return `<svg class="stg-rsvg" viewBox="0 0 ${w} 96" aria-hidden="true"><defs><linearGradient id="stdR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C86F5"/><stop offset=".5" stop-color="#2A5FDC"/><stop offset="1" stop-color="#1C45B5"/></linearGradient><path id="stdP" d="M 40 60 Q ${w / 2} 28 ${w - 40} 60"/></defs>
+      <path d="M4 46 L46 40 L46 84 L4 90 L20 68 Z" fill="#163A99"/><path d="M${w - 4} 46 L${w - 46} 40 L${w - 46} 84 L${w - 4} 90 L${w - 20} 68 Z" fill="#163A99"/>
+      <path d="M30 40 L46 40 L46 84 Z" fill="#0F2C7A"/><path d="M${w - 30} 40 L${w - 46} 40 L${w - 46} 84 Z" fill="#0F2C7A"/>
+      <path d="M30 30 Q ${w / 2} -4 ${w - 30} 30 L ${w - 30} 76 Q ${w / 2} 42 30 76 Z" fill="url(#stdR)" stroke="#163A99" stroke-width="2"/>
+      <path d="M34 34 Q ${w / 2} 2 ${w - 34} 34 L ${w - 34} 40 Q ${w / 2} 9 34 40 Z" fill="#fff" opacity=".28"/>
+      <text font-family="Fraunces,Georgia,serif" font-weight="900" font-size="${fs}" fill="#123080" opacity=".55" text-anchor="middle" dy="3"><textPath href="#stdP" startOffset="50%"></textPath></text>
+      <text font-family="Fraunces,Georgia,serif" font-weight="900" font-size="${fs}" fill="#fff" text-anchor="middle"><textPath href="#stdP" startOffset="50%"></textPath></text></svg>`; };
+  const burst = (cls, col) => `<svg class="stg-bu ${cls}" viewBox="0 0 40 40" aria-hidden="true"><g stroke="${col}" stroke-width="4.5" stroke-linecap="round"><path d="M20 4v9"/><path d="M6 12l6 6"/><path d="M34 12l-6 6"/></g></svg>`;
+  const star = (cls, col) => `<svg class="stg-bu ${cls}" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0 12.4 7.6 20 10 12.4 12.4 10 20 7.6 12.4 0 10 7.6 7.6Z" fill="${col}"/></svg>`;
+  const squig = cls => `<svg class="stg-bu ${cls}" viewBox="0 0 30 44" aria-hidden="true"><path d="M8 4c11 0 15 9 6 13S4 27 15 31s12 5 9 9" fill="none" stroke="#EE5A45" stroke-width="4.5" stroke-linecap="round"/></svg>`;
+
+  setInterval(() => { try { const c = [...document.querySelectorAll('#fv .fv-card:not([data-frp])')].find(x => x.querySelector('#fvAdd')); if (!c) return; c.dataset.frp = 1; c.classList.add('frp2');
+    const t = 'Your first frame is open!';
+    const r = document.createElement('div'); r.className = 'frp2-rib'; r.innerHTML = ribbon(t).replace(/id="(\w+)"/g, 'id="$1Fp"').replace(/#(\w+)\)/g, '#$1Fp)').replace(/href="#(\w+)"/g, 'href="#$1Fp"'); r.querySelectorAll('textPath').forEach(x => x.textContent = t);
+    const plus = (c.querySelector('.fv-plus') || {}).textContent || '';
+    const b = document.createElement('div'); b.className = 'frp2-band'; b.innerHTML = `<small>Welcome gift</small><b>${star('a', '#FFD24A')}<span>${plus.replace(/[^\d+ a-z]/gi, '').trim()}</span>${star('b', '#FFD24A')}</b>`;
+    const x = c.querySelector('.fv-x2'); c.prepend(b); c.prepend(r); if (x) r.appendChild(x);
+    const fan = c.querySelector('.fv-fan'); if (fan) b.after(fan);
+    const m = c.querySelector('#fvMilo'); if (m) m.innerHTML = 'Try with Milo';
+  } catch (e) {} }, 100);
+})();
+</script>
 </body></html>
