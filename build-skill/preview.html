@@ -11218,10 +11218,10 @@ window.__gmChips = lv => { const L = { 1: [['📷', 'Photo Duel'], ['🃏', 'Pai
   const ROS = '<div class="frp-ros"><i class="t l"></i><i class="t r"></i><i class="p"></i><i class="c">🏆</i></div>';
   const left = () => { const t = new Date(); t.setHours(20, 0, 0, 0); let ms = t - Date.now(); if (ms <= 0) return null; const h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return h ? `${h}h ${m}m` : `${m}m`; };
   const today = () => { const d = new Date().toDateString(); if (!S.dt || S.dt.d !== d) { S.dt = { d, b: S.votes || 0 }; save(); } return Math.max(0, (S.votes || 0) - S.dt.b); };
-  const CATS = ['Landscapes', 'Pets', 'Food', 'Travel', 'Night', 'Style', 'People'];
+  const CATS = ['Pets', 'Travel', 'Nature', 'Family', 'Garden', 'Kitchen', 'Home']; /* frcat */
   const cat = () => CATS[Math.floor(Date.now() / 864e5) % CATS.length];
   const entry = () => { const e = S.frEntry; if (!e || e.d !== new Date().toDateString()) return null; return (S.photos || []).find(p => p.id === e.id) || null; };
-  const FRC = { Landscapes: ['night', 'travel', 'landscape', 'sunrise', 'golden'], Pets: ['pets', 'wildlife'], Food: ['food'], Travel: ['travel', 'arch', 'city', 'street'], Night: ['night'], Style: ['style'], People: ['selfie', 'portrait'] };
+  const FRC = { Pets: ['pets', 'wildlife'], Travel: ['travel', 'arch', 'city', 'street'], Nature: ['night', 'landscape', 'sunrise', 'golden'], Family: ['selfie', 'portrait'], Garden: ['fitness'], Kitchen: ['food'], Home: ['style'] };
   window.__frFit = () => FRC[cat()] || []; window.__frCat = cat;
   const entryCard = () => { const e = entry(), fit = FRC[cat()] || [], mine = (S.photos || []).filter(p => p.src && !p.heldBy && fit.includes(p.cat)).slice(0, 4);
     if (e) { const rk = 4 + ((e.id || '').length * 7 + (e.s ? e.s.total : 60)) % 37; return `<div class="frp-card frp-ent ok"><b><i class="frp-st on">✓</i>Your entry</b><div class="frp-er"><img src="${e.src}" alt=""><span><b class="frp-pn">${esc(alName(e))}</b><small>${rk}th of 230 photos · members are voting</small></span><em>✓</em></div></div>`; }
@@ -11537,6 +11537,8 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const COIN = '<i class="gm-coin" aria-hidden="true"></i>';
     const mine = () => (S.photos || []).filter(p => p.s && !p.card);
     const best = () => mine().reduce((a, p) => (!a || p.s.total > a.s.total ? p : a), null);
+    const frC = () => (window.__frCat ? window.__frCat() : 'Pets'), fitPh = () => { const f = window.__frFit ? window.__frFit() : []; return mine().filter(p => !f.length || f.includes(p.cat)); };
+    const bestFit = () => fitPh().reduce((a, p) => (!a || p.s.total > a.s.total ? p : a), null);
     const at70 = () => mine().filter(p => p.s.total >= 70).length;
     const grabs = () => (S.stlTaken || []).length;
     const dayVotes = () => { const d = td(); if (!S.dt || S.dt.d !== d) { S.dt = { d, b: S.votes || 0 }; save(); } return Math.max(0, (S.votes || 0) - S.dt.b); };
@@ -11545,7 +11547,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const lvOpen = () => { try { return window.__GM.state().open + 1; } catch (e) { return M().lv; } };
     const goVote = () => { try { go('judge'); } catch (e) {} };
     const tab = id => { const b = document.getElementById(id); if (b) b.click(); };
-    const DEMO = { Landscapes: ['cove', 'travel'], Pets: ['goldie', 'pets'], Food: ['feast', 'food'], Travel: ['city', 'travel'], Night: ['city', 'night'], Style: ['disco', 'style'], People: ['hugs', 'portrait'] };
+    const DEMO = { Pets: ['goldie', 'pets'], Travel: ['cove', 'travel'], Nature: ['pineroad', 'night'], Family: ['hugs', 'selfie'], Garden: ['almond', 'fitness'], Kitchen: ['feast', 'food'], Home: ['villa', 'style'] };
     function addPhoto() { goVote(); setTimeout(() => { try { window.__fvPick(); } catch (e) { try { pickPhoto(false); } catch (e2) {} } }, 250); }
     function demoPhoto() { let z = null, d = DEMO.Pets; try { d = DEMO[window.__frCat ? window.__frCat() : 'Pets'] || DEMO.Pets; z = SEED.find(q => q.id === d[0]) || SEED.find(q => q.id === 'goldie'); } catch (e) {}
       if (!z) return; window.__msDemoAt = Date.now(); window.__frWant = 0; goVote(); setTimeout(() => { try { window.__fvDemo(z.src, d[1], z.title); } catch (e) {} }, 250); }
@@ -11559,10 +11561,10 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     // ---- the missions ----
     const L1 = [
       { ic: '🗳️', t: 'Vote 20 times', n: 20, p: m => (S.votes || 0) - m.v0, rw: 100, tap: () => { goVote(); toast('Tap a photo to vote'); }, nx: 'Next: unlock the $100 Free Roll',
-        win: () => { coins(100); cel({ title: 'Mission complete!', text: `<b>+100 coins.</b> ${best() ? 'Spend them on your photo to get it to 70' : 'Add a photo to spend them'} and unlock tonight’s <b>$100 Free Roll</b>.`,
-          cta: best() ? 'Improve my photo' : 'Add my photo', onCta: () => best() ? improve() : addPhoto(), later: best() ? 'Keep voting' : 'Use a Yofi demo photo', onLater: () => { if (!best()) demoPhoto(); } }); } },
-      { ic: '📸', t: () => best() ? 'Get your photo to 70' : 'Add a photo, get it to 70', n: 70, p: () => (best() ? best().s.total : 0), lab: v => best() ? `${v}/70` : 'No photo yet', fr: 1, tap: improve, nx: 'Reward: your photo in the $100 Free Roll',
-        win: () => { const p = mine().filter(q => q.s.total >= 70).sort((a, b) => b.s.total - a.s.total)[0]; const m = M(); m.frOn = 1; m.frDay0 = td();
+        win: () => { coins(100); cel({ title: 'Mission complete!', text: `<b>+100 coins.</b> ${bestFit() ? `Spend them getting your ${frC()} photo to 70` : `Today’s Free Roll is <b>${frC()}</b>. Add a ${frC().toLowerCase()} photo to spend them on`} and unlock tonight’s <b>$100 Free Roll</b>.`,
+          cta: bestFit() ? 'Improve my photo' : 'Add my photo', onCta: () => { const b = bestFit(); if (b) { S.cur = b.id; save(); try { go('studio'); } catch (e) {} } else addPhoto(); }, later: bestFit() ? 'Keep voting' : 'Use a Yofi demo photo', onLater: () => { if (!bestFit()) demoPhoto(); } }); } },
+      { ic: '📸', t: () => `Get a ${frC()} photo to 70`, n: 70, p: () => (bestFit() ? bestFit().s.total : 0), lab: v => bestFit() ? `${v}/70` : 'No photo yet', fr: 1, tap: () => { const b = bestFit(); if (b) { S.cur = b.id; save(); try { go('studio'); } catch (e) {} } else { window.__preCat = (window.__frFit ? window.__frFit()[0] : null) || null; addPhoto(); } }, nx: 'Reward: your photo in the $100 Free Roll',
+        win: () => { const p = fitPh().filter(q => q.s.total >= 70).sort((a, b) => b.s.total - a.s.total)[0]; const m = M(); m.frOn = 1; m.frDay0 = td();
           if (p && !p.demo) { S.frEntry = { d: td(), id: p.id }; save();
             cel({ src: p.src, score: p.s.total, title: 'Free Roll unlocked!', text: `<b>${esc(p.nm || alName(p))}</b> is in tonight’s <b>$100 Free Roll</b>. Vote 50 times today to qualify.`, cta: 'See the Free Roll', onCta: () => { if (window.__frPage) window.__frPage(); }, later: 'Keep voting', onLater: () => {} }); }
           else cel({ src: p ? p.src : null, score: p ? p.s.total : null, title: 'Mission complete!', text: 'Your demo photo hit 70. Add your own photo to enter tonight’s <b>$100 Free Roll</b>.', cta: 'Add my photo', onCta: addPhoto, later: 'Keep voting', onLater: () => {} }); } },
@@ -13685,7 +13687,7 @@ setInterval(() => { try { const l1 = window.__lv1 && window.__lv1(); document.qu
 </script>
 <script>/* frfunnel */
 (() => {
-  const DEMO = { Landscapes: ['cove', 'travel'], Pets: ['goldie', 'pets'], Food: ['feast', 'food'], Travel: ['city', 'travel'], Night: ['city', 'night'], Style: ['disco', 'style'], People: ['hugs', 'portrait'] };
+  const DEMO = { Pets: ['goldie', 'pets'], Travel: ['cove', 'travel'], Nature: ['pineroad', 'night'], Family: ['hugs', 'selfie'], Garden: ['almond', 'fitness'], Kitchen: ['feast', 'food'], Home: ['villa', 'style'] };
   let lifted = null, afterGift = false;
   const lift = () => { const sh = document.getElementById('sheet'); if (!sh || lifted) return; lifted = { home: sh.parentElement, nx: sh.nextSibling }; document.body.appendChild(sh); sh.classList.add('frf-top'); };
   const drop = () => { const sh = document.getElementById('sheet'); if (!sh || !lifted) return; sh.classList.remove('frf-top'); lifted.home.insertBefore(sh, lifted.nx && lifted.nx.parentNode === lifted.home ? lifted.nx : null); lifted = null; };
