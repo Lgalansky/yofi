@@ -1562,3 +1562,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - improveanim.py: glow-up result counts the new score up from the old one, fills the green bar, pops the +N tag and bumps the medal (gold flash at 70).
 - ribname.py: photo names no longer vanish from ribbon titles (name colouring skipped SVG text).
 - halls.py (Dec 19, user chose 'drop places'): galleries renamed Lobby, Studio, Salon, Atrium, Grand Hall (were Paris, Santorini, Sunlit Coast, Meadow Days, Alpine Glow); Eiffel icon is now a gold picture frame; 'Each room holds 4 of your photos'. Scenes stay as backgrounds.
+- frwelcome.py (Dec 19, user: website leads to an initial $100 Free Roll pop): new players (and any link ending #freeroll, for the website's Free Roll button) first see 'Win $100 free today' with the Free Roll art and a blue 'Start voting'. Once per browser (yofi.frw.v1); #freeroll always shows it.
