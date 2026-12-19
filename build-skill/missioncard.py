@@ -2,7 +2,8 @@
 #  Row 1: navy "LEVEL 1" pill, "Unlock Level 2" (serif), "2/4 photos at 70+" | the four photos (52px) with score chips
 #  (gold at 70+, white below) and a blue check on photos at 70+ | ›. Row 2 (under a thin line): 🏆 "$100 Daily Free Roll",
 #  🕗 8 PM, a progress bar and "0/100 votes ›" (taps open the Free Roll). No "Your mission" tab, no room name, no icon.
-#  Runs after missionfr.py.
+#  Runs after missionfr.py. Fix: the grid only applies while the app shows the card (it hides it with an inline display:none
+#  on other tabs; the grid rule had kept it on screen over Games).
 import sys
 src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
 s = open(src, encoding='utf-8').read()
@@ -13,7 +14,7 @@ s = s.replace(OLD, "r.innerHTML = '<span class=\"t\" aria-hidden=\"true\">🏆</
 s = s.replace("const em = r.querySelector('em'), t = ok ? 'Entry earned ✓' : n + '/100 votes';", "const em = r.querySelector('em'), t = ok ? 'Entry earned ✓' : n + '/100 votes';", 1)
 Z = 'html:is(#mcA,#mcB,#mcC,#mcD,#mcE,html) body:is(#mcF,#mcG,#mcH,#mcI,#mcJ,body) #shell #gmV.gm-v'
 CSS = f"""<style>/* missioncard */
-{Z}{{display:grid!important;grid-template-columns:auto 1fr auto;grid-template-areas:'a b c' 'd d d';align-items:center;column-gap:0;row-gap:0;padding:14px 12px 12px 16px!important;border-radius:24px!important;box-shadow:0 10px 24px -12px rgba(20,33,61,.35),inset 0 0 0 2px #EFE2C6!important}}
+{Z}:not([style*="display: none"]):not([style*="display:none"]){{display:grid!important;grid-template-columns:auto 1fr auto;grid-template-areas:'a b c' 'd d d';align-items:center;column-gap:0;row-gap:0;padding:14px 12px 12px 16px!important;border-radius:24px!important;box-shadow:0 10px 24px -12px rgba(20,33,61,.35),inset 0 0 0 2px #EFE2C6!important}}
 {Z} .gm-mis,{Z} .gm-ic{{display:none!important}}
 {Z} .gm-v1{{grid-area:a;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding-right:8px;margin:0!important;min-width:0}}
 {Z} .gm-v1 .mc-lv{{display:inline-block;padding:4px 10px 3px;border-radius:8px;background:#2D4E86;color:#fff;font:900 11px/1 'Nunito Sans',sans-serif;letter-spacing:.06em}}
