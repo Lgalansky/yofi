@@ -1,8 +1,7 @@
-# Skill preview (Dec 19, user: "use the tile"): the Daily Free Roll no longer opens by itself once a day (it popped too
-# early, right after a first upload, before the player had voted). Instead a slim tile sits on the Vote screen under the
-# photos: trophy, "Daily Free Roll · $100", a bar and "N/100 votes today" (→ "You qualified! Enter your photo" at 100).
-# Tapping it opens the Free Roll. It opens once by itself only when you reach 100 votes that day (a reward, not an
-# interruption).
+# Skill preview (Dec 19, user: "I suggest a reveal tile in voting"): the Daily Free Roll no longer opens by itself
+# once a day (it popped too early, right after a first upload). Instead, after your 10th vote of the day, one of the two
+# vote photos becomes a SPECIAL reveal tile; cracking it open shows "Daily Free Roll · $100 · Free entry" and then opens
+# the Free Roll. It opens once by itself again when you reach 100 votes that day (you qualified).
 # Usage: python3 build-skill/frtile.py in.html out.html   (preview: after crpop.py)
 import sys
 src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
@@ -13,24 +12,20 @@ assert s.count(a) == 1
 s = s.replace(a, """    /* frtile */ if (!S || !S.user) return;
     { const td = new Date().toDateString(); if (!S.dt || S.dt.d !== td) { S.dt = { d: td, b: S.votes || 0 }; save(); }
       const dv = Math.max(0, (S.votes || 0) - S.dt.b), N = 100, ok = dv >= N, pn0 = document.getElementById('panes'), onV = pn0 && pn0.dataset.at === 'judge';
-      let t = document.getElementById('frTile'); const host = document.getElementById('judge');
-      if (host && !t) { t = document.createElement('button'); t.id = 'frTile'; t.type = 'button'; t.onclick = () => { if (window.__frPage) window.__frPage(); }; host.appendChild(t); }
-      if (t) { const html = `<i class="frt-ic">🏆</i><span class="frt-tx"><b>Daily Free Roll · <em>$100</em></b><span class="frt-bar"><u style="width:${Math.min(100, dv)}%"></u></span><small>${ok ? 'You qualified! Enter your photo' : `${dv}/${N} votes today`}</small></span><i class="frt-go">›</i>`; if (t.dataset.h !== html) { t.innerHTML = html; t.dataset.h = html; } t.classList.toggle('frt-ok', ok); t.style.display = onV && !document.querySelector('#vfTile') ? '' : 'none'; }
+      if (onV && dv >= 10 && S.frReveal !== td && !VF_BUSY && !document.querySelector('#vfTile, #coach.on, #sheet.on, #flow.on, .jb-pop, .gm-pop, #fv, #dp') && document.querySelectorAll('#jcard button.tot-c').length >= 2) { S.frReveal = td; save(); vfTile('frl'); }
       if (ok && S.frQual !== td && onV && !document.querySelector('#coach.on, #sheet.on, #flow.on, .jb-pop, .gm-pop, #fv, #dp')) { S.frQual = td; save(); if (window.__frPage) window.__frPage(); }
       return; }
     if (S.frIntro === new Date().toDateString()) return;""")
-CSS = """<style>/* frtile */
-html body #frTile{position:absolute;left:14px;right:14px;bottom:calc(var(--pbH, 150px) + 12px);z-index:5;display:flex;align-items:center;gap:10px;padding:8px 12px;border:0;border-radius:18px;background:#FFFCF4;box-shadow:0 0 0 1.5px #E8DCC2,0 6px 14px -8px rgba(20,33,61,.4);text-align:left;font-family:'Nunito Sans',sans-serif;color:#14213D;cursor:pointer}
-html body #frTile .frt-ic{font-style:normal;font-size:24px;flex:none}
-html body #frTile .frt-tx{flex:1;min-width:0}
-html body #frTile b{display:block;font:900 16px Fraunces,Georgia,serif}html body #frTile b em{font-style:normal;color:#178045}
-html body #frTile .frt-bar{display:block;height:7px;margin:4px 0 2px;border-radius:99px;background:#E9DFCB;overflow:hidden}
-html body #frTile .frt-bar u{display:block;height:100%;border-radius:99px;background:linear-gradient(#5B90F5,#2A5FDC)}
-html body #frTile small{font:800 12px 'Nunito Sans';color:#5D4B44}
-html body #frTile .frt-go{font-style:normal;font:900 22px 'Nunito Sans';color:#2A5FDC}
-html body #frTile.frt-ok{box-shadow:0 0 0 2px #23A05A,0 6px 14px -8px rgba(20,33,61,.4)}html body #frTile.frt-ok small{color:#178045}
-</style>
-<script>/* frtile pos */ setInterval(() => { const pb = document.querySelector('#judge .pb-dd, .pb-dd, #pbCard'), t = document.getElementById('frTile'), j = document.getElementById('judge'); if (!t || !j) return; const tab = document.querySelector('.pb-tab'); if (tab && tab.offsetParent) { const jr = j.getBoundingClientRect(), tr = tab.getBoundingClientRect(); t.style.bottom = 'auto'; t.style.top = Math.round(tr.top - jr.top - t.offsetHeight - 14 + j.scrollTop) + 'px'; } }, 300);</script>
-"""
+CSS = """<style>/* frtile */ html body .vf-face.front.frl{background:radial-gradient(circle at 50% 40%,#FFE88A,#F2B530 60%,#C47E0C)!important;color:#14213D} html body .vf-face.front.frl h3{font:900 22px Fraunces,Georgia,serif} html body .vf-face.front.frl .vf-amt{display:block;font:900 44px Fraunces,Georgia,serif;color:#fff;text-shadow:0 3px 0 #B87808}</style>\n"""
 k = s.rfind('</body>'); s = s[:k] + CSS + s[k:]
+A = "else if (kind === 'jpd') {"
+assert s.count(A) == 1
+s = s.replace(A, "else if (kind === 'frl') { const r = vfRel(fr); vfPop(sh, r.x + r.w / 2, r.y + r.h / 2, ['#F3D27A', '#E0A82E', '#5B8DEF', '#fff'], 48); setTimeout(() => { el.remove(); VF_BUSY = 0; if (window.__frPage) window.__frPage(); }, 1700); }\n      " + A)
+B = "kind === 'coins' ? { ic: '🃏'"
+assert s.count(B) == 1
+s = s.replace(B, "kind === 'frl' ? { ic: '🏆', t: 'Daily Free Roll', s: '<b class=\"vf-amt\">$100</b> Free entry today' } : " + B)
+C = "kind === 'x2' || kind === 'jpd' || kind === 'x2p' ? 'gold'"
+assert s.count(C) == 1
+s = s.replace(C, "kind === 'x2' || kind === 'jpd' || kind === 'x2p' || kind === 'frl' ? 'gold'")
+s = s.replace("function vfTile(kind) {", "window.__frlTest = () => vfTile('frl');\nfunction vfTile(kind) {", 1)
 open(p, 'w', encoding='utf-8').write(s); print('frtile ok')

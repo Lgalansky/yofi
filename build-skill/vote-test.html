@@ -7938,10 +7938,11 @@ function vfShPaint() { const f = $('#sFlame'); if (!f) return; let b = $('#vfSh'
   if (!b) { b = document.createElement('button'); b.id = 'vfSh'; b.className = 'vf-sh'; b.setAttribute('aria-label', 'Shields'); f.after(b); b.onclick = () => toast(`🛡 ${S.shields || 0} of ${VF_MAXSH} shields · each one blocks a steal while you’re away`); }
   b.hidden = !n; const h = `🛡<b>${n}</b>`; if (b.innerHTML !== h) b.innerHTML = h; }
 // 2. the special tile: one of the two vote photos
+window.__frlTest = () => vfTile('frl');
 function vfTile(kind) { const sh = $('#shell'), ph = [...document.querySelectorAll('#jcard button.tot-c')]; if (!sh || ph.length < 2) return; VF_BUSY = 1;
   const k = Math.random() < .5 ? 0 : 1, a = vfRel(ph[k]), b = vfRel(ph[1 - k]);
   const amt = kind === 'coins' ? (r => r < .6 ? 20 : r < .9 ? 50 : 100)(Math.random()) : 0;
-  const face = kind === 'coins' ? { ic: '🃏', t: amt === 100 ? 'MEGA Joker!' : amt === 50 ? 'Big Joker!' : 'Joker!', s: `<b class="vf-amt">+${amt}</b> ${gemIcon('vf-gi')}` } : kind === 'steal' ? { ic: '🦝', t: 'Steal!', s: 'Steal time!' } : { ic: '🛡', t: 'Shield!', s: 'Blocks a steal' };
+  const face = kind === 'frl' ? { ic: '🏆', t: 'Daily Free Roll', s: '<b class="vf-amt">$100</b> Free entry today' } : kind === 'coins' ? { ic: '🃏', t: amt === 100 ? 'MEGA Joker!' : amt === 50 ? 'Big Joker!' : 'Joker!', s: `<b class="vf-amt">+${amt}</b> ${gemIcon('vf-gi')}` } : kind === 'steal' ? { ic: '🦝', t: 'Steal!', s: 'Steal time!' } : { ic: '🛡', t: 'Shield!', s: 'Blocks a steal' };
   const el = document.createElement('div'); el.id = 'vfTile';
   el.innerHTML = `<div class="vf-wait" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px"><span>✨ Reveal the special photo first</span></div>
     <button class="vf-flip" style="left:${a.x}px;top:${a.y}px;width:${a.w}px;height:${a.h}px" aria-label="Special photo, tap to reveal">
@@ -7954,7 +7955,7 @@ function vfTile(kind) { const sh = $('#shell'), ph = [...document.querySelectorA
   const wt = el.querySelector('.vf-wait'), fp = el.querySelector('.vf-flip'), put = (n, r) => { const k = r.x + ',' + r.y + ',' + r.w + ',' + r.h; if (n.dataset.pk === k) return; n.dataset.pk = k; n.style.left = r.x + 'px'; n.style.top = r.y + 'px'; n.style.width = r.w + 'px'; n.style.height = r.h + 'px'; };
   const follow = () => { if (!el.isConnected) return; const cur = document.querySelectorAll('#jcard button.tot-c'); if (cur.length >= 2) { put(fp, vfRel(cur[k])); put(wt, vfRel(cur[1 - k])); } requestAnimationFrame(follow); }; follow(); // re-find the photos every frame: they can be rebuilt or pushed down
   const done = (ms = 1500) => setTimeout(() => { el.classList.remove('on'); setTimeout(() => { el.remove(); VF_BUSY = 0; }, 250); }, ms);
-  let taps = 0; const hue = kind === 'coins' ? 'gold' : kind === 'steal' ? 'blue' : kind === 'chal' ? 'red' : kind === 'jduel' ? 'blue' : kind === 'x2' || kind === 'jpd' || kind === 'x2p' ? 'gold' : 'silver', tapTx = ['Tap to crack it open', 'Again!', 'One more!'];
+  let taps = 0; const hue = kind === 'coins' ? 'gold' : kind === 'steal' ? 'blue' : kind === 'chal' ? 'red' : kind === 'jduel' ? 'blue' : kind === 'x2' || kind === 'jpd' || kind === 'x2p' || kind === 'frl' ? 'gold' : 'silver', tapTx = ['Tap to crack it open', 'Again!', 'One more!'];
   el.querySelector('.vf-flip').onclick = () => { if (el.classList.contains('open')) return; taps++; const fl = el.querySelector('.vf-flip'), r0 = vfRel(fl);
     fl.classList.remove('shud'); void fl.offsetWidth; fl.classList.add('shud');
     if (taps < 3) { el.classList.add('t' + taps); if (taps === 2) el.classList.add('hue-' + hue); el.querySelector('.vf-tap').textContent = tapTx[taps];
@@ -7972,6 +7973,7 @@ function vfTile(kind) { const sh = $('#shell'), ph = [...document.querySelectorA
         done(mega ? 2400 : big ? 2000 : 1700); }
       else if (kind === 'shield') { S.shields = Math.min(VF_MAXSH, (S.shields || 0) + 1); save(); vfShPaint(); const sb = $('#vfSh'); if (sb) { sb.classList.remove('bump'); void sb.offsetWidth; sb.classList.add('bump'); } done(1600); }
       else if (kind === 'x2p') { const r = vfRel(fr); vfPop(sh, r.x + r.w / 2, r.y + r.h / 2, ['#F3D27A', '#E0A82E', '#5B8DEF', '#fff'], 44); S.x2p = Date.now() + 10 * 60e3; save(); setTimeout(() => { el.remove(); VF_BUSY = 0; try { window.__x2pPop(); } catch (e) {} }, 1500); }
+      else if (kind === 'frl') { const r = vfRel(fr); vfPop(sh, r.x + r.w / 2, r.y + r.h / 2, ['#F3D27A', '#E0A82E', '#5B8DEF', '#fff'], 48); setTimeout(() => { el.remove(); VF_BUSY = 0; if (window.__frPage) window.__frPage(); }, 1700); }
       else if (kind === 'jpd') { const r = vfRel(fr); vfPop(sh, r.x + r.w / 2, r.y + r.h / 2, ['#F3D27A', '#E0A82E', '#FF4FB0', '#5B8DEF', '#fff'], 48); setTimeout(() => { el.remove(); VF_BUSY = 0; try { const k = CATS8.filter(c => c !== 'any').find(c => lgMine(c)); if (k) { goCash(); lgCat(k); } else if (window.__jsSheet) window.__jsSheet(); } catch (e) {} }, 1600); }
       else if (kind === 'x2') { const r = vfRel(fr); vfPop(sh, r.x + r.w / 2, r.y + r.h / 2, ['#F3D27A', '#E0A82E', '#5B8DEF', '#fff'], 44); S.boostN = 10; save(); x2Paint(); setTimeout(() => { const c = $('#x2Chip'); if (c) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } }, 900); done(1700); }
       else if (kind === 'jduel') { const r = vfRel(fr); vfPop(sh, r.x + r.w / 2, r.y + r.h / 2, ['#2F5BD8', '#E23B3B', '#F3D27A', '#fff'], 40); setTimeout(() => { el.remove(); VF_BUSY = 0; try { QS_SEL = 2; qsSheet(); } catch (e) {} }, 1600); }
@@ -11171,9 +11173,7 @@ window.__gmChips = lv => { const L = { 1: [['📷', 'Photo Duel'], ['🃏', 'Pai
     /* frtile */ if (!S || !S.user) return;
     { const td = new Date().toDateString(); if (!S.dt || S.dt.d !== td) { S.dt = { d: td, b: S.votes || 0 }; save(); }
       const dv = Math.max(0, (S.votes || 0) - S.dt.b), N = 100, ok = dv >= N, pn0 = document.getElementById('panes'), onV = pn0 && pn0.dataset.at === 'judge';
-      let t = document.getElementById('frTile'); const host = document.getElementById('judge');
-      if (host && !t) { t = document.createElement('button'); t.id = 'frTile'; t.type = 'button'; t.onclick = () => { if (window.__frPage) window.__frPage(); }; host.appendChild(t); }
-      if (t) { const html = `<i class="frt-ic">🏆</i><span class="frt-tx"><b>Daily Free Roll · <em>$100</em></b><span class="frt-bar"><u style="width:${Math.min(100, dv)}%"></u></span><small>${ok ? 'You qualified! Enter your photo' : `${dv}/${N} votes today`}</small></span><i class="frt-go">›</i>`; if (t.dataset.h !== html) { t.innerHTML = html; t.dataset.h = html; } t.classList.toggle('frt-ok', ok); t.style.display = onV && !document.querySelector('#vfTile') ? '' : 'none'; }
+      if (onV && dv >= 10 && S.frReveal !== td && !VF_BUSY && !document.querySelector('#vfTile, #coach.on, #sheet.on, #flow.on, .jb-pop, .gm-pop, #fv, #dp') && document.querySelectorAll('#jcard button.tot-c').length >= 2) { S.frReveal = td; save(); vfTile('frl'); }
       if (ok && S.frQual !== td && onV && !document.querySelector('#coach.on, #sheet.on, #flow.on, .jb-pop, .gm-pop, #fv, #dp')) { S.frQual = td; save(); if (window.__frPage) window.__frPage(); }
       return; }
     if (S.frIntro === new Date().toDateString()) return;
@@ -13345,16 +13345,5 @@ html:is(#ssZa,#ssZb,#ssZc,html) body:is(#ssZd,#ssZe,body) #shell .gm-v .gm-th b.
   } catch (e) {} }, 80);
 })();
 </script>
-<style>/* frtile */
-html body #frTile{position:absolute;left:14px;right:14px;bottom:calc(var(--pbH, 150px) + 12px);z-index:5;display:flex;align-items:center;gap:10px;padding:8px 12px;border:0;border-radius:18px;background:#FFFCF4;box-shadow:0 0 0 1.5px #E8DCC2,0 6px 14px -8px rgba(20,33,61,.4);text-align:left;font-family:'Nunito Sans',sans-serif;color:#14213D;cursor:pointer}
-html body #frTile .frt-ic{font-style:normal;font-size:24px;flex:none}
-html body #frTile .frt-tx{flex:1;min-width:0}
-html body #frTile b{display:block;font:900 16px Fraunces,Georgia,serif}html body #frTile b em{font-style:normal;color:#178045}
-html body #frTile .frt-bar{display:block;height:7px;margin:4px 0 2px;border-radius:99px;background:#E9DFCB;overflow:hidden}
-html body #frTile .frt-bar u{display:block;height:100%;border-radius:99px;background:linear-gradient(#5B90F5,#2A5FDC)}
-html body #frTile small{font:800 12px 'Nunito Sans';color:#5D4B44}
-html body #frTile .frt-go{font-style:normal;font:900 22px 'Nunito Sans';color:#2A5FDC}
-html body #frTile.frt-ok{box-shadow:0 0 0 2px #23A05A,0 6px 14px -8px rgba(20,33,61,.4)}html body #frTile.frt-ok small{color:#178045}
-</style>
-<script>/* frtile pos */ setInterval(() => { const pb = document.querySelector('#judge .pb-dd, .pb-dd, #pbCard'), t = document.getElementById('frTile'), j = document.getElementById('judge'); if (!t || !j) return; const tab = document.querySelector('.pb-tab'); if (tab && tab.offsetParent) { const jr = j.getBoundingClientRect(), tr = tab.getBoundingClientRect(); t.style.bottom = 'auto'; t.style.top = Math.round(tr.top - jr.top - t.offsetHeight - 14 + j.scrollTop) + 'px'; } }, 300);</script>
+<style>/* frtile */ html body .vf-face.front.frl{background:radial-gradient(circle at 50% 40%,#FFE88A,#F2B530 60%,#C47E0C)!important;color:#14213D} html body .vf-face.front.frl h3{font:900 22px Fraunces,Georgia,serif} html body .vf-face.front.frl .vf-amt{display:block;font:900 44px Fraunces,Georgia,serif;color:#fff;text-shadow:0 3px 0 #B87808}</style>
 </body></html>
