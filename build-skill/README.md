@@ -1541,3 +1541,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - auditfix.py (Dec 19, user signed off): Welcome vote (blue Yofi, white pills, Welcome gift card with gold tab), First deposit bonus prize pop, "<gallery> is open!" win screen. Runs after dpcard.py.
 - shieldpop.py (Dec 19, user mock): Shields sheet as a prize pop (ribbon, "Ready to use N/3", three shield slots, "Protect your photos", blue Keep voting). Runs after auditfix.py.
 - shieldpop.py update (Dec 19, user mock): "Active shields" label, glossy filled shield with sparkles. rivalcalm.py: Rivals/History keep navy score pills (user choice), cards get the soft cream edge, Find a rival is cream. Runs after shieldpop.py.
+- stagefrp fix (Dec 19): one clock icon on the Free Roll time line. framepop.py / namepop.py: proposals, not applied.

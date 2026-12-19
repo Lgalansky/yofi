@@ -20,7 +20,7 @@ HELPERS
     if (!bn || !big || !ent) return;
     f.classList.add('sf');
     const title = bn.textContent.replace(/[❦]/g, '').trim();
-    const when = pill ? pill.textContent.replace(/^.*Next one\s*/i, '').replace(/^tomorrow/i, 'Tomorrow').trim() : '';
+    const when = pill ? pill.textContent.replace(/[\u{1F550}-\u{1F567}\u23F0\u23F1\u23F2\u231A]/gu, '').replace(/^.*Next one\s*/i, '').replace(/^tomorrow/i, 'Tomorrow').trim() : '';
     const head = document.createElement('div'); head.className = 'sf-head';
     head.innerHTML = `<div class="stg-rib">${ribbon(title).replace(/id="(\w+)"/g, 'id="$1Sf"').replace(/#(\w+)\)/g, '#$1Sf)').replace(/href="#(\w+)"/g, 'href="#$1Sf"')}</div><div class="sf-pz"><small>Cash prize</small><b>${star('k1', '#FFD24A')}<span>${big.textContent}</span>${star('k2', '#FFD24A')}</b><p>Plus coins for 4th–20th place</p>${when ? `<em>🕗 ${when}</em>` : ''}</div>`;
     head.querySelectorAll('textPath').forEach(x => { x.textContent = title; });
