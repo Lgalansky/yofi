@@ -151,6 +151,11 @@ html body #sheet .frp.sf .sf-rules li:last-child{border-bottom:0}
 html body #sheet .frp.sf .sf-rules i{font-style:normal;font-size:22px;flex:none;width:28px;text-align:center}
 html body #sheet .frp.sf .sf-lbw{margin-top:20px;text-align:left}
 html body #sheet .frp.sf .sf-lbw .frp-lbh{justify-content:center;text-align:center}
+
+/* keep the pop inside the screen: no sideways drift (Dec 19, user) */
+html body #sheet.on:has(.frp.sf),html body #sheet.on:has(.frp.sf) #sheetBody{overflow-x:hidden!important;max-width:100vw!important;box-sizing:border-box!important;touch-action:pan-y}
+html body #sheet .frp.sf,html body #sheet .frp.sf *{box-sizing:border-box;max-width:100%}
+html body #sheet .frp.sf .sf-head .stg-rib{max-width:none;left:-6px!important;right:-6px!important}
 </style>
 """
 JS = JS.replace('HELPERS', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stg_helpers.js')).read())
