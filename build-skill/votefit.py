@@ -3,6 +3,7 @@
 #  - The two vote photos shrink (from the top centre) whenever they would run into the Photo Bank card, so they never
 #    overlap it on shorter screens; on tall screens nothing changes.
 #  - The gold "Your mission" tab is back on the mission card (missioncard.py had hidden it).
+#  - Update (user): the navy "LEVEL 1" pill under Your mission is removed (the title already says "Unlock Level 2").
 import sys
 src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
 s = open(src, encoding='utf-8').read()
@@ -10,6 +11,7 @@ if '/* votefit */' in s: sys.exit('votefit already applied')
 A = "{Z} .gm-mis,{Z} .gm-ic{{display:none!important}}"
 X = """<style>/* votefit */
 html:is(#vtA,#vtB,#vtC,#vtD,#vtE,#vtF,html) body:is(#vtG,#vtH,#vtI,#vtJ,#vtK,#vtL,body) #shell #gmV.gm-v .gm-mis{display:block!important}
+html body #shell #gmV.gm-v .gm-v1 .mc-lv{display:none!important}
 #jcard.vf-fit{transform-origin:50% 0;transition:transform .2s ease}
 </style>
 <script>/* votefit */

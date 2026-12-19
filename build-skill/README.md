@@ -1570,3 +1570,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - missioncard.py fix (Dec 19, user: 'menu stuck'): the mission card no longer stays on screen over Games and Gallery (its grid rule overrode the app's inline display:none).
 - grabdog.py (Dec 19, user chose 'Photo Grab + Guard Dog'): player-facing raid -> grab and shield -> Guard Dog everywhere (text, aria-label, title, alt; code and saved data unchanged); PHOTO GRAB and GUARD DOG tile art (assets/grab.jpg, assets/guarddog.jpg); revealing a Guard Dog opens a prize pop explaining it ('chases off the next photo grab… You have N of 3', blue Got it).
 - votefit.py (Dec 19, user): vote photos shrink from the top centre when they'd run into the Photo Bank on shorter screens (no change on tall ones); the gold 'Your mission' tab is back on the mission card.
+- votefit.py update (Dec 19, user): LEVEL 1 pill removed from the mission card.
