@@ -1554,3 +1554,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - pptile.py: the coin Pairs tile now hides behind the crack-to-reveal back like the other special tiles, with neon-style art (art/ppc-tile); revealing it opens the 6-pair coin board.
 - imflash.py: Improve pop no longer flashes when a touch-up is tapped (restyle passes run right after each re-render, before paint).
 - improvelayout.py: Improve pop per user mock: taller rounded photo with no white frame, sitting below the ribbon; tighter score card and tiles.
+- improvewide.py: Improve pop card nearly edge to edge with less side padding, so the photo spans almost the full card (user mock).
