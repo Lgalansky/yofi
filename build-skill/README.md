@@ -1557,3 +1557,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - improvewide.py: Improve pop card nearly edge to edge with less side padding, so the photo spans almost the full card (user mock).
 - improvewide.py update: photo, score card, tiles and button share the same left/right edges (user).
 - improvewide.py update: ribbon narrower (82% of card), straddles the card's top edge and sits fully above the photo (user).
+- improvewide.py update: in the welcome Improve pop the card keeps its normal width (the edge-to-edge widening only applies on the Gallery improve screen), so nothing is clipped at the sides (user).

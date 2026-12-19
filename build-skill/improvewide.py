@@ -13,6 +13,7 @@ CSS = f"""<style>/* improvewide */
 {Z} .sti-rib{{width:82%!important;left:9%!important;right:auto!important;top:-49px!important;height:auto!important}}
 {Z} .sti-rib svg.stg-rsvg{{width:100%!important;height:auto!important;display:block!important}}
 {Z} .im3-ph{{margin-top:34px!important}}
+html:is(#iwZa,#iwZb,#iwZc,#iwZd,#iwZe,#iwZf,#iwZg,html) body:is(#iwZh,#iwZi,#iwZj,#iwZk,#iwZl,#iwZm,body) .fv-card.im3p .im3.sti{{margin-left:0!important;margin-right:0!important}}
 </style>
 """
 k = s.rfind('</body>'); s = s[:k] + CSS + s[k:]
