@@ -13199,4 +13199,25 @@ html body #fv .fv-card.frp2 small{font:700 13px 'Nunito Sans'!important;color:#6
   } catch (e) {} }, 100);
 })();
 </script>
+<script>/* signpop */
+setInterval(()=>{try{(()=>{const c=document.querySelector('#fv .fv-card.su:not([data-sg])');if(!c)return;c.dataset.sg=1;if(!document.getElementById('sgSt')){const st=document.createElement('style');st.id='sgSt';st.textContent=`
+#fv .fv-pop:has(.fv-card.su){background:rgba(11,20,48,.88)!important;backdrop-filter:none!important}
+#fv .fv-card.su{position:relative;overflow:visible!important;max-height:none!important;padding:0 18px 14px!important;border-radius:30px!important;background:linear-gradient(180deg,#FFFBF0,#FFF4DE)!important;box-shadow:0 0 0 3px #E8B640,0 0 0 6px rgba(255,255,255,.3),0 18px 40px -12px rgba(0,0,0,.6)!important}
+#fv .fv-card.su .fv-demo,#fv .fv-card.su > h2{display:none!important}
+#fv .fv-card.su .mk-rib{position:absolute;left:-14px;right:-14px;top:-46px;z-index:6;pointer-events:none}#fv .fv-card.su .mk-rib svg{width:100%;height:auto;filter:drop-shadow(0 6px 6px rgba(10,20,60,.4))}
+#fv .fv-card.su .mk-rib .fv-x2{pointer-events:auto;position:absolute!important;right:20px!important;top:44px!important;left:auto!important;z-index:9;width:36px;height:36px;border-radius:50%!important;background:#fff!important;box-shadow:0 2px 6px rgba(0,0,0,.3)!important}
+#fv .fv-card.su .mk-band{margin:0 -18px 0;padding:36px 14px 90px;border-radius:28px 28px 0 0;text-align:center;background:radial-gradient(circle at 50% 100%,rgba(255,220,120,.55),transparent 45%),repeating-conic-gradient(from 0deg at 50% 100%,rgba(255,255,255,.12) 0 7deg,transparent 7deg 16deg),linear-gradient(#4A8BFF,#2457E6 60%,#1C45B5)}
+#fv .fv-card.su .mk-band small{display:block;font:900 18px "Nunito Sans";color:#fff}#fv .fv-card.su .mk-band b{display:block;margin-bottom:24px;font:900 38px/1.1 Fraunces,Georgia,serif;color:#FFDD3C;text-shadow:0 3px 0 #C77A00,0 0 18px rgba(255,210,60,.55)}
+#fv .fv-card.su .fv-mini{margin:-90px auto 14px!important;position:relative;z-index:2;transform:rotate(-3deg)}
+#fv .fv-card.su .fv-mini img{border:8px solid #fff!important;border-radius:4px!important;box-shadow:0 14px 26px -12px rgba(20,33,61,.6)!important}
+#fv .fv-card.su .fv-mini b{background:radial-gradient(circle at 35% 28%,#fff,#E3E7EF 55%,#B9C0CF)!important;box-shadow:inset 0 0 0 2px #C9CFDB,inset 0 0 0 5px #fff,inset 0 0 0 6px #C9CFDB,0 3px 5px rgba(20,33,61,.35)!important;font-family:Fraunces,Georgia,serif!important;color:#14213D!important}
+#fv .fv-card.su > p:not(.fv-err){font:800 17px/1.35 "Nunito Sans"!important;color:#14213D!important}
+#fv .fv-card.su .fv-link{font:900 18px "Nunito Sans"!important;color:#2A5FDC!important}
+`;document.head.appendChild(st);}
+const w=370,t='Ready to compete!',nm=(c.querySelector('p')||{}).textContent.match(/enter (\S+) in (\S+)/)||[];
+const r=document.createElement('div');r.className='mk-rib';r.innerHTML=`<svg viewBox="0 0 ${w} 96"><defs><linearGradient id="sgR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C86F5"/><stop offset=".5" stop-color="#2A5FDC"/><stop offset="1" stop-color="#1C45B5"/></linearGradient><path id="sgP" d="M 40 60 Q ${w/2} 28 ${w-40} 60"/></defs><path d="M4 46 L46 40 L46 84 L4 90 L20 68 Z" fill="#163A99"/><path d="M${w-4} 46 L${w-46} 40 L${w-46} 84 L${w-4} 90 L${w-20} 68 Z" fill="#163A99"/><path d="M30 30 Q ${w/2} -4 ${w-30} 30 L ${w-30} 76 Q ${w/2} 42 30 76 Z" fill="url(#sgR)" stroke="#163A99" stroke-width="2"/><path d="M34 34 Q ${w/2} 2 ${w-34} 34 L ${w-34} 40 Q ${w/2} 9 34 40 Z" fill="#fff" opacity=".28"/><text font-family="Fraunces,Georgia,serif" font-weight="900" font-size="28" fill="#fff" text-anchor="middle"><textPath href="#sgP" startOffset="50%">${t}</textPath></text></svg>`;
+const b=document.createElement('div');b.className='mk-band';b.innerHTML=`<small>Free entry</small><b>${nm[1]||'Milo'} in ${(nm[2]||'Pets').replace(/\W/g,'')}</b>`;
+c.prepend(b);c.prepend(r);const x=c.querySelector('.fv-x2');if(x)r.appendChild(x);const p=c.querySelector('p');if(p)p.textContent='Create your free account to enter and see how many votes you get.';})()
+}catch(e){}},120);
+</script>
 </body></html>
