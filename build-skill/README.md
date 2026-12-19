@@ -1558,3 +1558,6 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - improvewide.py update: photo, score card, tiles and button share the same left/right edges (user).
 - improvewide.py update: ribbon narrower (82% of card), straddles the card's top edge and sits fully above the photo (user).
 - improvewide.py update: in the welcome Improve pop the card keeps its normal width (the edge-to-edge widening only applies on the Gallery improve screen), so nothing is clipped at the sides (user).
+- improvecap.py (Dec 19, user chose '2 steps reach Gold'): under 70 the 1st Improve adds about half the gap to 70, the 2nd lands exactly on 70; at Gold after 2 improves every tile is done and the Gold pop drops 'Keep improving'.
+- improveanim.py: glow-up result counts the new score up from the old one, fills the green bar, pops the +N tag and bumps the medal (gold flash at 70).
+- ribname.py: photo names no longer vanish from ribbon titles (name colouring skipped SVG text).
