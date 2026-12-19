@@ -231,17 +231,18 @@
 #landing .ca-sub b{color:#14213D}
 #landing .frc-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;margin:14px 0 18px;padding:0 16px;border:0;border-radius:999px;cursor:pointer;background:linear-gradient(#4c86f5,#2a5fdc 55%,#1c45b5);color:#fff;font:900 20px/1.1 Fraunces,serif;text-shadow:0 2px 0 rgba(18,50,137,.55);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 5px 0 #123289,0 12px 18px -8px rgba(18,50,137,.5);transition:transform .12s}
 #landing .frc-go:active{transform:translateY(3px)}
-#landing .frc-go + .ca-sub{margin-top:0}
+#landing .frc-go{margin:18px 0 22px}
 html body #landing #fvEarn{display:none!important}
 </style>
 <script>/* frtilehome */
 window.__caKeep = 1;
 (() => { try {
   /* frcta */ const g = document.querySelector('#landing .ca-grid'), sub = document.querySelector('#landing .ca-sub'); if (!g || !sub) return;
-  sub.dataset.frt = 1; sub.textContent = 'Or select a category to compete in.';
+  sub.dataset.frt = 1; sub.textContent = 'Select a category to compete in.'; /* frcta2 */
   const go = document.createElement('button'); go.type = 'button'; go.className = 'frc-go'; go.innerHTML = '🏆 Enter the $100 Daily Free Roll';
   go.onclick = () => { try { if (window.__frFunnel) window.__frFunnel(true); else if (window.__fvEarn) window.__fvEarn(); } catch (e) {} };
-  sub.before(go);
+  g.after(go);
+  const keep = () => { try { const w = document.querySelector('#landing .ca-win'); if (w && go.nextElementSibling !== w) go.after(w); } catch (e) {} }; keep(); document.addEventListener('DOMContentLoaded', keep); setInterval(keep, 500);
 } catch (e) {} })();
 </script>
         <!-- catpick: no any-photo button -->
