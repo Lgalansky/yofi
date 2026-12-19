@@ -11569,8 +11569,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     // ---- the missions ----
     const L1 = [
       { ic: '🗳️', t: 'Vote 20 times', n: 20, p: m => (S.votes || 0) - m.v0, rw: 100, tap: () => { goVote(); toast('Tap a photo to vote'); }, nx: 'Next: unlock the $100 Free Roll',
-        win: () => { coins(100); cel({ title: 'Mission complete!', text: `<b>+100 coins.</b> ${bestFit() ? `Spend them getting your ${frC()} photo to 70` : `Today’s Free Roll is <b>${frC()}</b>. Add a ${frC().toLowerCase()} photo to spend them on`} and unlock tonight’s <b>$100 Free Roll</b>.`,
-          cta: bestFit() ? 'Improve my photo' : 'Add my photo', onCta: () => { const b = bestFit(); if (b) { S.cur = b.id; save(); try { go('studio'); } catch (e) {} } else addPhoto(); }, later: bestFit() ? 'Keep voting' : 'Use a Yofi demo photo', onLater: () => { if (!bestFit()) demoPhoto(); } }); } },
+        win: () => { coins(100); toast('Mission complete · +100 coins'); } },
       { ic: '📸', t: () => `Get a ${frC()} photo to 70`, n: 70, p: () => (bestFit() ? bestFit().s.total : 0), lab: v => bestFit() ? `${v}/70` : 'No photo yet', fr: 1, tap: () => { const b = bestFit(); if (b) { S.cur = b.id; save(); try { go('studio'); } catch (e) {} } else { window.__preCat = (window.__frFit ? window.__frFit()[0] : null) || null; addPhoto(); } }, nx: 'Reward: your photo in the $100 Free Roll',
         win: () => { const p = fitPh().filter(q => q.s.total >= 70).sort((a, b) => b.s.total - a.s.total)[0]; const m = M(); m.frOn = 1; m.frDay0 = td(); if (p) { m.p2 = p.id; m.p2t = Date.now(); }
           if (p && !p.demo) { S.frEntry = { d: td(), id: p.id }; save(); goldPop(p, 'Free Roll unlocked', per => ({ text: `Now earns you <b>${per} coins</b> every vote, and it’s in tonight’s <b>$100 Free Roll</b>. Vote 50 times today to qualify.`, cta: 'See the Free Roll', onCta: () => { if (window.__frPage) window.__frPage(); }, later: 'Keep voting', onLater: () => {} })); }
@@ -11582,9 +11581,9 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
         win: () => { M().lv = 2; newGames(2); } }];
     const L2 = [
       { ic: '🦝', t: 'Try a photo grab', n: 1, p: m => (m.grab || grabs() - m.g0 > 0) ? 1 : 0, lab: v => v ? 'Done' : 'Not yet', rw: 50, tap: grab,
-        win: () => { coins(50); cel({ title: 'Mission complete!', text: '<b>+50 coins.</b> Next mission: play your first duel.', cta: 'Next mission', onCta: () => {}, later: '', onLater: null }); } },
+        win: () => { coins(50); toast('Mission complete · +50 coins'); } },
       { ic: '⚔️', t: 'Play your first duel', n: 1, p: m => m.duel ? 1 : 0, lab: v => v ? 'Done' : 'Play for coins', rw: 50, tap: duel,
-        win: () => { coins(50); cel({ title: 'Mission complete!', text: '<b>+50 coins.</b> Next mission: get a second photo to 70.', cta: 'Next mission', onCta: () => {}, later: '', onLater: null }); } },
+        win: () => { coins(50); toast('Mission complete · +50 coins'); } },
       { ic: '📸', t: 'Get a 2nd photo to 70', n: 2, p: () => at70(), lab: v => `${v}/2 photos`, tap: () => (mine().length < 2 ? addPhoto() : improve()), nx: 'Reward: Jackpot Duels open', win: () => { M().lv = 3; newGames(3); } }];
     const LN = lv => [{ ic: '📸', t: `Get ${lv} photos to 70`, n: lv, p: () => at70(), lab: v => `${v}/${lv} photos`, tap: () => (mine().length < lv ? addPhoto() : improve()), nx: `Reward: ${UNLL[lv + 1] || 'new games'} open`, win: () => { M().lv = lv + 1; newGames(lv + 1); } }];
     const FR = { ic: '🏆', t: 'Today’s $100 Free Roll', n: 50, p: () => dayVotes(), lab: v => `${v}/50 votes`, tap: () => { if (window.__frPage) window.__frPage(); }, nx: 'Winners at 8 PM', daily: 1 };
@@ -13787,6 +13786,7 @@ html body .imk-row .imk-ps{flex:1;font:900 21px/1.05 Fraunces,serif;color:#14213
   // the opening's gift pop after 5 votes: "Your first mission", one button
   setInterval(() => { try { const gp = [...document.querySelectorAll('#fv .fv-pop')].find(x => x.querySelector('#fvAdd') && !x.dataset.ms); if (!gp) return; gp.dataset.ms = 1;
     const h = gp.querySelector('h2'), p = gp.querySelector('h2 + p'), add = gp.querySelector('#fvAdd'), demo = gp.querySelector('#fvMilo'), k = gp.querySelector('[data-keep]');
+    /* nomisspop */ if (k) { k.click(); return; }
     if (h) h.textContent = 'Your first mission'; if (p) p.innerHTML = 'Vote <b>20 times</b> to earn <b>100 coins</b>, then use them on your photo to unlock tonight’s <b>$100 Free Roll</b>.';
     if (demo) demo.remove(); if (k) k.style.display = 'none';
     gp.querySelectorAll('textPath').forEach(t => { if (/Add your photo/.test(t.textContent)) t.textContent = 'Your first mission'; });
@@ -13794,6 +13794,9 @@ html body .imk-row .imk-ps{flex:1;font:900 21px/1.05 Fraunces,serif;color:#14213
   } catch (e) {} }, 200);
 })();
 </script>
+<style>/* nomisspop */
+#fv .fv-pop:has(#fvAdd){visibility:hidden!important}
+</style>
 <style>/* missions-v2 */
 html:is(#mcA,#mcB,#mcC,#mcD,#mcE,#mcK,html) body:is(#mcF,#mcG,#mcH,#mcI,#mcJ,#mcL,body) #shell #gmV.gm-v.ms-on > :not(.ms-in){display:none!important}
 html:is(#mcA,#mcB,#mcC,#mcD,#mcE,#mcK,html) body:is(#mcF,#mcG,#mcH,#mcI,#mcJ,#mcL,body) #shell #gmV.gm-v.ms-on:not([style*="display: none"]):not([style*="display:none"]){display:block!important;padding:12px 14px!important}
