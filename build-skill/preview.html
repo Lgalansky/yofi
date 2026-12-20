@@ -10692,7 +10692,7 @@ ${lvl < 1 ? `      <div class="gx-sec"><h2>Quick Duels</h2></div>${banner(1)}<di
 `}`;
     const ORDER = [0, 1, 2, 3];
     const DTC = COINVIEW.slice(0, COINVIEW.indexOf('</button></div></div>') + 21); /* chfix */
-    const SECS = (coin ? COINVIEW : CP + DTC + (window.__wmCard ? window.__wmCard() : '') + ORDER.map(k => BLK[k]).map(x => lvl >= x.at ? x.html : lockHtml(x)).join(''));
+    const SECS = (coin ? COINVIEW.slice(COINVIEW.indexOf('<div class="gx-dt">') === 0 ? DTC.length : 0) /* frcoinoff */ : CP + DTC + (window.__wmCard ? window.__wmCard() : '') + ORDER.map(k => BLK[k]).map(x => lvl >= x.at ? x.html : lockHtml(x)).join(''));
     return `<div class="gx">
       ${coin ? `<div class="gx-top"><span class="gx-ct2"><button class="gx-bk3" data-gxm="cash" aria-label="Back to games">‹</button><h1>Coin Play</h1></span><span class="gx-cc2"><i class="gx-cn">★</i>${Math.floor(S.gems || 0).toLocaleString()}</span></div>`
         : `<div class="gx-top"><h1>Games</h1><button class="gx-my" data-gx="my">My games${n ? `<i>${n}</i>` : ''}</button></div>`}
