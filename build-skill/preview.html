@@ -9738,6 +9738,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
     if (solo) { if (root) root.remove(); root = el(`<div id="fv" class="fv fv-solo" role="dialog"></div>`); document.body.appendChild(root); }
     const shut = () => { if (solo) { if (root) root.remove(); root = null; } else close(); };
     try { if (window.__msOwns && window.__msOwns(P)) { shut(); return; } } catch (e) {}
+    if (!solo && window.__lvCombo) { /* onelive */ const cn0 = CN(P.cat); shut(); setTimeout(() => { try { window.__lvCombo(P, cn0); } catch (e) {} }, 350); return; }
     const nm = esc(P.nm || alName(P)), cn = CN(P.cat);
     const d = pop(`<button class="fv-x2 tr" data-x aria-label="Close">✕</button>${solo ? '' : '<span class="fv-demo">DEMO ENTRY</span>'}
       ${(() => { const v = P.s.total, T = [['silver', 'Silver', 60, '60–69', 5], ['gold', 'Gold', 70, '70–79', 10], ['diamond', 'Diamond', 80, '80–89', 15], ['elite', 'Elite', 90, '90+', 20]];
@@ -11403,14 +11404,19 @@ window.__gmChips = lv => { const L = { 1: [['📷', 'Photo Duel'], ['🃏', 'Pai
 /* lvpop: congratulations when a photo reaches Gold (70), Diamond (80) or Elite (90) */
 (() => {
   const LV = v => v >= 90 ? ['Elite', '👑', 'elite'] : v >= 80 ? ['Diamond', '💎', 'diamond'] : v >= 70 ? ['Gold', '🥇', 'gold'] : null;
-  const busy = () => $('#coach').classList.contains('on') || $('#sheet').classList.contains('on') || document.querySelector('.gm-pop') || (document.getElementById('fv') && document.getElementById('fv').offsetParent !== null);
+  const busy = () => $('#coach').classList.contains('on') || $('#sheet').classList.contains('on') || document.querySelector('.gm-pop') || !!document.getElementById('fv'); /* onelive: wait while the opening is up at all */
   window.__lvPop = (p, v0, v1) => { const L = LV(v1); if (!L || (LV(v0) || [])[0] === L[0]) return; const id = p.id;
-    const show = () => { if (busy()) { setTimeout(show, 600); return; } const q = (S.photos || []).find(x => x.id === id); if (!q || !q.s || q.s.total < v1) return; /* onepop */ try { if (window.__msOwns && window.__msOwns(q)) return; } catch (e) {}
+    const show = () => { if (busy()) { setTimeout(show, 600); return; } const q = (S.photos || []).find(x => x.id === id); if (!q || !q.s || q.s.total < v1) return; if ((window.__lvDone || {})[id] === L[0]) return; /* onelive */ /* onepop */ try { if (window.__msOwns && window.__msOwns(q)) return; } catch (e) {}
       const per = GAL.BASE * galMult(q.s.total), nm = esc(alName(q));
       celebrate({ src: q.src, score: q.s.total, title: `${nm} is ${L[0]}!`, text: `Now earns you <b>${per} coins</b> every vote`,
         cta: 'Back to voting', onCta: () => { try { go('judge'); renderJudge(); } catch (e) {} }, later: q.s.total < 90 && (q.enh || 0) < 2 ? 'Keep improving' : null });
       try { const b = document.querySelector('#coach .crbox'); b.classList.add('lvp', 'lvp-' + L[2]); b.querySelector('.cr-crown').remove(); b.querySelector('.cr-photo').insertAdjacentHTML('beforeend', `<span class="lvp-md" aria-hidden="true">${L[1]}</span>`); b.querySelector('h2').insertAdjacentHTML('beforebegin', `<span class="lvp-k">${L[0]} unlocked</span>`); if (L[0] === 'Diamond') b.querySelector('p').insertAdjacentHTML('afterend', '<p class="lvp-sh">🛡 <b>Permanent shield</b> · can’t be raided</p>'); } catch (e) {} };
     setTimeout(show, 700); };
+  window.__lvCombo = (P, cn) => { /* onelive */ const q = (S.photos || []).find(x => x.id === P.id) || P; if (!q || !q.s) return; const L = LV(q.s.total), per = GAL.BASE * galMult(q.s.total), nm = esc(alName(q));
+    window.__lvDone = window.__lvDone || {}; if (L) window.__lvDone[q.id] = L[0];
+    const go2 = () => { try { go('judge'); renderJudge(); } catch (e) {} };
+    celebrate({ src: q.src, score: q.s.total, title: L ? `${nm} is ${L[0]}!` : `${nm} is live!`, text: `Live in <b>${esc(String(cn || q.cat || ''))}</b> · earns you <b>${per} coins</b> every vote`, cta: 'Back to voting', onCta: go2, later: null });
+    try { const b = document.querySelector('#coach .crbox'); b.classList.add('lvp', 'lvp-' + (L ? L[2] : 'gold')); const cr = b.querySelector('.cr-crown'); if (cr) cr.remove(); if (L) b.querySelector('.cr-photo').insertAdjacentHTML('beforeend', `<span class="lvp-md" aria-hidden="true">${L[1]}</span>`); b.querySelector('h2').insertAdjacentHTML('beforebegin', `<span class="lvp-k">${L ? L[0] + ' · Live' : 'Live'}</span>`); } catch (e) {} };
   window.__lvPopTest = (v0, v1) => { const p = (S.photos || []).find(x => x.s && !x.card); if (!p) return; p.s.total = v1; save(); window.__lvPop(p, v0, v1); }; // test hook
 })();
 
