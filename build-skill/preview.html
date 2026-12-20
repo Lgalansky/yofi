@@ -10689,7 +10689,8 @@ ${lvl < 1 ? `      <div class="gx-sec"><h2>Quick Duels</h2></div>${banner(1)}<di
       <button class="gx-fc" data-gx="cfr"><span class="gx-fcp"><img class="a" src="${p1}" alt=""><img class="b" src="${p2}" alt=""><i>VS</i></span><span class="gx-fct"><b>Friend Challenge</b><small>Your friend plays free</small></span><em>${C}100 ›</em></button>
 `}`;
     const ORDER = [0, 1, 2, 3];
-    const SECS = (coin ? COINVIEW : CP + (window.__wmCard ? window.__wmCard() : '') + ORDER.map(k => BLK[k]).map(x => lvl >= x.at ? x.html : lockHtml(x)).join(''));
+    const DTC = COINVIEW.slice(0, COINVIEW.indexOf('</button></div></div>') + 21); /* chfix */
+    const SECS = (coin ? COINVIEW : CP + DTC + (window.__wmCard ? window.__wmCard() : '') + ORDER.map(k => BLK[k]).map(x => lvl >= x.at ? x.html : lockHtml(x)).join(''));
     return `<div class="gx">
       ${coin ? `<div class="gx-top"><span class="gx-ct2"><button class="gx-bk3" data-gxm="cash" aria-label="Back to games">‹</button><h1>Coin Play</h1></span><span class="gx-cc2"><i class="gx-cn">★</i>${Math.floor(S.gems || 0).toLocaleString()}</span></div>`
         : `<div class="gx-top"><h1>Games</h1><button class="gx-my" data-gx="my">My games${n ? `<i>${n}</i>` : ''}</button></div>`}
@@ -10724,7 +10725,7 @@ ${lvl < 1 ? `      <div class="gx-sec"><h2>Quick Duels</h2></div>${banner(1)}<di
   function mySheet() { const D = read(), L = D.inv;
     const b = page('My games', sec(`Challenges waiting${L.length ? ` <em>${L.length}</em>` : ''}`) + (L.length ? L.map(x => `<div class="gx-ch">${x.img ? `<img src="${x.img}" alt="">` : '<span class="gx-av">?</span>'}<span class="gx-ct"><b><span class="gx-pl">${esc(x.who)}</span> challenged you</b><small>${x.game}${x.left ? ' · ' + esc(x.left) : ''}</small><button class="gx-play" data-acc="${x.id}">${esc(x.price)}</button></span><button class="gx-x" data-dec="${x.dec}" aria-label="Decline">✕</button></div>`).join('')
       : `<div class="gx-empty"><b>No challenges waiting</b><small>When a rival challenges you, it shows here.</small><button class="gx-nav" data-fr>Challenge a friend</button></div>`));
-    b.querySelectorAll('[data-acc]').forEach(x => x.onclick = () => { const G0 = window.__GM && window.__GM.state(); if (G0 && G0.open < 1) { toast('Duels open when you finish your first 3 missions'); return; } closeSheet(); const o = G().querySelector(`#ppSec [data-acc="${x.dataset.acc}"]`); if (o) o.click(); });
+    b.querySelectorAll('[data-acc]').forEach(x => x.onclick = () => { /* chfix: challenges play at any level */ closeSheet(); const o = G().querySelector(`#ppSec [data-acc="${x.dataset.acc}"]`); if (o) o.click(); });
     b.querySelectorAll('[data-dec]').forEach(x => x.onclick = () => { const o = G().querySelector(`#ppSec [data-dec="${x.dataset.dec}"]`); if (o) o.click(); setTimeout(mySheet, 60); });
     const f = b.querySelector('[data-fr]'); if (f) f.onclick = () => window.__dxFriend && window.__dxFriend(); }
   function jpSheet() { const D = read(), L = D.jp, on = L.filter(x => x.on), off = L.filter(x => !x.on);
