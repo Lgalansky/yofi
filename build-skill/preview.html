@@ -6742,6 +6742,9 @@ vgGoal = function () {
   return g;
 };
 const _vgPaintS = vgPaint;
+{ const _vgBest = vgGoal, best = p => { try { return !!(p && p.s && !lowestOpen(p)); } catch (e) { return false; } }, isImp = g => !!(g && g.p && (g.ready || g.cta === 'Improve' || /^Improve|^Get .+ to \d+|can reach/.test(g.t || ''))); /* bankbest */
+  vgGoal = function () { let g = _vgBest.apply(this, arguments); if (!isImp(g) || !best(g.p)) return g; const keep = S.photos; try { S.photos = keep.filter(p => !best(p)); g = _vgBest.apply(this, arguments); } finally { S.photos = keep; }
+    if (g && /first photo/i.test(g.t || '')) g.t = 'Add another photo'; return g; }; }
 vgPaint = function () {
   _vgPaintS(); const el = $('#vgGoal'); if (!el) return; const g = vgGoal(); if (!g) return;
   let c = el.querySelector('.vg-cta'); if (!c) { el.insertAdjacentHTML('beforeend', '<span class="vg-cta"></span>'); c = el.querySelector('.vg-cta'); }
@@ -10964,7 +10967,7 @@ window.__perVote = v => GAL.BASE * galMult(v);
     if (document.querySelector('.pb-dd')) { shutDD(); return; }
     const dd = document.createElement('div'); dd.className = 'pb-dd';
     dd.innerHTML = `<div class="pb"><div class="pb-hd">${art}<div><b class="pb-tot">${tot} coins per vote</b><p class="pb-sub">from ${hung.length} photo${hung.length === 1 ? '' : 's'} · your bank holds ${JAR_HRS} hours of earning (${c} coins)</p><span class="pb-bar"><i style="width:${c ? Math.min(100, n / c * 100) : 0}%"></i></span></div></div>
-      ${mine.length ? `<h3>Your photos</h3>${mine.map(p => row(p, `+${per(p)} per vote${prog(p)}`, '', p.s.total < 100 ? imp(p) : `<em>Top score</em>`)).join('')}` : ''}
+      ${mine.length ? `<h3>Your photos</h3>${mine.map(p => { const best = (() => { try { return !lowestOpen(p); } catch (e) { return false; } })(); /* bankbest */ return row(p, `+${per(p)} per vote${best ? '' : prog(p)}`, '', p.s.total >= 100 ? `<em>Top score</em>` : best ? `<em class="pb-best">At its best</em>` : imp(p)); }).join('')}` : ''}
       ${won.length ? `<h3>Won in raids</h3>${won.map(p => row(p, `From <b class="pb-pl">${esc(rvName(p.card.from))}</b>${p.card.until ? ` · ${tl(p.card.until - Date.now())} left` : ''}`, `+${per(p)} per vote`, '', 'won')).join('')}` : ''}
       ${held.length ? `<h3>Raided from you</h3>${held.map(p => row(p, `<b class="pb-pl">${esc(rvName(p.heldBy))}</b> is earning from it`, '', `<button class="pb-wb" data-wb="${p.id}">Buy back</button>`, 'lost')).join('')}` : ''}
       ${idle.length ? `<h3>Not earning yet</h3>${idle.map(p => row(p, 'Below 60, or its gallery is still locked', '+0', '', 'idle')).join('')}` : ''}
