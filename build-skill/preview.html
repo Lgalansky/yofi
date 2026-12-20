@@ -14022,7 +14022,7 @@ html body #i3Use.gf-blue,html body .im3-go.gf-blue{background:linear-gradient(#4
 html body #i3Use.gf-blue *{color:#fff!important}
 </style>
 <script>/* glowfit */
-setInterval(() => { try { document.querySelectorAll('#i3Use, .im3-go').forEach(b => b.classList.toggle('gf-blue', /Enter my photo/.test(b.textContent))); } catch (e) {} }, 200);
+setInterval(() => { try { document.querySelectorAll('#i3Use, .im3-go').forEach(b => b.classList.toggle('gf-blue', /Enter my photo/.test(b.textContent) && b.getBoundingClientRect().height > 46) /* glowfit2: big button only, not the link */); } catch (e) {} }, 200);
 </script>
 <style>/* lockpop */
 html body #coach .cr-photo.lkp{display:grid!important;place-items:center!important;width:150px!important;height:150px!important;background:linear-gradient(#FFF6DA,#FBE7A6)!important}
@@ -14036,5 +14036,9 @@ html body #coach .cr-photo.lkp .lkp-ic{font-size:84px;line-height:1}
 @keyframes cmHit{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
 #gemPill.cm-hit{animation:cmHit .3s ease-out;box-shadow:0 0 0 3px rgba(255,201,60,.55),0 0 18px rgba(255,190,40,.7)!important}
 @media (prefers-reduced-motion:reduce){#gemPill.cm-hit{animation:none}}
+</style>
+<style>/* glowfit2 */
+html body .stg .stg-ph:has(.im3-cmp),html body .stg-ph:has(.im3-cmp){width:min(348px,calc(100vw - 48px))!important;height:auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;transform:none!important;rotate:none!important}
+html body .stg-ph .im3-cmp.im3-cmp.im3-cmp{width:min(348px,calc(100vw - 48px))!important;height:auto!important;aspect-ratio:348/215!important;max-height:none!important;border:0!important;border-radius:18px!important;transform:none!important;rotate:none!important;box-shadow:0 10px 24px -12px rgba(20,33,61,.45)!important;overflow:hidden!important}
 </style>
 </body></html>
