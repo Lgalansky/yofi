@@ -11416,10 +11416,12 @@ window.__gmChips = lv => { const L = { 1: [['📷', 'Photo Duel'], ['🃏', 'Pai
     window.__lvDone = window.__lvDone || {}; if (L) window.__lvDone[q.id] = L[0];
     const go2 = () => { try { go('judge'); renderJudge(); } catch (e) {} };
     celebrate({ src: q.src, score: q.s.total, title: L ? `${nm} is ${L[0]}!` : `${nm} is live!`, text: `Live in <b>${esc(String(cn || q.cat || ''))}</b> · earns you <b>${per} coins</b> every vote`, cta: 'Back to voting', onCta: go2, later: null });
-    try { const b = document.querySelector('#coach .crbox'); b.classList.add('lvp', 'lvp-' + (L ? L[2] : 'gold')); const cr = b.querySelector('.cr-crown'); if (cr) cr.remove(); if (L) b.querySelector('.cr-photo').insertAdjacentHTML('beforeend', `<span class="lvp-md" aria-hidden="true">${L[1]}</span>`); b.querySelector('h2').insertAdjacentHTML('beforebegin', `<span class="lvp-k">${L ? L[0] + ' · Live' : 'Live'}</span>`);
+    try { const b = document.querySelector('#coach .crbox'); b.classList.add('lvp', 'lvp-' + (L ? L[2] : 'gold')); const cr = b.querySelector('.cr-crown'); if (cr) cr.remove(); b.querySelector('h2').insertAdjacentHTML('beforebegin', `<span class="lvp-k">${L ? L[0] + ' · Live' : 'Live'}</span>`);
+      /* onelive3: one medal */ const sc = b.querySelector('.cr-score'), tone = !L ? ['#E9ECF2', '#B9C1CF', '#8C97AA'] : L[0] === 'Diamond' ? ['#E6F4FF', '#8CC8F2', '#3E8FD0'] : L[0] === 'Elite' ? ['#F1E6FF', '#B78CF2', '#7A4FC4'] : ['#FFF3B8', '#F6CF4A', '#D99A17'];
+      if (sc) { sc.classList.add('ol-md'); sc.innerHTML = `<svg viewBox="0 0 100 120" aria-hidden="true"><defs><radialGradient id="olg${q.id}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="${tone[0]}"/><stop offset=".55" stop-color="${tone[1]}"/><stop offset="1" stop-color="${tone[2]}"/></radialGradient></defs><path d="M30 78 20 116 34 106 42 118 50 82Z" fill="#2A5FDC"/><path d="M70 78 80 116 66 106 58 118 50 82Z" fill="#1C45B5"/><circle cx="50" cy="50" r="46" fill="url(#olg${q.id})"/><circle cx="50" cy="50" r="37" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"/><circle cx="50" cy="50" r="46" fill="none" stroke="${tone[2]}" stroke-width="2.5"/></svg><b>${q.s.total}</b>`; }
       /* onelive2 */ const v = q.s.total, T = [['Silver', 60, 5], ['Gold', 70, 10], ['Diamond', 80, 15], ['Elite', 90, 20]], ci = T.reduce((a, x, k) => v >= x[1] ? k : a, 0), cur = T[ci], nx = T[ci + 1];
       const lo = v >= cur[1] ? cur[1] : Math.min(v, 60), pct = nx ? Math.max(6, Math.min(100, (v - lo) / (nx[1] - lo) * 100)) : 100;
-      const html = nx ? `<div class="ol-nx"><b>${nx[1] - v} point${nx[1] - v === 1 ? '' : 's'} to ${nx[0]}</b><span class="ol-bar"><i style="width:${pct}%"></i></span><small>${nx[0]} earns ${nx[2]} coins per vote${v < 80 ? ' · 🛡️ Diamond (80+) can’t be grabbed' : ''}</small></div>`
+      const html = nx ? `<div class="ol-nx"><span class="ol-bar"><i style="width:${pct}%"></i></span><small>${nx[0]} earns ${nx[2]} coins per vote${v < 80 ? ' · 🛡️ Diamond (80+) can’t be grabbed' : ''}</small></div>`
         : `<div class="ol-nx"><b>Top level!</b><small>Earns 20 coins per vote</small></div>`;
       const tx = b.querySelector('.cr-txt, p'); (tx || b.querySelector('h2')).insertAdjacentHTML('afterend', html); } catch (e) {} };
   window.__lvPopTest = (v0, v1) => { const p = (S.photos || []).find(x => x.s && !x.card); if (!p) return; p.s.total = v1; save(); window.__lvPop(p, v0, v1); }; // test hook
@@ -14058,5 +14060,13 @@ html body .stg-ph .im3-cmp.im3-cmp.im3-cmp{width:min(348px,calc(100vw - 48px))!i
 #coach .crbox .ol-nx .ol-bar{display:block;width:86%;height:10px;border-radius:99px;background:#EADFC6;overflow:hidden}
 #coach .crbox .ol-nx .ol-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3A6EE8,#2A5FDC)}
 #coach .crbox .ol-nx small{font:700 14px/1.3 'Nunito Sans',sans-serif;color:#5A4E3C}
+</style>
+<style>/* onelive3 */
+html body #coach .crbox .cr-score.ol-md{width:84px!important;height:100px!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;display:block!important;filter:drop-shadow(0 6px 10px rgba(120,80,0,.35))}
+html body #coach .crbox .cr-score.ol-md svg{position:absolute;inset:0;width:100%;height:100%}
+html body #coach .crbox.crbox.lvp .cr-score.ol-md.ol-md,html body #coach .crbox.lvp[class*=lvp-] .cr-score.ol-md{background:transparent!important;background-image:none!important;border:0!important;outline:0!important;box-shadow:none!important}
+html body #coach .crbox .cr-score.ol-md::before,html body #coach .crbox .cr-score.ol-md::after{content:none!important;display:none!important}
+html body #coach .crbox .cr-score.ol-md b{position:absolute;left:0;right:0;top:20px;text-align:center;font:900 34px/1 Fraunces,serif;color:#14213D}
+html body #coach .crbox .ol-nx{margin-top:12px}
 </style>
 </body></html>
