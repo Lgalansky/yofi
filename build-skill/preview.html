@@ -864,7 +864,7 @@ function gemExplosion(n, o = {}) {
     shownGems = v; window.__gnV = v; if (!window.__gnR) window.__gnR = requestAnimationFrame(() => { window.__gnR = 0; const t = window.__gnV.toLocaleString(); const a = $('#gemNum'), b = $('#gemNum2'); if (a && a.textContent !== t) a.textContent = t; if (b && b.textContent !== t) b.textContent = t; });
     if (arrived % 4 === 0 || arrived >= count) { pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); }
   };
-  if (o.mid && !o.small) { /* cmburst */
+  if (!o.small) { /* cmburst */ /* cmall: all but small bursts */
     const card = o.from && o.from.closest ? (o.from.closest('.jside, .jph, [class*=jcard] > *') || o.from) : null;
     if (card) { const cr = card.getBoundingClientRect(); ox = cr.left - sr.left + cr.width / 2; oy = cr.top - sr.top + cr.height * 0.45; }
     const N = Math.min(18, Math.max(12, 8 + Math.round(n / 2))); let got = 0; /* cmburst2 */ /* cmburst3 */
@@ -11455,6 +11455,7 @@ window.__vfFly = (card, n, why) => { try {
   const a = im.getBoundingClientRect(), b = tg.getBoundingClientRect();
   const t = document.createElement('span'); t.className = 'vf-earn'; t.innerHTML = `<b>+${n}</b>${gemIcon('')}${why ? `<small>${why}</small>` : ''}`; card.appendChild(t);
   const base = S.gems - n; let got = 0;
+  /* cmall */ if (window.__gemX) { window.__gemX(n, { mid: true, from: im }); return; }
   for (let k = 0; k < 4; k++) { const f = document.createElement('i'); f.className = 'vf-fly'; f.innerHTML = gemIcon(''); document.body.appendChild(f);
     const x0 = a.left + a.width / 2 - 11, y0 = a.top + a.height * .3; f.style.left = x0 + 'px'; f.style.top = y0 + 'px';
     f.animate([{ transform: 'translate(0,0) scale(.6)', opacity: 0 }, { transform: `translate(${(Math.random() - .5) * 70}px,-40px) scale(1.1)`, opacity: 1, offset: .3 }, { transform: `translate(${b.left + b.width / 2 - 11 - x0}px,${b.top + b.height / 2 - 11 - y0}px) scale(.8)`, opacity: 1 }], { duration: 800, delay: 150 + k * 80, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }).onfinish = () => {
