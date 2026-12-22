@@ -52,3 +52,13 @@ html body #studio .rv-btn[data-back]{background:linear-gradient(#FFE468,#FFD31F 
 .mr-ul{display:inline-flex;align-items:center;gap:10px;font:900 18px/1.1 Fraunces,Georgia,serif;color:#0B1450}.mr-ul img{width:40px;border-radius:9px;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(20,33,61,.4)}
 @media (max-height:740px){.mr-st{transform:scale(.84)}html body #studio .mr-rd h2{font-size:31px;top:40px}.mr-cd{padding-top:11px}html body #studio .mr-b{margin-top:11px;min-height:48px}}
 html body #gallery .gx .gx-lkb [data-mrl]::before{letter-spacing:0!important;font-size:11.5px!important}
+/* pops: a game unlocked, and a finished place */
+.mr-pop.crbox{overflow:visible!important}
+.mr-pop .cr-photo{position:relative!important;overflow:visible!important}
+.mr-pop .mr-un{display:block}
+.mr-pop .mr-nm{font-style:italic;color:#8E2530}
+html body #coach .crbox.mr-pop .cr-photo img.mr-big.mr-tile{width:172px!important;height:218px!important;object-fit:cover!important;border-radius:16px!important}
+html body #coach .crbox.mr-pop .cr-photo img.mr-big.mr-view{width:200px!important;height:200px!important;object-fit:cover!important;object-position:50% 40%!important;border:7px solid #fff!important;border-radius:12px!important;box-sizing:border-box!important}
+.mr-star{position:absolute;left:50%;top:-116px;width:78px;transform:translateX(-50%);z-index:20;filter:drop-shadow(0 0 14px rgba(255,214,80,.9));pointer-events:none}
+.mr-cup{position:absolute;right:-46px;bottom:-24px;width:76px;z-index:9;filter:drop-shadow(0 4px 5px rgba(90,50,0,.35));transform:rotate(3deg)}
+.mr-cf{position:absolute;width:20px;height:9px;border-radius:3px 9px;z-index:8;pointer-events:none}
