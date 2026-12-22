@@ -10357,11 +10357,11 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       : `<div class="pp-score ppcc"><b>Coin Challenge</b><span>${COIN} ${COIN_REWARD}</span></div>`;
     const d = shell(`${top}<div class="pp-msg" data-msg>Memorise · 2s</div><div class="pp-grid c${cols}${o.pairs === 3 ? ' small' : ''}">${deck.map((id, i) => `<div class="pp-c up" role="button" tabindex="0" data-i="${i}"><span class="pp-f ppbk">${PAW}</span><span class="pp-f ppfr"><img src="${IMG[id]}" alt=""></span></div>`).join('')}</div>
       <div class="pp-meter"><div><b data-pr>0 / ${o.pairs} pairs</b><span class="pp-dots" data-pd>${'<i></i>'.repeat(o.pairs)}</span></div><i></i><div><b data-tl>${o.turns} turns left</b><span class="pp-dots on" data-td>${'<i></i>'.repeat(o.turns)}</span></div></div>
-      <div class="pp-foot"><span>${o.mode === 'duel' ? `Prize · ${money(PRIZE)}` : `Win ${COIN_REWARD} coins`}</span><button class="rv-lk" data-quit>Leave round</button></div>`);
+      <div class="pp-foot"><span>${o.mode === 'duel' ? `Prize · ${o.coin ? '50 coins' : money(PRIZE)}` : `Win ${COIN_REWARD} coins`}</span><button class="rv-lk" data-quit>Leave round</button></div>`);
     d.querySelector('[data-quit]').onclick = () => { if (G && G.mode === 'duel' && !G.over) { if (!confirmLeave()) return; } close(); };
     let n = 2; const msg = d.querySelector('[data-msg]');
     const peek = () => { if (!G) return; if (n > 0) { msg.textContent = `Memorise · ${n}s`; n--; G.tm = setTimeout(peek, 1000); return; }
-      d.querySelectorAll('.pp-c').forEach(c => c.classList.remove('up')); msg.textContent = 'Flip two cards'; G.lock = false; };
+      d.querySelectorAll('.pp-c').forEach(c => c.classList.remove('up')); msg.textContent = 'Flip two cards'; G.lock = false; G.t0 = Date.now(); };
     peek();
     d.querySelectorAll('.pp-c').forEach(c => c.onclick = () => flip(+c.dataset.i)); }
   function confirmLeave() { toast('Finish the round · your entry is in'); return false; }
@@ -10372,7 +10372,7 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     if (match) { G.got.add(G.deck[a]); [a, b].forEach(k => d.querySelector(`.pp-c[data-i="${k}"]`).classList.add('got')); }
     else { G.lock = true; setTimeout(() => { if (!G) return; [a, b].forEach(k => d.querySelector(`.pp-c[data-i="${k}"]`).classList.remove('up')); G.lock = false; }, 750); }
     meter(d);
-    if (G.got.size === G.pairs || G.turns <= 0) { G.over = true; G.lock = true; setTimeout(finish, 900); } }
+    if (G.got.size === G.pairs || G.turns <= 0) { G.over = true; G.secs = Math.max(1, Math.round((Date.now() - (G.t0 || Date.now())) / 1000)); G.lock = true; setTimeout(finish, 900); } }
   function meter(d) { const n = G.got.size; d.querySelector('[data-pr]').textContent = `${n} / ${G.pairs} pairs`; d.querySelector('[data-tl]').textContent = `${G.turns} turn${G.turns === 1 ? '' : 's'} left`;
     d.querySelectorAll('[data-pd] i').forEach((x, k) => x.classList.toggle('on', k < n)); d.querySelectorAll('[data-td] i').forEach((x, k) => x.classList.toggle('off', k >= G.turns));
     const me = d.querySelector('[data-me]'); if (me) me.textContent = n; const msg = d.querySelector('[data-msg]'); if (msg && !G.over) msg.textContent = G.turns === 1 ? 'Last turn!' : 'Flip two cards'; }
@@ -10390,15 +10390,15 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       d.querySelector('[data-back]').onclick = () => { close(); goGames(); };
       d.querySelector('[data-a]').onclick = e => { if (win) { S.gems = (S.gems || 0) + REW; save(); try { gemExplosion(REW, { mid: 1, from: e.currentTarget }); } catch (e2) { try { paintGems(); } catch (e3) {} } const op = !window.__GM || window.__GM.state().open >= 2; if (op && !MIS) { close(); duelSetup(); } else { close(); goGames(); } } else duelSetup(); };
       return; }
-    const b = o.bot, r = RIVALS.find(x => x.h === o.h) || { n: 'Rival' }, res = me.p > b.p || (me.p === b.p && me.t < b.t) ? 1 : me.p === b.p && me.t === b.t ? 0 : -1;
-    if (res === 1) S.cash = +((S.cash || 0) + PRIZE).toFixed(2); if (res === 0) S.cash = +((S.cash || 0) + FEE).toFixed(2); save(); try { paintWallet(); } catch (e) {} if (window.__dxRvRes) window.__dxRvRes('pairs', o.h, res);
+    me.s = o.secs || 1; const b = Object.assign({ s: Math.round(o.bot.t * (3 + Math.random() * 2.5)) }, o.bot), r = RIVALS.find(x => x.h === o.h) || { n: 'Rival' }, res = Math.sign(me.p - b.p || b.t - me.t || b.s - me.s), CO = !!o.coin;
+    if (CO) { const w = res === 1 ? 50 : res === 0 ? 25 : 0; if (w) { S.gems = (S.gems || 0) + w; setTimeout(() => { try { gemExplosion(w, { mid: 1 }); } catch (e) { try { paintGems(); } catch (e2) {} } }, 350); } } else if (res === 1) S.cash = +((S.cash || 0) + PRIZE).toFixed(2); if (!CO && res === 0) S.cash = +((S.cash || 0) + FEE).toFixed(2); save(); try { paintWallet(); } catch (e) {} if (window.__dxRvRes) window.__dxRvRes('pairs', o.h, res);
     const net = res === 1 ? PRIZE - FEE : res === 0 ? 0 : -FEE;
     const d = shell(`<span class="pp-tag">PAIRS DUEL</span><h2 class="rv-h top">${res === 1 ? 'You win!' : res === 0 ? 'A draw!' : `${esc(r.n)} wins!`}</h2><div class="rv-card pp-card">
-        <div class="pp-res"><div class="${res === 1 ? 'w' : ''}">${YOU()}<b>You</b><span>${me.p} pairs</span><span>${me.t} turns</span></div><div class="${res === -1 ? 'w' : ''}">${av(o.h, 1)}<b>${esc(r.n)}</b><span>${b.p} pairs</span><span>${b.t} turns</span></div></div>
-        <p class="pp-p">${res === 0 ? 'Same pairs, same turns. Both entries refunded.' : me.p !== b.p ? `${res === 1 ? 'You' : esc(r.n)} matched more pairs.` : `Same pairs · ${res === 1 ? 'you' : esc(r.n)} used fewer turns.`}</p>
-        <p class="pp-net">Your result · ${net > 0 ? '+' : net < 0 ? '−' : ''}${money(Math.abs(net))}</p><p class="pp-p sm">Your balance · ${money(S.cash || 0)}</p>
-        <button class="pp-btn green" data-re>Rematch · ${money(FEE)}</button><button class="rv-lk" data-back>${window.__mrDone && window.__mrDone() ? 'Keep voting' : 'Back to games'}</button></div>`);
-    d.querySelector('[data-back]').onclick = () => { close(); goGames(); }; d.querySelector('[data-re]').onclick = () => duelSetup(o.h); }
+        <div class="pp-res"><div class="${res === 1 ? 'w' : ''}">${YOU()}<b>You</b><span>${me.p} pairs</span><span>${me.t} turns</span><span>${me.s} sec</span></div><div class="${res === -1 ? 'w' : ''}">${av(o.h, 1)}<b>${esc(r.n)}</b><span>${b.p} pairs</span><span>${b.t} turns</span><span>${b.s} sec</span></div></div>
+        <p class="pp-p">${res === 0 ? 'Same pairs, turns and time. Both entries refunded.' : me.p !== b.p ? `${res === 1 ? 'You' : esc(r.n)} matched more pairs.` : me.t !== b.t ? `Same pairs · ${res === 1 ? 'you' : esc(r.n)} used fewer turns.` : `Same pairs and turns · ${res === 1 ? 'you were' : `${esc(r.n)} was`} faster.`}</p>
+        <p class="pp-net">${CO ? (res === 1 ? 'You won 50 coins' : res === 0 ? 'Your 25 coins are back' : 'You lost 25 coins') : `Your result · ${net > 0 ? '+' : net < 0 ? '−' : ''}${money(Math.abs(net))}`}</p>${CO ? '' : `<p class="pp-p sm">Your balance · ${money(S.cash || 0)}</p>`}
+        <button class="pp-btn green" data-re>${CO ? `Play for cash · win ${money(PRIZE)}` : `Rematch · ${money(FEE)}`}</button><button class="rv-lk" data-back>${window.__mrDone && window.__mrDone() ? 'Keep voting' : 'Back to games'}</button></div>`);
+    d.querySelector('[data-back]').onclick = () => { close(); goGames(); }; d.querySelector('[data-re]').onclick = () => { if (CO) window.__dxCur = 'cash'; duelSetup(o.h); }; }
   function goGames() { try { go(window.__mrDone && window.__mrDone() ? 'judge' : 'gallery'); } catch (e) {} }
   // ---- challenges for you ----
   function invite() { const a = P(), used = new Set(a.inbox.map(x => x.h)), pool = RIVALS.filter(x => !used.has(x.h)); if (!pool.length) return;
@@ -10551,13 +10551,13 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   window.__dxPairs = (h, inv, k) => { let L = k.MET(); if (!L.length && window.__rvFind) { window.__rvFind(); L = k.MET(); }
     const r = RIVALS.find(x => x.h === h && (inv || L.some(y => y.h === h))) || L[0] || RIVALS[0]; h = r.h;
     const bal = S.cash || 0, ok = bal >= k.FEE;
-    openSheet(DX({ cls: 'dxk-pr', title: 'Pairs Duel', coin: inv ? null : { fee: 25, win: 50, reopen: () => window.__dxPairs(h, inv, k), go: () => coinPlay(25, () => { window.__mrEv && window.__mrEv('prd'); S.gems = (S.gems || 0) - 25; save(); try { paintGems(); } catch (e) {} window.__ppCoin(false); }) }, q: inv ? `${esc(r.n)} matched ${inv.p} pairs in ${inv.t} turns. Beat it?` : `Can you beat ${esc(r.n)} on the same board?`, rv: h,
+    openSheet(DX({ cls: 'dxk-pr', title: 'Pairs Duel', coin: inv ? null : { fee: 25, win: 50, reopen: () => window.__dxPairs(h, inv, k), go: () => coinPlay(25, () => { window.__mrEv && window.__mrEv('prd'); S.gems = (S.gems || 0) - 25; save(); try { paintGems(); } catch (e) {} if (window.__rvMeet) window.__rvMeet(h); k.board({ mode: 'duel', coin: 1, h, pairs: 8, turns: 12, bot: k.botRun(8, 12) }); }) } /* pairsduel */, q: inv ? `${esc(r.n)} matched ${inv.p} pairs in ${inv.t} turns. Beat it?` : `Can you beat ${esc(r.n)} on the same board?`, rv: h,
       left: side('me', youPic(), 'You'), right: side('them', rvAv(h), esc(r.n)),
       center: inv ? '' : `<button class="dx-chg mid" data-dxrv><span class="dx-mini">${rvAv(h)}</span>Change rival <span>⌄</span></button>`,
-      hic: '🃏', tag: '8 pairs · 12 turns', steps: ['Study the board for 2 seconds.', 'Match more pairs to win.', 'Tied? Fewer turns win.', 'Still tied? Both get a refund.'],
+      hic: '🃏', tag: '8 pairs · 12 turns', steps: ['You both play the same board.', 'Match more pairs to win.', 'Tied? Fewer turns win.', 'Still tied? The faster time wins.'],
       entry: 'Entry & prize', boxes: `<div class="dx-box"><div><small>Entry each</small><b>${m$(k.FEE)}</b></div><div><small>Winner gets</small><b>${m$(k.PRIZE)}</b></div><div><small>Net win</small><b>+${m$(k.PRIZE - k.FEE)}</b></div></div>`,
       bal: `Your balance <b>${money(bal)}</b>`, go: ok ? `Enter duel · ${m$(k.FEE)} <span class="dx-ch">›</span>` : 'Add cash to play <span class="dx-ch">›</span>',
-      rules: `You play ${esc(r.n)}’s run on the same 6-pair board. Flip two cards per turn; you have 10 turns. Most pairs wins, then fewest turns. If it’s still a tie, both entries are refunded. Rival runs are simulated in this preview.` }), { full: true, cover: true });
+      rules: `You and ${esc(r.n)} each play the same board of 8 pairs, whenever you like. You get a 2-second look, then flip two cards a turn for up to 12 turns. Most pairs wins, then fewest turns, then the faster time. If all three match, both entries are refunded. Rival runs are simulated in this preview.` }), { full: true, cover: true });
     k.close(); const d = document.querySelector('#sheetBody'); d.closest('#sheet').classList.add('dxs');
     bind(d, { rv: h, onRival: x => window.__dxPairs(x, null, k),
       onGo: () => { if ((S.cash || 0) < k.FEE) { openStore(`You need $${k.FEE} cash for this duel.`); return; }
