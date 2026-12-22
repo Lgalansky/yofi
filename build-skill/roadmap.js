@@ -104,6 +104,7 @@
     // ---- finishing a mission ----
     let ownT = 0;
     const busy = () => { const q = document.getElementById('i3Keep'); if ((q && q.offsetParent) || document.querySelector('.im3 .im3-step')) return true; return busyEl(); }, busyEl = () => [...document.querySelectorAll('#coach.on, #sheet.on, #flow.on, .jb-pop, .gm-pop, #fv, #dp, #vfTile, .rv-fun, #pp, .pp, .pj, .rd')].some(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 60 && r.height > 60 && r.right > 1 && r.left < innerWidth - 1 && s.visibility !== 'hidden' && s.opacity !== '0'; });
+    window.__mrBusy = busy;
     const owns = q => { try { const c = cur(); return Date.now() - ownT < 180000 || !!(c && c.k.gold && c.k.v(c.m)); } catch (e) { return false; } };
     setTimeout(() => { window.__msOwns = owns; }, 0);
     const pay = n => { if (!n) return; S.gems = (S.gems || 0) + n; save(); try { gemExplosion(n, { mid: 1, from: document.querySelector('#gmV .mr-py') || undefined }); } catch (e) { try { paintGems(); } catch (e2) {} } };
