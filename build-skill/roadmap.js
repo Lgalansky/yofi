@@ -23,13 +23,14 @@
     const addStep = (k, w) => ({ ic: 'cam', art: 'tcam', st: k === 1 ? 'Add a photo' : `${w} photo`, t: () => k === 1 ? 'Add a photo' : `Add photo ${k}`, n: 1, v: () => mine().length >= k ? 1 : 0, s: () => k === 1 ? 'Pick your favourite shot.' : 'Pick another great shot.', b: 'Choose photo', rw: 50, tap: add, ph: k - 1 });
     const goldStep = k => ({ ic: 'medal', st: 'Reach 70', me: () => next70() || best(), t: () => { const p = next70() || best(); return p ? `Get ${nm(p)} to 70` : 'Get a photo to 70'; }, n: 1, v: () => at70() >= k ? 1 : 0,
       s: () => { const p = next70(); return p ? `Just ${70 - p.s.total} point${70 - p.s.total === 1 ? '' : 's'} to go.` : 'Add a photo to start.'; }, pct: () => { const p = next70(); return p ? Math.round(p.s.total / 70 * 100) : 0; }, pg: () => { const p = next70(); return p ? `${p.s.total}/70` : '0/70'; }, bar: 1, b: 'Improve my score', last: 1, tap: () => { const p = next70(); if (p) improve(p); else add(); } });
+    const impStep = k => { const p = () => mine()[k - 1] || null; return { ic: 'wand', st: 'Improve photo', me: p, t: () => p() ? `Improve ${nm(p())}` : 'Improve a photo', n: 1, v: () => p() && ((p().enh || 0) > 0 || p().s.total >= 70) ? 1 : 0, s: () => p() ? `Brighten ${nm(p())}’s photo.` : 'Make it shine.', b: 'Improve photo', rw: 50, tap: () => improve(p()) }; };
+    // Paris (user, Dec 22: "vote for 20 and then do the photo duel. That should be Paris"): the welcome already did the first two; the game opens at stop `at` and playing it finishes the place
     // rule (user, Dec 22): never one game straight after another; a voting mission always sits between two games
     const LV = [
-      { nm: 'Paris', bg: 'paris', prize: 'Photo Duel', img: () => CHL_IMG, art: 'vs', line: 'Your photo against theirs. Here are 100 coins to play.', cta: 'Play Photo Duel', play: photoDuel, coins: 100, m: [voteStep(20, 50), addStep(1),
-        { ic: 'wand', st: 'Improve photo', me: best, t: () => best() ? `Improve ${nm(best())}` : 'Improve a photo', n: 1, v: () => (mine().some(p => (p.enh || 0) > 0 || p.s.total >= 70) ? 1 : 0), s: () => best() ? `Brighten ${nm(best())}’s photo.` : 'Make it shine.', b: 'Improve photo', rw: 50, tap: () => improve() }, goldStep(1)] },
+      { nm: 'Paris', bg: 'paris', prize: 'Photo Duel', img: () => CHL_IMG, art: 'vs', line: 'Your photo against theirs. Here are 100 coins to play.', cta: 'Play Photo Duel', play: photoDuel, coins: 100, at: 3, m: [addStep(1), impStep(1), voteStep(20, 50),
+        { ic: () => CHL_IMG, st: 'Photo Duel', t: () => 'Play a Photo Duel', n: 1, v: m => m.ev.pd ? 1 : 0, s: () => 'Win or lose, it counts.', b: 'Play for coins', rw: 50, tap: photoDuel }] },
       { nm: 'Santorini', bg: 'santorini', prize: 'Pairs Duel', img: () => PRS_IMG, line: 'Match more pairs than your rival to win.', cta: 'Play Pairs Duel', play: pairsDuel, coins: 50, m: [
-        { ic: () => CHL_IMG, st: 'Photo Duel', t: () => 'Play a Photo Duel', n: 1, v: m => m.ev.pd ? 1 : 0, s: () => 'Win or lose, it counts.', b: 'Play for coins', rw: 100, tap: photoDuel },
-        voteStep(20, 50), addStep(2, 'Second'), goldStep(2)] },
+        voteStep(20, 50), addStep(2, 'Second'), impStep(2), goldStep(2)] },
       { nm: 'Lake Como', bg: 'como', prize: 'Photo Grabs', img: () => ST_IMG, line: 'Win a rival’s photo and it earns for you.', cta: 'Find a rival', play: () => { try { window.__rvOpen('rivals'); } catch (e) {} }, coins: 0, m: [
         { ic: () => PRS_IMG, st: 'Pairs Duel', t: () => 'Play a Pairs Duel', n: 1, v: m => m.ev.prd ? 1 : 0, s: () => 'Win or lose, it counts.', b: 'Play for coins', rw: 100, tap: pairsDuel }, voteStep(50, 100), addStep(3, 'Third'), goldStep(3)] },
       { nm: 'The Alps', bg: 'alps', prize: 'Judge Duel', img: () => JDL_IMG, line: 'Who knows the crowd better, you or your rival?', cta: 'See Judge Duel', play: judgeDuel, coins: 0, m: [
@@ -54,7 +55,7 @@
         : `<div class="mr-cd"><div class="mr-top"><div class="mr-tx"><small>MISSION ${i + 1}/4</small><h3>${k.t()}</h3></div>${k.rw ? `<span class="mr-rw">${COIN}+${k.rw} coins</span>` : ''}</div>
           ${k.bar ? `<div class="mr-pg"><span class="mr-bar"><i style="width:${pct(k, m)}%"></i></span><em>${k.pg ? k.pg() : `${val(k, m)}/${k.n}`}</em></div>` : ''}
           <button class="mr-b" data-mrgo>${k.last && !next70() ? 'Choose photo' : k.b}</button>
-          <p class="mr-pz">${LK2}<span>${left === 1 ? 'Last one to unlock' : `${left} more missions to unlock`} <b>${L.prize}</b></span></p></div>`;
+          <p class="mr-pz">${L.at && i >= L.at ? '' : LK2}<span>${L.at ? (i >= L.at ? `Play it to finish <b>${L.nm}</b>` : `${L.at - i === 1 ? 'Last one' : `${L.at - i} more missions`} to unlock <b>${L.prize}</b>`) : `${left === 1 ? 'Last one to unlock' : `${left} more missions to unlock`} <b>${L.prize}</b>`}</span></p></div>`;
       return `<div class="gm gm-m mr"><div class="mr-sc" style="background-image:url('${A[L.bg]}')"><div class="mr-rd"><svg viewBox="0 0 852 452" preserveAspectRatio="none" aria-hidden="true"><g fill="none"><path d="${RP}" stroke="rgba(14,30,80,.22)" stroke-width="33" transform="translate(0 7)" vector-effect="non-scaling-stroke"/><path d="${RP}" stroke="#fff" stroke-width="31" vector-effect="non-scaling-stroke"/><path d="${RP}" stroke="#FFBE24" stroke-width="25" vector-effect="non-scaling-stroke"/><path d="${RP}" stroke="#fff" stroke-width="2.4" stroke-dasharray="9 9" vector-effect="non-scaling-stroke"/></g></svg>
         <span class="mr-lv">LEVEL ${li + 1}</span><h2>${L.nm}</h2>${stops}</div>${card}</div>
         ${nx ? `<div class="mr-nx" style="background-image:url('${A[nx.bg]}')"><span class="mr-lv">🔒 LEVEL ${li + 2}</span><b>${nx.nm}</b><p>Finish ${L.nm} to get here</p></div>` : ''}</div>`; }
@@ -82,21 +83,26 @@
     const owns = q => { try { const c = cur(); return Date.now() - ownT < 180000 || !!(c && c.k.last && at70() >= c.lv); } catch (e) { return false; } };
     setTimeout(() => { window.__msOwns = owns; }, 0);
     const pay = n => { if (!n) return; S.gems = (S.gems || 0) + n; save(); try { gemExplosion(n, { mid: 1, from: document.querySelector('#gmV .mr-py') || undefined }); } catch (e) { try { paintGems(); } catch (e2) {} } };
-    function unlocked(L) { celebrate({ src: '', score: '', title: `${L.nm} done!`, text: `<b class="mr-un">${L.prize} unlocked!</b>${L.line}`, cta: L.cta, onCta: () => { if (/Duel/.test(L.prize)) vote(); setTimeout(L.play, 420); }, later: 'Keep voting', onLater: vote });
+    function unlocked(L) { celebrate({ src: '', score: '', title: L.at ? `${L.prize}!` : `${L.nm} done!`, text: `<b class="mr-un">${L.at ? 'Your first game is open!' : `${L.prize} unlocked!`}</b>${L.line}`, cta: L.cta, onCta: () => { if (/Duel/.test(L.prize)) vote(); setTimeout(L.play, 420); }, later: 'Keep voting', onLater: vote });
       try { const b = document.querySelector('#coach .crbox'); b.classList.add('mr-pop'); const w = b.querySelector('.cr-crown'); if (w) w.remove(); b.querySelector('.cr-photo').innerHTML = `<img class="mr-big" src="${L.img()}" alt="${L.prize}">`; } catch (e) {} }
     window.__mrUnlocked = i => unlocked(LV[i]);
+    const arrived = (L, N) => { celebrate({ src: '', score: '', title: `${L.nm} done!`, text: `<b class="mr-un">Next stop: ${N.nm}</b>Finish it to unlock ${N.prize}.`, cta: `Go to ${N.nm}`, onCta: () => { try { window.__rvOpen('photos'); } catch (e) {} }, later: 'Keep voting', onLater: vote });
+      try { const b = document.querySelector('#coach .crbox'); b.classList.add('mr-pop'); const w = b.querySelector('.cr-crown'); if (w) w.remove(); b.querySelector('.cr-photo').innerHTML = `<img class="mr-big" style="width:200px;height:200px;object-fit:cover;object-position:50% 78%" src="${A[N.bg]}" alt="${N.nm}">`; } catch (e) {} };
+    // saves from before this Paris, and brand-new players: what the welcome did arrives ticked, never paid twice; the 20 votes count from here
+    function welcome() { const m = M(); if (m.wl || document.getElementById('fv')) return; m.wl = 1; const L = LV[m.lv - 1]; if (m.lv === 1) { m.i = 0; while (m.i < 2 && val(L.m[m.i], m) >= 1) m.i++; m.v0 = S.votes || 0; } else if (m.lv === 2) { m.i = Math.max(0, m.i === 3 ? 3 : m.i - 1); if (!m.i) m.v0 = S.votes || 0; } save(); }
     let since = 0; const T0 = Date.now();
-    function tick() { if (!S || !S.user) return; const pn = document.getElementById('panes'), at = pn && pn.dataset.at; if (at === 'judge') paint();
+    function tick() { if (!S || !S.user) return; welcome(); const pn = document.getElementById('panes'), at = pn && pn.dataset.at; if (at === 'judge') paint();
       const r = document.querySelector('#studio .mr'); if (at === 'studio' && r && r.dataset.h !== sig() && !busy()) { try { renderGalleries(); } catch (e) {} }
       const c = cur(), py = at === 'studio' && document.querySelector('.im3 .im3-pay'); // the Improve screen says what 70 opens
-      if (py && c && !py.querySelector('.mr-ul')) { const p = S.photos.find(x => x.id === S.cur); if (p && p.s && p.s.total < 70 && at70() === c.lv - 1 && /Gold/.test(py.textContent)) py.innerHTML = `<span class="mr-ul"><img src="${c.L.img()}" alt="">70 ${c.i === 3 ? 'unlocks' : 'helps unlock'} ${c.L.prize}</span>`; }
+      if (py && c && !py.querySelector('.mr-ul')) { const p = S.photos.find(x => x.id === S.cur); if (p && p.s && p.s.total < 70 && c.lv > 1 && at70() === c.lv - 1 && /Gold/.test(py.textContent)) py.innerHTML = `<span class="mr-ul"><img src="${c.L.img()}" alt="">70 ${c.i === 3 ? 'unlocks' : 'helps unlock'} ${c.L.prize}</span>`; }
       if (!c || val(c.k, c.m) < c.k.n) { since = 0; return; }
       if (Date.now() - T0 < 2500 || (at !== 'judge' && at !== 'studio') || busy()) { since = 0; return; }
       if (!since) { since = Date.now(); } if (Date.now() - since < (at === 'studio' && !r ? 2400 : 900)) return; since = 0;
       const { m, L, k } = c; m.i++; m.v0 = S.votes || 0; m.g0 = (S.stlTaken || []).length;
+      if (L.at && m.i === L.at) { ownT = Date.now(); m.open = Math.max(m.open || 0, m.lv); m.ev = {}; save(); pay(k.rw + L.coins); unlocked(L); return; }
       if (m.i < L.m.length) { save(); pay(k.rw); if (at !== 'judge') toast(`Mission done · +${k.rw} coins`);
         const w = document.querySelector('#gmV .mr-v'); if (w && at === 'judge') { w.classList.add('ok'); w.innerHTML = `<span class="mr-tick">✓</span><div class="mr-tx"><h3>Mission done!</h3><p>+${k.rw} coins</p></div>`; setTimeout(() => { w.classList.remove('ok'); w.dataset.h = ''; }, 1700); } return; }
-      ownT = Date.now(); m.open = Math.max(m.open || 0, m.lv); m.lv++; m.i = 0; m.ev = {}; save(); pay(L.coins); unlocked(L); }
+      ownT = Date.now(); m.open = Math.max(m.open || 0, m.lv); m.lv++; m.i = 0; m.ev = {}; save(); if (L.at) { pay(k.rw); arrived(L, LV[m.lv - 1]); } else { pay(L.coins); unlocked(L); } }
     setInterval(() => { try { tick(); } catch (e) {} }, 350);
     // ---- games that aren't open yet ----
     const NEED = { h2h: 1, cph: 1, friend: 1, cfr: 1, pp: 2, cpp: 2, qs: 4, cqs: 4 };
