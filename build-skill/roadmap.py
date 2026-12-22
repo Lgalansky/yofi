@@ -56,6 +56,10 @@ R("window.__GM.state().open < 1 ? 'hidden' : ''", "window.__GM.state().open < 2 
 R("const op = !window.__GM || window.__GM.state().open >= 1;", "const op = !window.__GM || window.__GM.state().open >= 2;")
 # the coin Photo Duel really costs what its page says (the first one was silently free, then said "No cost")
 R("openGemBattle(CC_COIN, null, { photo: me })", "openGemBattle(CC_COIN, null, { photo: me, free: false })")
+# the voting backdrop is the place you're in, not the newest open game
+R("const img = G[Math.min(G.length - 1, window.__GM.state().open)].img;", "const img = G[Math.min(G.length - 1, window.__mrAt ? window.__mrAt() : window.__GM.state().open)].img; /* roadmap: the place you're in */")
+# the coin milestone pop sells Judge Duel: hold it until that game is open
+R("function coinMoment() { if (COIN_POPPED || !S.user || $('#panes').dataset.at !== 'judge') return;", "function coinMoment() { if (COIN_POPPED || !S.user || $('#panes').dataset.at !== 'judge') return; if (window.__mrOpen && window.__mrOpen() < 4) return; /* roadmap: it sells Judge Duel, so it waits until that's open */")
 # pictures first, then styles
 h = s.index('</head>') if '</head>' in s else None
 b = s.index('<script'); s = s[:b] + '<script>/* roadmap pictures */window.__MRA = ' + rd('road-assets/road.json').strip() + ';</script>\n' + s[b:]
