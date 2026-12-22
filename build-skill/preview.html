@@ -10106,8 +10106,8 @@ window.__RVBG = ['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH0AAAGPCAYAAABx
   function findRival() { const m = new Set(met()), nx = RIVALS.find(r => !m.has(r.h)); if (!nx) { toast('You’ve met every rival this week'); return null; } meet(nx.h); toast(`Matched with ${nx.n} · close to your score`); return nx.h; }
   window.__rvMet = () => met(); window.__rvMeet = h => meet(h); window.__rvFind = () => findRival(); window.__rvOrder = () => order(); window.__rvSc = h => sc(h); window.__rvAv = (h, b) => av(h, b);
   const order = () => met().sort((a, b) => (+!!(S.photos || []).find(p => p.heldBy === b) - +!!(S.photos || []).find(p => p.heldBy === a)));
-  window.__rvTab = t => { if (t) RV.tab = t; return RV.tab; };
-  function tabs() { return `<div class="rv-tabs">${[['photos', 'Missions'], ['mine', 'My photos']].concat(window.__albHTML ? [['album', 'Cards']] : [], [['rivals', 'Rivals'], ['history', 'History']]).map(([k, t]) => `<button class="${RV.tab === k || (k === 'rivals' && (RV.tab === 'target' || RV.tab === 'pick')) ? 'on' : ''}" data-rvt="${k}">${t}</button>`).join('')}</div>`; }
+  window.__rvTab = t => { if (t === 'mine') { t = 'photos'; setTimeout(() => { try { window.__gxJps(); } catch (e) {} }, 320); } if (t) RV.tab = t; return RV.tab; };
+  function tabs() { return `<div class="rv-tabs">${[['photos', 'Missions']].concat(window.__albHTML ? [['album', 'Cards']] : [], [['rivals', 'Rivals'], ['history', 'History']]).map(([k, t]) => `<button class="${RV.tab === k || (k === 'rivals' && (RV.tab === 'target' || RV.tab === 'pick')) ? 'on' : ''}" data-rvt="${k}">${t}</button>`).join('')}</div>`; }
   function rivalsView() { const held = (S.photos || []).find(p => p.heldBy && p.s), n = left();
     const hero = held ? `<div class="rv-hero"><h2 class="rv-h">${pl(held.heldBy)} raided ${pn(alName(held))}!</h2>
         <div class="rv-duo"><span class="rv-ph"><img src="${held.src}" alt=""><i class="rv-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5" fill="none" stroke="#7A4E00" stroke-width="2.4"/><rect x="5" y="10" width="14" height="10.5" rx="3" fill="none" stroke="#7A4E00" stroke-width="2.2"/><circle cx="12" cy="15" r="1.6" fill="#7A4E00"/></svg></i></span>${av(held.heldBy, 1)}</div>
@@ -10743,13 +10743,34 @@ ${lvl < 1 ? `      <div class="gx-sec"><h2>Quick Duels</h2></div>${banner(1)}<di
     b.querySelectorAll('[data-acc]').forEach(x => x.onclick = () => { /* chfix: challenges play at any level */ closeSheet(); const o = G().querySelector(`#ppSec [data-acc="${x.dataset.acc}"]`); if (o) o.click(); });
     b.querySelectorAll('[data-dec]').forEach(x => x.onclick = () => { const o = G().querySelector(`#ppSec [data-dec="${x.dataset.dec}"]`); if (o) o.click(); setTimeout(mySheet, 60); });
     const f = b.querySelector('[data-fr]'); if (f) f.onclick = () => window.__dxFriend && window.__dxFriend(); }
-  function jpSheet() { const D = read(), L = D.jp, on = L.filter(x => x.on), off = L.filter(x => !x.on);
-    const row = x => { const p = best(x.k), sub = x.on ? 'From $1' : p ? `Improve ${p.s.total} to ${CFG.QUALIFY}` : 'Add photo';
-      return `<button class="gx-jr${x.on ? ' on' : ''}" data-gxk="${x.k}"><img src="${x.img}" alt=""><span><b>${CW[x.k] || x.k}</b><small>${sub}</small></span><strong>${x.amt}</strong><i>›</i></button>`; };
-    const b = page('Jackpot Duels', `<div class="gx-jb"><i class="gx-ros sm">★</i><span><b>Win stars in photo duels</b><small>Jackpots pay at midnight</small></span></div>`
-      + (on.length ? sec('Ready to play') + on.map(row).join('') : '') + (off.length ? sec('Get a photo ready') + off.map(row).join('') : '')
-      + `<button class="gx-rl" data-rules>How stars work</button><p class="gx-rt" hidden>Each Jackpot Duel is your photo against the ribbon holder’s, and voters pick the better one. Every $1 you win earns 1 ⭐. At midnight each category’s jackpot is split between the stars won that day.</p>`);
-    bind(b); b.querySelector('[data-rules]').onclick = () => { const t = b.querySelector('.gx-rt'); t.hidden = !t.hidden; }; }
+  /* jpchamps */
+  const TOPW = { pets: 'Top pet', travel: 'Top trip', selfie: 'Top family photo', fitness: 'Top garden', style: 'Top home', food: 'Top kitchen', night: 'Top nature shot' };
+  const toImprove = p => { closeSheet(); S.cur = p.id; TU_GAL = false; save(); try { go('studio'); } catch (e) {} };
+  function jpSheet(keep) { const L = lgS(), ks = CATS8.filter(k => k !== 'any'), all = (S.photos || []).filter(p => p.s && !p.card), used = new Set();
+    S.jpPick = S.jpPick || {};
+    const R = ks.map(k => { const mine = all.filter(p => p.cat === k).sort((a, b) => b.s.total - a.s.total); mine.forEach(p => used.add(p.id)); const free = mine.filter(p => !p.heldBy), H = lgHold(k), hold = H.h === 'you' && !!lgMine(k);
+      const me = hold ? lgMine(k) : free.find(p => p.id === S.jpPick[k]) || free[0] || mine[0] || null, ok = !!me && !me.heldBy && me.s.total >= CFG.QUALIFY;
+      const near = hold ? (lgRank(k).filter(r => !r.me)[0] || {}).h || 'maya' : H.h;
+      return { k, mine, me, hold, near, img: lgPhoto(near, k), pot: L.jp[k] || 0, st: !me ? 3 : me.heldBy ? 2 : ok ? 0 : 1 }; }).sort((a, b) => a.st - b.st || b.pot - a.pot);
+    const nmP = p => `<i class="jc-pn">${esc(alName(p))}</i>`;
+    const card = x => { const m = x.me, crown = '<i class="jc-cr" aria-hidden="true">👑</i>', others = x.mine.filter(p => p !== m);
+      const them = `<span class="jc-ph${x.hold ? '' : ' lead'}">${x.hold ? '' : crown}<img src="${x.img}" alt=""><b>${esc(rvName(x.near))}</b></span>`;
+      const you = m ? `<button class="jc-ph you${x.hold ? ' lead' : ''}" data-jcimp="${m.id}" aria-label="Improve ${esc(alName(m))}">${x.hold ? crown : ''}<img src="${m.src}" alt=""><b>${nmP(m)}</b><em class="${m.s.total >= CFG.QUALIFY ? 'g' : ''}">${m.s.total}</em></button>` : `<button class="jc-ph you" data-jcadd="${x.k}" aria-label="Add a photo"><span class="jc-add">+</span><b>Your photo</b></button>`;
+      const btn = x.st === 0 ? `<button class="jc-b jcc" data-jcgo="${x.k}">${x.hold ? 'Defend' : 'Challenge'} · $1</button>` : x.st === 1 ? `<button class="jc-b jcg" data-jcimp="${m.id}">Improve to ${CFG.QUALIFY}</button>` : x.st === 2 ? `<button class="jc-b jcf" data-jcback>${esc(rvName(m.heldBy))} has it. Get it back</button>` : `<button class="jc-b jcf" data-jcadd="${x.k}">Add a photo</button>`;
+      const strip = m ? `<div class="jc-s">${others.map(p => `<button data-jcpick="${x.k}|${p.id}" class="${p.heldBy ? 'held' : ''}" aria-label="Use ${esc(alName(p))}"><img src="${p.src}" alt=""><em>${p.s.total}</em></button>`).join('')}<button class="add" data-jcadd="${x.k}" aria-label="Add another photo">+</button>${others.length ? '<small>Tap one to put it in</small>' : '<small>Add another</small>'}</div>` : '';
+      return `<div class="jc" data-jck="${x.k}"><div class="jc-h"><b>${x.hold ? 'You’re in front' : TOPW[x.k]}</b><strong>$${Math.round(x.pot).toLocaleString()}</strong></div><div class="jc-v">${them}<i class="jc-vs">VS</i>${you}</div>${btn}${strip}</div>`; };
+    const rest = all.filter(p => !used.has(p.id)), old = keep ? (document.getElementById('sheet') || {}).scrollTop : 0;
+    const b = page('Jackpot Duels', `<p class="jc-sub">Your best photo against today’s best.</p><p class="jc-t"><span>⏱ Pays at midnight</span></p>${R.map(card).join('')}
+      ${rest.length ? sec('Other photos') + `<div class="jc-s big">${rest.map(p => `<button data-jcimp="${p.id}"><img src="${p.src}" alt=""><em>${p.s.total}</em></button>`).join('')}</div>` : ''}
+      <button class="gx-rl" data-rules>How stars work</button><p class="gx-rt" hidden>Each Jackpot Duel is your photo against the ribbon holder’s, and voters pick the better one. Every $1 you win earns 1 ⭐. At midnight each category’s jackpot is split between the stars won that day.</p>`);
+    if (keep) document.getElementById('sheet').scrollTop = old;
+    const on = (q, f) => b.querySelectorAll(q).forEach(e => e.onclick = ev => { ev.stopPropagation(); f(e); });
+    on('[data-rules]', () => { const t = b.querySelector('.gx-rt'); t.hidden = !t.hidden; });
+    on('[data-jcgo]', e => { const k = e.dataset.jcgo, r = R.find(x => x.k === k); S.jpPick[k] = r.me.id; LG_FEE = 1; S.lgStake = 1; save(); goCash(); closeSheet(); setTimeout(() => lgCat(k), 260); });
+    on('[data-jcimp]', e => { const q = S.photos.find(x => x.id === e.dataset.jcimp); if (q) { if (q.heldBy) { closeSheet(); window.__rvOpen('rivals'); } else toImprove(q); } });
+    on('[data-jcadd]', e => { closeSheet(); setTimeout(() => addCatPhoto(e.dataset.jcadd), 260); });
+    on('[data-jcback]', () => { closeSheet(); window.__rvOpen('rivals'); });
+    on('[data-jcpick]', e => { const [k, id] = e.dataset.jcpick.split('|'), q = S.photos.find(x => x.id === id); if (q && q.heldBy) { closeSheet(); window.__rvOpen('rivals'); return; } S.jpPick[k] = id; save(); jpSheet(1); }); }
   try { const _pc = payCash; payCash = function () { S.gxPaid = 1; return _pc.apply(this, arguments); }; } catch (e) {}
   window.__gxPaid = () => { S.gxPaid = 1; save(); };
   // the coin balance drop-down: one Coin Play tile, then every photo's progress with Improve
@@ -11016,7 +11037,7 @@ window.__perVote = v => GAL.BASE * galMult(v);
     if (!seg) return; seg.style.display = 'none';
     let nm = '', id = S.cur; try { const r = window.__GM.state().rows.find(x => x.list.some(q => q.id === id)); nm = r ? r.g.nm : ''; } catch (e) {}
     let b = seg.previousElementSibling; if (!b || !b.classList.contains('sd-bk')) { b = document.createElement('button'); b.className = 'sd-bk'; b.type = 'button'; seg.parentNode.insertBefore(b, seg); }
-    if (nm) nm = 'My photos'; const t = `‹ ${nm || 'Gallery'}`; if (b.textContent !== t) b.textContent = t;
+    if (nm) nm = 'My photos'; const t = `‹ ${nm ? 'Jackpot Duels' : 'Gallery'}`; if (b.textContent !== t) b.textContent = t;
     b.onclick = () => { if (nm && window.__gmOpenPhoto) { try { go('gallery'); } catch (e) {} window.__gmOpenPhoto(id); } else { const g = seg.querySelector('button'); if (g) g.click(); } }; }, 300);
   // one pop at a time: the coin milestone pop waits while any other pop or screen is up
   try { const _cm = coinMoment; coinMoment = function () { if (document.querySelector('#dp, .jb-pop, .gm-pop, #fv, .pb-dd, .dx, .dxs, .gx-pg, .rv-fun, #coach.on')) return; return _cm.apply(this, arguments); }; } catch (e) {}
@@ -14453,4 +14474,20 @@ html body #gallery .gx .gx-hero.jh .gx-ht b{font-size:1.22rem!important;white-sp
 html body #gallery .gx .gx-hero.jh .gx-ht em.jh-c{background:linear-gradient(#3FBF6E,#15803D)!important;color:#fff!important}
 html body #gallery .gx .gx-hero.jh .gx-ht em.jh-f{background:linear-gradient(#4c86f5,#1c45b5)!important;color:#fff!important}
 .jh-nm{font-style:italic;font-weight:900}
+</style><style>/* jpchamps */
+#segStudio .enh-dot{display:none!important}
+.jc-sub{font:800 16px/1.3 "Nunito Sans",sans-serif!important;color:#14213D!important;text-align:center;margin:4px 0 8px!important}.jc-t{text-align:center;margin:0!important}.jc-t span{display:inline-block;padding:4px 14px;border-radius:99px;background:#E0263B;color:#fff;font:900 14px/1.3 "Nunito Sans",sans-serif}
+.jc{margin:14px 0 0;padding:12px 16px 14px;border-radius:22px;background:radial-gradient(120% 90% at 50% 20%,#3F7BE8,#1D479F);border:3px solid #F2BE3F;box-shadow:0 6px 14px rgba(20,40,100,.25)}
+.jc-h{display:flex;justify-content:space-between;align-items:center;gap:8px}html body #sheetBody .jc-h b{font:900 21px/1.15 Fraunces,serif!important;color:#fff!important;text-align:left}html body #sheetBody .jc-h strong{font:900 29px/1 Fraunces,serif!important;color:#FFD54A!important;text-shadow:0 2px 0 #B87A0E}
+.jc-v{display:flex;justify-content:center;gap:26px;margin:26px 0 16px;position:relative}
+html body #sheetBody .jc-ph{position:relative;display:block;width:132px;padding:6px 6px 4px!important;background:#fff!important;border:0;border-radius:6px;box-shadow:0 6px 12px rgba(0,0,0,.3)!important;transform:rotate(-4deg);text-align:center}html body #sheetBody .jc-ph.you{transform:rotate(4deg)}html body #sheetBody .jc-ph.lead{box-shadow:0 0 0 3px #FFC93C,0 6px 12px rgba(0,0,0,.3)!important}
+.jc-ph img,.jc-add{width:120px!important;height:124px!important;object-fit:cover;border-radius:3px;display:block}.jc-add{display:grid!important;place-items:center;background:#E8F0FF;color:#2D5FD0;font:900 54px/1 Fraunces,serif}
+html body #sheetBody .jc-ph b{display:block;font:900 15px/1.55 Fraunces,serif!important;color:#14213D!important;white-space:nowrap;overflow:hidden}.jc-pn{font-style:italic;color:#8E2530}
+.jc-cr{position:absolute;left:50%;top:-21px;transform:translateX(-50%);font-size:26px;line-height:1;font-style:normal;z-index:3}
+.jc-ph em{position:absolute;right:-9px;top:-9px;width:35px;height:35px;border-radius:50%;background:#CBD5E4;box-shadow:0 0 0 2px #fff,0 2px 5px rgba(0,0,0,.3);font:900 15px/35px Fraunces,serif;font-style:normal;color:#14213D}.jc-ph em.g{background:#FFC93C}
+.jc-vs{position:absolute;left:50%;top:48px;transform:translateX(-50%) rotate(-7deg);width:48px;height:48px;border-radius:50%;background:#F0604D;color:#fff;font:900 18px/48px Fraunces,serif;font-style:normal;text-align:center;z-index:4;box-shadow:0 0 0 3px #fff}
+html body #sheetBody .jc-b{display:block;width:100%;height:54px;border:0;border-radius:99px;font:900 20px/1 Fraunces,serif!important;color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+html body #sheetBody .jc-b.jcc{background:linear-gradient(#3FBF6E,#1E9A4C 55%,#15803D)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 4px 0 #0E5A2A!important}html body #sheetBody .jc-b.jcg{background:linear-gradient(#FFE780,#FFC93C 55%,#F2A818)!important;color:#1A2A5A!important;text-shadow:none;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 4px 0 #B8780B!important}html body #sheetBody .jc-b.jcf{background:linear-gradient(#6A9DFF,#2a5fdc)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 4px 0 #123289!important}
+.jc-s{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}.jc-s button{position:relative;width:46px;height:46px;padding:0;border-radius:9px;border:2px solid #fff;background:#fff}.jc-s button img{width:42px!important;height:42px!important;object-fit:cover;border-radius:7px;display:block}.jc-s button em{position:absolute;right:-6px;bottom:-6px;min-width:22px;height:20px;border-radius:99px;background:#fff;color:#14213D;font:900 12px/20px "Nunito Sans",sans-serif;font-style:normal;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}.jc-s button.held img{filter:grayscale(1);opacity:.6}html body #sheetBody .jc-s button.add{background:rgba(255,255,255,.16)!important;border:2px dashed rgba(255,255,255,.8);color:#fff!important;font:900 26px/1 Fraunces,serif}html body #sheetBody .jc-s small{font:800 14.5px/1.2 "Nunito Sans",sans-serif!important;color:#fff!important}
+.jc-s.big button{width:76px;height:76px;box-shadow:0 2px 6px rgba(0,0,0,.2)}.jc-s.big button img{width:72px!important;height:72px!important}
 </style></body></html>
