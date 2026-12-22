@@ -11633,17 +11633,18 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const addStep = (k, w) => ({ ic: 'cam', art: 'tcam', st: k === 1 ? 'Add a photo' : `${w} photo`, t: () => k === 1 ? 'Add a photo' : `Add photo ${k}`, n: 1, v: () => mine().length >= k ? 1 : 0, s: () => k === 1 ? 'Pick your favourite shot.' : 'Pick another great shot.', b: 'Choose photo', rw: 50, tap: add, ph: k - 1 });
     const goldStep = k => ({ ic: 'medal', st: 'Reach 70', me: () => next70() || best(), t: () => { const p = next70() || best(); return p ? `Get ${nm(p)} to 70` : 'Get a photo to 70'; }, n: 1, v: () => at70() >= k ? 1 : 0,
       s: () => { const p = next70(); return p ? `Just ${70 - p.s.total} point${70 - p.s.total === 1 ? '' : 's'} to go.` : 'Add a photo to start.'; }, pct: () => { const p = next70(); return p ? Math.round(p.s.total / 70 * 100) : 0; }, pg: () => { const p = next70(); return p ? `${p.s.total}/70` : '0/70'; }, bar: 1, b: 'Improve my score', last: 1, tap: () => { const p = next70(); if (p) improve(p); else add(); } });
+    // rule (user, Dec 22): never one game straight after another; a voting mission always sits between two games
     const LV = [
       { nm: 'Paris', bg: 'paris', prize: 'Photo Duel', img: () => CHL_IMG, art: 'vs', line: 'Your photo against theirs. Here are 100 coins to play.', cta: 'Play Photo Duel', play: photoDuel, coins: 100, m: [voteStep(20, 50), addStep(1),
         { ic: 'wand', st: 'Improve photo', me: best, t: () => best() ? `Improve ${nm(best())}` : 'Improve a photo', n: 1, v: () => (mine().some(p => (p.enh || 0) > 0 || p.s.total >= 70) ? 1 : 0), s: () => best() ? `Brighten ${nm(best())}’s photo.` : 'Make it shine.', b: 'Improve photo', rw: 50, tap: () => improve() }, goldStep(1)] },
       { nm: 'Santorini', bg: 'santorini', prize: 'Pairs Duel', img: () => PRS_IMG, line: 'Match more pairs than your rival to win.', cta: 'Play Pairs Duel', play: pairsDuel, coins: 50, m: [
         { ic: () => CHL_IMG, st: 'Photo Duel', t: () => 'Play a Photo Duel', n: 1, v: m => m.ev.pd ? 1 : 0, s: () => 'Win or lose, it counts.', b: 'Play for coins', rw: 100, tap: photoDuel },
-        { ic: () => PPC_IMG, st: 'Play Pairs', t: () => 'Play Pairs', n: 1, v: m => m.ev.prs ? 1 : 0, s: () => 'Match 6 pairs to win coins.', b: 'Play Pairs', rw: 50, tap: () => { try { window.__ppCoin(); } catch (e) {} } }, addStep(2, 'Second'), goldStep(2)] },
+        voteStep(20, 50), addStep(2, 'Second'), goldStep(2)] },
       { nm: 'Lake Como', bg: 'como', prize: 'Photo Grabs', img: () => ST_IMG, line: 'Win a rival’s photo and it earns for you.', cta: 'Find a rival', play: () => { try { window.__rvOpen('rivals'); } catch (e) {} }, coins: 0, m: [
         { ic: () => PRS_IMG, st: 'Pairs Duel', t: () => 'Play a Pairs Duel', n: 1, v: m => m.ev.prd ? 1 : 0, s: () => 'Win or lose, it counts.', b: 'Play for coins', rw: 100, tap: pairsDuel }, voteStep(50, 100), addStep(3, 'Third'), goldStep(3)] },
       { nm: 'The Alps', bg: 'alps', prize: 'Judge Duel', img: () => JDL_IMG, line: 'Who knows the crowd better, you or your rival?', cta: 'See Judge Duel', play: judgeDuel, coins: 0, m: [
         { ic: () => ST_IMG, st: 'Win a grab', t: () => 'Win a Photo Grab', n: 1, v: m => (S.stlTaken || []).length > m.g0 ? 1 : 0, s: () => 'Beat a rival’s photo to take it.', b: 'Pick a rival', rw: 100, tap: () => { try { window.__rvOpen('rivals'); } catch (e) {} } },
-        { ic: '🎟️', st: 'Free Roll', t: () => 'Join the Free Roll', n: 1, v: () => S.frEntry ? 1 : 0, s: () => 'Free entry. $100 in prizes.', b: 'Enter free', rw: 50, tap: () => { try { window.__frPage(); } catch (e) {} } }, addStep(4, 'Fourth'), goldStep(4)] }];
+        voteStep(50, 100), addStep(4, 'Fourth'), goldStep(4)] }];
     const cur = () => { const m = M(), L = LV[m.lv - 1]; return L ? { m, L, k: L.m[m.i], i: m.i, lv: m.lv } : null; };
     window.__mrPlace = at => (LV[Math.max(0, Math.min(LV.length, at) - 1)] || LV[0]).nm;
     window.__mrHere = () => { const c = cur(); return c ? c.L.nm : 'The Alps'; };
