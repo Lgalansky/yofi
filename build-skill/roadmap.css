@@ -50,7 +50,7 @@ html body #gallery .gx [data-mrl]{position:relative;overflow:hidden}html body #g
 html body #studio .rv-btn[data-back]{background:linear-gradient(#FFE468,#FFD31F 50%,#FBC40D);color:#0B1450;box-shadow:inset 0 2px 0 #FFF0A0,0 5px 0 #D58B0A;border-radius:99px}
 @media (prefers-reduced-motion:reduce){.mr-st.cu .mr-o,.mr-tick{animation:none}}
 .mr-ul{display:inline-flex;align-items:center;gap:10px;font:900 18px/1.1 Fraunces,Georgia,serif;color:#0B1450}.mr-ul img{width:40px;border-radius:9px;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(20,33,61,.4)}
-@media (max-height:740px){.mr-st{transform:scale(.84)}html body #studio .mr-rd h2{font-size:31px;top:40px}.mr-cd{padding-top:11px}html body #studio .mr-b{margin-top:11px;min-height:48px}}
+@media (max-height:740px){.mr-st{transform:scale(.84)}html body #studio .mr-rd h2{font-size:31px;top:37px}.mr-rd .mr-lv{top:9px}.mr-cd{padding-top:11px}html body #studio .mr-b{margin-top:11px;min-height:48px}}
 html body #gallery .gx .gx-lkb [data-mrl]::before{letter-spacing:0!important;font-size:11.5px!important}
 /* pops: a game unlocked, and a finished place */
 .mr-pop.crbox{overflow:visible!important}
