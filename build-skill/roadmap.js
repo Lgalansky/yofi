@@ -25,8 +25,8 @@
     // the newest photo to 70 (it was "k photos at 70", which could send you back to an older photo)
     const goldStep = () => ({ ic: 'medal', st: 'Reach 70', gold: 1, me: newP, t: () => { const p = newP(); return p ? `Get ${nm(p)} to 70` : 'Get a photo to 70'; }, n: 1, v: () => { const p = newP(); return p && p.s.total >= 70 ? 1 : 0; },
       s: () => { const p = newP(); return !p ? 'Add a photo to start.' : p.s.total >= 70 ? 'Done!' : `Just ${70 - p.s.total} point${70 - p.s.total === 1 ? '' : 's'} to go.`; }, pct: () => { const p = newP(); return p ? Math.min(100, Math.round(p.s.total / 70 * 100)) : 0; }, pg: () => { const p = newP(); return p ? `${p.s.total}/70` : '0/70'; }, bar: 1, b: 'Improve my score', rw: 100, tap: () => { const p = newP(); if (p) improve(p); else add(); } });
-    const frIn = () => !!(window.__frIn && window.__frIn()) || !!(S.frEntry && S.frEntry.d === new Date().toDateString());
-    const openFr = () => { M().ev.frSeen = 1; S.fr20 = S.frQual = S.frReveal = new Date().toDateString(); save(); try { window.__frPage(); } catch (e) {} };
+    const frIn = () => !!(window.__frIn && window.__frIn()) || !!(S.frEntry && S.frEntry.d === window.__frD());
+    const openFr = () => { M().ev.frSeen = 1; S.fr20 = S.frQual = S.frReveal = window.__frD(); save(); try { window.__frPage(); } catch (e) {} };
     const rivals = () => { try { window.__rvOpen('rivals'); } catch (e) {} };
     // the games. `pop` is what the pop-up says the moment the bar before it fills (user, Dec 23: "mission bar unlocking a pop-up for what you've unlocked immediately")
     const frStep = { ic: () => FRL_IMG, st: 'Free Roll', fr: 1, pop: { nm: 'Daily Free Roll', line: () => `You voted ${cur().L.m[0].n} times. Enter a photo free for a share of $100.`, cta: 'Enter free' }, t: () => 'Enter the $100 Free Roll', n: 1, v: m => m.ev.fr || (m.ev.frSeen && frIn()) ? 1 : 0, s: () => 'Free to enter.', b: 'Enter free', rw: 50, tap: openFr };
@@ -34,7 +34,7 @@
     window.__mrDone = () => { try { const c = cur(); return !!c.k.pop && c.k.v(c.m) >= c.k.n; } catch (e) { return false; } }; // the mission's game has been played: its result goes back to voting
     window.__mrOn = k => { try { const c = cur(); return !!(c && c.k[k]); } catch (e) { return false; } };
     // the Free Roll needs 20 votes on a player's first day, 50 after that
-    window.__frN = () => S.fr20 === new Date().toDateString() ? 20 : 50;
+    window.__frN = () => S.fr20 === window.__frD() ? 20 : 50;
     const game = (st, ic, ev, tap, line, o) => Object.assign({ ic, st, t: () => `Play a ${st}`, n: 1, v: m => m.ev[ev] ? 1 : 0, s: () => 'Win or lose, it counts.', b: 'Play for coins', rw: 100, tap, pop: { nm: st, line: () => line, cta: `Play ${st}` } }, o);
     const PD = () => game('Photo Duel', () => CHL_IMG, 'pd', () => { window.__h2hMe = null; photoDuel(); }, 'Your photo against theirs. Most votes wins.');
     const NEWPD = () => game('Photo Duel', () => CHL_IMG, 'pd', () => { const p = newP(); if (p) window.__h2hMe = p.id; photoDuel(); }, '', { me: newP, t: () => { const p = newP(); return p ? `Play a duel with ${nm(p)}` : 'Play a Photo Duel'; }, pop: { nm: 'Photo Duel', line: () => { const p = newP(); return p ? `<b class="mr-nm">${nm(p)}</b> is at 70. Now duel with it.` : 'Your new photo is at 70. Now duel with it.'; }, cta: 'Play Photo Duel' } });
@@ -128,7 +128,7 @@
       if (m.lv === 1) { if (m.i === 2) m.i = 3; else if (m.i === 3) m.i = 2; } else if (m.lv === 3) { if (m.i === 2) z(2); else if (m.i === 3) z(2); } else if (m.lv === 4) { if (m.i === 0) z(0); else m.i = m.i - 1; } else if (m.lv >= 5) { z(0); m.ev = {}; }
       m.g0 = (S.stlTaken || []).length; if (m.p0 == null) m.p0 = mine().length; m.wl = 4; save(); }
     function welcome3() { const m = M(); const w = m.wl || 0, zero = () => { m.i = 0; m.v0 = S.votes || 0; }; m.wl = 3; m.p0 = 0;
-      if (m.lv === 1) { S.fr20 = new Date().toDateString(); const had = (m.open || 0) >= 1, keep = w === 2 ? m.i === 0 : w === 1 && m.i === 2; m.ev = {}; if (had) { m.i = 3; m.v0 = S.votes || 0; } else if (keep) m.i = 0; else zero(); }
+      if (m.lv === 1) { S.fr20 = window.__frD(); const had = (m.open || 0) >= 1, keep = w === 2 ? m.i === 0 : w === 1 && m.i === 2; m.ev = {}; if (had) { m.i = 3; m.v0 = S.votes || 0; } else if (keep) m.i = 0; else zero(); }
       else if (m.lv === 2) { m.ev = {}; if (w) m.i = Math.min(m.i, 2); else if (m.i < 2) zero(); else m.i = m.i - 1; }
       else if (m.lv === 3 && m.i < 2) { if (m.i === 0) m.v0 = S.votes || 0; else { m.i = 0; m.ev = {}; } }
       save(); }
