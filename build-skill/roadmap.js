@@ -62,7 +62,9 @@
       if (loop) { L.coins = 1000; L.win = 1; L.m[0] = voteStep(100, 100); } else if (P.prize) { L.prize = P.prize; L.img = P.img; L.coins = P.coins || 0; } else { L.coins = 500; L.win = 1; }
       if (L.win) L.prize = `${L.coins.toLocaleString()} coins`;
       if (lv === 1) L.m[2].jarAt = 10; L.m[3] = Object.assign({}, L.m[3], { last: 1 }, L.coins ? { rw: L.coins } : null); return LV[lv] = L; };
-    const cur = () => { const m = M(), L = place(m.lv); return { m, L, k: L.m[m.i], i: m.i, lv: m.lv }; };
+    // the last game of a place never leads straight to a pop (user, Dec 23: "I played pairs and then got this. So voting in between"): 10 votes fill one more bar, then the place is done. They count towards the next place.
+    const FINN = 10, finStep = (L, k) => L.fin || (L.fin = Object.assign(voteStep(FINN, k.rw), { t: () => `Vote ${FINN} to finish`, v: m => (S.votes || 0) - m.fin, last: 1, fin: 1 }));
+    const cur = () => { const m = M(), L = place(m.lv), k = L.m[m.i]; return { m, L, k: m.fin != null ? finStep(L, k) : k, i: m.i, lv: m.lv }; };
     window.__mrPlace = at => place(at).nm;
     window.__mrHere = () => { const c = cur(); return c.L.nm; };
     // ---- pictures ----
@@ -73,11 +75,11 @@
     const PT = [[22.9, 34], [67.3, 37], [27.2, 66.5], [73, 74]], RP = 'M-10 108 C 60 133, 110 154, 195 154 C 330 154, 480 148, 573 167 C 720 205, 250 215, 232 300 C 220 350, 500 305, 622 334 C 740 366, 440 372, 430 452';
     const LK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#fff" stroke-width="2.4"/><rect x="5" y="10.5" width="14" height="10" rx="2.6" fill="#fff"/><circle cx="12" cy="15" r="1.7" fill="#0A1D66"/></svg>';
     const LK2 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V7.6a4.5 4.5 0 0 1 9 0V11" fill="none" stroke="#0B1450" stroke-width="2.8"/><rect x="3.6" y="10" width="16.8" height="12.4" rx="3" fill="#0B1450"/><circle cx="12" cy="15.4" r="1.9" fill="#fff"/><rect x="11.2" y="16" width="1.6" height="3.4" rx=".8" fill="#fff"/></svg>';
-    function road() { const m = M(), li = m.lv - 1, L = place(m.lv), i = m.i, k = L.m[i], nx = place(m.lv + 1);
+    function road() { const m = M(), li = m.lv - 1, L = place(m.lv), fin = m.fin != null, i = fin ? 4 : m.i, k = cur().k, nx = place(m.lv + 1);
       const stops = L.m.map((s, j) => { const c = j < i ? 'dn' : j === i ? 'cu' : 'lk', p = c === 'dn' && s.ph ? newP() : null;
         return `<button class="mr-st ${c} ${s.ic === 'medal' ? 'md' : ''}" style="left:${PT[j][0]}%;top:${PT[j][1]}%" ${c === 'cu' ? 'data-mrgo' : `data-mrs="${c}"`} aria-label="${esc(s.st)}${c === 'dn' ? ', done' : c === 'lk' ? ', locked' : ''}"><span class="mr-o">${s.ic === 'medal' ? '<i class="mr-rb"></i>' : ''}${p ? `<img class="mr-ph" src="${p.src}" alt="">` : pic(s.ic)}</span>${c === 'dn' ? '<em class="ok">✓</em>' : c === 'lk' ? `<em>${LK}</em>` : ''}<b>${s.st}</b></button>`; }).join('');
-      const left = 4 - i;
-      const card = `<div class="mr-cd"><div class="mr-top"><div class="mr-tx"><small>MISSION ${i + 1}/4</small><h3>${k.t()}</h3></div>${k.rw ? `<span class="mr-rw">${COIN}+${k.rw} coins</span>` : ''}</div>
+      const left = fin ? 1 : 4 - i;
+      const card = `<div class="mr-cd"><div class="mr-top"><div class="mr-tx"><small>${fin ? 'LAST STEP' : `MISSION ${i + 1}/4`}</small><h3>${k.t()}</h3></div>${k.rw ? `<span class="mr-rw">${COIN}+${k.rw} coins</span>` : ''}</div>
           ${k.bar ? `<div class="mr-pg"><span class="mr-bar"><i style="width:${pct(k, m)}%"></i></span><em>${k.pg ? k.pg() : `${val(k, m)}/${k.n}`}</em></div>` : ''}
           <button class="mr-b" data-mrgo>${k.gold && !newP() ? 'Choose photo' : k.b}</button>
           <p class="mr-pz">${L.win ? COIN : LK2}<span>${left === 1 ? 'Last one to' : `${left} more missions to`} ${L.win ? 'win' : 'unlock'} <b>${L.prize}</b></span></p></div>`;
@@ -97,7 +99,7 @@
     const sig = () => { const c = cur(); return c ? [c.lv, c.i, val(c.k, c.m), pct(c.k, c.m), mine().map(p => p.id + p.s.total).join()].join('|') : 'all'; };
     // ---- the card on the Vote screen ----
     function paint() { const el = document.getElementById('gmV'); if (!el || el.style.display === 'none') return; const c = cur(); el.classList.add('mr-on');
-      const t = el.querySelector('.gm-mis'), lab = `${c.L.nm} · ${c.i + 1} of 4`; if (t && t.textContent !== lab) t.textContent = lab;
+      const t = el.querySelector('.gm-mis'), lab = c.k.fin ? `${c.L.nm} · last step` : `${c.L.nm} · ${c.i + 1} of 4`; if (t && t.textContent !== lab) t.textContent = lab;
       let h; { const { k, m, L } = c; const p = k.me && k.me(); h = `${tile(k)}<div class="mr-tx"><h3>${k.t()}</h3>${k.bar && (k.v !== undefined) && !(k.gold && !newP()) ? `<span class="mr-bar"><i style="width:${pct(k, m)}%"></i></span><p>${k.s(val(k, m))}</p>` : `<span class="mr-mb">${k.gold ? 'Choose photo' : k.b}</span>`}</div><span class="mr-py">${k.last ? (L.win ? `${COIN}<b>+${L.coins.toLocaleString()}</b>` : `<img src="${L.img()}" alt=""><b>${L.prize}</b>`) : `${COIN}<b>+${k.rw}</b>`}</span>`; }
       let w = el.querySelector('.mr-v'); if (!w) { w = document.createElement('div'); w.className = 'mr-v'; w.setAttribute('role', 'button'); w.tabIndex = 0; w.onclick = e => { e.stopPropagation(); const q = cur(); if (q && !(q.k.tap === vote)) q.k.tap(); else window.__rvOpen('photos'); }; el.appendChild(w); }
       if (w.dataset.h !== h && !w.classList.contains('ok')) { w.dataset.h = h; w.innerHTML = h; } }
@@ -137,10 +139,11 @@
       if (!c || val(c.k, c.m) < c.k.n) { since = 0; return; }
       if (Date.now() - T0 < 2500 || (at !== 'judge' && at !== 'studio') || busy()) { since = 0; return; }
       if (!since) { since = Date.now(); } if (Date.now() - since < (at === 'studio' && !r ? 1500 : 600)) return; since = 0;
-      const { m, L, k } = c; m.i++; m.v0 = S.votes || 0; m.g0 = (S.stlTaken || []).length; m.p0 = mine().length; m.ev = {};
+      const { m, L, k } = c; if (m.i === L.m.length - 1 && !k.fin) { m.fin = S.votes || 0; save(); const w = document.querySelector('#gmV .mr-v'); if (w) w.dataset.h = ''; return; }
+      const head = m.fin; m.fin = null; m.i++; m.v0 = S.votes || 0; m.g0 = (S.stlTaken || []).length; m.p0 = mine().length; m.ev = {};
       if (m.i < L.m.length) { save(); pay(k.rw); const nk = L.m[m.i]; if (nk.pop) { ownT = Date.now(); gamePop(nk); return; } if (at !== 'judge') toast(`Mission done · +${k.rw} coins`);
         const w = document.querySelector('#gmV .mr-v'); if (w && at === 'judge') { w.classList.add('ok'); w.innerHTML = `<span class="mr-tick">✓</span><div class="mr-tx"><h3>Mission done!</h3><p>+${k.rw} coins</p></div>`; setTimeout(() => { w.classList.remove('ok'); w.dataset.h = ''; }, 1700); } return; }
-      ownT = Date.now(); m.open = Math.max(m.open || 0, m.lv); m.lv++; m.i = 0; m.ev = {}; save(); pay(k.rw); unlocked(m.lv - 1); }
+      if (head != null) m.v0 = head; ownT = Date.now(); m.open = Math.max(m.open || 0, m.lv); m.lv++; m.i = 0; m.ev = {}; save(); pay(k.rw); unlocked(m.lv - 1); }
     setInterval(() => { try { tick(); } catch (e) {} }, 350);
     // ---- games that aren't open yet ----
     const NEED = { h2h: 1, cph: 1, friend: 1, cfr: 1, pp: 2, cpp: 2, qs: 4, cqs: 4 };
