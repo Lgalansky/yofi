@@ -7559,7 +7559,7 @@ useGems = function () { const g = Math.floor(S.gems || 0), p = coinTU(), best = 
   const h2h = best ? row('h2h', '⚔️', 'Photo Duel · coins', `${esc(alName(best))} vs a rival · win ${CC_COIN * 2} 🟡`, CC_COIN) : '';
   openSheet(`<div class="cn"><h2>Your coins · ${g.toLocaleString()} 🟡</h2><p class="cn-sub">Earned by voting. Spend them here.</p>
     <h3 class="cn-h">✨ Touch-ups <small>grow what your photos earn</small></h3>${tu}
-    <h3 class="cn-h">🎯 Practise for coins <small>same games, coins not cash</small></h3>${(() => { const dn = window.__ppDone && window.__ppDone(); return `<div class="cn-gm"><span class="cn-ic">🐾</span><span class="cn-tx"><b>Pairs Duel · daily</b><small>6 pairs in 9 turns · win 50 🟡</small></span><button class="cn-go${dn ? ' need' : ''}" data-cnpp ${dn ? 'disabled' : ''}>${dn ? 'Tomorrow' : 'Free'}</button></div>`; })()}${sug === 'qs' ? qs + h2h : h2h + qs}
+    <h3 class="cn-h">🎯 Practise for coins <small>same games, coins not cash</small></h3>${(() => { const dn = window.__ppDone && window.__ppDone(); return `<div class="cn-gm"><span class="cn-ic">🐾</span><span class="cn-tx"><b>Pairs · daily</b><small>6 pairs in 9 turns · win 50 🟡</small></span><button class="cn-go${dn ? ' need' : ''}" data-cnpp ${dn ? 'disabled' : ''}>${dn ? 'Tomorrow' : 'Free'}</button></div>`; })()}${sug === 'qs' ? qs + h2h : h2h + qs}
     <button class="cn-cash" id="cnCash">💵 Won a few? Play the same games for cash: <b>Photo Duel $1 · Judge Duel $2 · Pairs Duel $1</b></button></div>`);
   const need = n => { closeSheet(); runOut('gems', `You need ${n - g} more coins`, null, n - g); };
   document.querySelectorAll('#sheetBody [data-cn]').forEach(b => b.onclick = () => { const id = b.dataset.cn;
@@ -10692,7 +10692,7 @@ if (CO) { S.gems = (S.gems || 0) + (res === 1 ? 50 : res === 0 ? 25 : 0); if (re
       if (x.at === 2) h = h.replace(/<small>[\s\S]*?<em>View duel ›<\/em>/, `<small class="gx-hl">🔒 Level ${x.at + 1}</small>`);
       h = h.replace(/(<div class="gx-sec"><h2>[^<]*<\/h2>)[\s\S]*?(<\/div>)/, `$1$2`);
       if (x.at === nextAt) h = h.replace(/(<div class="gx-sec">[\s\S]*?<\/div>)/, `$1${banner(x.at)}`);
-      if (OPT === 'B' && x.at === 1) { h = h.replace('data-gx="h2h"', 'data-gx="cph" data-gxopen').replace('<em>From $1</em>', `<em class="gold">${C}${CP_COIN}</em>`).replace('data-gx="pp"', 'data-gx="cpp" data-gxopen').replace('<em>$1 entry</em>', `<em class="gold">${window.__ppDone && window.__ppDone() ? `${C}${CP_COIN}` : 'Free today'}</em>`).replace('data-gx="qs"', 'data-gx="cqs" data-gxopen').replace('<em>From $2</em>', `<em class="gold">${C}${QS_COIN}</em>`);
+      if (OPT === 'B' && x.at === 1) { h = h.replace('data-gx="h2h"', 'data-gx="cph" data-gxopen').replace('<em>From $1</em>', `<em class="gold">${C}${CP_COIN}</em>`).replace('data-gx="pp"', 'data-gx="cpp" data-gxopen').replace('<em>$1 entry</em>', `<em class="gold">${C}${CP_COIN}</em>`).replace('data-gx="qs"', 'data-gx="cqs" data-gxopen').replace('<em>From $2</em>', `<em class="gold">${C}${QS_COIN}</em>`);
         return `<div class="gx-lkb gx-optb" data-gxlock="${x.at}" style="--lv:'CASH 🔒 LV ${x.at + 1}'">${h}</div>`; }
       return `<div class="gx-lkb" data-gxlock="${x.at}" style="--lv:'🔒  ${window.__mrPlace(x.at).toUpperCase()}'">${h}</div>`; };
     const coin = S.gxMode === 'coin', ppDone = window.__ppDone && window.__ppDone();
@@ -10706,14 +10706,14 @@ if (CO) { S.gems = (S.gems || 0) + (res === 1 ? 50 : res === 0 ? 25 : 0); if (re
         <div class="gx-dtr"><span class="gx-dtbar"><i style="width:${Math.min(100, dv / DTN * 100)}%"></i></span><em>${Math.min(dv, DTN)} / ${DTN}</em></div>
         <div class="gx-dtf"><small>${dq ? 'Qualified ✓' : `${DTN - dv} votes to go`}</small><button data-gx="${dq ? 'dtinfo' : 'vote'}">${dq ? 'How it works ›' : 'Vote now ›'}</button></div></div>
 ${lvl < 1 ? `      <div class="gx-sec"><h2>Quick Duels</h2></div>${banner(1)}<div class="gx-lkb" data-gxlock="1" style="--lv:'🔒  PARIS'"><div class="gx-q3 gxc">
-        <button data-gx="cph"><span class="gx-qi pd"><img src="${p1}" alt=""><b>VS</b><img src="${p2}" alt=""></span><b>Photo Duel</b><em class="gold">${C}${CP_COIN}</em></button>
-        <button data-gx="cpp"><span class="gx-qi pr"><i>★</i><i>★</i></span><b>Pairs Duel</b><em class="gold">${ppDone ? `${C}${CP_COIN}` : 'Free today'}</em></button>
+        <button data-gx="cph"><span class="gx-qi pd"><img src="${p1}" alt=""><b>VS</b><img src="${p2}" alt=""></span><b>Photo Duel</b><em class="gold">${C}${CC_COIN}</em></button>
+        <button data-gx="cpp"><span class="gx-qi pr"><i>★</i><i>★</i></span><b>Pairs Duel</b><em class="gold">${C}${CP_COIN}</em></button>
         <button data-gx="cqs"><span class="gx-qi jd"><img src="${RV('james')}" alt=""><b>VS</b><img src="${RV('sophie')}" alt=""></span><b>Judge Duel</b><em class="gold">${C}${QS_COIN}</em></button></div>
       <button class="gx-fc" data-gx="cfr"><span class="gx-fcp"><img class="a" src="${p1}" alt=""><img class="b" src="${p2}" alt=""><i>VS</i></span><span class="gx-fct"><b>Friend Challenge</b><small>Your friend plays free</small></span><em>${C}100 ›</em></button>
 </div>` : `      <div class="gx-sec"><h2>Quick Duels</h2></div>
       <div class="gx-q3 gxc">
-        <button data-gx="cph"><span class="gx-qi pd"><img src="${p1}" alt=""><b>VS</b><img src="${p2}" alt=""></span><b>Photo Duel</b><em class="gold">${C}${CP_COIN}</em></button>
-        <button data-gx="cpp"><span class="gx-qi pr"><i>★</i><i>★</i></span><b>Pairs Duel</b><em class="gold">${ppDone ? `${C}${CP_COIN}` : 'Free today'}</em></button>
+        <button data-gx="cph"><span class="gx-qi pd"><img src="${p1}" alt=""><b>VS</b><img src="${p2}" alt=""></span><b>Photo Duel</b><em class="gold">${C}${CC_COIN}</em></button>
+        <button data-gx="cpp"><span class="gx-qi pr"><i>★</i><i>★</i></span><b>Pairs Duel</b><em class="gold">${C}${CP_COIN}</em></button>
         <button data-gx="cqs"><span class="gx-qi jd"><img src="${RV('james')}" alt=""><b>VS</b><img src="${RV('sophie')}" alt=""></span><b>Judge Duel</b><em class="gold">${C}${QS_COIN}</em></button></div>
       <button class="gx-fc" data-gx="cfr"><span class="gx-fcp"><img class="a" src="${p1}" alt=""><img class="b" src="${p2}" alt=""><i>VS</i></span><span class="gx-fct"><b>Friend Challenge</b><small>Your friend plays free</small></span><em>${C}100 ›</em></button>
 `}`;
@@ -10726,13 +10726,12 @@ ${lvl < 1 ? `      <div class="gx-sec"><h2>Quick Duels</h2></div>${banner(1)}<di
       ${SECS}
     </div>`; }
   const ACT = { h2h: () => fire('[data-c2r="h2h"]') || fire('[data-c2r="need"]'), pp: () => fire('[data-c2r="ppduel"]'), qs: () => qsSheet(), sprint: () => fire('[data-c2r="sprint"]'), sd: () => fire('[data-c2r="sd"]'), crowd: () => fire('[data-c2r="crowd"]'), streak: () => fire('[data-c2r="streak"]'), friend: () => window.__dxFriend && window.__dxFriend(), my: () => mySheet(), jps: () => jpSheet(), map: () => { try { window.__rvOpen('photos'); } catch (e) {} },
-    cph: () => { const cp = fighters()[0] || S.photos.filter(q => q.s && !q.heldBy && !q.card).sort((a, b) => b.s.total - a.s.total)[0]; if (!cp) { gsNeedPhoto(); return; } const g = Math.floor(S.gems || 0); if (g < CP_COIN) { runOut('gems', `You need ${CP_COIN - g} more coins`, null, CP_COIN - g); return; } window.__mrEv && window.__mrEv('pd'); openGemBattle(CP_COIN, null, { photo: cp }); },
-    cpp: () => { if (!window.__ppCoin) return; if (!(window.__ppDone && window.__ppDone())) { window.__ppCoin(); return; } const g = Math.floor(S.gems || 0); if (g < CP_COIN) { runOut('gems', `You need ${CP_COIN - g} more coins`, null, CP_COIN - g); return; } S.gems = g - CP_COIN; save(); try { paintGems(); } catch (e) {} window.__ppCoin(1); },
+    /* coinplayfix */ cph: () => { window.__dxCur = 'gems'; ACT.h2h(); }, cpp: () => { window.__dxCur = 'gems'; window.__ppDuel(); }, cqs: () => { window.__dxCur = 'gems'; ACT.qs(); },
     coins: () => { S.gxMode = 'coin'; save(); mount(); window.scrollTo(0, 0); },
     cfr: () => { if (window.__dxFriend) window.__dxFriend('gems', 100); },
     vote: () => { try { go('judge'); } catch (e) {} },
     dtinfo: () => { openSheet(`<div class="gx-pg"><div class="gx-pt"><button class="gx-bk" data-shclose aria-label="Back">‹</button><h1>Daily Free Roll</h1></div><p class="gx-rt" style="display:block">Enter one photo in today’s category and cast 50 votes, free. At 8 PM the 3 most-voted photos win $50, $30 and $20, and 4th to 20th win 50 coins each. Prize amounts in this preview are examples.</p></div>`, { full: true, cover: true }); document.getElementById('sheet').classList.add('dxs'); document.querySelectorAll('#sheetBody [data-shclose]').forEach(b => b.onclick = () => closeSheet()); },
-    cqs: () => { const g = Math.floor(S.gems || 0); if (g < QS_COIN) { runOut('gems', `You need ${QS_COIN - g} more coins`, null, QS_COIN - g); return; } sprPractice(); } };
+    };
   ACT.h2h = () => { const e = orig('[data-c2r="h2h"]') || orig('[data-c2r="need"]'); if (e) e.click(); else h2hSheet(); };
   function bind(root) { root.querySelectorAll('[data-gxm]').forEach(b => b.onclick = () => { S.gxMode = b.dataset.gxm; save(); mount(); }); root.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => ACT[b.dataset.gx] && ACT[b.dataset.gx]()); root.querySelectorAll('.gx-lkb').forEach(d => { d.querySelectorAll('[data-gx]:not([data-gx=map]):not([data-gxopen]), [data-gxk]').forEach(b => b.onclick = e => { e.stopPropagation(); const at = +d.dataset.gxlock; /* lockpop */ let nm = '', el = b; while (el && el !== d && !nm) { const m = (el.textContent || '').match(/([A-Z][a-z]+ (?:Duels?|Jackpot|Knockout|Showdown|Championships?))/); if (m && el.textContent.length < 160) nm = m[1]; el = el.parentElement; }
       const own = { h2h: 1, cph: 1, cfr: 1, friend: 1, pp: 2, cpp: 2, qs: 4, cqs: 4 }[b.dataset.gx] || at; window.__mrLock(nm || 'This game', own); }); }); root.querySelectorAll('.gx-lkd').forEach(d => { d.querySelectorAll('[data-gx], [data-gxk]').forEach(b => b.onclick = e => { e.stopPropagation(); if (d.dataset.gxcash) { S.gxMode = 'cash'; save(); mount(); return; } const at = +d.dataset.gxlock, N = window.__GM.G; toast(`Opens at ${N[at].nm}: get 2 ${N[at - 1].nm} photos to 70`); ACT.map(); }); }); root.querySelectorAll('[data-gxk]').forEach(b => { if (b.closest('.gx-lkd, .gx-lkb')) return; b.onclick = () => { try { closeSheet(); } catch (e) {} fire(`[data-lgk="${b.dataset.gxk}"]`); }; }); }
@@ -11732,7 +11731,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const rivals = () => { try { window.__rvOpen('rivals'); } catch (e) {} };
     // the games. `pop` is what the pop-up says the moment the bar before it fills (user, Dec 23: "mission bar unlocking a pop-up for what you've unlocked immediately")
     const frStep = { ic: () => FRL_IMG, st: 'Free Roll', fr: 1, pop: { nm: 'Daily Free Roll', line: () => `You voted ${cur().L.m[0].n} times. Enter a photo free for a share of $100.`, cta: 'Enter free' }, t: () => 'Enter the $100 Free Roll', n: 1, v: m => m.ev.fr || (m.ev.frSeen && frIn()) ? 1 : 0, s: () => 'Free to enter.', b: 'Enter free', rw: 50, tap: openFr };
-    const pairsStep = { ic: () => PRS_IMG, st: 'Play Pairs', sp: 1, pop: { nm: 'Pairs', img: () => PPC_IMG, line: () => 'Match the photos and win 50 coins.', cta: 'Play free' }, t: () => 'Play a round of Pairs', n: 1, v: m => m.ev.prs ? 1 : 0, s: () => 'Free. Match the photos.', b: 'Play free', rw: 50, tap: () => { vote(); setTimeout(() => { try { window.__ppCoin(); } catch (e) {} }, 350); } };
+    const pairsStep = { ic: () => PPC_IMG, st: 'Play Pairs', sp: 1, pop: { nm: 'Pairs', img: () => PPC_IMG, line: () => 'Match the photos and win 50 coins.', cta: 'Play free' }, t: () => 'Play a round of Pairs', n: 1, v: m => m.ev.prs ? 1 : 0, s: () => 'Free. Match the photos.', b: 'Play free', rw: 50, tap: () => { vote(); setTimeout(() => { try { window.__ppCoin(); } catch (e) {} }, 350); } };
     window.__mrDone = () => { try { const c = cur(); return !!c.k.pop && c.k.v(c.m) >= c.k.n; } catch (e) { return false; } }; // the mission's game has been played: its result goes back to voting
     window.__mrOn = k => { try { const c = cur(); return !!(c && c.k[k]); } catch (e) { return false; } };
     // the Free Roll needs 20 votes on a player's first day, 50 after that
