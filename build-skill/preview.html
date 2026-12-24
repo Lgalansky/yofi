@@ -65,6 +65,12 @@ setInterval(() => { try { document.querySelectorAll('.jb-pop .jb-in2:not(.pt-on)
   const r = document.createElement('div'); r.className = 'pt-rib'; r.innerHTML = window.__dstRib(t).replace(/id="(\w+)"/g, 'id="$1Pt"').replace(/#(\w+)\)/g, '#$1Pt)').replace(/href="#(\w+)"/g, 'href="#$1Pt"'); b.prepend(r); b.classList.add('pt-on');
   const go = b.querySelector('.jb-go') || [...b.querySelectorAll(':scope > button')][0]; if (go) { go.classList.add('pt-go'); if (/^Collect/.test(go.textContent)) go.classList.add('gold'); } }); } catch (e) {} }, 60);
 </script>
+<style>/* friendface */
+html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .dxk-fr .dx-fig .dx-fr{position:relative;overflow:visible!important}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .dxk-fr .dx-fig .dx-fr>img{border-radius:3px!important;object-fit:cover!important;object-position:50% 35%!important}
+html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .dxk-fr .dx-fig .ff-q{display:grid!important;place-items:center;width:100%;aspect-ratio:1;border-radius:3px!important;background:#E3EDFF!important;font:900 78px/1 Fraunces,Georgia,serif!important;color:#2A5FDC!important}
+html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .ff-b{position:absolute;left:-10px;top:-12px;z-index:9;display:grid;place-items:center;width:54px!important;height:54px!important;min-width:0!important;aspect-ratio:auto!important;box-sizing:border-box;border-radius:50%;border:3px solid #fff;background:#2A5FDC;box-shadow:0 3px 8px rgba(10,20,60,.4);overflow:hidden}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .ff-b.e{left:auto;right:-10px;border:3px dashed #2A5FDC;background:#fff;font:900 26px/1 'Nunito Sans',sans-serif;color:#2A5FDC}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .ff-b img{display:block!important;width:100%!important;height:100%!important;margin:0!important;border:0!important;border-radius:50%!important;object-fit:cover!important}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .ff-b b{display:grid!important;place-items:center;width:100%!important;height:100%!important;margin:0!important;border:0!important;background:none!important;font:900 25px/1 Fraunces,Georgia,serif!important;color:#fff!important}
+html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .i2-body:has(>.ff-b){position:relative;padding-top:42px!important;text-align:center}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .i2-card:has(.ff-b){overflow:hidden}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .i2-card:has(.ff-b) .i2-ph{width:100%!important;max-width:none!important;aspect-ratio:auto!important;height:250px!important}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .i2-card .i2-ph .shb{display:none!important}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .i2-card:has(.ff-b) .i2-ph>img{height:100%!important;object-fit:cover!important;object-position:50% 35%!important}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .ff-b.inv{left:50%;top:-38px;width:74px!important;height:74px!important;margin-left:-37px}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .ff-w{margin:0 0 2px!important;font:800 17px/1.2 'Nunito Sans',sans-serif!important;color:#14213D!important}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .ff-w b{color:#2D4E86}
+</style>
 </head><body>
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -3399,14 +3405,14 @@ function openInvite(o = {}) {
   const link = `https://yofi.app/c/${me}-${code}`;
   const EMO = { selfie: '🔥', style: '👗', fitness: '💪', pets: '🐾', food: '🍳', travel: '🏖️', night: '🍸', any: '📸' };
   const em = EMO[th] || '📸', tn = themeName(th), prize = fcPrize(stake), coin = `<span class="g">${gemIcon('')}</span>`;
-  const msg = `${em} Can you beat my ${tn} photo?${p ? `\nMy score: ${p.s.total}` : ''}\nWinner gets ${prize} 🟡\nJoin with 50 🟡 free\n${link}`;
+  const cash = stake.cur === 'cash', pz = cash ? money(prize) : `${prize} 🟡`; const msg = `${em} Can you beat my ${tn} photo?${p ? `\nMy score: ${p.s.total}` : ''}\nWinner gets ${pz}\nJoin with 50 🟡 free\n${link}`;
   const wa = 'https://wa.me/?text=' + encodeURIComponent(msg);
   const X = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const LNK = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>';
   openSheet(`<div class="inv inv2"><button class="i2-x" data-shclose aria-label="Close">${X}</button>
-    <h2 class="i2-h">Challenge a friend</h2><p class="i2-sub">Send your ${esc(tn)} challenge on WhatsApp.</p>
+    <h2 class="i2-h">Challenge a friend</h2><p class="i2-sub">Send it to a friend on WhatsApp.</p>
     <div class="i2-card"><div class="i2-ph">${p ? `<img src="${p.src}" alt="">` : `<div class="i2-none">No ${esc(thName(th).toLowerCase())} photo yet</div>`}<span class="i2-th">${gi(th)}${esc(tn)}</span>${p ? `<span class="i2-sc"><b>${p.s.total}</b><i>🌿 🌿</i></span>` : ''}</div>
-      <div class="i2-body"><h3>Can you beat my photo?</h3><div class="i2-nums"><div><small>Entry</small><b>${stake.amt} ${coin} each</b></div><div><small>Winner gets</small><b>${prize} ${coin}</b></div></div></div></div>
+      <div class="i2-body"><span class="ff-b inv">${S.user && /^(data:|blob:|http|\.|\/)/.test(S.user.pic || '') ? `<img src="${S.user.pic}" alt="">` : `<b>${esc(String(me).charAt(0).toUpperCase())}</b>`}</span><p class="ff-w"><b>${esc(String(me).charAt(0).toUpperCase() + String(me).slice(1))}</b> challenges you</p><h3>Can you beat my photo?</h3><div class="i2-nums"><div><small>Entry</small><b>${cash ? '$' + stake.amt : `${stake.amt} ${coin}`} each</b></div><div><small>Winner gets</small><b>${cash ? money(prize) : `${prize} ${coin}`}</b></div></div></div></div>
     <div class="i2-gift"><span>🎁</span><div><b>New to Yofi?</b><p>They get <b>50</b> ${coin} free when they join</p></div></div>
     ${p ? '' : `<p class="inv-warn">Pick or add a ${esc(thName(th).toLowerCase())} photo first so your friend has something to beat.</p>`}
     <h4 class="i2-lab">WhatsApp message</h4>
@@ -10826,8 +10832,8 @@ if (CO) { S.gems = (S.gems || 0) + (res === 1 ? 50 : res === 0 ? 25 : 0); if (re
     const stake = { cur: FX.cur, amt: FX.st }, win = fcPrize(stake);
     const COIN = '<i class="dx-coin"></i>';
     open(DX({ cls: 'dxk-fr', title: 'Challenge a Friend', q: 'Whose photo will your friends pick?',
-      left: side('me sq', me ? `<img src="${me.src}" alt="">` : '<span class="dx-add">＋<small>Add photo</small></span>', 'You', `<button class="dx-chg" data-dxme><span>📷</span> Change photo</button>`),
-      right: side('them sq fr0', '<span class="dx-q0"><b>?</b><i>+</i></span>', 'Friend', `<span class="dx-chg cat">${CAT_IC[cat] || '📸'} ${esc(cn)}</span>`),
+      /* friendface */ left: side('me sq', me ? `<img src="${me.src}" alt=""><span class="ff-b">${youPic()}</span>` : '<span class="dx-add">＋<small>Add photo</small></span>', 'You', `<button class="dx-chg" data-dxme><span>📷</span> Change photo</button>`),
+      right: side('them sq fr0', '<b class="ff-q">?</b><span class="ff-b e">+</span>', 'Friend', `<span class="dx-chg cat">${CAT_IC[cat] || '📸'} ${esc(cn)}</span>`),
       hic: '🎗️', tag: '⏱ 24h to accept', steps: [`Each of you picks a ${esc(cn.toLowerCase())} photo.`, 'The duel starts when they accept.', 'Voters pick a favourite.', 'Most votes wins the prize.'],
       entry: 'Entry per player', toggle: `<div class="dx-tg"><button class="${coin ? 'on' : ''}" data-dxcur="gems">${COIN} Coins</button><button class="${coin ? '' : 'on'}" data-dxcur="cash">💵 Cash</button></div>`,
       stakes: L.map(v => ({ v, lab: coin ? `${v} ${COIN}` : '$' + v, sub: coin ? `Win ${win === fcPrize({ cur: 'gems', amt: v }) ? win : fcPrize({ cur: 'gems', amt: v })}` : `Win ${money(fcPrize({ cur: 'cash', amt: v }))}` })), sel: FX.st,
