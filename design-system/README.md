@@ -88,6 +88,14 @@ Every win, game and action screen puts its curved ribbon title across the **top 
 
 **Backgrounds (signed off Dec 18):** win screens (glow-up, Shield won, Raid blocked, "Milo is live!") keep the full bright blue stage with rays behind the card, so wins feel like a celebration. Prize-game pops (Jackpot Duel, Daily Free Roll) and action pops (Improve, Meet Milo) sit over the dimmed app with a gold-edged card.
 
+## Prize header (user's own design, Dec 24)
+
+The blue band on every prize pop is **plain deep blue** (#2166F2 centre → #1650D2 → #0E3FB6), never rays or a gold glow behind the number; full-screen win stages keep their rays. The prize is solid gold (#FFDD17) with a light top edge (#FFF49A) and a 4px dark gold side (#DB8E00 → #AE6400), as big as the band allows (54 to 72px). The label above and the line below are white Fraunces 900. All Fraunces on the band uses its round, heavy cut: `font-variation-settings: 'opsz' 9`. Text never covers a picture: words go above the pictures, the prize between them. Long ribbon titles shrink so they stop short of the ✕.
+
+## Person and photo (Dec 24)
+
+When a photo belongs to someone the player knows (Challenge a Friend, its invite), the photo shows square in its white frame and the person's face sits on its corner as a 54px round badge with a 3px white ring (their initial on royal blue without a picture; a dashed + badge while the seat is empty). Never crop the photo being judged to a circle.
+
 ## Pills on cream cards (signed off Dec 19)
 
 On cream cards, small status pills (rival scores 1–1 / 3–1, history results) are **glossy navy with white serif numbers**: they read as a strong, tappable marker on the calm card. Small score chips sitting on photo thumbnails stay white (they sit on a busy photo, not on cream).
