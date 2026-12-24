@@ -9807,7 +9807,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
     fromImg(img);
   }
   let CI = null, CE = null; // the original picture and how it is framed
-  function cropPage() { const im = CI; if (!im || !P) return; const w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height, e = Object.assign({ q: 0, a: 0, z: 1, x: 0, y: 0 }, CE || {});
+  function cropPage(done) { const im = CI; if (!im || !P) return; const w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height, e = Object.assign({ q: 0, a: 0, z: 1, x: 0, y: 0 }, CE || {});
     const d = el(`<div class="crp" role="dialog" aria-modal="true" aria-label="Crop or rotate"><div class="crp-h"><h2>Crop or rotate</h2><button type="button" class="crp-x" aria-label="Close">✕</button></div>
       <div class="crp-w"><div class="crp-f"><img src="${im.src}" alt="" draggable="false"><i></i></div></div><p>Drag to move. Pinch to zoom.</p>
       <div class="crp-c"><label><span>Zoom</span><input type="range" min="1" max="4" step="0.01" data-z></label><label><span>Straighten</span><input type="range" min="-20" max="20" step="0.5" data-a></label></div>
@@ -9826,7 +9826,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
     d.querySelector('.crp-x').onclick = shut;
     d.querySelector('.crp-ok').onclick = () => { const W = F.clientWidth, H = F.clientHeight, m = calc(W, H), cw = Math.round(Math.max(480, Math.min(1080, W / m.k))), ch = Math.round(cw * H / W), r = cw / W, cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high';
       x.translate(cw / 2 + e.x * W * r, ch / 2 + e.y * W * r); x.rotate(m.t); x.scale(m.k * r, m.k * r); x.drawImage(im, -w0 / 2, -h0 / 2, w0, h0);
-      CE = e; const id = toID(cv, 960), src = toURL(id); file0 = Object.assign({}, file0, { id, src }); P.src = P.orig = src; shut(); catPop(); }; }
+      CE = e; const id = toID(cv, 960), src = toURL(id); file0 = Object.assign({}, file0, { id, src }); P.src = P.orig = src; shut(); if (done) { save(); done(); } else catPop(); }; }
   function fromImg(img, cat, nm) { CI = img; CE = null; if (window.__onPick) { const f = window.__onPick; window.__onPick = null; try { f(); } catch (e) {} } if (!root) shell();
     // crop to the app's portrait range, centred
     const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height, r = w0 / h0, R1 = CFG.MAX_RATIO || .9, R0 = .74;
@@ -9849,7 +9849,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
     const nm = esc(P.nm), ask = () => P.cat === 'pets' ? 'What’s your pet’s name?' : 'Name your photo', chip = () => `${TI(P)} ${TN(P)} · <u>change</u>`, dayL = () => '';
     const d = pop(`${head('<em class="fv-spk">✦</em> YOFI')}<h2>Your photo</h2>
       <div class="fv-ph2"><img src="${P.src}" alt="${nm}"></div>
-      <div class="fv-row fw-row"><span></span><button class="fv-lk" id="fvChg">Change photo</button></div>
+      <div class="fv-row fw-row"><span></span><button class="fv-lk" id="fvChg">Crop or rotate</button></div>
       <label class="fw-nm" data-c="${P.cat}"><span id="fwQ">${ask()}</span><input id="fwN" maxlength="16" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="${P.own || /^My (pet|photo)$/.test(P.nm) ? 'Type a name' : nm}" value="${P.own ? nm : ''}"></label>
       <label class="fv-dd fw-ch"><span id="fvCv">${chip()}</span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="#1E2F55" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <select id="fvCs" aria-label="Category">${GAL.PATH.map(k => `<option value="${k}" ${k === P.cat ? 'selected' : ''}>${IC(k)} ${CN(k)}</option>`).join('')}</select></label>
@@ -9859,8 +9859,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
     wire(d); const sel = d.querySelector('#fvCs');
     sel.onchange = () => { P.cat = sel.value; delete P.th; if (!P.own && /^My (pet|photo)$/.test(P.nm)) P.nm = blank(P); d.querySelector('#fvCv').innerHTML = chip(); d.querySelector('#fwQ').textContent = ask(); d.querySelector('.fw-nm').dataset.c = P.cat; d.querySelector('#fwD').hidden = true; if (P.s) save(); };
     const inp = d.querySelector('#fwN'), nm0 = P.own ? blank(P) : P.nm; inp.oninput = () => { const v = inp.value.trim(); P.nm = v || (P.own ? blank(P) : nm0); if (v) P.own = 1; else delete P.own; if (P.s) save(); }; inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
-    d.querySelector('#fvChg').onclick = pickFile;
-    if (!P.s && CI) { const b = el('<button type="button" class="crp-o"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>Crop or rotate</button>'); b.onclick = cropPage; d.querySelector('.fw-nm').before(b); }
+    { const c = d.querySelector('#fvChg'); if (CI && P.src === P.orig) c.onclick = () => cropPage(); else c.hidden = true; } /* cropimp */
     if (S.fvGift === 1 && !P.s) d.querySelector('#fvScore').before(el(`<div class="fv-g50"><span aria-hidden="true">🎁</span>Welcome gift<b>${COIN}+${GIFT} coins</b></div>`));
     if (!(S.votes > 0) && (!S.user || S.user.guest)) { const k = d.querySelector('.fv-link[data-keep]'); if (k) k.textContent = 'Vote first instead'; }
     d.querySelector('#fvScore').onclick = () => P.v0 ? upPop() : scorePop();
@@ -9874,7 +9873,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
     if (first) { const s = capUpload(Engine.score(Engine.analyze(file0.id)));
       if (!S.user) S.user = { h: 'guest' + Math.floor(1000 + Math.random() * 9000), guest: 1 };
       Object.assign(P, { s, start: s.total, enh: 0, q: s.total >= CFG.QUALIFY }); S.photos.unshift(P); const want = window.__frWant && fits(P); window.__frWant = 0; window.__thm = null; if (want) { S.frEntry = { d: window.__frD(), id: P.id }; tnUse('fr', P.id); window.__frWant = 0; setTimeout(() => { try { toast('📸 Entered in today’s $100 Free Roll'); } catch (e) {} }, 2500); } S.cur = P.id; S.lastCat = P.cat; S.upDay = todayKey(); save(); }
-    if (window.__im3Open) { const d0 = pop('<div class="im3host"></div>', 'im3p'); window.__im3Open({ p: P, el: d0.querySelector('.im3host'), intro: first, push: true, onUse: () => { /* photoask */ if (!S.user || S.user.guest) { signPop(); return; } try { close(); } catch (e) {} try { go('judge'); renderJudge(); $('#judge').scrollTop = 0; } catch (e) {} }, onSkip: () => { if (!S.user || S.user.guest) { signPop(); return; } try { close(); } catch (e) {} try { go('judge'); renderJudge(); $('#judge').scrollTop = 0; } catch (e) {} }, skipLabel: 'Enter original for free', useLabel: (S.user && !S.user.guest) ? 'Back to voting' : 'Enter my photo' }); return; }
+    if (window.__im3Open) { const d0 = pop('<div class="im3host"></div>', 'im3p'); window.__im3Open({ p: P, crop: CI && P.src === P.orig ? cropPage : null, el: d0.querySelector('.im3host'), intro: first, push: true, onUse: () => { /* photoask */ if (!S.user || S.user.guest) { signPop(); return; } try { close(); } catch (e) {} try { go('judge'); renderJudge(); $('#judge').scrollTop = 0; } catch (e) {} }, onSkip: () => { if (!S.user || S.user.guest) { signPop(); return; } try { close(); } catch (e) {} try { go('judge'); renderJudge(); $('#judge').scrollTop = 0; } catch (e) {} }, skipLabel: 'Enter original for free', useLabel: (S.user && !S.user.guest) ? 'Back to voting' : 'Enter my photo' }); return; }
     const nm = esc(P.nm), v = P.s.total;
     const d = pop(`${head(`${TI(P)} ${TN(P).toUpperCase()}`)}<h2>${nm}’s score</h2>
       <div class="fv-ph2 ${first ? 'scan' : ''}"><img src="${P.orig}" alt=""><i class="fv-sw"></i>${badge(first ? 0 : v)}</div>
@@ -9890,7 +9889,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
     d.querySelector('#fvCat2').onclick = catPop;
   }
   function improve() {
-    if (window.__im3Open) { const d = pop('<div class="im3host"></div>', 'im3p'); window.__im3Open({ p: P, el: d.querySelector('.im3host'), onUse: () => { /* photoask */ if (!S.user || S.user.guest) { signPop(); return; } try { close(); } catch (e) {} try { go('judge'); renderJudge(); $('#judge').scrollTop = 0; } catch (e) {} }, onSkip: () => { if (!S.user || S.user.guest) { signPop(); return; } try { close(); } catch (e) {} try { go('judge'); renderJudge(); $('#judge').scrollTop = 0; } catch (e) {} }, skipLabel: 'Enter original for free', useLabel: (S.user && !S.user.guest) ? 'Back to voting' : 'Enter my photo' }); return; }
+    if (window.__im3Open) { const d = pop('<div class="im3host"></div>', 'im3p'); window.__im3Open({ p: P, crop: CI && P.src === P.orig ? cropPage : null, el: d.querySelector('.im3host'), onUse: () => { /* photoask */ if (!S.user || S.user.guest) { signPop(); return; } try { close(); } catch (e) {} try { go('judge'); renderJudge(); $('#judge').scrollTop = 0; } catch (e) {} }, onSkip: () => { if (!S.user || S.user.guest) { signPop(); return; } try { close(); } catch (e) {} try { go('judge'); renderJudge(); $('#judge').scrollTop = 0; } catch (e) {} }, skipLabel: 'Enter original for free', useLabel: (S.user && !S.user.guest) ? 'Back to voting' : 'Enter my photo' }); return; }
     if ((S.gems || 0) < GIFT) { toast(`You need ${GIFT - (S.gems || 0)} more coins.`); return; }
     const opts = im2Opts(P).filter(o => !o.max), pick = [];
     BARS.forEach(([part]) => { const o = opts.filter(x => x.part === part).sort((a, b) => b.gain - a.gain)[0]; if (o) pick.push(o); });
@@ -11561,11 +11560,11 @@ function im3Render() {
     : `<button class="im3-go" id="i3Go" ${sel ? '' : 'disabled'}><span>Improve to <i class="im3-tgt ${im3Tc(to)}">${to}</i></span><em><i class="im3-coin"></i>${price}</em></button>`;
   const bg = g && g.img ? `style="--i3bg:url('${g.img}')"` : '';
   st.innerHTML = `<div class="gl im2 im3${IM3CTX ? ' im3ctx' : ''}" ${bg}><div class="im3-top">${IM3CTX ? '' : `<button class="im3-bk" id="i3Back">‹ ${g ? esc(g.nm) : 'Gallery'}</button>`}<h2 class="im3-nm">${nm}<i class="im3-fl">🌸</i></h2></div>
-    <div class="im3-ph"><i class="im3-spk">✦</i><img id="i3Img" src="${p.src}" alt="" style="filter:${look.f}"><i class="im2-vig" style="opacity:${look.vig}"></i><i class="im2-warm" style="opacity:${look.warm}"></i>${sel ? '<button class="im3-hold" id="i3Hold"><i class="im3-hic">‹|›</i>Hold to compare</button>' : ''}</div>
+    <div class="im3-ph"><i class="im3-spk">✦</i><img class="i3bg" src="${p.src}" alt="" aria-hidden="true"><img id="i3Img" src="${p.src}" alt="" style="filter:${look.f}"><i class="im2-vig" style="opacity:${look.vig}"></i><i class="im2-warm" style="opacity:${look.warm}"></i>${sel ? '<button class="im3-hold" id="i3Hold"><i class="im3-hic">‹|›</i>Hold to compare</button>' : ''}${IM3CTX && IM3CTX.crop && p.src === p.orig ? '<button type="button" class="i3crop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>Crop</button>' : ''}</div>
     <div class="im3-foot"><div class="im3-card">${head}</div><div class="im3-tiles">${opts.filter(o => !o.prem).map(tile).join('')}</div>${btn}${IM3CTX && IM3CTX.skipLabel ? `<button class="im3-lk" id="i3Skip">${IM3CTX.skipLabel}</button>` : IM3CTX ? '' : `<button class="im3-lk" id="i3Vote">Back to voting</button>`}</div></div>`;
   if (IM3CTX && IM3CTX.intro) { IM3CTX.intro = false; const ph = st.querySelector('.im3-ph'), sc = st.querySelector('.im3-md.cur b'), bar = st.querySelector('.im3-bar u'), go = st.querySelector('#i3Go');
     if (ph) { ph.classList.add('im3-busy'); ph.insertAdjacentHTML('beforeend', '<i class="im3-scan"></i><span class="im3-step">Scoring your photo…</span>'); }
-    if (go) go.disabled = true; if (bar) { bar.style.transition = 'width 1.2s ease'; const w = bar.style.width; bar.style.width = '0%'; setTimeout(() => { bar.style.width = w; }, 1500); }
+    if (go) go.disabled = true; if (bar) { const gr = bar.parentNode.querySelector('s'); if (gr) { gr.style.opacity = 0; setTimeout(() => { gr.style.transition = 'opacity .3s'; gr.style.opacity = 1; }, 2700); } bar.style.transition = 'width 1.2s ease'; const w = bar.style.width; bar.style.width = '0%'; setTimeout(() => { bar.style.width = w; }, 1500); }
     if (sc) { sc.textContent = '0'; setTimeout(() => { const t = performance.now(); const tick = n => { const k = Math.min(1, (n - t) / 1100); sc.textContent = Math.round(v * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, 1400); }
     setTimeout(() => { if (ph) { ph.classList.remove('im3-busy'); ph.querySelectorAll('.im3-scan,.im3-step').forEach(x => x.remove()); } if (go && go.isConnected) go.disabled = false; }, 1500); }
   { const bv = st.querySelector('#i3Vote'); if (bv) bv.onclick = () => { IM3RET = null; IM3RES = null; go('judge'); }; }
@@ -11574,6 +11573,7 @@ function im3Render() {
   else if (IM3RET) { const b = $('#i3Back'); b.textContent = `‹ ${IM3RET.label || 'Back'}`; }
   if ($('#i3Back')) $('#i3Back').onclick = () => { if (IM3RET) { const r = IM3RET; IM3RET = null; try { r.go(p); } catch (e) { try { go('judge'); } catch (e2) {} } return; } if (g && window.__gmOpenPhoto) { try { go('gallery'); } catch (e) {} window.__gmOpenPhoto(p.id); } else { TU_GAL = true; save(); renderStudio(); } };
   st.querySelectorAll('[data-i3]').forEach(b => b.onclick = () => { IM2MAN = true; IM2SEL = b.dataset.i3; im3Render(); });
+  { const c = st.querySelector('.i3crop'); if (c) { c.onclick = () => IM3CTX.crop(im3Render); const hb = st.querySelector('#i3Hold'); if (hb) [['left', '10px'], ['right', 'auto'], ['transform', 'none'], ['margin', '0']].forEach(([k, v]) => hb.style.setProperty(k, v, 'important')); } }
   const h = st.querySelector('#i3Hold'); if (h) { const img = st.querySelector('#i3Img'), vg = st.querySelector('.im2-vig'), wm = st.querySelector('.im2-warm');
     const show = raw => { img.style.filter = raw ? 'none' : look.f; vg.style.opacity = raw ? 0 : look.vig; wm.style.opacity = raw ? 0 : look.warm; h.innerHTML = raw ? 'Before' : '<i class="im3-hic">‹|›</i>Hold to compare'; };
     h.addEventListener('pointerdown', e => { e.preventDefault(); show(true); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => h.addEventListener(k, () => show(false))); }
@@ -11606,7 +11606,7 @@ function im3Result(p) {
   const again = IM3CTX && IM3CTX.push ? (() => { const o = im3Opts(p).filter(x => !x.max).sort((a, b) => b.gain - a.gain || p.s[a.part] - p.s[b.part])[0]; return o && (S.gems || 0) >= o.price ? o : null; })() : null;
   /* photohold */ { const a = st.querySelector('.im3:not(.im3r) .im3-ph'), r = a && a.getBoundingClientRect(), im = a && a.querySelector('img'), c = im && getComputedStyle(im); if (r && r.width > 60) window.__phHold = { l: r.left, t: r.top, w: r.width, h: r.height, op: c.objectPosition, rad: getComputedStyle(a).borderTopLeftRadius }; }
   st.innerHTML = `<div class="gl im2 im3 im3r${IM3CTX ? ' im3ctx' : ''}" ${bg}><div class="im3-top"><h2 class="im3-nm sm">${nm}’s glow-up!</h2></div>
-    <div class="im3-cmp" id="i3Cmp"><img class="a" src="${p.src}" alt=""><img class="b" src="${R.before.src}" alt="" style="clip-path:inset(0 50% 0 0)"><span class="im3-lb l">Before</span><span class="im3-lb r">After</span><i class="im3-dv" style="left:50%"><b>‹ ›</b></i><span class="im3-hold"><i class="im3-hic">‹|›</i>Drag to compare</span></div>
+    <div class="im3-cmp i3w" id="i3Cmp" style="--cbg:url('${p.src}')"><img class="a" src="${p.src}" alt=""><img class="b" src="${R.before.src}" alt="" style="clip-path:inset(0 50% 0 0)"><span class="im3-lb l">Before</span><span class="im3-lb r">After</span><i class="im3-dv" style="left:50%"><b>‹ ›</b></i><span class="im3-hold"><i class="im3-hic">‹|›</i>Drag to compare</span></div>
     <div class="im3-card"><div class="im3-jump">${im3Medal(v0, 1, 'cur')}<span class="im3-ar"><b>+${d} point${d === 1 ? '' : 's'}</b><i></i></span>${im3Medal(v1, 1, 'new')}</div>
       <h3 class="im3-h">${msg}</h3><p class="im3-pay">${rdy ? `${nm} can play cash duels now` : ''}<i class="im3-coin" ${rdy ? 'hidden style="display:none"' : ''}></i>${rdy ? '' : !up && next ? `${IM3.LV[next]}: ${GAL.BASE * galMult(next)} coins per vote` : `Now earns ${pay} coin${pay === 1 ? '' : 's'} per vote`}</p></div>
     <div class="im3-foot">${again ? `<button class="im3-go" id="i3Again"><span>Improve again</span><em><i class="im3-coin"></i>${again.price}</em></button><button class="im3-lk" id="i3Use">${IM3CTX.useLabel || 'Use improved photo'}</button>` : `<button class="im3-go" id="i3Use"><span><b class="im3-ck">✓</b> ${rdy ? 'Back to my cash duel' : C70 ? 'Keep improving' : IM3CTX && IM3CTX.useLabel ? IM3CTX.useLabel : 'Use improved photo'}</span></button><button class="im3-lk" id="i3Keep">↺ Keep original</button>`}</div></div>`;
@@ -13767,7 +13767,7 @@ html body #fv .fv-pop.sm-pop .sm-cc{position:fixed!important;top:10px;right:12px
     const wrap = document.createElement('div'); wrap.className = 'sm-ph';
     wrap.innerHTML = star('s1', '#F7B500') + star('s2', '#F7B500') + star('s3', '#F7B500') + paw('p1') + paw('p2') + paw('p3') + heart('h1') + heart('h2') + burst('b1', '#F7B500') + '<i class="sm-tape"></i>';
     ph.parentNode.insertBefore(wrap, ph); wrap.appendChild(ph);
-    if (chg) { chg.classList.add('sm-chg'); chg.innerHTML = '⟳ Change photo'; ph.appendChild(chg); }
+    if (chg) { chg.classList.add('sm-chg'); chg.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>Crop or rotate'; ph.appendChild(chg); }
     if (cc && pop) { cc.classList.add('sm-cc'); pop.appendChild(cc); }
   }
   setInterval(() => { try { document.querySelectorAll('#fv .fv-card:not([data-sm])').forEach(c => { if (c.querySelector('#fvScore') && c.querySelector('#fvChg')) deco(c); });
@@ -15161,5 +15161,21 @@ html:is(#ayA,#ayB,#ayC,#ayD,html) body:is(#ayE,#ayF,#ayG,#ayH,body) #dp.ay .ay-t
 html:is(#ayA,#ayB,#ayC,#ayD,html) body:is(#ayE,#ayF,#ayG,#ayH,body) #dp.ay .tp-b { margin:0!important; width:100%!important }
 html:is(#ayA,#ayB,#ayC,#ayD,html) body:is(#ayE,#ayF,#ayG,#ayH,body) #dp.ay .tp-l { margin:10px auto 0!important }
 @media (max-width:400px) { html:is(#ayA,#ayB,#ayC,#ayD,html) body:is(#ayE,#ayF,#ayG,#ayH,body) #dp.ay .ay-s { font-size:14.500px!important } html:is(#ayA,#ayB,#ayC,#ayD,html) body:is(#ayE,#ayF,#ayG,#ayH,body) #dp.ay .ay-t { gap:8px!important } html:is(#ayA,#ayB,#ayC,#ayD,html) body:is(#ayE,#ayF,#ayG,#ayH,body) #dp.ay .ay-t b { font-size:15px!important } html:is(#ayA,#ayB,#ayC,#ayD,html) body:is(#ayE,#ayF,#ayG,#ayH,body) #dp.ay .ay-w > p { font-size:15.500px!important } }
+</style>
+<style>/* cropimp */
+html:is(#ciA,#ciB,#ciC,#ciD,#ciE,#ciF,#ciG,html) body:is(#ciH,#ciI,#ciJ,#ciK,#ciL,#ciM,#ciN,body) #fv .fv-card.im3p{overflow:visible!important}
+html:is(#ciA,#ciB,#ciC,#ciD,#ciE,#ciF,#ciG,html) body:is(#ciH,#ciI,#ciJ,#ciK,#ciL,#ciM,#ciN,body) #fv .sm-chg{display:inline-flex!important;align-items:center!important;gap:7px!important;white-space:nowrap!important} html:is(#ciA,#ciB,#ciC,#ciD,#ciE,#ciF,#ciG,html) body:is(#ciH,#ciI,#ciJ,#ciK,#ciL,#ciM,#ciN,body) #fv .sm-chg[hidden]{display:none!important}
+html:is(#ciA,#ciB,#ciC,#ciD,#ciE,#ciF,#ciG,html) body:is(#ciH,#ciI,#ciJ,#ciK,#ciL,#ciM,#ciN,body) #fv .sm-chg svg{width:16px!important;height:16px!important;flex:none!important}
+html:is(#ciA,#ciB,#ciC,#ciD,#ciE,#ciF,#ciG,html) body:is(#ciH,#ciI,#ciJ,#ciK,#ciL,#ciM,#ciN,body) .im3 .im3-ph:has(.i3bg){overflow:hidden!important;isolation:isolate}
+html:is(#ciA,#ciB,#ciC,#ciD,#ciE,#ciF,#ciG,html) body:is(#ciH,#ciI,#ciJ,#ciK,#ciL,#ciM,#ciN,body) .im3 .im3-ph .i3bg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;filter:blur(18px) brightness(.8)!important;transform:scale(1.2)!important;z-index:0!important}
+html:is(#ciA,#ciB,#ciC,#ciD,#ciE,#ciF,#ciG,html) body:is(#ciH,#ciI,#ciJ,#ciK,#ciL,#ciM,#ciN,body) .im3 .im3-ph:has(.i3bg) #i3Img{object-fit:contain!important;object-position:50% 50%!important;border-radius:0!important;z-index:1!important}
+html:is(#ciA,#ciB,#ciC,#ciD,#ciE,#ciF,#ciG,html) body:is(#ciH,#ciI,#ciJ,#ciK,#ciL,#ciM,#ciN,body) .im3 .im3-ph:has(.i3bg) .im2-vig,html:is(#ciA,#ciB,#ciC,#ciD,#ciE,#ciF,#ciG,html) body:is(#ciH,#ciI,#ciJ,#ciK,#ciL,#ciM,#ciN,body) .im3 .im3-ph:has(.i3bg) .im2-warm{z-index:2!important}
+html:is(#ciA,#ciB,#ciC,#ciD,#ciE,#ciF,#ciG,html) body:is(#ciH,#ciI,#ciJ,#ciK,#ciL,#ciM,#ciN,body) .im3 .im3-ph .im3-hold{z-index:4!important}
+html:is(#ciA,#ciB,#ciC,#ciD,#ciE,#ciF,#ciG,html) body:is(#ciH,#ciI,#ciJ,#ciK,#ciL,#ciM,#ciN,body) .im3 .im3-ph:has(.i3crop) .im3-hold{left:10px!important;right:auto!important;transform:none!important}
+html:is(#ciA,#ciB,#ciC,#ciD,#ciE,#ciF,#ciG,html) body:is(#ciH,#ciI,#ciJ,#ciK,#ciL,#ciM,#ciN,body) .im3 .im3-cmp.i3w{isolation:isolate}
+html:is(#ciA,#ciB,#ciC,#ciD,#ciE,#ciF,#ciG,html) body:is(#ciH,#ciI,#ciJ,#ciK,#ciL,#ciM,#ciN,body) .im3 .im3-cmp.i3w::before{content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:0!important;background:var(--cbg) center/cover!important;filter:blur(18px) brightness(.8)!important;transform:scale(1.2)!important;opacity:1!important}
+html:is(#ciA,#ciB,#ciC,#ciD,#ciE,#ciF,#ciG,html) body:is(#ciH,#ciI,#ciJ,#ciK,#ciL,#ciM,#ciN,body) .im3.im3r .im3-cmp.i3w>img{object-fit:contain!important;object-position:50% 50%!important}
+html:is(#ciA,#ciB,#ciC,#ciD,#ciE,#ciF,#ciG,html) body:is(#ciH,#ciI,#ciJ,#ciK,#ciL,#ciM,#ciN,body) .im3 .im3-ph .i3crop{position:absolute!important;right:10px;bottom:12px;z-index:4;display:inline-flex;align-items:center;gap:6px;height:33px;padding:0 14px;border:1.500px solid rgba(255,255,255,.35);border-radius:99px;background:rgba(20,28,70,.9);color:#fff;font:900 15px/1 "Nunito Sans",sans-serif;cursor:pointer}
+html:is(#ciA,#ciB,#ciC,#ciD,#ciE,#ciF,#ciG,html) body:is(#ciH,#ciI,#ciJ,#ciK,#ciL,#ciM,#ciN,body) .im3 .im3-ph .i3crop svg{width:15px;height:15px} html:is(#ciA,#ciB,#ciC,#ciD,#ciE,#ciF,#ciG,html) body:is(#ciH,#ciI,#ciJ,#ciK,#ciL,#ciM,#ciN,body) .im3 .im3-ph.im3-busy .i3crop{visibility:hidden}
 </style>
 </body></html>
