@@ -2654,7 +2654,7 @@ function openMenu() {
     <p class="pf-test">Testing</p>${S.cashMode ? '<button class="btn quiet block" id="toCoin">↺ Back to coin play</button>' : ''}<button class="btn quiet block" id="fcRst">↺ Reset free cash challenge</button>
     <button class="link" id="mR" style="margin-top:6px">Reset prototype</button></div>`);
   ($('#mG') || {}).onclick = openGallery; if ($('#mC')) $('#mC').onclick = () => openComps(null); $('#mS').onclick = () => openStore();
-  /* reeltest */ if ($('#mRl')) $('#mRl').onclick = () => { S.rlSp = null; S.boostN = 0; S.x2p = 0; S.rlQ = ['coins', 'x2', 'x2p', 'shield'].concat((S.photos || []).some(p => p.s && !p.card && !p.heldBy) ? ['steal'] : []); save(); closeSheet(); $('#segJudge').click(); };
+  /* reeltest */ if ($('#mRl')) $('#mRl').onclick = () => { window.__rlT = 1; S.rlSp = null; S.boostN = 0; S.x2p = 0; S.rlQ = ['coins', 'x2', 'x2p', 'shield'].concat((S.photos || []).some(p => p.s && !p.card && !p.heldBy) ? ['steal'] : []); save(); closeSheet(); $('#segJudge').click(); };
   if ($('#pfAv')) $('#pfAv').onclick = $('#pfChg').onclick = () => pickProfilePic(() => { openMenu(); if ($('#panes').dataset.at === 'gallery') renderGallery(); });
   $('#mR').onclick = () => {
     openSheet(`<h2>Start again as a new player?</h2><p class="sub">This deletes your photos, coins, entries and account from this device.</p>
@@ -12212,7 +12212,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const M = () => { if (!S.mr || typeof S.mr !== 'object') S.mr = { lv: 1, i: 0, v0: 0, g0: 0, ev: {}, open: 0 }; return S.mr; };
     window.__mrOpen = () => { try { return Math.min(4, M().open || 0); } catch (e) { return 0; } };
     window.__mrBg = () => { try { return A[place(M().lv).bg] || ''; } catch (e) { return ''; } }; // the place you're in: the voting backdrop (a game can open before its place is finished)
-    window.__mrGrab = () => window.__mrOpen() >= 3;
+    window.__mrGrab = () => !!window.__rlT || window.__mrOpen() >= 3;
     window.__mrEv = k => { try { M().ev[k] = 1; save(); } catch (e) {} };
     // ---- what each step does ----
     const newP = () => { const L = mine(), F = L.filter(p => !p.heldBy); return F[F.length - 1] || L[L.length - 1] || null; }; // the photo you added last (not one a rival is holding)
