@@ -92,6 +92,10 @@ Every win, game and action screen puts its curved ribbon title across the **top 
 
 The blue band on every prize pop is **plain deep blue** (#2166F2 centre → #1650D2 → #0E3FB6), never rays or a gold glow behind the number; full-screen win stages keep their rays. The prize is solid gold (#FFDD17) with a light top edge (#FFF49A) and a 4px dark gold side (#DB8E00 → #AE6400), as big as the band allows (54 to 72px). The label above and the line below are white Fraunces 900. All Fraunces on the band uses its round, heavy cut: `font-variation-settings: 'opsz' 9`. Text never covers a picture: words go above the pictures, the prize between them. Long ribbon titles shrink so they stop short of the ✕.
 
+## Sides in a duel (Dec 24)
+
+You are always on the **left** and your score is royal blue; the rival is always on the right in coral. The same on the entry page, live voting, the result and lists. A lost duel says who won and by how much; it never shows the entry as a loss amount.
+
 ## Person and photo (Dec 24)
 
 When a photo belongs to someone the player knows (Challenge a Friend, its invite), the photo shows square in its white frame and the person's face sits on its corner as a 54px round badge with a 3px white ring (their initial on royal blue without a picture; a dashed + badge while the seat is empty). Never crop the photo being judged to a circle.
