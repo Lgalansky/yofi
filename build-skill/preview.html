@@ -107,6 +107,9 @@ html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .mr-mb{font:
 /* one 2x tag at a time */
 html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) #shell #gemPill #x2Chip{display:none!important}
 </style>
+<style>/* unlockplay css */
+html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .mr-st em.no{display:grid!important;place-items:center;background:#fff!important;color:#1C45B5!important;border:2px solid #2457E6!important;font:900 15px/1 Fraunces,Georgia,serif!important;font-variation-settings:'opsz' 9!important;font-style:normal!important}
+</style>
 </head><body>
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -12029,7 +12032,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const LK2 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V7.6a4.5 4.5 0 0 1 9 0V11" fill="none" stroke="#0B1450" stroke-width="2.8"/><rect x="3.6" y="10" width="16.8" height="12.4" rx="3" fill="#0B1450"/><circle cx="12" cy="15.4" r="1.9" fill="#fff"/><rect x="11.2" y="16" width="1.6" height="3.4" rx=".8" fill="#fff"/></svg>';
     function road() { const m = M(), li = m.lv - 1, L = place(m.lv), fin = m.fin != null, k = cur().k, i = fin ? 4 : k.mid ? 3 : m.i, nx = place(m.lv + 1);
       const stops = L.m.map((s, j) => { const c = j < i ? 'dn' : j === i ? 'cu' : 'lk', p = c === 'dn' && s.ph ? newP() : null;
-        return `<button class="mr-st ${c} ${s.ic === 'medal' ? 'md' : ''}" style="left:${PT[j][0]}%;top:${PT[j][1]}%" ${c === 'cu' ? 'data-mrgo' : `data-mrs="${c}"`} aria-label="${esc(s.st)}${c === 'dn' ? ', done' : c === 'lk' ? ', locked' : ''}"><span class="mr-o">${s.ic === 'medal' ? '<i class="mr-rb"></i>' : ''}${p ? `<img class="mr-ph" src="${p.src}" alt="">` : pic(s.ic)}</span>${c === 'dn' ? '<em class="ok">✓</em>' : c === 'lk' ? `<em>${LK}</em>` : ''}<b>${s.st}</b></button>`; }).join('');
+        return `<button class="mr-st ${c} ${s.ic === 'medal' ? 'md' : ''}" style="left:${PT[j][0]}%;top:${PT[j][1]}%" ${c === 'cu' ? 'data-mrgo' : `data-mrs="${c}"`} aria-label="${esc(s.st)}${c === 'dn' ? ', done' : c === 'lk' ? ', coming up' : ''}"${c === 'lk' && isOpen(s.st) ? ` data-mrgm="${s.st}"` : ''}><span class="mr-o">${s.ic === 'medal' ? '<i class="mr-rb"></i>' : ''}${p ? `<img class="mr-ph" src="${p.src}" alt="">` : pic(s.ic)}</span>${c === 'dn' ? '<em class="ok">✓</em>' : c === 'lk' ? `<em class="no">${j + 1}</em>` : ''}<b>${s.st}</b></button>`; }).join('');
       const left = fin ? 1 : 4 - i;
       const card = `<div class="mr-cd"><div class="mr-top"><div class="mr-tx"><small>${fin ? 'LAST STEP' : k.mid ? `UP NEXT: ${k.nx.st.toUpperCase()}` : `MISSION ${i + 1}/4`}</small><h3>${k.t()}</h3></div>${k.rw ? `<span class="mr-rw">${COIN}+${k.rw} coins</span>` : ''}</div>
           ${k.bar ? `<div class="mr-pg"><span class="mr-bar"><i style="width:${pct(k, m)}%"></i></span><em>${k.pg ? k.pg() : `${val(k, m)}/${k.n}`}</em></div>` : ''}
@@ -12045,7 +12048,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     function bindR(g) { const r = g.querySelector('.mr'); if (r) r.dataset.h = sig();
       g.querySelectorAll('[data-mrgo]').forEach(b => b.onclick = () => { const c = cur(); if (c) c.k.tap(); });
       g.querySelectorAll('[data-mrvote]').forEach(b => b.onclick = vote);
-      g.querySelectorAll('[data-mrs]').forEach(b => b.onclick = () => { if (b.dataset.mrs === 'lk') toast('Finish the gold one first'); });
+      g.querySelectorAll('[data-mrs]').forEach(b => b.onclick = () => { if (b.dataset.mrgm) { GAME[b.dataset.mrgm][1](); return; } if (b.dataset.mrs === 'lk') toast('Finish the gold one first'); });
       g.querySelectorAll('[data-mrp]').forEach(b => b.onclick = () => { const p = S.photos.find(x => x.id === b.dataset.mrp); if (p && p.heldBy) { window.__rvOpen('rivals'); return; } improve(p); });
       g.querySelectorAll('[data-mradd]').forEach(b => b.onclick = add); }
     const sig = () => { const c = cur(); return c ? [c.lv, c.i, val(c.k, c.m), pct(c.k, c.m), mine().map(p => p.id + p.s.total).join()].join('|') : 'all'; };
@@ -12069,7 +12072,8 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const dress = (img, cls, done) => { try { const b = document.querySelector('#coach .crbox'); b.classList.add('mr-pop'); if (done) b.classList.add('mr-fin'); const w = b.querySelector('.cr-crown'); if (w) w.remove(); b.querySelector('.cr-photo').innerHTML = `<img class="mr-big ${cls}" src="${img}" alt="">${done ? CUP : ''}`; if (done) b.insertAdjacentHTML('beforeend', STAR + CF); } catch (e) {} };
     function gamePop(k) { const P = k.pop; celebrate({ src: '', score: '', title: 'Unlocked!', text: `<b class="mr-un">${P.nm}</b>${P.line()}`, cta: P.cta, onCta: () => setTimeout(k.tap, 260), later: 'Keep voting', onLater: vote }); dress((P.img || k.ic)(), 'mr-tile'); }
     const toRoad = () => { try { window.__rvOpen('photos'); } catch (e) {} };
-    function unlocked(lv) { const L = place(lv), N = place(lv + 1); celebrate({ src: '', score: '', title: `${L.nm} done!`, text: `<b class="mr-un">${L.win ? `You won ${L.prize}!` : `${L.prize} unlocked!`}</b>Next stop: ${N.nm}. ${N.next}`, cta: `Go to ${N.nm}`, onCta: toRoad, later: 'Keep voting', onLater: vote }); dress(L.win ? A[L.bg] : L.img(), L.win ? 'mr-view' : 'mr-tile', 1); }
+    /* unlockplay */ const GAME = { 'Photo Duel': [1, () => { window.__h2hMe = null; photoDuel(); }], 'Pairs Duel': [2, pairsDuel], 'Photo Grab': [3, rivals], 'Photo Grabs': [3, rivals], 'Judge Duel': [4, judgeDuel] }, isOpen = st => !!GAME[st] && window.__mrOpen() >= GAME[st][0];
+    function unlocked(lv) { const L = place(lv), N = place(lv + 1), G = !L.win && GAME[L.prize]; celebrate({ src: '', score: '', title: `${L.nm} done!`, text: `<b class="mr-un">${L.win ? `You won ${L.prize}!` : `${L.prize} unlocked!`}</b>${G ? 'It’s yours to play any time.' : `Next stop: ${N.nm}. ${N.next}`}`, cta: G ? (L.prize === 'Photo Grabs' ? 'Find a rival' : `Play ${L.prize}`) : `Go to ${N.nm}`, onCta: G ? () => setTimeout(G[1], 260) : toRoad, later: 'Keep voting', onLater: vote }); dress(L.win ? A[L.bg] : L.img(), L.win ? 'mr-view' : 'mr-tile', 1); }
     window.__mrUnlocked = i => unlocked(i + 1); window.__mrPop = () => { const c = cur(); if (c.k.pop) gamePop(c.k); };
     // older saves are moved over once; new players' 20 votes count from the end of the welcome
     function welcome() { const m = M(); if (m.wl === 4 || document.getElementById('fv')) return; if (m.wl !== 3) welcome3();
