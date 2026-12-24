@@ -2650,10 +2650,11 @@ function openMenu() {
   const qn = S.photos.filter(p => p.s.total >= CFG.QUALIFY).length;
   openSheet(`<div class="pf-top">${S.user ? `<button class="pf-av" id="pfAv" aria-label="Change profile photo">${avatarInner()}<span class="pf-cam">${CAMSVG}</span></button>` : ''}<div><h2>${S.user ? '@' + esc(S.user.h) : 'Your profile'}</h2><p class="sub">${S.user ? esc(S.user.em) : 'Not signed up yet.'}</p>${S.user ? `<button class="link pf-chg" id="pfChg">${S.user.pic ? 'Change profile photo' : 'Add a profile photo'}</button>` : ''}</div></div>
     <div class="stats"><div><b>${S.votes}</b><span>Votes cast</span></div><div><b>${S.bw}–${S.bl}</b><span>Wins–losses</span></div><div><b>${qn}</b><span>Qualified photos</span></div></div>
-    <div class="menu"><button class="btn quiet block" id="mS">Spend coins</button>
+    <div class="menu"><button class="btn quiet block" id="mS">Spend coins</button><button class="btn quiet block" id="mRl">Test: play every reel win</button>
     <p class="pf-test">Testing</p>${S.cashMode ? '<button class="btn quiet block" id="toCoin">↺ Back to coin play</button>' : ''}<button class="btn quiet block" id="fcRst">↺ Reset free cash challenge</button>
     <button class="link" id="mR" style="margin-top:6px">Reset prototype</button></div>`);
   ($('#mG') || {}).onclick = openGallery; if ($('#mC')) $('#mC').onclick = () => openComps(null); $('#mS').onclick = () => openStore();
+  /* reeltest */ if ($('#mRl')) $('#mRl').onclick = () => { S.rlSp = null; S.boostN = 0; S.x2p = 0; S.rlQ = ['coins', 'x2', 'x2p', 'shield'].concat((S.photos || []).some(p => p.s && !p.card && !p.heldBy) ? ['steal'] : []); save(); closeSheet(); $('#segJudge').click(); };
   if ($('#pfAv')) $('#pfAv').onclick = $('#pfChg').onclick = () => pickProfilePic(() => { openMenu(); if ($('#panes').dataset.at === 'gallery') renderGallery(); });
   $('#mR').onclick = () => {
     openSheet(`<h2>Start again as a new player?</h2><p class="sub">This deletes your photos, coins, entries and account from this device.</p>
@@ -4952,7 +4953,7 @@ function maybeEnhanceNudge() {
     STOP.forEach((ms, i) => setTimeout(() => { const c = el.children[i]; if (c) { c.className = 'on land'; c.innerHTML = SY[to[i]]; } try { sStop(i); } catch (e) {} if (i === 2) { last = to; busy = 0; done(); } }, ms)); });
   window.__spinEnd = (hit, earn) => { if (!el || !el.getClientRects().length) return; const b = document.createElement('div'); b.className = 'rl-t' + (hit ? '' : ' no'); const sp = hit && cur && S.rlSp ? S.rlSp : null; b.textContent = sp ? { coins: `Joker! +${sp.n + earn} coins`, x2: '2× vote rewards!', x2p: '2× photo earnings!', shield: 'Guard Dog!', steal: 'Photo Raid!' }[sp.k] : hit ? `+${earn} coins` : 'Not this time'; if (sp) { S.rlSp = null; cur = null; b.classList.add('sp'); el.classList.add('big'); setTimeout(() => el.classList.remove('big'), 1500); try { window.__spPay(sp.k, sp.n); } catch (e) {} save(); } b.style.top = (el.offsetTop - (sp ? 30 : 22)) + 'px'; document.getElementById('shell').appendChild(b); setTimeout(() => b.remove(), sp ? 1900 : 1000);
     if (hit) { el.classList.add('win'); setTimeout(() => { if (!busy) el.classList.remove('win'); }, 900); } try { hit ? sWin(Math.min(8, Math.max(3, earn))) : sMiss(); } catch (e) {} };
-  setInterval(() => { try { place(); } catch (e) {} }, 200);
+  setInterval(() => { try { place(); if (!busy && !S.rlSp && S.rlQ && S.rlQ.length) { const k = S.rlQ.shift(); S.rlSp = { k, n: k === 'coins' ? 100 : 0 }; save(); } } catch (e) {} }, 200);
 })();
 async function vote(pick) {
   if (judging) return; judging = true;
