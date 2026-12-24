@@ -110,6 +110,11 @@ html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) #shell #gemP
 <style>/* unlockplay css */
 html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .mr-st em.no{display:grid!important;place-items:center;background:#fff!important;color:#1C45B5!important;border:2px solid #2457E6!important;font:900 15px/1 Fraunces,Georgia,serif!important;font-variation-settings:'opsz' 9!important;font-style:normal!important}
 </style>
+<style>/* missionpack css */
+html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .mr-pk{display:block;width:40px;height:48px;margin:-2px 0 -2px}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .mr-pk svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 3px rgba(20,33,61,.35))}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .mr-rw.pk svg{width:24px;height:30px;margin-right:6px;vertical-align:middle}
+html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) #alp .al-card.dn{cursor:pointer;background:#F2C75C}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) #alp .al-card.dn>:not(.al-bk){visibility:hidden}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) #alp .al-bk{position:absolute;inset:0;display:none;place-items:center;border-radius:12px;border:4px solid #F2C75C;background:repeating-linear-gradient(45deg,#6A3BC6 0 9px,#5E31B8 9px 18px);font-style:normal}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) #alp .al-card.dn .al-bk{display:grid}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) #alp .al-bk em{display:grid;place-items:center;width:88px;height:88px;border-radius:50%;background:#4A2399;box-shadow:0 0 0 3px #F2C75C;color:#F6D87A}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) #alp .al-bk svg{width:60px;height:60px;display:block}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) #alp .al-spk{position:absolute;left:50%;top:45%;z-index:5;color:#FFC93C;font:400 22px/1 sans-serif;text-shadow:0 0 2px #B8780B;pointer-events:none}
+html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) #alp .al-two{position:relative}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) #alp .al-two.shut .al-card{visibility:hidden!important}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) #alp .al-two.shut .al-card *{visibility:hidden!important}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) #alp .al-seal{position:absolute;inset:-14px 0;margin:auto;width:150px;padding:0;border:0;background:none;cursor:pointer;z-index:4}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) #alp .al-seal svg{display:block;width:100%;height:100%;filter:drop-shadow(0 10px 14px rgba(20,33,61,.35))}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) #alp .al-pg{display:flex;align-items:center;gap:10px;margin:14px 6px 8px}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) #alp .al-pg i{flex:1;height:14px;border-radius:9px;background:#DDE4F2;overflow:hidden;box-shadow:inset 0 1px 2px rgba(20,33,61,.18)}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) #alp .al-pg u{display:block;height:100%;border-radius:9px;background:linear-gradient(#4A8BFF,#1C45B5);transition:width .5s;text-decoration:none}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) #alp .al-pg b{font:900 18px/1 Fraunces,Georgia,serif;font-variation-settings:'opsz' 9;color:#14213D}
+</style>
 </head><body>
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -10493,17 +10498,29 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   // a pack: the first card is always new while you're missing any
   function openPack() { const a = A(), got = [], m = missing();
     const first = m.length ? m[Math.floor(Math.random() * m.length)] : IDS[Math.floor(Math.random() * 9)]; got.push(first);
-    got.push(IDS[Math.floor(Math.random() * 9)]);
+    { const L = IDS.filter(id => id !== first); got.push(L[Math.floor(Math.random() * L.length)]); } // never the same card twice in one pack
     const res = got.map(id => { if (have(id)) { a.dup[id] = (a.dup[id] || 0) + 1; return [id, 'Spare']; } a.got.push(id); return [id, 'New']; });
     a.opened = 1; a.ready = 0; save(); rerender();
-    if (!missing().length) return complete();
-    const n = a.got.length, o = offer(), newN = res.filter(r => r[1] === 'New').length;
-    if (o && missing().length === 1) return pop(`<p class="al-k">${TITLE.toUpperCase()}</p><h3>One card to go!</h3><div class="al-two">${res.map(r => card(r[0], r[1])).join('')}</div>
-        <p class="al-t">${esc(rvName(o.h))} has ${NM[o.get]} and needs your spare ${NM[o.give]}.</p><button class="al-btn" data-tr>${(window.__rvAv && window.__rvAv(o.h)) || ''}Trade with ${esc(rvName(o.h))}</button><button class="al-lk" data-x>Maybe later</button>`,
-      (d, close) => { d.querySelector('[data-tr]').onclick = () => { close(); setTimeout(() => trade(o), 230); }; d.querySelector('[data-x]').onclick = close; });
-    return pop(`<p class="al-k">${TITLE.toUpperCase()}</p><h3>${newN === 2 ? 'Two new cards!' : newN === 1 ? 'A new card!' : 'Two spares!'}</h3><div class="al-two">${res.map(r => card(r[0], r[1])).join('')}</div>
-        <p class="al-t">${n} of 9 collected.${spares().length ? ' Spares can be traded.' : ''} Come back tomorrow for another pack.</p><button class="al-btn" data-see>See my album</button><button class="al-lk" data-x>Close</button>`,
-      (d, close) => { d.querySelector('[data-see]').onclick = () => { close(); openAlbum(); }; d.querySelector('[data-x]').onclick = close; }); }
+    const n = a.got.length, o = offer(), newN = res.filter(r => r[1] === 'New').length, full = !missing().length, tr = o && missing().length === 1;
+    const bar = v => `<span class="al-pg"><i><u style="width:${v / 9 * 100}%"></u></i><b>${v} / 9</b></span>`;
+    return pop(`<p class="al-k">${TITLE.toUpperCase()}</p><h3>You earned a pack!</h3><div class="al-two fl shut">${res.map(r => card(r[0], r[1], 'dn')).join('')}<button type="button" class="al-seal" aria-label="Open pack">${PACK}</button></div>
+        <div class="al-pw">${bar(n - newN)}<p class="al-t">Two cards for your album</p></div><button class="al-btn" data-fl>Open pack</button><button class="al-lk" data-x style="visibility:hidden">See my album</button>`,
+      (d, close) => { const C = [...d.querySelectorAll('.al-card')], btn = d.querySelector('[data-fl]'), lk = d.querySelector('[data-x]'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let shut = 0, up = n - newN;
+        const seen = () => { d.querySelectorAll('.al-pg u').forEach(u => { u.style.width = up / 9 * 100 + '%'; }); d.querySelector('.al-pg b').textContent = `${up} / 9`; };
+        const stars = c => { if (calm) return; for (let i = 0; i < 10; i++) { const e = document.createElement('i'); e.className = 'al-spk'; e.textContent = '★'; c.appendChild(e); const g = i * 36 * Math.PI / 180, r = 78 + (i % 3) * 22; e.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(g) * r}px),calc(-50% + ${Math.sin(g) * r}px)) scale(1.2) rotate(120deg)`, opacity: 0 }], { duration: 750, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' }).onfinish = () => e.remove(); } };
+        const end = () => { const t = full ? 'Album complete!' : newN === 2 ? 'Two new cards!' : newN === 1 ? 'A new card!' : 'Two spares!'; d.querySelector('h3').textContent = t; d.querySelectorAll('.pt-rib textPath').forEach(x => { x.textContent = t; });
+          d.querySelector('.al-t').innerHTML = full ? `All nine collected. ${REWARD} coins are yours` : tr ? `${esc(rvName(o.h))} has ${NM[o.get]}, the last one you need` : `Collect all 9 by Sunday for ${REWARD} coins`;
+          btn.style.visibility = ''; btn.textContent = full ? `Collect ${REWARD} coins` : tr ? `Trade with ${esc(rvName(o.h))}` : 'Keep voting'; lk.textContent = tr && !full ? 'Keep voting' : 'See my album'; lk.style.visibility = '';
+          const vote = () => { close(); try { go('judge'); } catch (e) {} };
+          btn.onclick = () => { if (full) { if (!a.claimed) { a.claimed = 1; S.gems = (S.gems || 0) + REWARD; save(); close(); try { go('judge'); } catch (e) {} setTimeout(() => { try { gemExplosion(REWARD, { mid: 1 }); } catch (e) { try { paintGems(); } catch (e2) {} } rerender(); }, 260); } else close(); } else if (tr) { close(); setTimeout(() => trade(o), 230); } else vote(); }; lk.onclick = tr && !full ? vote : () => { close(); openAlbum(); }; };
+        const flip = i => { const c = C[i]; if (!c || !c.classList.contains('dn') || c.dataset.f) return; c.dataset.f = 1; const show = () => { c.classList.remove('dn'); c.removeAttribute('role'); if (res[i][1] === 'New') { up++; seen(); stars(c); } if (++shut === C.length) setTimeout(end, calm ? 0 : 420); };
+          if (calm || !c.animate) { show(); return; } c.animate([{ scale: '1 1' }, { scale: '0 1.06' }], { duration: 170, easing: 'ease-in' }).onfinish = () => { show(); c.animate([{ scale: '0 1.06' }, { scale: '1.06 1.06', offset: .7 }, { scale: '1 1' }], { duration: 300, easing: 'ease-out' }); }; };
+        C.forEach((c, i) => { c.insertAdjacentHTML('beforeend', `<i class="al-bk" aria-hidden="true"><em>${PAW}</em></i>`); c.setAttribute('role', 'button'); c.setAttribute('aria-label', 'Flip card ' + (i + 1)); c.onclick = () => flip(i); });
+        const two = d.querySelector('.al-two'), seal = d.querySelector('.al-seal'); let opened = 0;
+        const open = () => { if (opened) return; opened = 1; btn.style.visibility = 'hidden'; const out = () => { seal.remove(); two.classList.remove('shut'); if (calm) { flip(0); flip(1); return; } stars(two); C.forEach((c, i) => c.animate([{ scale: '.3', translate: `${i ? -70 : 70}px 0` }, { scale: '1', translate: '0 0' }], { duration: 380, easing: 'cubic-bezier(.2,1.4,.4,1)' })); setTimeout(() => flip(0), 750); setTimeout(() => flip(1), 1500); };
+          if (calm || !seal.animate) { out(); return; } seal.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-7deg) scale(1.05)' }, { transform: 'rotate(7deg) scale(1.08)' }, { transform: 'rotate(-7deg) scale(1.1)' }, { transform: 'rotate(5deg) scale(1.15)' }, { transform: 'scale(1.35)', opacity: 0 }], { duration: 620, easing: 'ease-in-out' }).onfinish = out; };
+        seal.onclick = open; btn.onclick = open; }); }
+  window.__albPk = PACK; window.__albMore = () => missing().length > 0; window.__albMission = () => { const a = A(); a.opened = 0; a.ready = 1; openPack(); };
   function trade(o) { pop(`<span class="al-av">${(window.__rvAv && window.__rvAv(o.h, 1)) || ''}</span><h3>Trade with ${esc(rvName(o.h))}</h3>
       <div class="al-two tr">${card(o.give, 'You give', 'give')}<i class="al-sw" aria-hidden="true">⇄</i>${card(o.get, 'You get', 'get')}</div>
       <p class="al-t">You’ll keep one ${NM[o.give]}. ${NM[o.get]} fills ${missing().length === 1 ? 'your last space' : 'a space'}.</p><button class="al-btn" data-ok>Confirm trade</button><p class="al-note">Simulated trade · No coins needed</p><button class="al-lk" data-x>Cancel</button>`,
@@ -10522,8 +10539,8 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         <div class="al-grid">${IDS.map(id => have(id) ? `<span class="al-c got">${A().dup[id] ? `<u class="al-x">×${A().dup[id] + 1}</u>` : ''}<img src="${IMG[id]}" alt=""><b>${NM[id]}</b></span>` : `<span class="al-c">${PAW}<b>${NM[id]}</b></span>`).join('')}</div></div>
       ${done ? (a.claimed ? '<p class="al-done">Album complete · new album on Monday</p>' : `<button class="al-cta" data-col>${PACK}<span><b>Collect ${REWARD} coins</b><small>Album complete!</small></span></button>`)
         : o ? `<button class="al-cta" data-tr>${PACK}<span><b>Trade with ${esc(rvName(o.h))}</b><small>Your spare ${NM[o.give]} for ${NM[o.get]}</small></span></button>`
-        : a.ready ? `<button class="al-cta pulse" data-open>${PACK}<span><b>Open pack</b><small>2 cards · At least 1 new</small></span></button>` : `<button class="al-cta" data-vote>${PACK}<span><b>${a.opened ? 'Pack opened today' : 'Vote for a pack'}</b><small>${a.opened ? 'Next pack tomorrow' : `${togo} more vote${togo === 1 ? '' : 's'} today`}</small></span></button>`}`; };
-  window.__albBind = g => { const b = g.querySelector('[data-vote]'); if (b) b.onclick = () => go('judge');
+        : a.ready ? `<button class="al-cta pulse" data-open>${PACK}<span><b>Open pack</b><small>2 cards · At least 1 new</small></span></button>` : (() => { const q = window.__mrPack ? window.__mrPack() : { n: 20 }; return `<button class="al-cta" ${q.nm ? 'data-miss' : 'data-vote'}>${PACK}<span><b>${q.nm ? 'Get your next pack' : 'Vote for a pack'}</b><small>${q.nm ? `Vote mission in ${q.nm}` : `${q.n} more vote${q.n === 1 ? '' : 's'}`}</small></span></button>`; })()}`; };
+  window.__albBind = g => { const b = g.querySelector('[data-vote]'); if (b) b.onclick = () => go('judge'); const ms = g.querySelector('[data-miss]'); if (ms) ms.onclick = () => window.__rvOpen('photos');
     const t = g.querySelector('[data-tr]'); if (t) t.onclick = () => { const o = offer(); if (o) trade(o); };
     const c = g.querySelector('[data-col]'); if (c) c.onclick = () => complete();
     const op = g.querySelector('[data-open]'); if (op) op.onclick = () => { if (A().ready) openPack(); };
@@ -10537,7 +10554,7 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     (d, close) => { d.querySelector('[data-x]').onclick = close; d.querySelector('[data-cur]').onclick = () => { close(); openAlbum(); };
       d.querySelectorAll('[data-nx]').forEach(b => b.onclick = () => { close(); setTimeout(() => preview(NEXT[+b.dataset.nx]), 230); }); }); }
   function preview(n) { pop(`<p class="al-k">${n.k}</p><h3>${n.nm}</h3><div class="al-fan big">${n.img.map(i => `<span class="al-card"><img src="${SIMG[i]}" alt=""></span>`).join('')}</div>
-      <p class="al-t">Collect nine cards for ${REWARD} coins. Every 50 votes earns a pack once the set opens.</p><button class="al-btn" data-all>All sets</button><button class="al-lk" data-x>Close</button>`,
+      <p class="al-t">Collect nine cards for ${REWARD} coins. Packs come from your vote missions.</p><button class="al-btn" data-all>All sets</button><button class="al-lk" data-x>Close</button>`,
     (d, close) => { d.querySelector('[data-x]').onclick = close; d.querySelector('[data-all]').onclick = () => { close(); setTimeout(sets, 230); }; }); }
   // the Vote screen chip
   let CHIP_ON = null;
@@ -10545,7 +10562,7 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   /* packpop */ let PP_SHOWN = '';
   function packPop(done) { const a = A(), key = done ? 'done' : 'pack:' + (a.got || []).length + ':' + (a.pv || 0) + ':' + (a.lastV || 0 ? Math.floor((a.lastV || 0) / 50) : 0);
     if (PP_SHOWN === key || (window.__popWait && window.__popWait('pack')) || document.getElementById('ppTile') || document.getElementById('vfTile') || document.body.classList.contains('pp-tiling') || document.getElementById('pp')) return; PP_SHOWN = key;
-    pop(`<p class="al-k">${done ? 'ALBUM COMPLETE' : 'CARD PACK'}</p><h3>${done ? 'Album complete!' : 'Pack ready!'}</h3><div class="al-ppk">${PACK}</div><p class="al-t">${done ? `All nine cards collected. Collect your ${REWARD} coins.` : '50 votes earned you a pack of cards for your album.'}</p><button class="al-btn" data-go>${done ? `Collect ${REWARD} coins` : 'Reveal my pack'}</button><button class="al-lk" data-x>Later</button>`,
+    pop(`<p class="al-k">${done ? 'ALBUM COMPLETE' : 'CARD PACK'}</p><h3>${done ? 'Album complete!' : 'Pack ready!'}</h3><div class="al-ppk">${PACK}</div><p class="al-t">${done ? `All nine cards collected. Collect your ${REWARD} coins.` : 'You’ve got a pack of cards for your album.'}</p><button class="al-btn" data-go>${done ? `Collect ${REWARD} coins` : 'Reveal my pack'}</button><button class="al-lk" data-x>Later</button>`,
       (d, close) => { d.querySelector('[data-x]').onclick = close; d.querySelector('[data-go]').onclick = () => { close(); setTimeout(() => { if (done) complete(); else openPack(); }, 230); }; }); }
   function chip() { let el = document.getElementById('alChip'); const strip = document.getElementById('gmV'), at = $('#panes') && $('#panes').dataset.at;
     const over = $('#sheet').classList.contains('on') || $('#coach').classList.contains('on') || $('#flow').classList.contains('on') || document.getElementById('dp') || document.getElementById('alp') || document.getElementById('raid');
@@ -10558,7 +10575,7 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   const _gt = window.__gmTop; window.__gmTop = () => { const el = document.getElementById('alChip'); if (el && el.style.display !== 'none' && el.getClientRects().length && el.offsetHeight) return el.getBoundingClientRect().top - 64; return _gt ? _gt() : 0; };
   // count votes into today's pack
   setInterval(() => { try { if (!S || !S.user) return; const a = A(), v = S.votes || 0;
-    if (v > a.lastV) { const d = v - a.lastV; a.lastV = v; if (!a.opened && !a.ready) { a.pv = Math.min(PACK_V, a.pv + d); if (a.pv >= PACK_V) { a.ready = 1; setTimeout(() => { try { toast('Pack ready! Open it in Cards'); } catch (e) {} }, 600); } save(); } else save(); }
+    if (v > a.lastV) { const d = v - a.lastV; a.lastV = v; save(); }
     else if (v < a.lastV) { a.lastV = v; save(); } chip(); } catch (e) {} }, 400);
   window.__albReady = () => { const a = A(); a.pv = PACK_V; a.ready = 1; a.opened = 0; save(); chip(); };
   window.__albPack = () => { A().opened = 0; A().pv = PACK_V; A().ready = 1; openPack(); };
@@ -11982,7 +11999,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const openFr = () => { M().ev.frSeen = 1; S.fr20 = S.frQual = S.frReveal = window.__frD(); save(); try { window.__frPage(); } catch (e) {} };
     const rivals = () => { try { window.__rvOpen('rivals'); } catch (e) {} };
     // the games. `pop` is what the pop-up says the moment the bar before it fills (user, Dec 23: "mission bar unlocking a pop-up for what you've unlocked immediately")
-    const frStep = { ic: () => FRL_IMG, st: 'Free Roll', fr: 1, pop: { nm: 'Daily Free Roll', line: () => `You voted ${cur().L.m[0].n} times. Enter a photo free for a share of $100.`, cta: 'Enter free' }, t: () => 'Enter the $100 Free Roll', n: 1, v: m => m.ev.fr || (m.ev.frSeen && frIn()) ? 1 : 0, s: () => 'Free to enter.', b: 'Enter free', rw: 50, tap: openFr };
+    const frStep = { ic: () => FRL_IMG, st: 'Free Roll', fr: 1, pop: { nm: 'Daily Free Roll', line: () => `You voted ${cur().L.m[0].n} times. Enter a photo free for a share of $100.`, cta: 'Enter free' }, t: () => '$100 Free Roll', n: 1, v: m => m.ev.fr || (m.ev.frSeen && frIn()) ? 1 : 0, s: () => 'Free to enter.', b: 'Enter free', rw: 50, tap: openFr };
     const pairsStep = { ic: () => PPC_IMG, st: 'Play Pairs', sp: 1, pop: { nm: 'Pairs', img: () => PPC_IMG, line: () => 'Match the photos and win 50 coins.', cta: 'Play free' }, t: () => 'Play Pairs', n: 1, v: m => m.ev.prs ? 1 : 0, s: () => 'Free. Match the photos.', b: 'Play free', rw: 50, tap: () => { vote(); setTimeout(() => { try { window.__ppCoin(); } catch (e) {} }, 350); } };
     window.__mrDone = () => { try { const c = cur(); return !!c.k.pop && c.k.v(c.m) >= c.k.n; } catch (e) { return false; } }; // the mission's game has been played: its result goes back to voting
     window.__mrOn = k => { try { const c = cur(); return !!(c && c.k[k]); } catch (e) { return false; } };
@@ -12014,12 +12031,14 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const LV = {}, place = lv => { lv = Math.max(1, lv | 0); if (LV[lv]) return LV[lv]; const i = lv - 1, P = PL[i % PL.length], loop = i >= PL.length, L = { nm: P.nm, bg: P.bg, next: loop ? '' : P.next || '', m: P.mk(i) };
       if (loop) { L.coins = 1000; L.win = 1; L.m[0] = voteStep(100, 100); } else if (P.prize) { L.prize = P.prize; L.img = P.img; L.coins = P.coins || 0; } else { L.coins = 500; L.win = 1; }
       if (L.win) L.prize = `${L.coins.toLocaleString()} coins`;
-      if (lv === 1) L.m[2].jarAt = 10; /* missionpay */ L.m[3] = Object.assign({}, L.m[3], { last: 1 }); L.endRw = L.win ? L.coins : Math.max(0, L.coins - L.m[3].rw); return LV[lv] = L; };
+      if (lv === 1) L.m[2].jarAt = 10; /* missionpack */ L.pk = L.m[1].ph ? 0 : 2; L.m[L.pk].pack = 1; /* missionpay */ L.m[3] = Object.assign({}, L.m[3], { last: 1 }); L.endRw = L.win ? L.coins : Math.max(0, L.coins - L.m[3].rw); return LV[lv] = L; };
     // the last game of a place never leads straight to a pop (user, Dec 23: "I played pairs and then got this. So voting in between"): 10 votes fill one more bar, then the place is done. They count towards the next place.
     const FINN = 10, finStep = (L, k) => L.fin || (L.fin = Object.assign(voteStep(FINN, L.endRw), { t: () => `Vote ${FINN} to ${L.win ? 'win' : 'unlock'}`, v: m => (S.votes || 0) - m.fin, last: 1, fin: 1 }));
     // photo places: reaching 70 no longer opens the game at once (user, Dec 23: every game has voting before it); 10 votes sit in between
     const midStep = L => L.mid || (L.mid = Object.assign(voteStep(FINN, 0), { t: () => `Vote ${FINN}, then ${/Grab/.test(L.m[3].st) ? 'grab' : 'duel'}`, v: m => (S.votes || 0) - m.mid, mid: 1, nx: L.m[3] }));
     const cur = () => { const m = M(), L = place(m.lv), k = L.m[m.i]; return { m, L, k: m.fin != null ? finStep(L, k) : m.mid != null && k.gold ? midStep(L) : k, i: m.i, lv: m.lv }; };
+    const pk = k => { try { return !!k.pack && window.__albMore(); } catch (e) { return false; } }; // a full album pays the 50 coins instead
+    window.__mrPack = () => { const c = cur(); if (c.k.pack) return { n: Math.max(0, c.k.n - (c.k.v(c.m) || 0)) }; const here = c.m.fin == null && c.m.i < c.L.pk, L = here ? c.L : place(c.lv + 1); return { nm: L.nm }; };
     window.__mrPlace = at => place(at).nm;
     window.__mrHere = () => { const c = cur(); return c.L.nm; };
     // ---- pictures ----
@@ -12034,7 +12053,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
       const stops = L.m.map((s, j) => { const c = j < i ? 'dn' : j === i ? 'cu' : 'lk', p = c === 'dn' && s.ph ? newP() : null;
         return `<button class="mr-st ${c} ${s.ic === 'medal' ? 'md' : ''}" style="left:${PT[j][0]}%;top:${PT[j][1]}%" ${c === 'cu' ? 'data-mrgo' : `data-mrs="${c}"`} aria-label="${esc(s.st)}${c === 'dn' ? ', done' : c === 'lk' ? ', coming up' : ''}"${c === 'lk' && isOpen(s.st) ? ` data-mrgm="${s.st}"` : ''}><span class="mr-o">${s.ic === 'medal' ? '<i class="mr-rb"></i>' : ''}${p ? `<img class="mr-ph" src="${p.src}" alt="">` : pic(s.ic)}</span>${c === 'dn' ? '<em class="ok">✓</em>' : c === 'lk' ? `<em class="no">${j + 1}</em>` : ''}<b>${s.st}</b></button>`; }).join('');
       const left = fin ? 1 : 4 - i;
-      const card = `<div class="mr-cd"><div class="mr-top"><div class="mr-tx"><small>${fin ? 'LAST STEP' : k.mid ? `UP NEXT: ${k.nx.st.toUpperCase()}` : `MISSION ${i + 1}/4`}</small><h3>${k.t()}</h3></div>${k.rw ? `<span class="mr-rw">${COIN}+${k.rw} coins</span>` : ''}</div>
+      const card = `<div class="mr-cd"><div class="mr-top"><div class="mr-tx"><small>${fin ? 'LAST STEP' : k.mid ? `UP NEXT: ${k.nx.st.toUpperCase()}` : `MISSION ${i + 1}/4`}</small><h3>${k.t()}</h3></div>${pk(k) ? `<span class="mr-rw pk">${window.__albPk}Card pack</span>` : k.rw ? `<span class="mr-rw">${COIN}+${k.rw} coins</span>` : ''}</div>
           ${k.bar ? `<div class="mr-pg"><span class="mr-bar"><i style="width:${pct(k, m)}%"></i></span><em>${k.pg ? k.pg() : `${val(k, m)}/${k.n}`}</em></div>` : ''}
           <button class="mr-b${/coins|Improve/.test(k.b) && !(k.gold && !newP()) ? '' : ' mbfree'}" data-mrgo>${k.gold && !newP() ? 'Choose photo' : k.b}</button>
           <p class="mr-pz">${L.win ? COIN : LK2}<span>${left > 1 ? `${left} more missions to` : fin ? 'Last one to' : `Then vote ${FINN} to`} ${L.win ? 'win' : 'unlock'} <b>${L.prize}</b></span></p></div>`;
@@ -12055,12 +12074,12 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     // ---- the card on the Vote screen ----
     function paint() { const el = document.getElementById('gmV'); if (!el || el.style.display === 'none') return; const c = cur(); el.classList.add('mr-on');
       const t = el.querySelector('.gm-mis'), lab = c.k.fin ? `${c.L.nm} · last step` : c.k.mid ? `${c.L.nm} · 4 of 4` : `${c.L.nm} · ${c.i + 1} of 4`; if (t && t.textContent !== lab) t.textContent = lab;
-      let h; { const { k, m, L } = c; const p = k.me && k.me(); h = `${tile(k)}<div class="mr-tx"><h3>${k.t()}</h3>${k.bar && (k.v !== undefined) && !(k.gold && !newP()) ? `<span class="mr-bar"><i style="width:${pct(k, m)}%"></i></span><p>${k.s(val(k, m))}</p>` : `<span class="mr-mb${/coins/.test(k.b) ? '' : ' mbfree'}">${k.gold ? 'Choose photo' : k.b}</span>`}</div><span class="mr-py">${k.nx ? `<img src="${k.nx.ic()}" alt=""><b>${k.nx.st}</b>` : k.fin ? (L.win ? `${COIN}<b>+${L.coins.toLocaleString()}</b>` : `<img src="${L.img()}" alt=""><b>${L.prize}</b>`) : `${COIN}<b>+${k.rw}</b>`}</span>`; }
+      let h; { const { k, m, L } = c; const p = k.me && k.me(); h = `${tile(k)}<div class="mr-tx"><h3>${k.t()}</h3>${k.bar && (k.v !== undefined) && !(k.gold && !newP()) ? `<span class="mr-bar"><i style="width:${pct(k, m)}%"></i></span><p>${pk(k) && val(k, m) >= k.n ? 'Your pack is coming' : k.s(val(k, m))}</p>` : `<span class="mr-mb${/coins/.test(k.b) ? '' : ' mbfree'}">${k.gold ? 'Choose photo' : k.b}</span>`}</div><span class="mr-py">${k.nx ? `<img src="${k.nx.ic()}" alt=""><b>${k.nx.st}</b>` : k.fin ? (L.win ? `${COIN}<b>+${L.coins.toLocaleString()}</b>` : `<img src="${L.img()}" alt=""><b>${L.prize}</b>`) : pk(k) ? `<i class="mr-pk">${window.__albPk}</i><b>Card pack</b>` : `${COIN}<b>+${k.rw}</b>`}</span>`; }
       let w = el.querySelector('.mr-v'); if (!w) { w = document.createElement('div'); w.className = 'mr-v'; w.setAttribute('role', 'button'); w.tabIndex = 0; w.onclick = e => { e.stopPropagation(); const q = cur(); if (q && !(q.k.tap === vote)) q.k.tap(); else window.__rvOpen('photos'); }; el.appendChild(w); }
       if (w.dataset.h !== h && !w.classList.contains('ok')) { w.dataset.h = h; w.innerHTML = h; } }
     // ---- finishing a mission ----
     let ownT = 0;
-    const busy = () => { const q = document.getElementById('i3Keep'); if ((q && q.offsetParent) || document.querySelector('.im3 .im3-step')) return true; return busyEl(); }, busyEl = () => [...document.querySelectorAll('#coach.on, #sheet.on, #flow.on, .jb-pop, .gm-pop, #fv, #dp, #vfTile, .rv-fun, #pp, .pp, .pj, .rd')].some(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 60 && r.height > 60 && r.right > 1 && r.left < innerWidth - 1 && s.visibility !== 'hidden' && s.opacity !== '0'; });
+    const busy = () => { const q = document.getElementById('i3Keep'); if ((q && q.offsetParent) || document.querySelector('.im3 .im3-step')) return true; return busyEl(); }, busyEl = () => [...document.querySelectorAll('#coach.on, #sheet.on, #flow.on, .jb-pop, .gm-pop, #fv, #alp, #dp, #vfTile, .rv-fun, #pp, .pp, .pj, .rd')].some(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 60 && r.height > 60 && r.right > 1 && r.left < innerWidth - 1 && s.visibility !== 'hidden' && s.opacity !== '0'; });
     window.__mrBusy = busy;
     const owns = q => { try { const c = cur(); return Date.now() - ownT < 180000 || !!(c && c.k.gold && c.k.v(c.m)); } catch (e) { return false; } };
     setTimeout(() => { window.__msOwns = owns; }, 0);
@@ -12086,8 +12105,8 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
       else if (m.lv === 2) { m.ev = {}; if (w) m.i = Math.min(m.i, 2); else if (m.i < 2) zero(); else m.i = m.i - 1; }
       else if (m.lv === 3 && m.i < 2) { if (m.i === 0) m.v0 = S.votes || 0; else { m.i = 0; m.ev = {}; } }
       save(); }
-    let since = 0; const T0 = Date.now();
-    function tick() { if (!S || !S.user) return; welcome(); const pn = document.getElementById('panes'), at = pn && pn.dataset.at; if (at === 'judge') paint();
+    let since = 0, popV = -9; const T0 = Date.now();
+    function tick() { if (!S || !S.user) return; welcome(); if (busyEl()) popV = S.votes || 0; const pn = document.getElementById('panes'), at = pn && pn.dataset.at; if (at === 'judge') paint();
       const r = document.querySelector('#studio .mr'); if (at === 'studio' && r && r.dataset.h !== sig() && !busy()) { try { renderGalleries(); } catch (e) {} }
       const m0 = M(), c = cur(), py = at === 'studio' && document.querySelector('.im3 .im3-pay'); // the Improve screen says what 70 opens
       if (py && c && !py.querySelector('.mr-ul')) { const p = S.photos.find(x => x.id === S.cur); if (p && p.s && p.s.total < 70 && c.k.gold && p === newP() && /Gold/.test(py.textContent)) py.innerHTML = `<span class="mr-ul"><img src="${c.L.m[3].ic()}" alt="">70 opens ${c.L.m[3].st}</span>`; }
@@ -12095,10 +12114,11 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
       if (!c || val(c.k, c.m) < c.k.n) { since = 0; return; }
       if (Date.now() - T0 < 2500 || (at !== 'judge' && at !== 'studio') || busy()) { since = 0; return; }
       if (!since) { since = Date.now(); } if (Date.now() - since < (at === 'studio' && !r ? 1500 : 600)) return; since = 0;
-      const { m, L, k } = c; if (m.i === L.m.length - 1 && !k.fin) { m.fin = S.votes || 0; save(); pay(k.rw); const w = document.querySelector('#gmV .mr-v'); if (w && at === 'judge') { w.classList.add('ok'); w.innerHTML = `<span class="mr-tick">✓</span><div class="mr-tx"><h3>Mission done!</h3><p>+${k.rw} coins</p></div>`; setTimeout(() => { w.classList.remove('ok'); w.dataset.h = ''; }, 1700); } else toast(`Mission done · +${k.rw} coins`); return; }
+      const { m, L, k } = c; if (pk(k) && ((S.votes || 0) - popV < 3 || (window.__popWait && window.__popWait('pack')))) return;
+      if (m.i === L.m.length - 1 && !k.fin) { m.fin = S.votes || 0; save(); pay(k.rw); const w = document.querySelector('#gmV .mr-v'); if (w && at === 'judge') { w.classList.add('ok'); w.innerHTML = `<span class="mr-tick">✓</span><div class="mr-tx"><h3>Mission done!</h3><p>+${k.rw} coins</p></div>`; setTimeout(() => { w.classList.remove('ok'); w.dataset.h = ''; }, 1700); } else toast(`Mission done · +${k.rw} coins`); return; }
       if (k.gold) { m.mid = S.votes || 0; ownT = Date.now(); save(); pay(k.rw); if (at !== 'judge') vote(); return; }
       const head = m.fin; m.fin = null; m.mid = null; m.i++; m.v0 = S.votes || 0; m.g0 = (S.stlTaken || []).length; m.p0 = mine().length; m.ev = {};
-      if (m.i < L.m.length) { save(); pay(k.rw); const nk = L.m[m.i]; if (nk.pop) { ownT = Date.now(); gamePop(nk); return; } if (at !== 'judge') toast(`Mission done · +${k.rw} coins`);
+      if (m.i < L.m.length) { save(); if (pk(k)) { ownT = Date.now(); window.__albMission(); return; } pay(k.rw); const nk = L.m[m.i]; if (nk.pop) { ownT = Date.now(); gamePop(nk); return; } if (at !== 'judge') toast(`Mission done · +${k.rw} coins`);
         const w = document.querySelector('#gmV .mr-v'); if (w && at === 'judge') { w.classList.add('ok'); w.innerHTML = `<span class="mr-tick">✓</span><div class="mr-tx"><h3>Mission done!</h3><p>+${k.rw} coins</p></div>`; setTimeout(() => { w.classList.remove('ok'); w.dataset.h = ''; }, 1700); } return; }
       if (head != null) m.v0 = head; ownT = Date.now(); m.open = Math.max(m.open || 0, m.lv); m.lv++; m.i = 0; m.ev = {}; save(); pay(k.rw); unlocked(m.lv - 1); }
     setInterval(() => { try { tick(); } catch (e) {} }, 350);
@@ -12173,7 +12193,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const frToday = () => { const m = M(); return m.frOn && m.frDay0 !== td() && m.frDone !== td(); };
     function cur() { const m = M(); if (frToday()) return { k: FR, lv: m.lv, i: -1, of: 0 }; const L = list(m.lv); if (!L.length) return null; return { k: L[Math.min(m.i, L.length - 1)], lv: m.lv, i: m.i, of: L.length }; }
     const val = (k, m) => Math.max(0, k.p(m) || 0);
-    const busy = () => [...document.querySelectorAll('#coach.on, #sheet.on, #flow.on, .jb-pop, .gm-pop, #fv, #dp, #vfTile, .rv-fun, #pp')].some(e => { const r = e.getBoundingClientRect(); return r.width && r.right > 1 && r.left < innerWidth - 1 && getComputedStyle(e).visibility !== 'hidden'; });
+    const busy = () => [...document.querySelectorAll('#coach.on, #sheet.on, #flow.on, .jb-pop, .gm-pop, #fv, #alp, #dp, #vfTile, .rv-fun, #pp')].some(e => { const r = e.getBoundingClientRect(); return r.width && r.right > 1 && r.left < innerWidth - 1 && getComputedStyle(e).visibility !== 'hidden'; });
 
     // ---- mission card (inside the existing #gmV card) ----
     function paint() { if (window.__msOff) return; const el = document.getElementById('gmV'); if (!el || el.style.display === 'none') return; const c = cur(); el.classList.toggle('ms-on', !!c); if (!c) return;
