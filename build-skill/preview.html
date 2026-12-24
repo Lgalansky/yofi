@@ -969,17 +969,18 @@ function burst(root) {
 }
 
 // big coins out of the screen towards the player: sideways and down, never up at the balance
-window.__coinOut = (layer, ox, oy, N, W, H, land) => {
+window.__coinOut = (layer, ox, oy, N, W, H, land, top) => { /* coinhigher */ top = (top || 0) + 6;
   for (let i = 0; i < N; i++) {
     const g = document.createElement('i'); g.className = 'fxg cmc'; const sz = rnd(62, 78);
     g.style.cssText = `position:absolute;left:${ox}px;top:${oy}px;width:${sz}px;height:${sz}px;margin:${-sz / 2}px 0 0 ${-sz / 2}px;font-size:${Math.round(sz * .52)}px`;
     g.innerHTML = '<b class="cm-coin">★</b>'; layer.appendChild(g);
     const ang = -.16 + (Math.PI + .32) * ((i * 7 % N) + rnd(.1, .9)) / N, far = Math.max(W, H) * rnd(.75, 1.05), fx = Math.cos(ang) * far, fy = Math.sin(ang) * far * .9, rot = rnd(-160, 160), zoom = rnd(4, 6);
+    const up = rnd(95, 165), at = (y, z) => Math.max(y, top + sz * z / 2 - oy); // never above the balance
     g.animate([
       { transform: 'translate(0,0) scale(.3) rotate(0deg)', opacity: 0, filter: 'blur(0px)' },
-      { transform: `translate(${fx * .12}px,${fy * .12 - 14}px) scale(1.25) rotate(${rot * .25}deg)`, opacity: 1, filter: 'blur(0px)', offset: .2 },
-      { transform: `translate(${fx * .35}px,${fy * .35}px) scale(${zoom * .45}) rotate(${rot * .55}deg)`, opacity: 1, filter: 'blur(.5px)', offset: .55 },
-      { transform: `translate(${fx}px,${fy}px) scale(${zoom}) rotate(${rot}deg)`, opacity: 0, filter: 'blur(5px)' }
+      { transform: `translate(${fx * .14}px,${at(-up, 1.25)}px) scale(1.25) rotate(${rot * .25}deg)`, opacity: 1, filter: 'blur(0px)', offset: .3 },
+      { transform: `translate(${fx * .35}px,${at(fy * .35 - up * .55, zoom * .45)}px) scale(${zoom * .45}) rotate(${rot * .55}deg)`, opacity: 1, filter: 'blur(.5px)', offset: .62 },
+      { transform: `translate(${fx}px,${at(fy, zoom)}px) scale(${zoom}) rotate(${rot}deg)`, opacity: 0, filter: 'blur(5px)' }
     ], { duration: 1050 + rnd(0, 250), delay: i * 45, easing: 'cubic-bezier(.45,0,.75,.6)', fill: 'both' }).onfinish = () => { g.remove(); if (land) land(); };
   } };
 function gemExplosion(n, o = {}) {
@@ -1017,7 +1018,7 @@ function gemExplosion(n, o = {}) {
     const land = () => { got++; const v = got >= N ? S.gems : Math.min(S.gems, Math.max(shownGems, base + Math.round(n * got / N))); shownGems = v; if (got >= N) window.__gemFly = 0; const t = v.toLocaleString(); const a = $('#gemNum'), b2 = $('#gemNum2'); if (a) a.textContent = t; if (b2) b2.textContent = t;
       pill.classList.remove('cm-hit'); void pill.offsetWidth; pill.classList.add('cm-hit'); if (got >= N) setTimeout(() => { pill.classList.remove('cm-hit'); paintGems(); }, 380); };
     /* coinclear */ let bar = pill; while (bar.parentElement && bar.parentElement !== shell && bar.parentElement.getBoundingClientRect().height < 130) bar = bar.parentElement; layer.style.clipPath = `inset(${Math.max(0, Math.ceil(Math.max(pr.bottom, bar.getBoundingClientRect().bottom) - sr.top))}px 0 0 0)`;
-    window.__coinOut(layer, ox, oy, N, sr.width, sr.height, land);
+    window.__coinOut(layer, ox, oy, N, sr.width, sr.height, land, parseFloat(layer.style.clipPath.slice(6)) || 0);
     setTimeout(() => layer.remove(), 1700 + N * 70 + 400); return;
   }
   for (let i = 0; i < count; i++) {
@@ -9706,7 +9707,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
       setTimeout(() => { setCoins(S.gems, true); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }, 500);
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const L = el('<div class="fv-burst" aria-hidden="true"></div>'); L.style.cssText = `-webkit-mask-image:linear-gradient(transparent ${top}px,#000 ${top + 26}px);mask-image:linear-gradient(transparent ${top}px,#000 ${top + 26}px)`; root.appendChild(L);
-      window.__coinOut(L, v.left - rr.left + v.width / 2, v.top - rr.top + v.height / 2, N || 8, rr.width, rr.height); setTimeout(() => L.remove(), 2600); } catch (e) { setCoins(S.gems, true); } }
+      window.__coinOut(L, v.left - rr.left + v.width / 2, v.top - rr.top + v.height / 2, N || 8, rr.width, rr.height, null, top + 20); setTimeout(() => L.remove(), 2600); } catch (e) { setCoins(S.gems, true); } }
   function gift() {
     busy = true; S.gems = (S.gems || 0) + GIFT; S.fvStage = 'gift'; S.firstGift = 0; save();
     root.querySelector('.fv-box').classList.add('open'); voteCoins(null, 18);
