@@ -9933,7 +9933,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
       <button class="fv-link" id="fvGal">🖼️ My gallery</button>`, 'live');
     try { const card = d.querySelector('.fv-card') || d.firstElementChild || d; for (let k = 0; k < 36; k++) { const c = document.createElement('i'); c.className = 'fv-cf'; c.style.left = (Math.random() * 100) + '%'; c.style.background = ['#F2C94C', '#2D4E86', '#E0443E', '#3BB273', '#9C6BE0'][k % 5]; c.style.animationDelay = (Math.random() * .6) + 's'; card.appendChild(c); setTimeout(() => c.remove(), 3000); } } catch (e) {}
     try { if (!solo) burst(); } catch (e) {}
-    d.querySelector('[data-x]').onclick = () => shut(); d.querySelector('#fvGoV').onclick = () => { shut(); setTimeout(() => { try { window.__rvOpen('week'); } catch (e) {} }, 320); };
+    d.querySelector('[data-x]').onclick = () => shut(); d.querySelector('#fvGoV').onclick = () => { shut(); try { go('judge'); } catch (e) {} };
     d.querySelector('#fvGal').onclick = () => { shut(); if (solo) try { go('judge'); } catch (e) {} };
     d.querySelectorAll('[data-exp]').forEach(b => b.onclick = () => b.closest('.fv-exp').classList.toggle('open'));
     const im = d.querySelector('[data-imp]'); if (im) im.onclick = () => { shut(); setTimeout(() => { try { S.cur = P.id; TU_GAL = false; save(); go('studio'); } catch (e) {} }, 300); };
@@ -10345,7 +10345,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
   function filled(q) { const p = phOf(q.id), c = WKT[q.i], N = FN(), dv = dayVotes(), today = q.i === wkI(), nm = p ? `<i class="dp-pn">${esc(alName(p))}</i>` : 'Your photo';
     if (q.n === 7) { const J = T(), now = Date.now(), m = now < J.jSt(J.dayId('crowd')) || now >= J.jEnd(J.dayId('streak')) ? 'crowd' : 'streak', id = J.hid(m), tm = new Date(J.jSt(id)).toDateString() !== NOW();
       return pop({ title: 'Full week!', small: 'You filled', big: '7 of 7', line: 'Every day', body: `${strip()}<div class="wk-w"><span class="wk-tk">FREE</span><div><b>Your free $5 spot</b><small>${J.M[m].nm}<br>${tm ? 'Tomorrow' : 'Tonight'} at ${J.hr(J.jSt(id))}</small></div></div>`, cta: 'Claim my spot', go: () => J.sheet(m), link: 'Play it another night', onLink: goVote }); }
-    return pop({ title: `${q.n} days done!`, small: 'Your week', big: `${q.n} of 7`, line: q.c ? `+${q.c} coins` : `${7 - q.n} more for a free $5 spot`, fan: p ? [p.src] : [], body: `<h3 class="tp-h">${nm} is in!</h3>${strip()}<p class="wk-n">${q.n < 5 ? '' : ''}${wkGoal()}</p>`, cta: 'Keep voting', go: goVote, link: 'See my week', onLink: () => weekPage() }); }
+    return pop({ title: `${q.n} days done!`, small: 'Your week', big: `${q.n} of 7`, line: q.c ? `+${q.c} coins` : `${7 - q.n} more for a free $5 spot`, fan: p ? [p.src] : [], body: `<h3 class="tp-h">${nm} is in!</h3>${strip()}<p class="wk-n">${q.n < 5 ? '' : ''}${wkGoal()}</p>`, cta: 'Keep voting', go: goVote }); }
   function tick() { mwFill(); const a = window.__wkAdd; if (a && Date.now() - a.t > 30 * 6e4) window.__wkAdd = null; }
   window.__wkNow = () => { try { tick(); const q = WK().q.pop(); if (!q) return false; WK().q = []; save(); return filled(q); } catch (e) { return false; } };
   setInterval(() => { try { if (!S || !S.user || !T() || !window.__frcOf) return; tick(); const w = WK(); if (!w.q.length || document.querySelector('#fv .fv-pop') || (Array.isArray(S.liveShown) && (S.photos || []).some(p => p.s && !p.card && !p.heldBy && !S.liveShown.includes(p.id))) || document.getElementById('dp') || document.querySelector('.gemfx, #coach.on, #sheet.on, #flow.on') || (window.__mrBusy && window.__mrBusy())) return; window.__wkNow(); } catch (e) {} }, 900);
@@ -11886,7 +11886,7 @@ window.__gmChips = lv => { const L = { 1: [['📷', 'Photo Duel'], ['🃏', 'Pai
   window.__lvCombo = (P, cn) => { /* onelive */ const q = (S.photos || []).find(x => x.id === P.id) || P; if (!q || !q.s) return; const L = LV(q.s.total), per = GAL.BASE * galMult(q.s.total), nm = esc(alName(q));
     window.__lvDone = window.__lvDone || {}; if (L) window.__lvDone[q.id] = L[0];
     const go2 = () => { try { go('judge'); renderJudge(); } catch (e) {} };
-    celebrate({ src: q.src, score: q.s.total, title: L ? `${nm} is ${L[0]}!` : `${nm} is live!`, text: `Live in <b>${esc(String(cn || q.cat || ''))}</b> · earns you <b>${per} coins</b> every vote`, cta: 'See my week', onCta: () => { try { window.__rvOpen('week'); } catch (e) { go2(); } }, later: 'Keep voting', onLater: go2 });
+    celebrate({ src: q.src, score: q.s.total, title: L ? `${nm} is ${L[0]}!` : `${nm} is live!`, text: `Live in <b>${esc(String(cn || q.cat || ''))}</b> · earns you <b>${per} coins</b> every vote`, /* livevote */ cta: 'Start voting', onCta: go2, later: null, onLater: go2 });
     try { const b = document.querySelector('#coach .crbox'); b.classList.add('lvp', 'lvp-' + (L ? L[2] : 'gold')); const cr = b.querySelector('.cr-crown'); if (cr) cr.remove(); b.querySelector('h2').insertAdjacentHTML('beforebegin', `<span class="lvp-k">${L ? L[0] + ' · Live' : 'Live'}</span>`);
       /* onelive3: one medal */ const sc = b.querySelector('.cr-score'), tone = !L ? ['#E9ECF2', '#B9C1CF', '#8C97AA'] : L[0] === 'Diamond' ? ['#E6F4FF', '#8CC8F2', '#3E8FD0'] : L[0] === 'Elite' ? ['#F1E6FF', '#B78CF2', '#7A4FC4'] : ['#FFF3B8', '#F6CF4A', '#D99A17'];
       if (sc) { sc.classList.add('ol-md'); sc.innerHTML = `<svg viewBox="0 0 100 120" aria-hidden="true"><defs><radialGradient id="olg${q.id}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="${tone[0]}"/><stop offset=".55" stop-color="${tone[1]}"/><stop offset="1" stop-color="${tone[2]}"/></radialGradient></defs><path d="M30 78 20 116 34 106 42 118 50 82Z" fill="#2A5FDC"/><path d="M70 78 80 116 66 106 58 118 50 82Z" fill="#1C45B5"/><circle cx="50" cy="50" r="46" fill="url(#olg${q.id})"/><circle cx="50" cy="50" r="37" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"/><circle cx="50" cy="50" r="46" fill="none" stroke="${tone[2]}" stroke-width="2.5"/></svg><b>${q.s.total}</b>`; }
@@ -13286,8 +13286,8 @@ html body #fv .fv-card.live[data-stl] #fvGal{display:block;width:100%;margin:14p
       ex[0].parentNode.insertBefore(how, ex[0]); ex.forEach(x => { x.classList.remove('open'); how.querySelector('.stl-hx').appendChild(x); });
       if (ex[0]) ex[0].classList.add('open');
       how.querySelector('.stl-hb').onclick = () => how.classList.toggle('open'); }
-    const go = c.querySelector('#fvGoV'); if (go) go.textContent = 'See my week';
-    const gl = c.querySelector('#fvGal'); if (gl) gl.textContent = 'Keep voting';
+    const go = c.querySelector('#fvGoV'); if (go) go.textContent = 'Keep voting';
+    const gl = c.querySelector('#fvGal'); if (gl) gl.style.setProperty('display', 'none', 'important');
     c.querySelectorAll('.fv-cn').forEach(x => x.remove());
   }
   setInterval(() => { try { const c = document.querySelector('#fv .fv-card.live:not([data-stl])'); if (c) deco(c);
