@@ -96,6 +96,10 @@ The blue band on every prize pop is **plain deep blue** (#2166F2 centre → #165
 
 You are always on the **left** and your score is royal blue; the rival is always on the right in coral. The same on the entry page, live voting, the result and lists. A lost duel says who won and by how much; it never shows the entry as a loss amount.
 
+## Things stay put between steps (Dec 24)
+
+When one screen turns into the next step of the same action, the thing the player is looking at must not move or change size: the photo from Improve to its glow-up, the gifts from "pick one" to "you got". Only its content changes; the rest of the screen fits around it.
+
 ## Person and photo (Dec 24)
 
 When a photo belongs to someone the player knows (Challenge a Friend, its invite), the photo shows square in its white frame and the person's face sits on its corner as a 54px round badge with a 3px white ring (their initial on royal blue without a picture; a dashed + badge while the seat is empty). Never crop the photo being judged to a circle.
