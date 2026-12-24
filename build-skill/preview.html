@@ -79,6 +79,7 @@ html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .pds{box-sha
 html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .rf-cash .tp-b{background:linear-gradient(#5FD38C,#23A05A 55%,#178045)!important;text-shadow:0 2px 0 rgba(0,70,30,.35)!important;box-shadow:inset 0 0 0 2px #1C8A4C,0 6px 0 #116A36!important}
 html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .pds .pds-v{margin-bottom:16px!important}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .kg2.dst .kg2-who.du{margin-top:2px!important}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .kg2.dst .kg2-vs.du{margin-top:8px!important}html:is(#phA,#phB,#phC,#phD,html) body:is(#phE,#phF,#phG,#phH,body) .mr-star{top:-94px!important;width:60px!important}
 </style>
+<style>/* coinclear */#fv .fv-burst{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}#fv .fv-burst .cmc{filter:drop-shadow(0 6px 8px rgba(120,70,0,.45))}#fv .fv-top{z-index:4}#fv .fv-burst .cm-coin{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#FFF6C4 0 12%,#FFD95A 34%,#F2B21F 62%,#C98410 86%);box-shadow:inset 0 -3px 0 rgba(150,90,0,.45),inset 0 2px 0 rgba(255,255,255,.7),0 0 0 2px #B8770E;color:#B8770E;font:900 55%/1 'Nunito Sans',sans-serif;text-shadow:0 1px 0 rgba(255,240,180,.9)}</style>
 </head><body>
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -949,6 +950,20 @@ function burst(root) {
   root.appendChild(b); setTimeout(() => b.remove(), 1300);
 }
 
+// big coins out of the screen towards the player: sideways and down, never up at the balance
+window.__coinOut = (layer, ox, oy, N, W, H, land) => {
+  for (let i = 0; i < N; i++) {
+    const g = document.createElement('i'); g.className = 'fxg cmc'; const sz = rnd(62, 78);
+    g.style.cssText = `position:absolute;left:${ox}px;top:${oy}px;width:${sz}px;height:${sz}px;margin:${-sz / 2}px 0 0 ${-sz / 2}px;font-size:${Math.round(sz * .52)}px`;
+    g.innerHTML = '<b class="cm-coin">★</b>'; layer.appendChild(g);
+    const ang = -.16 + (Math.PI + .32) * ((i * 7 % N) + rnd(.1, .9)) / N, far = Math.max(W, H) * rnd(.75, 1.05), fx = Math.cos(ang) * far, fy = Math.sin(ang) * far * .9, rot = rnd(-160, 160), zoom = rnd(4, 6);
+    g.animate([
+      { transform: 'translate(0,0) scale(.3) rotate(0deg)', opacity: 0, filter: 'blur(0px)' },
+      { transform: `translate(${fx * .12}px,${fy * .12 - 14}px) scale(1.25) rotate(${rot * .25}deg)`, opacity: 1, filter: 'blur(0px)', offset: .2 },
+      { transform: `translate(${fx * .35}px,${fy * .35}px) scale(${zoom * .45}) rotate(${rot * .55}deg)`, opacity: 1, filter: 'blur(.5px)', offset: .55 },
+      { transform: `translate(${fx}px,${fy}px) scale(${zoom}) rotate(${rot}deg)`, opacity: 0, filter: 'blur(5px)' }
+    ], { duration: 1050 + rnd(0, 250), delay: i * 45, easing: 'cubic-bezier(.45,0,.75,.6)', fill: 'both' }).onfinish = () => { g.remove(); if (land) land(); };
+  } };
 function gemExplosion(n, o = {}) {
   const pill = $('#gemPill');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -983,19 +998,8 @@ function gemExplosion(n, o = {}) {
     const N = Math.min(18, Math.max(12, 8 + Math.round(n / 2))); let got = 0; /* cmburst2 */ /* cmburst3 */ window.__gemFly = Date.now() + 2200 + N * 45;
     const land = () => { got++; const v = got >= N ? S.gems : Math.min(S.gems, Math.max(shownGems, base + Math.round(n * got / N))); shownGems = v; if (got >= N) window.__gemFly = 0; const t = v.toLocaleString(); const a = $('#gemNum'), b2 = $('#gemNum2'); if (a) a.textContent = t; if (b2) b2.textContent = t;
       pill.classList.remove('cm-hit'); void pill.offsetWidth; pill.classList.add('cm-hit'); if (got >= N) setTimeout(() => { pill.classList.remove('cm-hit'); paintGems(); }, 380); };
-    for (let i = 0; i < N; i++) {
-      const g = document.createElement('i'); g.className = 'fxg cmc'; const sz = rnd(62, 78);
-      g.style.cssText = `left:${ox}px;top:${oy}px;width:${sz}px;height:${sz}px;margin:${-sz / 2}px 0 0 ${-sz / 2}px;font-size:${Math.round(sz * .52)}px`;
-      g.innerHTML = '<b class="cm-coin">★</b>'; layer.appendChild(g);
-      const ang = rnd(0, Math.PI * 2), far = Math.max(sr.width, sr.height) * rnd(.75, 1.05), fx = Math.cos(ang) * far, fy = Math.sin(ang) * far * .9, rot = rnd(-160, 160), zoom = rnd(4, 6);
-      const an = g.animate([
-        { transform: 'translate(0,0) scale(.3) rotate(0deg)', opacity: 0, filter: 'blur(0px)' },
-        { transform: `translate(${fx * .12}px,${fy * .12 - 30}px) scale(1.25) rotate(${rot * .25}deg)`, opacity: 1, filter: 'blur(0px)', offset: .2 },
-        { transform: `translate(${fx * .35}px,${fy * .35 - 20}px) scale(${zoom * .45}) rotate(${rot * .55}deg)`, opacity: 1, filter: 'blur(.5px)', offset: .55 },
-        { transform: `translate(${fx}px,${fy}px) scale(${zoom}) rotate(${rot}deg)`, opacity: 0, filter: 'blur(5px)' }
-      ], { duration: 1050 + rnd(0, 250), delay: i * 45, easing: 'cubic-bezier(.45,0,.75,.6)', fill: 'both' });
-      an.onfinish = () => { g.remove(); land(); };
-    }
+    /* coinclear */ let bar = pill; while (bar.parentElement && bar.parentElement !== shell && bar.parentElement.getBoundingClientRect().height < 130) bar = bar.parentElement; layer.style.clipPath = `inset(${Math.max(0, Math.ceil(Math.max(pr.bottom, bar.getBoundingClientRect().bottom) - sr.top))}px 0 0 0)`;
+    window.__coinOut(layer, ox, oy, N, sr.width, sr.height, land);
     setTimeout(() => layer.remove(), 1700 + N * 70 + 400); return;
   }
   for (let i = 0; i < count; i++) {
@@ -9699,25 +9703,20 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
     picks.push(sm(i ? P.b : P.a));
     root.querySelectorAll('.fv-ph').forEach((b, j) => { b.classList.add('shown'); b.querySelector('.fv-pc').textContent = pcs[j] + '%'; if (j === i) { b.classList.add('me'); b.querySelector('.fv-ht').innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1E2F55" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; } });
     $('#fvPill').innerHTML = `${pc}% picked this too`; $('#fvSmp').classList.add('on');
-    S.fvV = Math.min(GOAL, (S.fvV || 0) + 1); S.votes = (S.votes || 0) + 1; S.gems = (S.gems || 0) + PER; save(); voteCoins(root.querySelectorAll('.fv-ph')[i]);
+    S.fvV = Math.min(GOAL, (S.fvV || 0) + 1); S.votes = (S.votes || 0) + 1; S.gems = (S.gems || 0) + PER; save(); voteCoins();
     const n = S.fvV, seg = root.querySelectorAll('.fv-bar i')[n - 1]; if (seg) seg.classList.add('on', 'pop');
     $('#fvN').textContent = `${n} / ${GOAL}`; $('#fvLeft').textContent = n < GOAL ? `${GOAL - n} more vote${GOAL - n > 1 ? 's' : ''} for` : 'Gift unlocked!';
-    setTimeout(() => { busy = false; if (n >= GOAL) gift(); else fill(PAIRS[n % PAIRS.length], true); }, 1500);
+    setTimeout(() => { busy = false; if (n >= GOAL) gift(); else fill(PAIRS[n % PAIRS.length], true); }, 1900);
   }
   const PER = 5; // every vote earns 5 coins, as in the app's voting
-  function voteCoins(card) { try { const im = card.querySelector('.fv-im'), c = root.querySelector('.fv-coins'), a = im.getBoundingClientRect(), b = c.getBoundingClientRect();
-    const t = el(`<span class="fv-earn">+${PER} ${COIN}</span>`); im.appendChild(t);
-    for (let k = 0; k < 4; k++) { const f = el('<i class="fv-coin fv-fly"></i>'); root.appendChild(f); const x0 = a.left + a.width / 2 - 11, y0 = a.top + a.height * .3;
-      f.style.left = x0 + 'px'; f.style.top = y0 + 'px';
-      f.animate([{ transform: 'translate(0,0) scale(.6)', opacity: 0 }, { transform: `translate(${(Math.random() - .5) * 70}px,-40px) scale(1.1)`, opacity: 1, offset: .3 }, { transform: `translate(${b.left + 10 - x0}px,${b.top + 6 - y0}px) scale(.8)`, opacity: 1 }], { duration: 800, delay: 150 + k * 80, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }).onfinish = () => { f.remove(); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }; }
-    setTimeout(() => setCoins(S.gems, true), 700); } catch (e) {} }
+  function voteCoins(from, N) { try { const c = root.querySelector('.fv-coins'), rr = root.getBoundingClientRect(), v = (from || root.querySelector('.fv-vs')).getBoundingClientRect(), top = Math.ceil(c.getBoundingClientRect().bottom - rr.top + 6);
+      setTimeout(() => { setCoins(S.gems, true); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }, 500);
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const L = el('<div class="fv-burst" aria-hidden="true"></div>'); L.style.cssText = `-webkit-mask-image:linear-gradient(transparent ${top}px,#000 ${top + 26}px);mask-image:linear-gradient(transparent ${top}px,#000 ${top + 26}px)`; root.appendChild(L);
+      window.__coinOut(L, v.left - rr.left + v.width / 2, v.top - rr.top + v.height / 2, N || 8, rr.width, rr.height); setTimeout(() => L.remove(), 2600); } catch (e) { setCoins(S.gems, true); } }
   function gift() {
     busy = true; S.gems = (S.gems || 0) + GIFT; S.fvStage = 'gift'; S.firstGift = 0; save();
-    const g = root.querySelector('.fv-box'), c = root.querySelector('.fv-coins'), a = g.getBoundingClientRect(), b = c.getBoundingClientRect();
-    g.classList.add('open');
-    for (let k = 0; k < 7; k++) { const f = el(`<i class="fv-coin fv-fly"></i>`); root.appendChild(f); f.style.left = a.left + a.width / 2 - 11 + 'px'; f.style.top = a.top + a.height / 2 - 11 + 'px';
-      f.animate([{ transform: 'translate(0,0) scale(.6)', opacity: 0 }, { transform: `translate(${(Math.random() - .5) * 90}px,-60px) scale(1.15)`, opacity: 1, offset: .35 }, { transform: `translate(${b.left + 10 - a.left - a.width / 2}px,${b.top + 6 - a.top - a.height / 2}px) scale(.8)`, opacity: 1 }], { duration: 900, delay: k * 70, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }).onfinish = () => { f.remove(); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }; }
-    setTimeout(() => setCoins(S.gems, true), 650);
+    root.querySelector('.fv-box').classList.add('open'); voteCoins(null, 18);
     setTimeout(() => { busy = false; giftPop(); }, 1700);
   }
   // ---------- 2-6: pop cards over the blurred vote screen (the user's screens) ----------
