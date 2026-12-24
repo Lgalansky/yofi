@@ -142,3 +142,6 @@ See the **Voice and tone** section. In short: plain words, whose photo and what 
 - Text fits a 393px phone with no "…"; shorten the words, not the font.
 - Works with no photos, one photo and many photos.
 - Copy follows Voice and tone.
+
+## Title ribbon (Dec 24, 2026)
+The curved title ribbon is the satin one with gold edges and folded ends: `ribbon-satin.webp`. White Fraunces 900 title on the curve, sized to fit. It replaces the flat drawn ribbon everywhere.
