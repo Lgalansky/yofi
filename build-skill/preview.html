@@ -9821,7 +9821,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
     picks.push(sm(i ? P.b : P.a));
     root.querySelectorAll('.fv-ph').forEach((b, j) => { b.classList.add('shown'); b.querySelector('.fv-pc').textContent = pcs[j] + '%'; if (j === i) { b.classList.add('me'); b.querySelector('.fv-ht').innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1E2F55" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; } });
     $('#fvPill').innerHTML = `${pc}% picked this too`; $('#fvSmp').classList.add('on');
-    S.fvV = Math.min(GOAL, (S.fvV || 0) + 1); S.votes = (S.votes || 0) + 1; S.gems = (S.gems || 0) + PER; save(); voteCoins();
+    /* fivecount */ { const fd = window.__frD && window.__frD(); if (fd && (!S.dt || S.dt.d !== fd)) S.dt = { d: fd, b: S.votes || 0 }; } S.fvV = Math.min(GOAL, (S.fvV || 0) + 1); S.votes = (S.votes || 0) + 1; S.gems = (S.gems || 0) + PER; save(); voteCoins();
     const n = S.fvV, seg = root.querySelectorAll('.fv-bar i')[n - 1]; if (seg) seg.classList.add('on', 'pop');
     $('#fvN').textContent = `${n} / ${GOAL}`; $('#fvLeft').textContent = n < GOAL ? `${GOAL - n} more vote${GOAL - n > 1 ? 's' : ''} for` : 'Gift unlocked!';
     setTimeout(() => { busy = false; if (n >= GOAL) gift(); else fill(PAIRS[n % PAIRS.length], true); }, 1900);
@@ -12355,7 +12355,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
       // the two-pattern road (wl 4): keep the player's place and the nearest matching stop
       const z = i => { m.i = i; m.v0 = S.votes || 0; };
       if (m.lv === 1) { if (m.i === 2) m.i = 3; else if (m.i === 3) m.i = 2; } else if (m.lv === 3) { if (m.i === 2) z(2); else if (m.i === 3) z(2); } else if (m.lv === 4) { if (m.i === 0) z(0); else m.i = m.i - 1; } else if (m.lv >= 5) { z(0); m.ev = {}; }
-      m.g0 = (S.stlTaken || []).length; if (m.p0 == null) m.p0 = mine().length; m.wl = 4; save(); }
+      m.g0 = (S.stlTaken || []).length; if (m.p0 == null) m.p0 = mine().length; m.wl = 4; if (m.lv === 1 && m.i === 0 && S.fvV && (S.votes || 0) <= S.fvV) m.v0 = 0; save(); }
     function welcome3() { const m = M(); const w = m.wl || 0, zero = () => { m.i = 0; m.v0 = S.votes || 0; }; m.wl = 3; m.p0 = 0;
       if (m.lv === 1) { S.fr20 = window.__frD(); const had = (m.open || 0) >= 1, keep = w === 2 ? m.i === 0 : w === 1 && m.i === 2; m.ev = {}; if (had) { m.i = 3; m.v0 = S.votes || 0; } else if (keep) m.i = 0; else zero(); }
       else if (m.lv === 2) { m.ev = {}; if (w) m.i = Math.min(m.i, 2); else if (m.i < 2) zero(); else m.i = m.i - 1; }
