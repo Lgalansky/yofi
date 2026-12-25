@@ -2655,7 +2655,7 @@ function openMenu() {
     <p class="pf-test">Testing</p>${S.cashMode ? '<button class="btn quiet block" id="toCoin">↺ Back to coin play</button>' : ''}<button class="btn quiet block" id="fcRst">↺ Reset free cash challenge</button>
     <button class="link" id="mR" style="margin-top:6px">Reset prototype</button></div>`);
   ($('#mG') || {}).onclick = openGallery; if ($('#mC')) $('#mC').onclick = () => openComps(null); $('#mS').onclick = () => openStore();
-  if ($('#mMp')) $('#mMp').onclick = () => { closeSheet(); const m = window.__mrTest.M(); m.i = 3; m.mid = null; m.fin = (S.votes || 0) - 7; save(); $('#segJudge').click(); };
+  if ($('#mMp')) $('#mMp').onclick = () => { closeSheet(); const m = window.__mrTest.M(); m.i = 3; m.mid = null; m.fin = (S.votes || 0) - 7; m.gv = null; save(); $('#segJudge').click(); };
   if ($('#mGr')) $('#mGr').onclick = () => { closeSheet(); if (!(S.photos || []).some(p => p.s && !p.card && p.s.total < 80)) { toast('Add a photo first'); return; } window.__rlT = 1; S.shields = 0; (S.photos || []).forEach(p => { p.shield = 0; p.heldBy = null; p.heldAt = null; }); if (S.stl) S.stl.n = 0; S.awayNews = null; save(); $('#segJudge').click(); setTimeout(() => window.__raidAway(), 900); };
   /* reeltest */ if ($('#mRl')) $('#mRl').onclick = () => { window.__rlT = 1; S.rlSp = null; S.boostN = 0; S.x2p = 0; S.rlQ = ['coins', 'x2', 'x2p', 'shield'].concat((S.photos || []).some(p => p.s && !p.card && !p.heldBy) ? ['steal'] : []); save(); closeSheet(); $('#segJudge').click(); };
   if ($('#pfAv')) $('#pfAv').onclick = $('#pfChg').onclick = () => pickProfilePic(() => { openMenu(); if ($('#panes').dataset.at === 'gallery') renderGallery(); });
@@ -11310,7 +11310,7 @@ ${lvl < 1 ? `      <div class="gx-sec"><h2>Quick Duels</h2></div>${banner(1)}<di
       Q().push(e); save(); if (ev) { try { window.__mrEv(ev); } catch (x) {} }
       const did = e.kind === 'pairs' ? `You matched ${e.p} pairs in ${e.t} turns.` : e.kind === 'judge' ? `You got ${e.right} of 10.` : '', f = state(e) === 'find';
       pop('You’re in!', `${pair(e)}<div class="wt-d"><i></i><i></i><i></i></div><h2>${f ? 'Finding your match' : 'Voting has started'}</h2><p class="pds-l">${did ? did + ' ' : ''}${f ? `No match in an hour? You get your ${$m(e.st)} back.` : 'We’ll tell you when the votes are in.'}</p>`, 'Keep voting', toVote, 'See my games', () => { try { document.getElementById('segGallery').click(); } catch (x) {} setTimeout(mySheet, 500); }); }
-    function reveal(id) { const e = Q().find(x => x.id === id); if (!e || state(e) !== 'ready') return; S.gw = Q().filter(x => x !== e); save(); const F = LG_FEE;
+    function reveal(id) { const e = Q().find(x => x.id === id); if (!e || state(e) !== 'ready') return; S.gw = Q().filter(x => x !== e); save(); if (window.__mrPlayed) window.__mrPlayed(); const F = LG_FEE;
       if (window.__rvMeet && e.kind !== 'jp') { try { window.__rvMeet(e.h); } catch (x) {} }
       if (e.kind === 'photo') { const p = mineOf(e) || (S.photos || []).filter(x => x.s)[0]; window.__dxO = { h: e.h, n: rvName(e.h) }; window.__rvNext = seed(e.rs); window.__wPre = 1; openCashBattle(e.st, null, p); }
       else if (e.kind === 'pairs') window.__ppReveal(e);
@@ -12267,7 +12267,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     window.__mrOpen = () => { try { return Math.min(4, M().open || 0); } catch (e) { return 0; } };
     window.__mrBg = () => { try { return A[place(M().lv).bg] || ''; } catch (e) { return ''; } }; // the place you're in: the voting backdrop (a game can open before its place is finished)
     window.__mrGrab = () => !!window.__rlT || window.__mrOpen() >= 3;
-    window.__mrEv = k => { try { M().ev[k] = 1; save(); } catch (e) {} };
+    window.__mrEv = k => { try { M().ev[k] = 1; if (/^(pd|prd|jd|prs)$/.test(k)) M().gv = S.votes || 0; save(); } catch (e) {} };
     // ---- what each step does ----
     const newP = () => { const L = mine(), F = L.filter(p => !p.heldBy); return F[F.length - 1] || L[L.length - 1] || null; }; // the photo you added last (not one a rival is holding)
     const vote = () => { try { go('judge'); } catch (e) {} };
@@ -12319,11 +12319,16 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const LV = {}, place = lv => { lv = Math.max(1, lv | 0); if (LV[lv]) return LV[lv]; const i = lv - 1, P = PL[i % PL.length], loop = i >= PL.length, L = { nm: P.nm, bg: P.bg, next: loop ? '' : P.next || '', m: P.mk(i) };
       if (loop) { L.coins = 1000; L.win = 1; L.m[0] = voteStep(100, 100); } else if (P.prize) { L.prize = P.prize; L.img = P.img; L.coins = P.coins || 0; } else { L.coins = 500; L.win = 1; }
       if (L.win) L.prize = `${L.coins.toLocaleString()} coins`;
-      if (lv === 1) L.m[2].jarAt = 10; /* missionpack */ L.pk = L.m[1].ph ? 0 : 2; L.m[L.pk].pack = 1; /* missionpay */ L.m[3] = Object.assign({}, L.m[3], { last: 1 }); L.endRw = L.win ? L.coins : Math.max(0, L.coins - L.m[3].rw); return LV[lv] = L; };
+      if (lv === 1) L.m[2].jarAt = 10; /* missionpack */ L.pk = L.m[1].ph ? 0 : 2; L.m[L.pk].pack = 1; /* missionpay */ L.m[3] = Object.assign({}, L.m[3], { last: 1 }); L.m.forEach((k, j) => { if (k.tap === vote && L.m[j + 1] && L.m[j + 1].pop) { const v0 = k.v; k.v = m => gap(m, k.n, v0(m)); } }); L.endRw = L.win ? L.coins : Math.max(0, L.coins - L.m[3].rw); return LV[lv] = L; };
     // the last game of a place never leads straight to a pop (user, Dec 23: "I played pairs and then got this. So voting in between"): 10 votes fill one more bar, then the place is done. They count towards the next place.
-    const FINN = 10, finStep = (L, k) => L.fin || (L.fin = Object.assign(voteStep(FINN, L.endRw), { t: () => `Vote ${FINN} to ${L.win ? 'win' : 'unlock'}`, v: m => (S.votes || 0) - m.fin, last: 1, fin: 1 }));
+    /* resultwait */ const wd = () => { try { return window.__wait.Q().slice().sort((a, b) => a.t2 - b.t2)[0] || null; } catch (e) { return null; } };
+    const wcard = e => { const st = window.__wait.state(e), n = st === 'vote' ? Math.min(14, 1 + Math.floor((Date.now() - e.t1) / (e.t2 - e.t1) * 15)) : 0, ph = e.kind === 'photo' || e.kind === 'jp';
+      return st === 'ready' ? { t: 'Your result is in!', p: 100, s: 'Tap to see it' } : { t: 'Duel result coming', p: st === 'find' ? 4 : Math.max(8, Math.round(n / 15 * 100)), s: st === 'find' ? 'Finding your match' : ph ? `${n} of 15 votes in` : 'Your rival is playing' }; };
+    /* duelgap */ const gap = (m, n, v) => wd() ? 0 : m.gv == null ? v : Math.max(0, Math.min(v, n - 10 + (S.votes || 0) - m.gv));
+    window.__mrPlayed = () => { try { M().gv = S.votes || 0; save(); } catch (e) {} };
+    const FINN = 10, finStep = (L, k) => L.fin || (L.fin = Object.assign(voteStep(FINN, L.endRw), { t: () => `Vote ${FINN} to ${L.win ? 'win' : 'unlock'}`, v: m => gap(m, FINN, (S.votes || 0) - m.fin), last: 1, fin: 1 }));
     // photo places: reaching 70 no longer opens the game at once (user, Dec 23: every game has voting before it); 10 votes sit in between
-    const midStep = L => L.mid || (L.mid = Object.assign(voteStep(FINN, 0), { t: () => `Vote ${FINN}, then ${/Grab/.test(L.m[3].st) ? 'grab' : 'duel'}`, v: m => (S.votes || 0) - m.mid, mid: 1, nx: L.m[3] }));
+    const midStep = L => L.mid || (L.mid = Object.assign(voteStep(FINN, 0), { t: () => `Vote ${FINN}, then ${/Grab/.test(L.m[3].st) ? 'grab' : 'duel'}`, v: m => gap(m, FINN, (S.votes || 0) - m.mid), mid: 1, nx: L.m[3] }));
     const cur = () => { const m = M(), L = place(m.lv), k = L.m[m.i]; return { m, L, k: m.fin != null ? finStep(L, k) : m.mid != null && k.gold ? midStep(L) : k, i: m.i, lv: m.lv }; };
     const pk = k => { try { return !!k.pack && window.__albMore(); } catch (e) { return false; } }; // a full album pays the 50 coins instead
     window.__mrPack = () => { const c = cur(); if (c.k.pack) return { n: Math.max(0, c.k.n - (c.k.v(c.m) || 0)) }; const here = c.m.fin == null && c.m.i < c.L.pk, L = here ? c.L : place(c.lv + 1); return { nm: L.nm }; };
@@ -12362,8 +12367,8 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     // ---- the card on the Vote screen ----
     function paint() { const el = document.getElementById('gmV'); if (!el || el.style.display === 'none') return; const c = cur(); el.classList.add('mr-on');
       const t = el.querySelector('.gm-mis'), lab = c.k.fin ? `${c.L.nm} · last step` : c.k.mid ? `${c.L.nm} · 4 of 4` : `${c.L.nm} · ${c.i + 1} of 4`; if (t && t.textContent !== lab) t.textContent = lab;
-      let h; { const { k, m, L } = c; const p = k.me && k.me(); h = `${tile(k)}<div class="mr-tx"><h3>${k.t()}</h3>${k.bar && (k.v !== undefined) && !(k.gold && !newP()) ? `<span class="mr-bar"><i style="width:${pct(k, m)}%"></i></span><p>${pk(k) && val(k, m) >= k.n ? 'Your pack is coming' : k.s(val(k, m))}</p>` : `<span class="mr-mb${/coins/.test(k.b) ? '' : ' mbfree'}">${k.gold ? 'Choose photo' : k.b}</span>`}</div><span class="mr-py">${k.nx ? `<img src="${k.nx.ic()}" alt=""><b>${k.nx.st}</b>` : k.fin ? (L.win ? `${COIN}<b>+${L.coins.toLocaleString()}</b>` : `<img src="${L.img()}" alt=""><b>${L.prize}</b>`) : pk(k) ? `<i class="mr-pk">${window.__albPk}</i><b>Card pack</b>` : `${COIN}<b>+${k.rw}</b>`}</span>`; }
-      let w = el.querySelector('.mr-v'); if (!w) { w = document.createElement('div'); w.className = 'mr-v'; w.setAttribute('role', 'button'); w.tabIndex = 0; w.onclick = e => { e.stopPropagation(); const q = cur(); if (q && !(q.k.tap === vote)) q.k.tap(); else window.__rvOpen('photos'); }; el.appendChild(w); }
+      let h; { const { k, m, L } = c; const p = k.me && k.me(), we = (k.fin || k.mid) && wd(), W = we && wcard(we); h = W ? `${tile(k)}<div class="mr-tx"><h3>${W.t}</h3><span class="mr-bar"><i style="width:${W.p}%"></i></span><p>${W.s}</p></div>` : `${tile(k)}<div class="mr-tx"><h3>${k.t()}</h3>${k.bar && (k.v !== undefined) && !(k.gold && !newP()) ? `<span class="mr-bar"><i style="width:${pct(k, m)}%"></i></span><p>${pk(k) && val(k, m) >= k.n ? 'Your pack is coming' : k.s(val(k, m))}</p>` : `<span class="mr-mb${/coins/.test(k.b) ? '' : ' mbfree'}">${k.gold ? 'Choose photo' : k.b}</span>`}</div>`; h += `<span class="mr-py">${k.nx ? `<img src="${k.nx.ic()}" alt=""><b>${k.nx.st}</b>` : k.fin ? (L.win ? `${COIN}<b>+${L.coins.toLocaleString()}</b>` : `<img src="${L.img()}" alt=""><b>${L.prize}</b>`) : pk(k) ? `<i class="mr-pk">${window.__albPk}</i><b>Card pack</b>` : `${COIN}<b>+${k.rw}</b>`}</span>`; }
+      let w = el.querySelector('.mr-v'); if (!w) { w = document.createElement('div'); w.className = 'mr-v'; w.setAttribute('role', 'button'); w.tabIndex = 0; w.onclick = e => { e.stopPropagation(); const q = cur(), we = (q.k.fin || q.k.mid) && wd(); if (we && window.__wait.state(we) === 'ready') { window.__wait.reveal(we.id); return; } if (q && !(q.k.tap === vote)) q.k.tap(); else window.__rvOpen('photos'); }; el.appendChild(w); }
       if (w.dataset.h !== h && !w.classList.contains('ok')) { w.dataset.h = h; w.innerHTML = h; } }
     // ---- finishing a mission ----
     let ownT = 0;
