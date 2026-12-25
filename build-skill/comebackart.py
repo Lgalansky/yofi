@@ -24,7 +24,7 @@ R("bk = !g && o.blk, n = o.n || 0, sp = g || bk, max = sp ? 2 : 3,", "bk = !g &&
 # words, shrunk to fit their box
 a = s.index("    const told = () => { const t = q('[data-sp]');"); b = s.index("    // fit: drop to a smaller size on short phones", a)
 s = s[:a] + """    const told = () => { const t = q('[data-say]'); if (!t) return; t.classList.add('told');
-      if (g) { t.innerHTML = `<b class="cbk-big" data-f="33">${esc(rvName(g.heldBy))}</b><b class="cbk-big">grabbed</b><b class="cbk-big pu${nm.length > 11 ? ' lg' : ''}" ${nm.length > 11 ? '' : 'data-f="33"'}>${esc(nm)}!</b><small>${nm.length < 9 ? `${esc(nm)} returns for free in` : 'Returns for free in'}</small><span class="cbk-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500" fill="none" stroke="#fff" stroke-width="2.600"/><path d="M12 6.500V12l3.800 2.200" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="cbk-cd">${left()}</b></span>`; const iv = setInterval(() => { const e = q('.cbk-cd'); if (!d.isConnected || !e) { clearInterval(iv); return; } e.textContent = left(); }, 1000); }
+      if (g) { t.innerHTML = `<b class="cbk-big" data-f="33">${esc(rvName(g.heldBy))}</b><b class="cbk-big">grabbed</b><b class="cbk-big pu${nm.length > 11 ? ' cbk-lg' : ''}" ${nm.length > 11 ? '' : 'data-f="33"'}>${esc(nm)}!</b><small>${nm.length < 9 ? `${esc(nm)} returns for free in` : 'Returns for free in'}</small><span class="cbk-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500" fill="none" stroke="#fff" stroke-width="2.600"/><path d="M12 6.500V12l3.800 2.200" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="cbk-cd">${left()}</b></span>`; const iv = setInterval(() => { const e = q('.cbk-cd'); if (!d.isConnected || !e) { clearInterval(iv); return; } e.textContent = left(); }, 1000); }
       else t.innerHTML = `<b class="cbk-big">Grab</b><b class="cbk-big" data-f="35">blocked!</b><small>Your guard dog kept <b class="cbk-bl">${esc(nm)}</b> safe from ${esc(rvName(bk.h))}.</small>`; fitT(); };
     fitT(); try { document.fonts.ready.then(() => { if (d.isConnected) fitT(); }); } catch (e) {}
 """ + s[b:]
@@ -78,7 +78,7 @@ C = """
 @ #dp.cbk .cbk-big{display:block;max-width:100%;font:900 33px/.93 Fraunces,serif;font-variation-settings:'opsz' 9;color:#0B1238;white-space:nowrap}
 @ #dp.cbk .b .cbk-big{font-size:35px}
 @ #dp.cbk .cbk-big.pu{color:#5E149A;padding-bottom:3px}
-@ #dp.cbk .cbk-big.lg{margin-top:5px;font-size:20px;line-height:1.02;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@ #dp.cbk .cbk-big.cbk-lg{margin-top:5px;font-size:20px;line-height:1.02;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @ #dp.cbk .cbk-say small{display:block;margin-top:5px;font:800 15px/1.32 "Nunito Sans",sans-serif;color:#0B1238}
 @ #dp.cbk .cbk-say small.cbk-uh{font-size:18px}
 @ #dp.cbk .cbk-bl{font:900 17px/1 Fraunces,serif;font-variation-settings:'opsz' 9;color:#0A2BD6}
