@@ -1724,3 +1724,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `newphoto.py`: the "New photo" mission opens one pop (camera tile, +50 when you add it, +5 every vote it gets) instead of two. Runs after slotall.py.
 - `nobox.py`: anything that lands on the reels opens with no cream box: ribbon, glowing tile, white words, button on the dimmed Vote screen. Runs last, after newphoto.py.
 - `milopay.py`: "Get Milo to 70" shows points to go and its two coin rewards; "New photo" gets the "Keep voting" link and the same text sizes as the other reel pops. Runs last, after nobox.py.
+- `taptile.py`: the glowing reel tile is the whole pop. It waits for a tap ("Tap to play") and goes straight there, with "Keep voting" under it. Runs last, after milopay.py.

@@ -147,4 +147,5 @@ See the **Voice and tone** section. In short: plain words, whose photo and what 
 The curved title ribbon is the satin one with gold edges and folded ends: `ribbon-satin.webp`. White Fraunces 900 title on the curve, sized to fit. It replaces the flat drawn ribbon everywhere.
 
 ## Reel pops (Dec 26, 2026)
-Anything that lands on the voting reels (games, missions, card packs, finished places) opens with no cream box: blue ribbon, the tile in a white frame with a gold glow, a white Fraunces heading (photo names gold italic), one white line, one glossy button, a white link, on a navy dim (rgba(8,16,48,.92)). The cream box stays for ordinary messages.
+Anything that lands on the voting reels is a glowing tile, not a pop: white frame, gold glow, one white Fraunces line that starts with "Tap to" (photo names gold italic), "+50 coins" in gold only when it is a photo mission, and a white "Keep voting" link, on a navy dim. Tapping goes straight to the game or screen; anything longer belongs there. Card packs have no link.
+Only finished places ("Paris done!") get the ribbon, star, trophy and a button, with no cream box. The cream box stays for ordinary messages.
