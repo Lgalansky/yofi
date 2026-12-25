@@ -145,3 +145,6 @@ See the **Voice and tone** section. In short: plain words, whose photo and what 
 
 ## Title ribbon (Dec 24, 2026)
 The curved title ribbon is the satin one with gold edges and folded ends: `ribbon-satin.webp`. White Fraunces 900 title on the curve, sized to fit. It replaces the flat drawn ribbon everywhere.
+
+## Reel pops (Dec 26, 2026)
+Anything that lands on the voting reels (games, missions, card packs, finished places) opens with no cream box: blue ribbon, the tile in a white frame with a gold glow, a white Fraunces heading (photo names gold italic), one white line, one glossy button, a white link, on a navy dim (rgba(8,16,48,.92)). The cream box stays for ordinary messages.

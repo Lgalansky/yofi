@@ -1721,3 +1721,5 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - signart.py (Dec 25, 23:30, the user's picture "You earned 75 coins!"): the sign-up card after the five free votes: pets and coin stack behind the ribbon, "5 votes complete!", "Sign up for free to keep your coins.", "Keep voting as a guest". The number is the real balance (5 x 5 coins + 50 gift). Runs last, after photogate.py.
 - `missionfree.py`: Paris, already in the Free Roll: mission 2 is Pairs instead of a finished Free Roll. Runs after signart.py.
 - `slotall.py`: every game and mission lands on the reels on the last vote; the card pack lands halfway through its mission; "Next mission!" pops for New photo and Get to 70. Runs last, after missionfree.py.
+- `newphoto.py`: the "New photo" mission opens one pop (camera tile, +50 when you add it, +5 every vote it gets) instead of two. Runs after slotall.py.
+- `nobox.py`: anything that lands on the reels opens with no cream box: ribbon, glowing tile, white words, button on the dimmed Vote screen. Runs last, after newphoto.py.
