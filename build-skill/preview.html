@@ -11658,7 +11658,7 @@ function im3Render() {
     : `<button class="im3-go" id="i3Go" ${sel ? '' : 'disabled'}><span>Improve to <i class="im3-tgt ${im3Tc(to)}">${to}</i></span><em><i class="im3-coin"></i>${price}</em></button>`;
   const bg = g && g.img ? `style="--i3bg:url('${g.img}')"` : '';
   st.innerHTML = `<div class="gl im2 im3${IM3CTX ? ' im3ctx' : ''}" ${bg}><div class="im3-top">${IM3CTX ? '' : `<button class="im3-bk" id="i3Back">‹ ${g ? esc(g.nm) : 'Gallery'}</button>`}<h2 class="im3-nm">${nm}<i class="im3-fl">🌸</i></h2></div>
-    <div class="im3-ph"><i class="im3-spk">✦</i><img class="i3bg" src="${p.src}" alt="" aria-hidden="true"><img id="i3Img" src="${p.src}" alt="" style="filter:${look.f}"><i class="im2-vig" style="opacity:${look.vig}"></i><i class="im2-warm" style="opacity:${look.warm}"></i>${sel ? '<button class="im3-hold" id="i3Hold"><i class="im3-hic">‹|›</i>Hold to compare</button>' : ''}${IM3CTX && IM3CTX.crop && p.src === p.orig ? '<button type="button" class="i3crop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>Crop</button>' : ''}</div>
+    <div class="im3-ph"><i class="im3-spk">✦</i><img class="i3bg" src="${p.src}" alt="" aria-hidden="true"><img id="i3Img" src="${p.src}" alt="" style="filter:${look.f}"><i class="im2-vig" style="opacity:${look.vig}"></i><i class="im2-warm" style="opacity:${look.warm}"></i>${sel ? '<button class="im3-hold" id="i3Hold"><i class="im3-hic">‹|›</i><span class="pf-l">Hold to </span><span class="pf-c">compare</span></button>' : ''}${IM3CTX && IM3CTX.crop && p.src === p.orig ? '<button type="button" class="i3crop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="pf-x">Crop</span></button>' : ''}</div>
     <div class="im3-foot"><div class="im3-card">${head}</div><div class="im3-tiles">${opts.filter(o => !o.prem).map(tile).join('')}</div>${btn}${IM3CTX && IM3CTX.skipLabel ? `<button class="im3-lk" id="i3Skip">${IM3CTX.skipLabel}</button>` : IM3CTX ? '' : `<button class="im3-lk" id="i3Vote">Back to voting</button>`}</div></div>`;
   if (IM3CTX && IM3CTX.intro) { IM3CTX.intro = false; const ph = st.querySelector('.im3-ph'), sc = st.querySelector('.im3-md.cur b'), bar = st.querySelector('.im3-bar u'), go = st.querySelector('#i3Go');
     if (ph) { ph.classList.add('im3-busy'); ph.insertAdjacentHTML('beforeend', '<i class="im3-scan"></i><span class="im3-step">Scoring your photo…</span>'); }
@@ -11673,7 +11673,7 @@ function im3Render() {
   st.querySelectorAll('[data-i3]').forEach(b => b.onclick = () => { IM2MAN = true; IM2SEL = b.dataset.i3; im3Render(); });
   { const c = st.querySelector('.i3crop'); if (c) { c.onclick = () => IM3CTX.crop(im3Render); const hb = st.querySelector('#i3Hold'); if (hb) [['left', '10px'], ['right', 'auto'], ['transform', 'none'], ['margin', '0']].forEach(([k, v]) => hb.style.setProperty(k, v, 'important')); } }
   const h = st.querySelector('#i3Hold'); if (h) { const img = st.querySelector('#i3Img'), vg = st.querySelector('.im2-vig'), wm = st.querySelector('.im2-warm');
-    const show = raw => { img.style.filter = raw ? 'none' : look.f; vg.style.opacity = raw ? 0 : look.vig; wm.style.opacity = raw ? 0 : look.warm; h.innerHTML = raw ? 'Before' : '<i class="im3-hic">‹|›</i>Hold to compare'; };
+    const show = raw => { img.style.filter = raw ? 'none' : look.f; vg.style.opacity = raw ? 0 : look.vig; wm.style.opacity = raw ? 0 : look.warm; h.innerHTML = raw ? 'Before' : '<i class="im3-hic">‹|›</i><span class="pf-l">Hold to </span><span class="pf-c">compare</span>'; };
     h.addEventListener('pointerdown', e => { e.preventDefault(); show(true); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => h.addEventListener(k, () => show(false))); }
   if (st.querySelector('#i3Go')) st.querySelector('#i3Go').onclick = () => { const need = sel.price - Math.floor(S.gems || 0);
     if (need > 0) { try { runOut('gems', `You need ${need} more coins`, null, need); } catch (e) { toast(`You need ${need} more coins · vote to earn`); } return; }
@@ -15461,4 +15461,38 @@ html:is(#lsA,#lsB,#lsC,#lsD,html) body:is(#lsE,#lsF,#lsG,#lsH,body) #shell .dlv-
 @keyframes lsArm{to{filter:brightness(1.1) drop-shadow(0 0 13px #FFE27A)}}
 @keyframes lsShk{0%,100%{margin-left:0}50%{margin-left:2px}}
 </style>
+<style>/* photofit css */
+html:is(#pfA,#pfB,#pfC,#pfD,#pfE,#pfF,#pfG,#pfH,html) body:is(#pfI,#pfJ,#pfK,#pfL,#pfM,#pfN,#pfO,#pfP,body) .im3.im3 .im3-ph .i3bg{display:none!important}
+html:is(#pfA,#pfB,#pfC,#pfD,#pfE,#pfF,#pfG,#pfH,html) body:is(#pfI,#pfJ,#pfK,#pfL,#pfM,#pfN,#pfO,#pfP,body) .im3.im3:not(.im3r) .im3-ph.pf{width:var(--pf-w)!important;height:var(--pf-h)!important;min-width:0!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;margin-left:auto!important;margin-right:auto!important;align-self:center!important;flex:none!important;background:none!important}
+html:is(#pfA,#pfB,#pfC,#pfD,#pfE,#pfF,#pfG,#pfH,html) body:is(#pfI,#pfJ,#pfK,#pfL,#pfM,#pfN,#pfO,#pfP,body) .im3.im3:not(.im3r) .im3-ph.pf #i3Img{object-fit:cover!important}
+html:is(#pfA,#pfB,#pfC,#pfD,#pfE,#pfF,#pfG,#pfH,html) body:is(#pfI,#pfJ,#pfK,#pfL,#pfM,#pfN,#pfO,#pfP,body) .im3.im3r .im3-cmp.i3w.i3w{background:none!important}
+html:is(#pfA,#pfB,#pfC,#pfD,#pfE,#pfF,#pfG,#pfH,html) body:is(#pfI,#pfJ,#pfK,#pfL,#pfM,#pfN,#pfO,#pfP,body) .im3.im3r .im3-cmp.i3w.i3w::before,html:is(#pfA,#pfB,#pfC,#pfD,#pfE,#pfF,#pfG,#pfH,html) body:is(#pfI,#pfJ,#pfK,#pfL,#pfM,#pfN,#pfO,#pfP,body) .im3.im3r .im3-cmp.i3w.i3w::after{display:none!important}
+html:is(#pfA,#pfB,#pfC,#pfD,#pfE,#pfF,#pfG,#pfH,html) body:is(#pfI,#pfJ,#pfK,#pfL,#pfM,#pfN,#pfO,#pfP,body) .im3.im3r .im3-cmp.i3w.i3w>img{object-fit:cover!important}
+html:is(#pfA,#pfB,#pfC,#pfD,#pfE,#pfF,#pfG,#pfH,html) body:is(#pfI,#pfJ,#pfK,#pfL,#pfM,#pfN,#pfO,#pfP,body) .im3 .im3-ph.pf-n .pf-l{display:none!important} html:is(#pfA,#pfB,#pfC,#pfD,#pfE,#pfF,#pfG,#pfH,html) body:is(#pfI,#pfJ,#pfK,#pfL,#pfM,#pfN,#pfO,#pfP,body) .im3 .im3-ph.pf-n .pf-c{display:inline-block} html:is(#pfA,#pfB,#pfC,#pfD,#pfE,#pfF,#pfG,#pfH,html) body:is(#pfI,#pfJ,#pfK,#pfL,#pfM,#pfN,#pfO,#pfP,body) .im3 .im3-ph.pf-n .pf-c::first-letter{text-transform:uppercase}
+html:is(#pfA,#pfB,#pfC,#pfD,#pfE,#pfF,#pfG,#pfH,html) body:is(#pfI,#pfJ,#pfK,#pfL,#pfM,#pfN,#pfO,#pfP,body) .im3 .im3-ph.pf-n .im3-hold{padding:6px 11px!important;min-width:0!important;width:auto!important}
+html:is(#pfA,#pfB,#pfC,#pfD,#pfE,#pfF,#pfG,#pfH,html) body:is(#pfI,#pfJ,#pfK,#pfL,#pfM,#pfN,#pfO,#pfP,body) .im3 .im3-ph.pf-n .i3crop{padding:0 11px!important}
+html:is(#pfA,#pfB,#pfC,#pfD,#pfE,#pfF,#pfG,#pfH,html) body:is(#pfI,#pfJ,#pfK,#pfL,#pfM,#pfN,#pfO,#pfP,body) .im3 .im3-ph.pf-s .pf-x{display:none!important}
+html:is(#pfA,#pfB,#pfC,#pfD,#pfE,#pfF,#pfG,#pfH,html) body:is(#pfI,#pfJ,#pfK,#pfL,#pfM,#pfN,#pfO,#pfP,body) .im3 .im3-ph.pf-n .im3-step{white-space:normal!important;width:max-content!important;max-width:88%!important;line-height:1.15!important;text-align:center}
+html:is(#pfA,#pfB,#pfC,#pfD,#pfE,#pfF,#pfG,#pfH,html) body:is(#pfI,#pfJ,#pfK,#pfL,#pfM,#pfN,#pfO,#pfP,body) .im3-bar s{display:none!important}
+html:is(#pfA,#pfB,#pfC,#pfD,#pfE,#pfF,#pfG,#pfH,html) body:is(#pfI,#pfJ,#pfK,#pfL,#pfM,#pfN,#pfO,#pfP,body) .stg-bar s{box-sizing:content-box!important;margin-left:-16px!important;padding-left:16px!important;background:linear-gradient(#5B92FF,#2A5FDC 55%,#1C45B5)!important;border-radius:0 99px 99px 0!important}
+</style>
+<script>/* photofit */
+(() => {
+  const AR = new Map(), key = u => u.length + u.slice(-90);
+  const fit = ph => {
+    const im = ph.querySelector('#i3Img'), box = ph.parentElement; if (!im || !box) return;
+    const k = key(im.src); let a = im.naturalWidth ? im.naturalWidth / im.naturalHeight : AR.get(k);
+    if (!a) { im.addEventListener('load', () => fit(ph), { once: true }); return; }
+    AR.set(k, a); a = Math.max(.5, Math.min(2.4, a));
+    const cs = getComputedStyle(box), W = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); if (W < 80) return;
+    const set = H => { const w = Math.min(W, H * a); ph.style.setProperty('--pf-w', w.toFixed(1) + 'px'); ph.style.setProperty('--pf-h', (w / a).toFixed(1) + 'px'); ph.classList.toggle('pf-n', w < 260); ph.classList.toggle('pf-s', w < 190); };
+    let H = Math.max(190, Math.min(300, 280 - (820 - innerHeight) * .66)); set(H); ph.classList.add('pf');
+    const ft = box.querySelector('.im3-foot'), over = ft ? ft.getBoundingClientRect().bottom + 14 - innerHeight : 0;
+    if (over > 0 && over < 120 && !ph.dataset.pfo) { ph.dataset.pfo = 1; set(Math.max(170, H - over)); }
+  };
+  const scan = () => document.querySelectorAll('.im3:not(.im3r) .im3-ph:not(.pf)').forEach(fit);
+  new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
+  addEventListener('resize', () => document.querySelectorAll('.im3-ph.pf').forEach(p => { delete p.dataset.pfo; fit(p); }));
+})();
+</script>
 </body></html>
