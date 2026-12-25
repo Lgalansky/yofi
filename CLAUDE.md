@@ -7,7 +7,7 @@ There are two versions of Yofi. Before making any change, ask the user which one
 
 | Project | Git branch | Live link | Preview link |
 |---|---|---|---|
-| **Yofi - Skill** (no real-money chance features) | `main` | https://claude.ai/artifact/X7D9i9tSLA7jaEzbR31Zkn | https://claude.ai/artifact/KVpZbmPXA1Bx8vCft8w5HB ("Yofi - Skill (Preview)") |
+| **Yofi - Skill** (no real-money chance features) | `main` | https://claude.ai/artifact/X7D9i9tSLA7jaEzbR31Zkn | https://claude.ai/artifact/MGCxihxC9PSoTmho4Egaob ("Yofi - Skill (Preview)") |
 | **Yofi - Real Money**, now called **PhotoPicks** (hourly photo Finals with real-money picks) | `real-money` | https://claude.ai/artifact/L5ef589M7kCz3uTuPAUAQe | same link |
 
 The Skill links moved in December 2026 (the earlier ones, ETeWdfSqr3e5VUckSpkLS6 and VgCzvvjqSPanuTC7wh91ET, belong to another Claude organization and can't be updated from this one).
