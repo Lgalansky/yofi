@@ -10032,10 +10032,10 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
       done({ h, em, via: 'email' }); };
     d.querySelector('#fvLater').onclick = later;
   }
-  function later() { S.fvStage = 'done'; S.fvLater = 1; if (!P) { save(); close(); return; } try { if (Array.isArray(S.liveShown) && !S.liveShown.includes(P.id)) S.liveShown.push(P.id); } catch (e) {} save(); close(); }
+  function later() { S.fvStage = 'done'; S.fvLater = 1; if (!P) { save(); window.__askPhoto(0, 15); close(); return; } try { if (Array.isArray(S.liveShown) && !S.liveShown.includes(P.id)) S.liveShown.push(P.id); } catch (e) {} save(); close(); }
   function done(u) {
     S.user = u; S.giftEn = true; S.giftAck = true; S.onboarded = true; S.age18 = 1; S.adult = 1; S.fvStage = 'done'; S.tutDone = 1;
-    if (!P) { save(); try { paintAvatar(); } catch (e) {} close(); setTimeout(() => { try { toast(`Welcome! Your ${S.gems} coins are safe`); } catch (e) {} }, 500); return; }
+    if (!P) { save(); try { paintAvatar(); } catch (e) {} window.__askPhoto(1, 10); close(); return; }
     P.live = 1; S.fvLive = { pid: P.id, at: Date.now() }; S.liveShown = (S.liveShown || []).concat(P.id); save(); try { paintAvatar(); } catch (e) {}
     live(P, false);
   }
@@ -10577,6 +10577,14 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
     el.querySelector('[data-adf]').onclick = () => { if (e) { el.remove(); goVote(); return; } roll({ i: t, cat: window.__frcOf(c)[0] }); };
     return el; };
   window.__addFirst = o => { const i = WKT.indexOf(window.__thm), c = i >= 0 ? WKT[i] : null; return !!addPop({ first: 1, gift: o.gift, keep: o.keep, c, ask: c && ONEP[c], fr: c && i === wkI(), pre: c ? { i, cat: window.__frcOf(c)[0] } : null }); };
+  /* askphoto */
+  window.__askPhoto = (now, gap) => { S.adAsk = { v: (S.votes || 0) + (now ? 0 : 5), gap, n: 2 }; try { save(); } catch (e) {} };
+  setInterval(() => { try { const A = S.adAsk; if (!A || !(A.n > 0) || !S.user || S.fvStage !== 'done') return;
+    if ((S.photos || []).some(p => p.s && !p.card)) { S.adAsk = null; save(); return; }
+    { const c = document.querySelector('#coach.on'); if (c && /Add a photo/.test(c.textContent)) A.v = Math.max(A.v, (S.votes || 0) + 6); } // another pop just asked
+    if ((S.votes || 0) < A.v || judging || $('#panes').dataset.at !== 'judge' || document.querySelector('#fv, #dp, #alp, .jb-pop, .gm-pop, .dlv-o, .dx, .dxs, #coach.on, #sheet.on, #flow.on, #vfTile, #ppTile') || (window.__mrBusy && window.__mrBusy())) { A.q = 0; return; }
+    if (!(A.q = (A.q || 0) + 1) || A.q < 2) return; // two quiet looks in a row
+    A.q = 0; A.n--; A.v = (S.votes || 0) + A.gap; save(); addPop({}); } catch (e) {} }, 450);
   function addFor(i) { rollT(i); }
   const seen = () => S.user && !S.user.guest && !document.querySelector('#fv .fv-pop') && !(S.fvStage && S.fvStage !== 'done');
   pickPhoto = function (x) { if (!seen()) { if (S.fvStage === 'gift' && !document.querySelector('#fv')) return window.__addFirst({}); return _pk(x); } const k = window.__preCat; if (window.__frAdd && Date.now() - window.__frAdd < 3000) { addFor(wkI()); return; } window.__preCat = null; if (k) roll1({ cat: k }); else addPop({}); };
