@@ -4964,6 +4964,7 @@ async function vote(pick) {
   const agree = pct[pick] >= 50, mine = pct[pick]; S.eyeN = (S.eyeN || 0) + 1; if (agree) S.eyeOk = (S.eyeOk || 0) + 1;
   { const bs = document.querySelectorAll('#judge .tot-c'); bs.forEach(b => { b.disabled = true; }); if (bs[pick]) bs[pick].classList.add('rl-pick'); if (window.__spin) await window.__spin(agree); }
   document.querySelectorAll('#judge .tot-c').forEach((b, i) => { b.disabled = true; b.classList.add(i === pick ? 'mine' : 'other'); b.classList.toggle('win', pct[i] >= 50); b.querySelector('.tot-r').innerHTML = `<b data-to="${pct[i]}">50%</b><small>picked this</small>`; });
+  /* votepct */ { const jc = document.getElementById('jcard'); if (jc && !agree) { const o = jc.querySelector('.vpc'); if (o) o.remove(); jc.insertAdjacentHTML('beforeend', `<div class="vpc"><b class="${pick === 0 ? 'me' : ''}">${pct[0]}%</b><b class="${pick === 1 ? 'me' : ''}">${pct[1]}%</b></div>`); } }
   { const t0 = performance.now(), els = [...document.querySelectorAll('#judge .tot-r b[data-to]')]; const step = now => { const k = 1, e = 1 - Math.pow(1 - k, 3); els.forEach(el => el.textContent = Math.round(50 + (+el.dataset.to - 50) * e) + '%'); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
   const ds0 = dailyState(), hasEn = energy() >= 1, prevCombo = S.combo || 0, mult = hasEn ? streakX(agree ? prevCombo + 1 : 0) : 0, live = isLive(), base = mult ? CFG.VOTE * mult : 1, capNow = false;
   const tier = 1, tierLab = '';
@@ -4994,7 +4995,7 @@ async function vote(pick) {
   if (enBack) tr.insertAdjacentHTML('beforeend', `<span class="tot-x en">⚡ +${enBack} energy back</span>`);
   if (false && [1, 3, 5].includes(S.combo)) tr.insertAdjacentHTML('beforeend', `<span class="tot-x lk">1 more for ×${streakX(S.combo + 1)}${S.combo === 5 ? ' + 🧰' : S.combo === 3 ? ' + 🎁' : ''}</span>`);
   if (earn) { if (window.__rlCoins && document.getElementById('rl')) window.__rlCoins(earn); else gemExplosion(earn, { small: true, from: mc }); }
-  await sleep(agree ? 380 : 300);
+  await sleep(agree ? 380 : 900);
   if (false && window.__meterHit) { window.__meterHit = 0; renderJudge(); judging = false; if (typeof paintTixTag === 'function') paintTixTag(); ticketPop(); return; }
   if (false && !comboHit && tDue()) { renderJudge(); $('#judge').scrollTop = 0; judging = false; if (tPrompt()) { if (S.since >= CFG.BATTLE_EVERY - 1) S.since = Math.max(0, CFG.BATTLE_EVERY - 3); save(); const nx = document.querySelector('#judge .nxu'); if (nx) nx.outerHTML = nextUpHTML(); return; } }
   if (!comboHit && S.votes >= 10 && !S.frIntro && S.gbDone && S.lgPlayed && !popPaced() && S.user && fighters().length) { S.frIntro = 1; S.since = 0; save(); renderJudge(); judging = false;
@@ -12255,7 +12256,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const openFr = () => { M().ev.frSeen = 1; S.fr20 = S.frQual = S.frReveal = window.__frD(); save(); try { window.__frPage(); } catch (e) {} };
     const rivals = () => { try { window.__rvOpen('rivals'); } catch (e) {} };
     // the games. `pop` is what the pop-up says the moment the bar before it fills (user, Dec 23: "mission bar unlocking a pop-up for what you've unlocked immediately")
-    const frStep = { ic: () => FRL_IMG, st: 'Free Roll', fr: 1, pop: { nm: 'Daily Free Roll', line: () => `You voted ${cur().L.m[0].n} times. Enter a photo free for a share of $100.`, cta: 'Enter free' }, t: () => '$100 Free Roll', n: 1, v: m => m.ev.fr || (m.ev.frSeen && frIn()) ? 1 : 0, s: () => 'Free to enter.', b: 'Enter free', rw: 50, tap: openFr };
+    const frStep = { ic: () => FRL_IMG, st: 'Free Roll', fr: 1, pop: { nm: 'Daily Free Roll', line: () => `You voted ${cur().L.m[0].n} times. Enter a photo free for a share of $100.`, cta: 'Enter free' }, t: () => '$100 Free Roll', n: 1, v: m => m.ev.fr || frIn() ? 1 : 0, s: () => 'Free to enter.', b: 'Enter free', rw: 50, tap: openFr };
     const pairsStep = { ic: () => PPC_IMG, st: 'Play Pairs', sp: 1, pop: { nm: 'Pairs', img: () => PPC_IMG, line: () => 'Match the photos and win 50 coins.', cta: 'Play free' }, t: () => 'Play Pairs', n: 1, v: m => m.ev.prs ? 1 : 0, s: () => 'Free. Match the photos.', b: 'Play free', rw: 50, tap: () => { vote(); setTimeout(() => { try { window.__ppCoin(); } catch (e) {} }, 350); } };
     window.__mrDone = () => { try { const c = cur(); return !!c.k.pop && c.k.v(c.m) >= c.k.n; } catch (e) { return false; } }; // the mission's game has been played: its result goes back to voting
     window.__mrOn = k => { try { const c = cur(); return !!(c && c.k[k]); } catch (e) { return false; } };
@@ -12374,8 +12375,8 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
       if (m.i === L.m.length - 1 && !k.fin) { m.fin = S.votes || 0; save(); pay(k.rw); const w = document.querySelector('#gmV .mr-v'); if (w && at === 'judge') { w.classList.add('ok'); w.innerHTML = `<span class="mr-tick">✓</span><div class="mr-tx"><h3>Mission done!</h3><p>+${k.rw} coins</p></div>`; setTimeout(() => { w.classList.remove('ok'); w.dataset.h = ''; }, 1700); } else toast(`Mission done · +${k.rw} coins`); return; }
       if (k.gold) { m.mid = S.votes || 0; ownT = Date.now(); save(); pay(k.rw); if (at !== 'judge') vote(); return; }
       const head = m.fin; m.fin = null; m.mid = null; m.i++; m.v0 = S.votes || 0; m.g0 = (S.stlTaken || []).length; m.p0 = mine().length; m.ev = {};
-      if (m.i < L.m.length) { save(); if (pk(k)) { ownT = Date.now(); window.__albMission(); return; } pay(k.rw); const nk = L.m[m.i]; if (nk.pop) { ownT = Date.now(); gamePop(nk); return; } if (at !== 'judge') toast(`Mission done · +${k.rw} coins`);
-        const w = document.querySelector('#gmV .mr-v'); if (w && at === 'judge') { w.classList.add('ok'); w.innerHTML = `<span class="mr-tick">✓</span><div class="mr-tx"><h3>Mission done!</h3><p>+${k.rw} coins</p></div>`; setTimeout(() => { w.classList.remove('ok'); w.dataset.h = ''; }, 1700); } return; }
+      if (m.i < L.m.length) { save(); if (pk(k)) { ownT = Date.now(); window.__albMission(); return; } pay(k.rw); const nk = L.m[m.i]; if (nk.pop && !(nk.fr && frIn())) { ownT = Date.now(); gamePop(nk); return; } if (at !== 'judge') toast(`Mission done · +${k.rw} coins`);
+        const w = document.querySelector('#gmV .mr-v'); if (w && at === 'judge') { w.classList.add('ok'); w.innerHTML = `<span class="mr-tick">✓</span><div class="mr-tx"><h3>${k.fr ? 'You’re in for $100!' : 'Mission done!'}</h3><p>+${k.rw} coins${k.fr ? ' · Winners at 8 PM' : ''}</p></div>`; setTimeout(() => { w.classList.remove('ok'); w.dataset.h = ''; }, k.fr ? 2600 : 1700); } return; }
       if (head != null) m.v0 = head; ownT = Date.now(); m.open = Math.max(m.open || 0, m.lv); m.lv++; m.i = 0; m.ev = {}; save(); pay(k.rw); unlocked(m.lv - 1); }
     setInterval(() => { try { tick(); } catch (e) {} }, 350);
     // ---- games that aren't open yet ----
@@ -15394,5 +15395,14 @@ html:is(#srA,#srB,#srC,#srD,html) body:is(#srE,#srF,#srG,#srH,body) .lvn.srv .ph
 html:is(#srA,#srB,#srC,#srD,html) body:is(#srE,#srF,#srG,#srH,body) .sr-g{position:relative;text-align:center;margin:6px 0 2px} html:is(#srA,#srB,#srC,#srD,html) body:is(#srE,#srF,#srG,#srH,body) .sr-g>span{display:block;font-size:104px;line-height:1.12}
 html:is(#srA,#srB,#srC,#srD,html) body:is(#srE,#srF,#srG,#srH,body) .sr-g>b{display:inline-flex;align-items:center;gap:7px;margin-top:-6px;padding:6px 16px 6px 9px;border-radius:99px;background:#1346CC;color:#fff;font:900 22px/1 Fraunces,serif}
 @media (max-height:780px){ html:is(#srA,#srB,#srC,#srD,html) body:is(#srE,#srF,#srG,#srH,body) .sr-g>span{font-size:78px} }
+</style>
+<style>/* votepct css */
+html:is(#vpA,#vpB,#vpC,#vpD,html) body:is(#vpE,#vpF,#vpG,#vpH,body) #shell #jcard .tot-c .tot-r{display:none!important}
+html:is(#vpA,#vpB,#vpC,#vpD,html) body:is(#vpE,#vpF,#vpG,#vpH,body) #shell #jcard>.vpc{position:absolute;left:0;right:0;bottom:15%;z-index:6;display:grid;grid-template-columns:1fr 1fr;margin:0;padding:0;pointer-events:none;animation:vpIn .3s ease-out both}
+html:is(#vpA,#vpB,#vpC,#vpD,html) body:is(#vpE,#vpF,#vpG,#vpH,body) #shell #jcard>.vpc b{text-align:center;font:900 40px/1 Fraunces,serif;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+html:is(#vpA,#vpB,#vpC,#vpD,html) body:is(#vpE,#vpF,#vpG,#vpH,body) #fv .fv-ph .fv-pc{display:none!important}
+@media (max-height:780px){ html:is(#vpA,#vpB,#vpC,#vpD,html) body:is(#vpE,#vpF,#vpG,#vpH,body) #shell #jcard>.vpc b{font-size:36px} }
+@media (prefers-reduced-motion:reduce){ html:is(#vpA,#vpB,#vpC,#vpD,html) body:is(#vpE,#vpF,#vpG,#vpH,body) #shell #jcard>.vpc{animation:none} }
+@keyframes vpIn{from{opacity:0;transform:translateY(8px)}}
 </style>
 </body></html>
