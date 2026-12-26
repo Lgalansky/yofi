@@ -151,5 +151,7 @@ Anything that lands on the voting reels is a glowing tile, not a pop: white fram
 Only finished places ("Paris done!") get the ribbon, star, trophy and a button, with no cream box. The cream box stays for ordinary messages.
 The dark navy dim is only for reveals that come off the voting reels (user, Dec 26, 2026). Duels, games and every other screen keep their own cream and blue look; messages there sit in a cream panel with a gold border.
 
-## Duel cards (Dec 26, 2026)
-Poison (green, bottle) and Reverse (purple, two gold arrows): white frame, Fraunces name, yellow count bubble. They show in "Duel cards" on the Cards tab and in "Your cards" under a live coin duel. Messages in a duel sit in a cream panel with a gold border, never on the dark reel background. A poisoned photo has a green wash, the bottle and "−3". Cash duels never show cards.
+## Duel weapons (Dec 26, 2026, from Larry's pictures)
+Art: `build-skill/assets/duel_psn.webp`, `duel_rev.webp`, `duel_bottle.webp`. They live behind the card-fan icon beside the reels on the Vote screen ("My weapons"), not on the Cards page.
+Live coin duel: LIVE VOTING pill, big polaroids with a gold VS, blue score for you and purple for the rival, one blue bar, then the cards panel. Poison panel gold, attack panel purple, hit panel green. Gold button uses a weapon. Poison is a bottle that flies and smashes; the hit photo gets a green wash and "-3". Cash duels never show weapons.
+Cards page: three wide photo cards, no names, no coin column.
