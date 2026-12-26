@@ -155,3 +155,9 @@ The dark navy dim is only for reveals that come off the voting reels (user, Dec 
 Art: `build-skill/assets/duelcard_psn.webp`, `duelcard_rev.webp` (gold frames), `duel_bottle.webp`. They live behind the card-fan icon beside the reels on the Vote screen ("My Duel Cards"; never call them weapons in the app), not on the Cards page.
 Live coin duel: LIVE VOTING pill, big polaroids with a gold VS, blue score for you and purple for the rival, one blue bar, then the cards panel. Poison panel gold, attack panel purple, hit panel green. Gold button uses a weapon. Poison is a bottle that flies and smashes; the hit photo gets a green wash and "-3". Cash duels never show weapons.
 Cards page: three wide photo cards, no names, no coin column.
+
+## Mystery cards (Dec 26, 2026)
+- Cards page: bright purple, navy book with gold edge, silver-framed cards, ornate gold frame for the gold card. Missing cards show a puppy silhouette and open a pop.
+- Pop: cream card with gold edge and ✕ on the corner, Fraunces title, purple set name and number, tilted card on a glow (blue, or gold for the gold card), one line with the key part in blue, one line under it, one gold button with the pack on it.
+- Say only what is true for that player: votes to go, pack ready, spares to swap, a rival who will trade.
+- Pack art is the purple and gold wrapper everywhere.

@@ -1734,3 +1734,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `cardanim.py`: the Poison bottle tumbles, shatters and drips; the Reverse card leaps up and its arrows spin the bottle back. Runs last, after mycards.py.
 - `twospot.py` (after cardanim.py): the 2x badge sits between the reels and the Duel Cards icon, so both show.
 - `jarfull.py` (after twospot.py): a full Photo Bank jar is packed with coins and moves, with Collect under it.
+- `mystery.py` (after jarfull.py): Cards page and mystery/gold card pops from four pictures, new puppies 7 to 9, one pack picture. Art in assets/cards.
