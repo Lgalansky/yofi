@@ -1737,3 +1737,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `mystery.py` (after jarfull.py): Cards page and mystery/gold card pops from four pictures, new puppies 7 to 9, one pack picture. Art in assets/cards.
 - `emptycards.py` (after mystery.py): Duel Cards you have none of are faded without nested filters (blank on iPhone), 2x badge says "12 left". Rule: never put a CSS filter inside another filter.
 - `twochip.py` (after emptycards.py): 2x is a gold Win chip with a small "2x · 12 left" tag, no badge beside the reels.
+- `missionsync.py` (after twochip.py): one mission count for the Vote card, Missions page, Cards page and reels; duels no longer reset or lower it; a pack mark on the bar.
