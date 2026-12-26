@@ -1744,3 +1744,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `pickrival.py` (after duelsfirst.py): the Grab page from a picture, art in assets/raccoon_peek.webp; own photos per rival; vote coins no longer fly over the Grab page.
 - `bankpanel.py` (after pickrival.py): the Photo Bank panel from a picture; photos outside the seven themes now earn too.
 - `cardslink.py` (after bankpanel.py): Duel Cards tile on the Cards page, no flash on the Photo Bank line, sizes follow the real menu position. Test at 430x820 with 35px bottom padding: that is Larry's phone.
+- `allduels.py` (after cardslink.py): Poison and Reverse in cash Photo Duels and Judge Duels, one duel engine (openGemBattle with opt.cash / opt.jd). BEFORE LIVE: cards come from random packs and can decide cash results, needs a legal view.

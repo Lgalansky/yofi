@@ -167,3 +167,9 @@ Cards page: three wide photo cards, no names, no coin column.
 - The jar pays out only when full. Until then the button is a quiet "Collect when full".
 - Pick a rival: the place's backdrop, title on the left, gold pill with grabs left, raccoon peeking over the first card, three of each rival's real photos.
 - Level names: Gold 70, Diamond 80, Elite 90.
+
+## Cards in every duel (Dec 27, 2026)
+- Coin Photo Duel, cash Photo Duel and Judge Duel share one live screen. The ribbon carries a gold coin or a green $.
+- Poison takes 3 votes off a photo (of 15) or 2 points off a judge (of 10). Reverse sends it back.
+- Judge Duel: ten picks with no cards, then both scores are revealed pair by pair with ticks and crosses. The cards work during the reveal.
+- A poisoned photo sits out Photo Duels for 4 hours, coin and cash.
