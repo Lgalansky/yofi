@@ -1738,3 +1738,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `emptycards.py` (after mystery.py): Duel Cards you have none of are faded without nested filters (blank on iPhone), 2x badge says "12 left". Rule: never put a CSS filter inside another filter.
 - `twochip.py` (after emptycards.py): 2x is a gold Win chip with a small "2x · 12 left" tag, no badge beside the reels.
 - `missionsync.py` (after twochip.py): one mission count for the Vote card, Missions page, Cards page and reels; duels no longer reset or lower it; a pack mark on the bar.
+- `packbar.py` (after missionsync.py): the pack mission shows as two full bars, "Vote 10 times" (pack) then "Vote 10 more times" (next step). Rule: a reward lands when a bar fills.
