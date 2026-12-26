@@ -150,3 +150,6 @@ The curved title ribbon is the satin one with gold edges and folded ends: `ribbo
 Anything that lands on the voting reels is a glowing tile, not a pop: white frame, gold glow, one white Fraunces line that starts with "Tap to" (photo names gold italic), "+50 coins" in gold only when it is a photo mission, and a white "Keep voting" link, on a navy dim. Tapping goes straight to the game or screen; anything longer belongs there. Card packs have no link.
 Only finished places ("Paris done!") get the ribbon, star, trophy and a button, with no cream box. The cream box stays for ordinary messages.
 The dark navy dim is only for reveals that come off the voting reels (user, Dec 26, 2026). Duels, games and every other screen keep their own cream and blue look; messages there sit in a cream panel with a gold border.
+
+## Duel cards (Dec 26, 2026)
+Poison (green, bottle) and Reverse (purple, two gold arrows): white frame, Fraunces name, yellow count bubble. They show in "Duel cards" on the Cards tab and in "Your cards" under a live coin duel. Messages in a duel sit in a cream panel with a gold border, never on the dark reel background. A poisoned photo has a green wash, the bottle and "−3". Cash duels never show cards.
