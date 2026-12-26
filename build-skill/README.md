@@ -1726,3 +1726,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `milopay.py`: "Get Milo to 70" shows points to go and its two coin rewards; "New photo" gets the "Keep voting" link and the same text sizes as the other reel pops. Runs last, after nobox.py.
 - `taptile.py`: the glowing reel tile is the whole pop. It waits for a tap ("Tap to play") and goes straight there, with "Keep voting" under it. Runs last, after milopay.py.
 - `duelcards.py`: Poison and Reverse cards, won in packs and used in coin Photo Duels (never cash); a Settings test button. Runs after taptile.py.
+- `grablv1.py`: a first grab in level 1 instead of the Free Roll; Lake Como unlocks Judge Duel, The Alps pays 500 coins; new players start 0-0 with rivals. Runs last, after duelcards.py.

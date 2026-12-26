@@ -7867,7 +7867,7 @@ useGems = function () { const g = Math.floor(S.gems || 0), p = coinTU(), best = 
   $('#cnCash').onclick = () => { closeSheet(); goCash(); GV.tab = 'battle'; go('gallery'); renderGallery(); }; };
 // ---- the moment: the usual celebration pop at key coin milestones ----
 let COIN_POPPED = false;
-function coinMoment() { if (COIN_POPPED || !S.user || $('#panes').dataset.at !== 'judge') return; if (window.__mrOpen && window.__mrOpen() < 4) return; /* roadmap: it sells Judge Duel, so it waits until that's open */ if (window.__msL1 && window.__msL1()) return;
+function coinMoment() { if (COIN_POPPED || !S.user || $('#panes').dataset.at !== 'judge') return; if (window.__mrOpen && window.__mrOpen() < 3) return; /* roadmap: it sells Judge Duel, so it waits until that's open */ if (window.__msL1 && window.__msL1()) return;
   if ($('#coach').classList.contains('on') || $('#sheet').classList.contains('on') || $('#flow').classList.contains('on')) return;
   const g = Math.floor(S.gems || 0), p = coinTU(), steps = [QS_COIN, 500, 1000, 2500]; // high levels only: the top card already nudges touch-ups
   const hit = steps.filter(v => g >= v).pop(); if (!hit || (S.coinPop || 0) >= hit) return;
@@ -7959,7 +7959,7 @@ function rivalCards() { const mine = new Set(S.photos.flatMap(p => [p.src, p.ori
   return out.filter(x => !(S.stlTaken || []).includes(x.key) && x.sc < 80); }
 // a rival steals one of your cards while you're away (2h+), one at a time
 function stealAway(force) { if (!S.user) return; const now = Date.now(), last = S.lastSeen || now; S.lastSeen = now; save();
-  if (window.__mrGrab && !window.__mrGrab()) return; /* lv2grab */
+  if (window.__mrOpen && window.__mrOpen() < 1 && !window.__rlT) return; /* lv2grab */
   const away = now - last; if (!force && away < 2 * 36e5) return;
   const held = S.photos.some(p => p.heldBy), cards = riskable(); let st = null;
   if (!held && S.photos.some(x => x.s && !x.card && !x.heldBy)) { const r = RIVALS[hsh(String(now)) % RIVALS.length], shp = S.photos.find(x => x.shield);
@@ -10716,8 +10716,7 @@ window.__RVBG = ['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH0AAAGPCAYAAABx
     (S.rvLog || []).forEach(l => { if (M[l.h]) l.h = M[l.h]; }); if (S.rv) Object.keys(M).forEach(o => { if (S.rv[o]) { S.rv[M[o]] = S.rv[o]; delete S.rv[o]; } });
     (S.photos || []).forEach(p => { if (M[p.heldBy]) p.heldBy = M[p.heldBy]; if (p.card && M[p.card.from]) p.card.from = M[p.card.from]; }); S.rvMig = 1; save(); }
   function seed() { migrate(); if (S.rvLog) return; const H = 36e5, now = Date.now(), P = (h, i) => { const x = photosOf(h)[i] || {}; return { nm: x.nm || 'Photo', key: x.key, src: x.src }; };
-    S.rv = { maya: { me: 1, them: 1 }, james: { me: 3, them: 1 }, sophie: { me: 2, them: 2 }, david: { me: 4, them: 2 }, zoe: { me: 0, them: 0 } };
-    S.rvLog = [{ t: now - 26 * H, h: 'james', k: 'raidWon', ...P('james', 0), me: 3, them: 1 }, { t: now - 30 * H, h: 'sophie', k: 'raidLost', ...P('sophie', 1), me: 2, them: 2 }, { t: now - 40 * H, h: 'david', k: 'raidWon', ...P('david', 0), me: 4, them: 2 }, { t: now - 50 * H, h: 'maya', k: 'raidWon', ...P('maya', 1), me: 1, them: 1 }];
+    S.rv = {}; S.rvLog = []; S.rvMet = ['maya', 'james', 'sophie', 'david'];
     const held = (S.photos || []).find(p => p.heldBy); if (held) log(held.heldBy, 'raidedMe', alName(held), false); else save(); }
   // watch your photos: one taken by a rival, or back for free after 24 hours
   let HELD = null;
@@ -10800,7 +10799,7 @@ window.__RVBG = ['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH0AAAGPCAYAAABx
   function curT() { if (RV.mode === 'back') { const p = S.photos.find(x => x.id === RV.t); return p && p.heldBy ? { key: 'back:' + p.id, src: p.src, nm: alName(p), sc: p.s.total, h: p.heldBy, cat: p.cat, back: p } : null; }
     return photosOf(RV.h).find(x => x.key === RV.t) || null; }
   // one fight, in place: their score on the day is revealed, the higher score wins
-  function fight(t, me) { const back = !!t.back; if (!back && window.__mrGrab && !window.__mrGrab()) { window.__mrLock('Photo Grabs', 3); return; } if (!left()) { toast('No raids left today · back tomorrow'); return; } stlDay().n++;
+  function fight(t, me) { const back = !!t.back; if (!back && window.__mrGrab && !window.__mrGrab()) { window.__mrLock('Photo Grabs', 1); return; } if (!left()) { toast('No raids left today · back tomorrow'); return; } stlDay().n++; if (!back) try { window.__mrEv('gr1'); } catch (e) {}
     const roll = Math.max(40, Math.min(99, t.sc + Math.floor(Math.random() * (2 * SPREAD + 1)) - SPREAD)), won = me.s.total > roll;
     if (won) { if (back) { t.back.heldBy = null; t.back.heldAt = null; if (S.awayNews && S.awayNews.st) S.awayNews.st = null; log(t.h, 'wonBack', t.nm, true); S.rvLog[0].pid = t.back.id; }
       else { S.photos.push({ id: uid(), src: t.src, orig: t.src, cat: t.cat, nm: t.nm, nmAsk: 1, enh: 0, at: Date.now(), card: { from: t.h, until: Date.now() + WIN_MS }, s: { light: t.sc, comp: t.sc, colour: t.sc, tech: t.sc, total: t.sc } }); S.stlTaken = (S.stlTaken || []).concat(t.key); log(t.h, 'raidWon', t.nm, true); } }
@@ -11429,7 +11428,7 @@ ${lvl < 1 ? `      <div class="gx-sec"><h2>Quick Duels</h2></div>${banner(1)}<di
     };
   ACT.h2h = () => { const e = orig('[data-c2r="h2h"]') || orig('[data-c2r="need"]'); if (e) e.click(); else h2hSheet(); };
   function bind(root) { root.querySelectorAll('[data-gxm]').forEach(b => b.onclick = () => { S.gxMode = b.dataset.gxm; save(); mount(); }); root.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => ACT[b.dataset.gx] && ACT[b.dataset.gx]()); root.querySelectorAll('.gx-lkb').forEach(d => { d.querySelectorAll('[data-gx]:not([data-gx=map]):not([data-gxopen]), [data-gxk]').forEach(b => b.onclick = e => { e.stopPropagation(); const at = +d.dataset.gxlock; /* lockpop */ let nm = '', el = b; while (el && el !== d && !nm) { const m = (el.textContent || '').match(/([A-Z][a-z]+ (?:Duels?|Jackpot|Knockout|Showdown|Championships?))/); if (m && el.textContent.length < 160) nm = m[1]; el = el.parentElement; }
-      const own = { h2h: 1, cph: 1, cfr: 1, friend: 1, pp: 2, cpp: 2, qs: 4, cqs: 4 }[b.dataset.gx] || at; window.__mrLock(nm || 'This game', own); }); }); root.querySelectorAll('.gx-lkd').forEach(d => { d.querySelectorAll('[data-gx], [data-gxk]').forEach(b => b.onclick = e => { e.stopPropagation(); if (d.dataset.gxcash) { S.gxMode = 'cash'; save(); mount(); return; } const at = +d.dataset.gxlock, N = window.__GM.G; toast(`Opens at ${N[at].nm}: get 2 ${N[at - 1].nm} photos to 70`); ACT.map(); }); }); root.querySelectorAll('[data-gxk]').forEach(b => { if (b.closest('.gx-lkd, .gx-lkb')) return; b.onclick = () => { try { closeSheet(); } catch (e) {} fire(`[data-lgk="${b.dataset.gxk}"]`); }; }); }
+      const own = { h2h: 1, cph: 1, cfr: 1, friend: 1, pp: 2, cpp: 2, qs: 3, cqs: 3 }[b.dataset.gx] || at; window.__mrLock(nm || 'This game', own); }); }); root.querySelectorAll('.gx-lkd').forEach(d => { d.querySelectorAll('[data-gx], [data-gxk]').forEach(b => b.onclick = e => { e.stopPropagation(); if (d.dataset.gxcash) { S.gxMode = 'cash'; save(); mount(); return; } const at = +d.dataset.gxlock, N = window.__GM.G; toast(`Opens at ${N[at].nm}: get 2 ${N[at - 1].nm} photos to 70`); ACT.map(); }); }); root.querySelectorAll('[data-gxk]').forEach(b => { if (b.closest('.gx-lkd, .gx-lkb')) return; b.onclick = () => { try { closeSheet(); } catch (e) {} fire(`[data-lgk="${b.dataset.gxk}"]`); }; }); }
   let busy = false;
   function mount() { const g = G(); if (!g || busy) return;
     if (!g.querySelector(':scope > .c2')) { g.classList.remove('gx-on'); return; }
@@ -12421,7 +12420,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const M = () => { if (!S.mr || typeof S.mr !== 'object') S.mr = { lv: 1, i: 0, v0: 0, g0: 0, ev: {}, open: 0 }; return S.mr; };
     window.__mrOpen = () => { try { return Math.min(4, M().open || 0); } catch (e) { return 0; } };
     window.__mrBg = () => { try { return A[place(M().lv).bg] || ''; } catch (e) { return ''; } }; // the place you're in: the voting backdrop (a game can open before its place is finished)
-    window.__mrGrab = () => !!window.__rlT || window.__mrOpen() >= 3;
+    window.__mrGrab = () => { if (window.__rlT || window.__mrOpen() >= 1) return true; const m = M(); return m.lv > 1 || m.i >= 1; };
     window.__mrEv = k => { try { M().ev[k] = 1; if (/^(pd|prd|jd|prs)$/.test(k)) M().gv = S.votes || 0; save(); } catch (e) {} };
     // ---- what each step does ----
     const newP = () => { const L = mine(), F = L.filter(p => !p.heldBy); return F[F.length - 1] || L[L.length - 1] || null; }; // the photo you added last (not one a rival is holding)
@@ -12454,14 +12453,15 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const PRD = () => game('Pairs Duel', () => PRS_IMG, 'prd', pairsDuel, 'Match more pairs than your rival to win.');
     const JD = () => game('Judge Duel', () => JDL_IMG, 'jd', judgeDuel, 'Who knows the crowd better, you or your rival?');
     const GR = () => game('Photo Grab', () => ST_IMG, 'gr', rivals, 'Win a rival’s photo and it earns for you.', { t: () => 'Win a Photo Grab', v: m => (S.stlTaken || []).length > m.g0 ? 1 : 0, s: () => 'Beat a rival’s photo to take it.', b: 'Pick a rival', pop: { nm: 'Photo Grab', line: () => 'Win a rival’s photo and it earns for you.', cta: 'Find a rival' } });
+    /* grablv1 */ const GR1 = () => Object.assign(GR(), { st: 'First grab', t: () => 'Grab a rival’s photo', n: 1, v: m => m.ev.gr1 ? 1 : 0, s: () => 'Win it and it earns for you.', rw: 50, gr1: 1 });
     // two patterns take turns (user, Dec 23). Odd places: vote, game, vote, game. Even places: vote, new photo, reach 70, a game with it.
     const V2 = [20, 20, 20, 20, 30, 30, 30, 30, 30, 30, 30, 30];
     const games = (n, a, b) => i => [voteStep(n, 50), a(), voteStep(i < 12 ? V2[i] : 50, 50), b()], photo = (n, g) => () => [voteStep(n, 50), addStep(), goldStep(), g()];
     const PL = [
-      { nm: 'Paris', bg: 'paris', prize: 'Photo Duel', img: () => CHL_IMG, coins: 100, mk: games(20, () => frStep, () => pairsStep) },
+      { nm: 'Paris', bg: 'paris', prize: 'Photo Duel', img: () => CHL_IMG, coins: 100, mk: games(20, () => GR1(), () => pairsStep) },
       { nm: 'Santorini', bg: 'santorini', prize: 'Pairs Duel', img: () => PRS_IMG, next: 'Vote, add a new photo, then duel with it.', mk: photo(20, NEWPD) },
-      { nm: 'Lake Como', bg: 'como', prize: 'Photo Grabs', img: () => ST_IMG, next: 'Vote 30 times, then play it.', mk: games(30, PRD, PD) },
-      { nm: 'The Alps', bg: 'alps', prize: 'Judge Duel', img: () => JDL_IMG, next: 'Vote, add a new photo, then grab a rival’s.', mk: photo(30, GR) },
+      { nm: 'Lake Como', bg: 'como', prize: 'Judge Duel', img: () => JDL_IMG, next: 'Vote 30 times, then play it.', mk: games(30, PRD, PD) },
+      { nm: 'The Alps', bg: 'alps', next: 'Vote, add a new photo, then grab a rival’s.', mk: photo(30, GR) },
       { nm: 'Kyoto', bg: 'kyoto', next: 'Vote 40 times, then play it.', mk: games(40, JD, PRD) },
       { nm: 'Cape Town', bg: 'capetown', mk: photo(40, NEWPD) },
       { nm: 'Marrakech', bg: 'marrakech', mk: games(40, PRD, JD) },
@@ -12544,7 +12544,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const dress = (img, cls, done) => { try { /* nobox */ const b = document.querySelector('#coach .crbox'); b.classList.add('mr-pop'); if (done) b.classList.add('mr-fin'); const w = b.querySelector('.cr-crown'); if (w) w.remove(); b.querySelector('.cr-photo').innerHTML = `<img class="mr-big ${cls}" src="${img}" alt="">${done ? CUP : ''}`; if (done) b.insertAdjacentHTML('beforeend', STAR + CF); } catch (e) {} };
     function gamePop(k) { const P = k.pop, tg = window.__tapGo; window.__tapGo = 0; if (tg === 'skip') { vote(); return; } if (tg === 'go' && !k.ph) { setTimeout(k.tap, 120); return; } /* newphoto */ if (k.ph && window.__addPop) { const d = window.__addPop({ mis: k.rw, coin: COIN, keep: vote }); if (d) { if (tg === 'go') d.querySelector('.tp-b').click(); return; } } celebrate({ src: '', score: '', title: P.ttl || 'Unlocked!', text: `<b class="mr-un">${P.nm}</b>${P.line()}`, cta: P.cta, onCta: () => setTimeout(k.tap, 260), later: 'Keep voting', onLater: vote }); dress((P.img || k.ic)(), 'mr-tile'); }
     const toRoad = () => { try { window.__rvOpen('photos'); } catch (e) {} };
-    /* unlockplay */ const GAME = { 'Photo Duel': [1, () => { window.__h2hMe = null; photoDuel(); }], 'Pairs Duel': [2, pairsDuel], 'Photo Grab': [3, rivals], 'Photo Grabs': [3, rivals], 'Judge Duel': [4, judgeDuel] }, isOpen = st => !!GAME[st] && window.__mrOpen() >= GAME[st][0];
+    /* unlockplay */ const GAME = { 'Photo Duel': [1, () => { window.__h2hMe = null; photoDuel(); }], 'Pairs Duel': [2, pairsDuel], 'Photo Grab': [0, rivals], 'Photo Grabs': [0, rivals], 'Judge Duel': [3, judgeDuel] }, isOpen = st => !!GAME[st] && window.__mrOpen() >= GAME[st][0];
     function unlocked(lv) { const L = place(lv), N = place(lv + 1), G = !L.win && GAME[L.prize]; celebrate({ src: '', score: '', title: `${L.nm} done!`, text: `<b class="mr-un">${L.win ? `You won ${L.prize}!` : `${L.prize} unlocked!`}</b>${G ? 'It’s yours to play any time.' : `Next stop: ${N.nm}. ${N.next}`}`, cta: G ? (L.prize === 'Photo Grabs' ? 'Find a rival' : `Play ${L.prize}`) : `Go to ${N.nm}`, onCta: G ? () => setTimeout(G[1], 260) : toRoad, later: 'Keep voting', onLater: vote }); dress(L.win ? A[L.bg] : L.img(), L.win ? 'mr-view' : 'mr-tile', 1); }
     window.__mrUnlocked = i => unlocked(i + 1); window.__mrPop = () => { const c = cur(); if (c.k.pop) gamePop(c.k); };
     // older saves are moved over once; new players' 20 votes count from the end of the welcome
@@ -12564,7 +12564,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
       const m0 = M(), c = cur(), py = at === 'studio' && document.querySelector('.im3 .im3-pay'); // the Improve screen says what 70 opens
       if (py && c && !py.querySelector('.mr-ul')) { const p = S.photos.find(x => x.id === S.cur); if (p && p.s && p.s.total < 70 && c.k.gold && p === newP() && /Gold/.test(py.textContent)) py.innerHTML = `<span class="mr-ul"><img src="${c.L.m[3].ic()}" alt="">70 opens ${c.L.m[3].st}</span>`; }
       if (c && c.k.jarAt && !m0.jf && val(c.k, c.m) >= c.k.jarAt) { m0.jf = 1; try { if (!jarFull() || !(S.vgJar > 0)) { window.__bjSet(1); S.vgJar = Math.max(S.vgJar || 0, 60); } } catch (e) {} save(); } // the jar is ready before the first duel
-      { const f = M(); if (place(f.lv).nm === 'Paris' && !f.i && f.fe !== f.lv && frIn()) { f.fe = f.lv; save(); } }
+      { const f = M(); if (f.fe) { f.fe = 0; save(); } }
       if ((window.__dlvHold || 0) > Date.now()) { since = 0; return; }
       if (c && pk(c.k) && val(c.k, c.m) >= half(c.k) && val(c.k, c.m) < c.k.n) { // the card pack, halfway
         if (Date.now() - T0 < 2500 || at !== 'judge' || busy()) { since = 0; return; } if (!since) since = Date.now(); if (Date.now() - since < (window.__dlvGo ? 0 : 600)) return;
@@ -12581,13 +12581,13 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
       if (head != null) m.v0 = head; ownT = Date.now(); m.open = Math.max(m.open || 0, m.lv); m.lv++; m.i = 0; m.ev = {}; save(); pay(k.rw); unlocked(m.lv - 1); }
     setInterval(() => { try { tick(); } catch (e) {} }, 350); window.__mrTick = () => { try { tick(); } catch (e) {} };
     // ---- games that aren't open yet ----
-    const NEED = { h2h: 1, cph: 1, friend: 1, cfr: 1, pp: 2, cpp: 2, qs: 4, cqs: 4 };
+    const NEED = { h2h: 1, cph: 1, friend: 1, cfr: 1, pp: 2, cpp: 2, qs: 3, cqs: 3 };
     window.__mrGate = h => { const o = window.__mrOpen(); return h.replace(/<button (class="[^"]*" )?data-gx="(h2h|cph|cfr|pp|cpp|qs|cqs)"/g, (x, c, k) => NEED[k] > o ? `<button data-mrl="${NEED[k]}" style="--mrl:'🔒 ${window.__mrPlace(NEED[k]).toUpperCase()}';--lv:'🔒 ${window.__mrPlace(NEED[k]).toUpperCase()}'" ${c || ''}data-gx="${k}"` : x); };
     window.__mrLock = (name, n) => { const p = window.__mrPlace(n); celebrate({ title: `${name} locked`, text: `Finish your missions in <b>${p}</b> to open it.`, cta: 'See my missions', onCta: () => { try { window.__rvOpen('photos'); } catch (e) {} }, later: '', onLater: null });
       try { const x = document.querySelector('#coach .cr-score'); if (x) x.remove(); const ph = document.querySelector('#coach .cr-photo'); if (ph) { ph.innerHTML = '<span class="lkp-ic" aria-hidden="true">🔒</span>'; ph.classList.add('lkp'); } } catch (e) {} };
-    document.addEventListener('click', e => { try { const b = e.target.closest && e.target.closest('[data-mrl]'); if (b && +b.dataset.mrl > window.__mrOpen()) { e.preventDefault(); e.stopPropagation(); window.__mrLock({ 1: 'Photo Duel', 2: 'Pairs Duel', 4: 'Judge Duel' }[b.dataset.mrl], +b.dataset.mrl); return; }
-      const g = e.target.closest && e.target.closest('#studio [data-tk], #studio [data-raid], #studio [data-find], #studio [data-rv]'); if (g && !window.__mrGrab()) { e.preventDefault(); e.stopPropagation(); window.__mrLock('Photo Grabs', 3); } } catch (err) {} }, true);
-    /* lastspin */ /* taptile */ const tapL = n => !n || !n.pop ? {} : n.ph ? { act: 'Tap to add a photo', pay: n.rw } : n.pop.ttl ? { act: 'Tap to ' + n.pop.nm.replace(/<[^>]+>/g, '').replace(/^Get (.*) to (\d+)$/, 'get <i class="mr-nm">$1</i> to $2').replace(/^L/, 'l'), pay: n.rw, pho: 1 } : { act: n.fr ? 'Tap to enter free' : 'Tap to play' }; window.__mrDlv = () => { try { if (!S.user) return null; const { m, L, k } = cur(); if (k.tap !== vote || !k.bar || k.gold) return null; const left = k.n - (k.v(m) || 0); if (left < 1) return null; let P;
+    document.addEventListener('click', e => { try { const b = e.target.closest && e.target.closest('[data-mrl]'); if (b && +b.dataset.mrl > window.__mrOpen()) { e.preventDefault(); e.stopPropagation(); window.__mrLock({ 1: 'Photo Duel', 2: 'Pairs Duel', 3: 'Judge Duel' }[b.dataset.mrl], +b.dataset.mrl); return; }
+      const g = e.target.closest && e.target.closest('#studio [data-tk], #studio [data-raid], #studio [data-find], #studio [data-rv]'); if (g && !window.__mrGrab()) { e.preventDefault(); e.stopPropagation(); window.__mrLock('Photo Grabs', 1); } } catch (err) {} }, true);
+    /* lastspin */ /* taptile */ const tapL = n => !n || !n.pop ? {} : n.ph ? { act: 'Tap to add a photo', pay: n.rw } : n.pop.ttl ? { act: 'Tap to ' + n.pop.nm.replace(/<[^>]+>/g, '').replace(/^Get (.*) to (\d+)$/, 'get <i class="mr-nm">$1</i> to $2').replace(/^L/, 'l'), pay: n.rw, pho: 1 } : { act: n.fr ? 'Tap to enter free' : /Grab|grab/.test(n.st) ? 'Tap to grab a photo' : 'Tap to play' }; window.__mrDlv = () => { try { if (!S.user) return null; const { m, L, k } = cur(); if (k.tap !== vote || !k.bar || k.gold) return null; const left = k.n - (k.v(m) || 0); if (left < 1) return null; let P;
       if (k.fin) P = L.win ? { c: 1, rw: k.rw } : { img: L.img(), nm: L.prize, full: 1 };
       else if (pk(k) && (k.v(m) || 0) < k.n - 1) { const L2 = Math.max(half(k) - (k.v(m) || 0), 3 - ((S.votes || 0) - popV)); if (L2 < 1 || L2 >= left) return null; return { left: L2, half: 1, key: [m.lv, m.i, 'pack'].join('.'), html: window.__albPk, nm: 'Card pack', full: 1, act: 'Tap to open', gift: 1 }; }
       else if (k.nx) P = { img: k.nx.ic(), nm: k.nx.st, full: 1, ...tapL(k.nx) };
@@ -14787,7 +14787,7 @@ setInterval(() => { try { const x = document.querySelector('#sheet.on .dxk-fr');
 </script>
 <script>/* lv2grab */
 setInterval(() => { try { const l1 = window.__mrGrab && !window.__mrGrab(); document.querySelectorAll('.shr').forEach(e => { const v = l1 ? 'none' : ''; if (e.style.display !== v) e.style.display = v; });
-  if (l1) document.querySelectorAll('.rv-sub').forEach(e => { if (/grab|raid/i.test(e.textContent) && e.textContent !== '🔒 Photo Grabs open after Lake Como') e.textContent = '🔒 Photo Grabs open after Lake Como'; }); } catch (e) {} }, 500);
+  if (l1) document.querySelectorAll('.rv-sub').forEach(e => { if (/grab|raid/i.test(e.textContent) && e.textContent !== '🔒 Vote 20 times to open grabs') e.textContent = '🔒 Vote 20 times to open grabs'; }); } catch (e) {} }, 500);
 </script>
 <script>/* frfunnel */
 (() => {
