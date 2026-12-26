@@ -178,3 +178,8 @@ Cards page: three wide photo cards, no names, no coin column.
 - Scenery of the place the next pack is in, fading into purple. Set name in cream-to-gold letters with a purple edge and a gold swoosh.
 - Board: count and cyan bar left, coins and set reward right. Missing cards are plain silhouettes; the gold card has laurels and a GOLD plate. A new card is tilted with a teal NEW corner and glow.
 - One line under the board, then the gold pack button and the cream Duel Cards tile.
+
+## Pack opening and reveal sounds (from Larry's animation, Dec 27, 2026)
+- Full purple screen with turning rays: sealed pack, Tap to open, tear, flash, card rises from the torn pack, one gold button (Next card, then Add to set). Cards then fly into their places on the Cards page, where the count ticks up.
+- Frames: rainbow foil for new, gold for the gold card, silver for spares. Titles: New card!, Gold card!, Spare card, Duel card!
+- Every reveal has a sound: tear, whoosh, shimmer, fly, land. The slot tile has the whoosh and shimmer as it grows, a pop when tapped. All follow the speaker button.

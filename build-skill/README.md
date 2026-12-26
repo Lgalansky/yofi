@@ -1746,3 +1746,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `cardslink.py` (after bankpanel.py): Duel Cards tile on the Cards page, no flash on the Photo Bank line, sizes follow the real menu position. Test at 430x820 with 35px bottom padding: that is Larry's phone.
 - `allduels.py` (after cardslink.py): Poison and Reverse in cash Photo Duels and Judge Duels, one duel engine (openGemBattle with opt.cash / opt.jd). BEFORE LIVE: cards come from random packs and can decide cash results, needs a legal view.
 - `cardscene.py` (after allduels.py): the Cards page from a picture, scenery of the next pack's place, plain silhouettes in assets/cards/sq_.
+- `packopen.py` (after cardscene.py): pack opening from Larry's GIF, art in assets/cards/pack_*.webp; sounds for packs and slot reveals (window.__wReel: rise, shine, rip, fly, land, pop, rustle).
