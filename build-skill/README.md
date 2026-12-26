@@ -1739,3 +1739,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `twochip.py` (after emptycards.py): 2x is a gold Win chip with a small "2x · 12 left" tag, no badge beside the reels.
 - `missionsync.py` (after twochip.py): one mission count for the Vote card, Missions page, Cards page and reels; duels no longer reset or lower it; a pack mark on the bar.
 - `packbar.py` (after missionsync.py): the pack mission shows as two full bars, "Vote 10 times" (pack) then "Vote 10 more times" (next step). Rule: a reward lands when a bar fills.
+- `grabwon.py` (after packbar.py): a won grab gets its own photo reveal; the coin jar always shows and only pays out when full.

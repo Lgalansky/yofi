@@ -9262,7 +9262,7 @@ seedAt = function () { const pr = seedPair(); return pr[0]; };
   const rate = p => GAL.BASE * galMult(p.s.total);
   const C = () => '<span class="ea-coin">🪙</span>';
   function state() { const ph = (S.photos || []).filter(p => p.s);
-    const CF = S.capAt = S.capAt || {}, fresh = p => !!p.card && (CF[p.id] == null ? ((CF[p.id] = S.votes || 0), true) : (S.votes || 0) - CF[p.id] < 15);
+    const CF = S.capAt = S.capAt || {}, fresh = () => false;
     const earners = ph.filter(p => !p.heldBy).sort((a, b) => (fresh(b) - fresh(a)) || (!!a.card - !!b.card) || (b.s.total - a.s.total)), held = ph.find(p => p.heldBy), fr = earners.find(fresh);
     const per = earners.reduce((a, p) => a + rate(p), 0), jar = Math.floor(S.vgJar || 0), n = earners.length;
     const fan = earners.slice(0, held ? 3 : 4).map(p => ({ p, sh: !!p.shield, cap: !!p.card }));
@@ -9273,7 +9273,7 @@ seedAt = function () { const pr = seedPair(); return pr[0]; };
     if (held) { const can = earners.length > 0, cn = (galNm(held.cat) || 'photo').toLowerCase().replace(/s$/, '');
       return { k: 'cap', cls: 'rose', fan: fan.concat([{ p: held, held: 1 }]), t: `${nm(held)} raided`, s: `back in ${Math.max(1, Math.ceil(((held.heldAt || 0) + RH_MS - Date.now()) / 36e5))}h`,
         go: window.__ghCan && window.__ghCan(held.id) ? 'Win back' : 'Buy back', gc: window.__ghCan && window.__ghCan(held.id) ? 'ghf' : '', act: () => { try { window.__bbBuy(held.id); } catch (e) {} } }; }
-    if (jar > 0 && n) return { k: 'earn', cls: '', fan, t: frT || word, s: frLine || `<em>${per} ${C()}</em> per vote`, go: `Collect<small>+${jar} ${C()}</small>`, gc: '', act: () => { try { jarCollect(); } catch (e) {} } };
+    if (jar > 0 && n) return { k: 'earn', cls: '', fan, t: frT || word, s: frLine || `<em>${per} ${C()}</em> per vote`, go: `Collect<small>+${jar} ${C()}</small>`, gc: '', act: () => { if (!jarFull()) { toast(`Your jar is still filling. Full in ${jarLeft()}.`); return; } try { jarCollect(); } catch (e) {} } };
     if (n && fr) return { k: 'earn', cls: '', fan, t: frT, s: frLine, go: 'See it', gc: 'navy', act: () => { try { (S.capAt = S.capAt || {})[fr.id] = -1e9; save(); } catch (e) {} try { window.__gmOpenWon(fr.id); } catch (e) {} } };
     if (n) return { k: 'earn', cls: '', fan, t: frT || word, s: frLine || `<em>${per} ${C()}</em> per vote`, go: `Collect<small>+0 ${C()}</small>`, gc: '', act: () => toast('Coins land here each time someone picks your photo.') };
     let g = null; try { g = vgGoal(); } catch (e) {}
@@ -10866,7 +10866,10 @@ window.__RVBG = ['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH0AAAGPCAYAAABx
     let el = 0, gap = 55; const spin = () => { if (!RV.fx || RV.fx.stage !== 1) return; const q = document.querySelector('#studio .rv-pp.them .rv-sc2.q'); if (q) q.textContent = 30 + Math.floor(Math.random() * 70); el += gap; gap = Math.min(420, gap * 1.13); if (el < 2900) setTimeout(spin, gap); };
     setTimeout(spin, 300);
     setTimeout(() => { if (!RV.fx) return; RV.fx.stage = 2; renderGalleries(); }, 3300);
-    setTimeout(() => { if (!RV.fx) return; RV.fx.stage = 3; renderGalleries(); try { if (won) celebrateFx(); } catch (e) {} }, 4400); }
+    setTimeout(() => { if (!RV.fx) return; RV.fx.stage = 3; renderGalleries(); try { if (won) celebrateFx(); } catch (e) {} if (won) setTimeout(() => { if (RV.fx && RV.fx.t === t && $('#panes').dataset.at === 'studio') wonPop(t, back); }, 1100); }, 4400); }
+  /* grabwon */ function wonPop(t, back) { if ($('#coach').classList.contains('on')) return; const vote = () => { const b = document.querySelector('#studio .rv-res [data-vote]'); if (b) b.click(); else go('judge'); };
+    window.__rgOk = Date.now() + 1500; celebrate({ src: t.src, score: '', title: back ? 'You won it back!' : 'You won a photo!', text: `<b class="gw-n">${esc(t.nm)}</b><span class="gw-f">${back ? 'Yours again, for good' : `from ${esc(rvName(t.h))}`}</span><span class="gw-p"><span><b>${COIN}+${cardRate(t.sc)}</b><small>every vote it gets</small></span><span><b>${back ? 'Yours' : '4 hours'}</b><small>${back ? 'to keep' : 'to earn with it'}</small></span></span>`, cta: 'Back to voting', onCta: vote, later: back ? '' : 'Grab another', onLater: () => { const b = document.querySelector('#studio .rv-res [data-done2]'); if (b && !back) b.click(); else vote(); } });
+    const b = document.querySelector('#coach .crbox'); if (b) { b.classList.add('gwp'); b.querySelectorAll('.cr-crown,.cr-score').forEach(x => x.remove()); } }
   function celebrateFx() { const g = document.querySelector('#studio .rv-res'); if (!g) return; for (let k = 0; k < 70; k++) { const c = document.createElement('i'); c.className = 'rv-cf'; c.style.left = (Math.random() * 100) + '%'; c.style.background = ['#F2C94C', '#2D4E86', '#8E2530', '#9C6BE0', '#3BAA6A'][k % 5]; c.style.animationDelay = (Math.random() * .4) + 's'; g.appendChild(c); setTimeout(() => c.remove(), 2600); } try { const b = document.querySelector('#studio .rv-h'); if (b) { b.classList.add('rv-cheer'); } } catch (e) {} }
   function pickView(h) { const F = RV.fx, t = F ? F.t : curT(); if (!t) { RV.tab = RV.mode === 'back' ? 'guard' : 'target'; RV.mode = null; return RV.tab === 'guard' ? guardView() : targetView(h); }
     const back = !!t.back, list = mineFor(t), backTo = back ? `<button class="rv-backlk" data-rvt="guard">‹ Guard</button>` : `<button class="rv-backlk" data-rv="${h}">‹ Raid ${esc(rvName(h))}</button>`;
@@ -11690,7 +11693,7 @@ ${lvl < 1 ? `      <div class="gx-sec"><h2>Quick Duels</h2></div>${banner(1)}<di
       S.boostMax = S.boostN; setTimeout(() => { try { if ($('#coach').classList.contains('on') || $('#sheet').classList.contains('on')) return;
         celebrate({ src: '', score: '', title: '2× coins is on!', text: `Your next <b>${S.boostN} votes</b> pay double.`, cta: 'Start voting', onCta: () => {} });
         const b = document.querySelector('#coach .crbox'); b.classList.add('jc-pop'); const cw = b.querySelector('.cr-crown'); if (cw) cw.remove();
-        b.querySelector('.cr-photo').innerHTML = `<span class="jc-coin"><b>2×</b></span><span class="jc-got">+${got.toLocaleString()} coins collected</span>`; } catch (e) {} }, 1500); }
+        b.querySelector('.cr-photo').innerHTML = `<span class="jc-coin"><b>2×</b></span><span class="jc-got">+${got.toLocaleString()} coins from your Photo Bank</span>`; } catch (e) {} }, 1500); }
     return r; }; }
   // saves from before whole-vote coins: round the jar to whole votes (e.g. 4 -> 5)
   try { const j = S.vgJar || 0; if (j % GAL.BASE) { S.vgJar = Math.max(GAL.BASE, Math.round(j / GAL.BASE) * GAL.BASE); save(); } } catch (e) {}
@@ -16199,5 +16202,13 @@ html:is(#tcA,#tcB,#tcC,#tcD,#tcI,#tcJ,#tcM,html) body:is(#tcE,#tcF,#tcG,#tcH,#tc
 <style>/* missionsync css */
 html:is(#myA,#myB,#myC,#myD,#myI,html) body:is(#myE,#myF,#myG,#myH,#myK,body) .mr-bar{position:relative} html:is(#myA,#myB,#myC,#myD,#myI,html) body:is(#myE,#myF,#myG,#myH,#myK,body) .mr-bar:has(.mr-half){overflow:visible!important} html:is(#myA,#myB,#myC,#myD,#myI,html) body:is(#myE,#myF,#myG,#myH,#myK,body) .mr-half{position:absolute;left:50%;top:50%;width:20px;height:25px;margin:-13px 0 0 -10px;padding:0!important;background:none!important;border:0!important;transform:rotate(-8deg);line-height:0} html:is(#myA,#myB,#myC,#myD,#myI,html) body:is(#myE,#myF,#myG,#myH,#myK,body) .mr-half svg{width:100%!important;height:100%!important;display:block;margin:0!important}
 html:is(#myA,#myB,#myC,#myD,#myI,html) body:is(#myE,#myF,#myG,#myH,#myK,body) .mr-cd .mr-ln{margin:5px 0 0;font:800 15px/1.2 "Nunito Sans",sans-serif;color:#14213D;text-align:left}
+</style>
+<style>/* grabwon css */
+html:is(#gwA,#gwB,#gwC,#gwD,#gwI,#gwJ,html) body:is(#gwE,#gwF,#gwG,#gwH,#gwK,#gwL,body) #coach .gwp .cr-photo{position:relative;width:212px!important;height:212px!important;margin:14px auto 12px!important;padding:8px!important;box-sizing:border-box;border-radius:24px!important;background:linear-gradient(135deg,#FFF3B8,#FFC928 45%,#FFE58A 60%,#E79A0E)!important;box-shadow:0 0 34px 10px rgba(255,205,60,.6),0 10px 18px rgba(80,50,0,.3)!important;transform:rotate(-4deg);animation:gwIn .55s cubic-bezier(.2,1.5,.4,1)} html:is(#gwA,#gwB,#gwC,#gwD,#gwI,#gwJ,html) body:is(#gwE,#gwF,#gwG,#gwH,#gwK,#gwL,body) #coach .gwp .cr-photo img{display:block;width:100%!important;height:100%!important;object-fit:cover;border:0!important;border-radius:17px!important;box-shadow:none!important}
+html:is(#gwA,#gwB,#gwC,#gwD,#gwI,#gwJ,html) body:is(#gwE,#gwF,#gwG,#gwH,#gwK,#gwL,body) #coach .gwp .gw-n{display:block;font:italic 900 30px/1.1 Fraunces,Georgia,serif!important;color:#8E2530!important} html:is(#gwA,#gwB,#gwC,#gwD,#gwI,#gwJ,html) body:is(#gwE,#gwF,#gwG,#gwH,#gwK,#gwL,body) #coach .gwp .gw-f{display:block;margin-top:4px;font:800 17px/1.2 "Nunito Sans",sans-serif;color:#2D4E86}
+html:is(#gwA,#gwB,#gwC,#gwD,#gwI,#gwJ,html) body:is(#gwE,#gwF,#gwG,#gwH,#gwK,#gwL,body) #coach .gwp .gw-p{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0} html:is(#gwA,#gwB,#gwC,#gwD,#gwI,#gwJ,html) body:is(#gwE,#gwF,#gwG,#gwH,#gwK,#gwL,body) #coach .gwp .gw-p>span{padding:10px 4px 9px;border-radius:16px;background:#FFF;box-shadow:inset 0 0 0 2px #EBD9AE} html:is(#gwA,#gwB,#gwC,#gwD,#gwI,#gwJ,html) body:is(#gwE,#gwF,#gwG,#gwH,#gwK,#gwL,body) #coach .gwp .gw-p b{display:flex;align-items:center;justify-content:center;gap:5px;font:900 23px/1 Fraunces,Georgia,serif!important;color:#14213D!important} html:is(#gwA,#gwB,#gwC,#gwD,#gwI,#gwJ,html) body:is(#gwE,#gwF,#gwG,#gwH,#gwK,#gwL,body) #coach .gwp .gw-p small{display:block;margin-top:4px;font:800 14.5px/1.15 "Nunito Sans",sans-serif;color:#4A4038} html:is(#gwA,#gwB,#gwC,#gwD,#gwI,#gwJ,html) body:is(#gwE,#gwF,#gwG,#gwH,#gwK,#gwL,body) #coach .gwp .gw-p i{margin:0!important}
+@keyframes gwIn{from{transform:rotate(-16deg) scale(.4);opacity:0}}
+@media (max-height:760px){ html:is(#gwA,#gwB,#gwC,#gwD,#gwI,#gwJ,html) body:is(#gwE,#gwF,#gwG,#gwH,#gwK,#gwL,body) #coach .gwp .cr-photo{width:176px!important;height:176px!important} }
+@media (prefers-reduced-motion:reduce){ html:is(#gwA,#gwB,#gwC,#gwD,#gwI,#gwJ,html) body:is(#gwE,#gwF,#gwG,#gwH,#gwK,#gwL,body) #coach .gwp .cr-photo{animation:none} }
 </style>
 </body></html>
