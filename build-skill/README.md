@@ -1733,3 +1733,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `mycards.py`: the "My Duel Cards" pop from Larry's picture and his gold-framed card art everywhere. Runs last, after weaponicon.py.
 - `cardanim.py`: the Poison bottle tumbles, shatters and drips; the Reverse card leaps up and its arrows spin the bottle back. Runs last, after mycards.py.
 - `twospot.py` (after cardanim.py): the 2x badge sits between the reels and the Duel Cards icon, so both show.
+- `jarfull.py` (after twospot.py): a full Photo Bank jar is packed with coins and moves, with Collect under it.
