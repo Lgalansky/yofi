@@ -1731,3 +1731,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `bigcards.py`: Cards page with bigger cards, no names, no coins per row. Runs after duellive.py.
 - `weaponicon.py`: weapons move from the Cards page to an icon on the Vote screen. Runs last, after bigcards.py.
 - `mycards.py`: the "My Duel Cards" pop from Larry's picture and his gold-framed card art everywhere. Runs last, after weaponicon.py.
+- `cardanim.py`: the Poison bottle tumbles, shatters and drips; the Reverse card leaps up and its arrows spin the bottle back. Runs last, after mycards.py.
