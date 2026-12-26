@@ -149,3 +149,4 @@ The curved title ribbon is the satin one with gold edges and folded ends: `ribbo
 ## Reel pops (Dec 26, 2026)
 Anything that lands on the voting reels is a glowing tile, not a pop: white frame, gold glow, one white Fraunces line that starts with "Tap to" (photo names gold italic), "+50 coins" in gold only when it is a photo mission, and a white "Keep voting" link, on a navy dim. Tapping goes straight to the game or screen; anything longer belongs there. Card packs have no link.
 Only finished places ("Paris done!") get the ribbon, star, trophy and a button, with no cream box. The cream box stays for ordinary messages.
+The dark navy dim is only for reveals that come off the voting reels (user, Dec 26, 2026). Duels, games and every other screen keep their own cream and blue look; messages there sit in a cream panel with a gold border.
