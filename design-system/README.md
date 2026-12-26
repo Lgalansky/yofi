@@ -161,3 +161,9 @@ Cards page: three wide photo cards, no names, no coin column.
 - Pop: cream card with gold edge and ✕ on the corner, Fraunces title, purple set name and number, tilted card on a glow (blue, or gold for the gold card), one line with the key part in blue, one line under it, one gold button with the pack on it.
 - Say only what is true for that player: votes to go, pack ready, spares to swap, a rival who will trade.
 - Pack art is the purple and gold wrapper everywhere.
+
+## Photo Bank panel and Pick a rival (Dec 27, 2026)
+- Panel: navy top with the glass jar, cream list, gold edge, round cream close button. Big photo rows for one or two photos, smaller rows after that. Grabbed photos sit on light blue.
+- The jar pays out only when full. Until then the button is a quiet "Collect when full".
+- Pick a rival: the place's backdrop, title on the left, gold pill with grabs left, raccoon peeking over the first card, three of each rival's real photos.
+- Level names: Gold 70, Diamond 80, Elite 90.

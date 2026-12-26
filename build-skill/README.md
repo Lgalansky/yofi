@@ -1742,3 +1742,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `grabwon.py` (after packbar.py): a won grab gets its own photo reveal; the coin jar always shows and only pays out when full.
 - `duelsfirst.py` (after grabwon.py): Quick Duels above Jackpot Duels on the Games page.
 - `pickrival.py` (after duelsfirst.py): the Grab page from a picture, art in assets/raccoon_peek.webp; own photos per rival; vote coins no longer fly over the Grab page.
+- `bankpanel.py` (after pickrival.py): the Photo Bank panel from a picture; photos outside the seven themes now earn too.
