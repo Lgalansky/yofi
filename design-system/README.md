@@ -173,3 +173,8 @@ Cards page: three wide photo cards, no names, no coin column.
 - Poison takes 3 votes off a photo (of 15) or 2 points off a judge (of 10). Reverse sends it back.
 - Judge Duel: ten picks with no cards, then both scores are revealed pair by pair with ticks and crosses. The cards work during the reveal.
 - A poisoned photo sits out Photo Duels for 4 hours, coin and cash.
+
+## Cards page (from Larry's picture, Dec 27, 2026)
+- Scenery of the place the next pack is in, fading into purple. Set name in cream-to-gold letters with a purple edge and a gold swoosh.
+- Board: count and cyan bar left, coins and set reward right. Missing cards are plain silhouettes; the gold card has laurels and a GOLD plate. A new card is tilted with a teal NEW corner and glow.
+- One line under the board, then the gold pack button and the cream Duel Cards tile.
