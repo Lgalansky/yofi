@@ -1741,3 +1741,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `packbar.py` (after missionsync.py): the pack mission shows as two full bars, "Vote 10 times" (pack) then "Vote 10 more times" (next step). Rule: a reward lands when a bar fills.
 - `grabwon.py` (after packbar.py): a won grab gets its own photo reveal; the coin jar always shows and only pays out when full.
 - `duelsfirst.py` (after grabwon.py): Quick Duels above Jackpot Duels on the Games page.
+- `pickrival.py` (after duelsfirst.py): the Grab page from a picture, art in assets/raccoon_peek.webp; own photos per rival; vote coins no longer fly over the Grab page.

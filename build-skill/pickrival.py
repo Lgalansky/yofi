@@ -1,0 +1,47 @@
+"""Grab page from Larry's picture (Dec 27, 00:26): "Pick a rival", grabs-left pill, the raccoon peeking over the list, each rival with three of their photos, a blue Find a rival bar. Runs last, after duelsfirst.py.
+usage: python3 pickrival.py in.html out.html
+- The three photos are the rival's own, easiest to win first. Photos already taken are left out.
+- The score joins the line under the name ("You lead 1-0"). The backdrop is the place the player is in, as on the Vote screen."""
+import sys, os, base64
+s = open(sys.argv[1], encoding='utf8').read()
+if '/* pickrival */' in s: open(sys.argv[2], 'w', encoding='utf8').write(s); print('already applied'); sys.exit()
+def R(a, b, n=1):
+    global s
+    assert s.count(a) == n, (s.count(a), a[:120]); s = s.replace(a, b)
+rac = 'data:image/webp;base64,' + base64.b64encode(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets/raccoon_peek.webp'), 'rb').read()).decode()
+i = s.index("    return `${hero}${0 ? `<h3 class=\"rv-h3\">Your rivals"); j = s.index('\n', i)
+s = s[:i] + r"""    /* pickrival */ try { const bg = window.__mrBg && window.__mrBg(); document.documentElement.style.setProperty('--rkbg', bg ? `url("${bg}")` : 'none'); } catch (e) {}
+    const CH = '<i class="rk-ch" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></i>', BT = '<svg class="rk-bt" viewBox="0 0 14 22" aria-hidden="true"><path d="M9 0L0 12.5h5.6L4 22 14 8.6H7.8z"/></svg>';
+    const say = h => { const r = sc(h); return (S.photos || []).some(p => p.heldBy === h) ? ['Has your photo', 'bad'] : !r.me && !r.them ? ['New rival', ''] : r.me > r.them ? [`You lead ${r.me}–${r.them}`, 'up'] : r.me < r.them ? [`Behind ${r.me}–${r.them}`, 'bad'] : [`Level ${r.me}–${r.them}`, 'up']; };
+    const fan = h => { const tk = S.stlTaken || [], L = photosOf(h).filter(x => !tk.includes(x.key)).sort((a, b) => a.sc - b.sc).slice(0, 3); return `<span class="rk-f n${L.length}">${L.map(x => `<img src="${x.src}" alt="">`).join('')}</span>`; };
+    return `<div class="rk"><div class="rk-hd"><h2>Pick a rival</h2><p class="rk-p${n ? '' : ' z'}">${n ? BT : ''}<b>${n ? `${n} grab${n === 1 ? '' : 's'} left today` : 'More grabs tomorrow'}</b>${n ? BT : ''}</p><img class="rk-rc" src="__RAC__" alt=""></div>
+      ${order().length ? '' : '<p class="rk-no">No rivals yet. Find one below.</p>'}${order().map(h => { const w = say(h); return `<button class="rk-c" data-rv="${h}">${av(h)}<span class="rk-n"><b>${esc(rvName(h))}</b><small class="${w[1]}">${w[0]}</small></span>${fan(h)}${CH}</button>`; }).join('')}
+      ${order().length < RIVALS.length ? `<button class="rk-fd" data-find><svg class="rk-mg" viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="12"/><path d="M26 26l9 9"/></svg><span><b>Find a rival</b><small>Matched to your score</small></span><svg class="rk-cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>` : ''}</div>`; }""".replace('__RAC__', rac) + s[j:]
+# every rival has their own photos (Sophie and David had the same ones)
+R("out = [], used = new Set(); let k = hsh(h);", "out = [], used = new Set(), ri = RIVALS.findIndex(r => r.h === h); let k = ri < 0 ? hsh(h) : ri * 4;")
+# Dec 27, 00:31, user: "After I won a grab on alot. I went o grab page and saw coins appear". The vote's coins kept flying after the page changed. They stay on the Vote screen now; the total still goes up.
+JS = r'''<script>/* grabquiet */(() => { const on = () => { const g = document.querySelector('#studio .gh-top'), p = document.getElementById('panes'); return !!g && !!p && p.dataset.at === 'studio' && g.getClientRects().length > 0; };
+  try { const _ge = gemExplosion; gemExplosion = function () { if (on()) { try { paintGems(); } catch (e) {} return; } return _ge.apply(this, arguments); }; } catch (e) {}
+  const clr = () => { if (!on()) return; const L = document.querySelectorAll('#shell > .gemfx'); if (L.length) { L.forEach(x => x.remove()); try { paintGems(); } catch (e) {} } };
+  new MutationObserver(clr).observe(document.getElementById('panes'), { attributes: true, attributeFilter: ['data-at'] }); new MutationObserver(clr).observe(document.getElementById('studio'), { childList: true }); })();
+</script>
+'''
+css = r'''
+@ #studio:has(.rk){background:var(--rkbg) 50% 0/cover no-repeat #8FC4F5!important} @ #studio .gm:has(.rk){background:none!important;padding-top:14px!important} @ #studio .gm:has(.rk)::before,@ #studio .gm:has(.rk)::after{display:none!important}
+@ .rk{position:relative;padding-bottom:16px} @ .rk-hd{position:relative;z-index:2;height:88px;margin:2px 0 0;pointer-events:none;text-align:left} @ .rk-f .shb{display:none!important} @ .rk-hd h2{margin:0;padding:3px 0 0 20px!important;text-align:left!important;font:900 38px/1.05 Fraunces,Georgia,serif;font-variation-settings:'opsz' 40;letter-spacing:-.015em;color:#0C1748;white-space:nowrap;text-shadow:0 0 5px #fff,0 0 5px #fff,0 0 9px #fff,0 1px 0 #fff}
+@ .rk-p{display:inline-flex;align-items:center;gap:8px;margin:5px 0 0 24px;padding:6px 14px 7px;border-radius:99px;background:linear-gradient(#FFE27C,#F9C840);box-shadow:inset 0 0 0 1.5px #E2A52A,inset 0 2px 0 rgba(255,255,255,.6),0 3px 6px rgba(60,40,0,.3)} @ .rk-p b{font:900 15.5px/1 "Nunito Sans",sans-serif;color:#0C1748;white-space:nowrap} @ .rk-p.z{background:linear-gradient(#F4EEE2,#E2D8C4)} @ .rk-bt{width:9px;height:14px;fill:#B8660A}
+@ .rk-rc{position:absolute;right:14px;bottom:-9px;width:112px;height:auto;transform-origin:50% 100%;animation:rkUp .5s .1s cubic-bezier(.2,1.4,.4,1) backwards}
+@ .rk-c{position:relative;box-sizing:border-box;display:flex;align-items:center;width:100%;height:clamp(76px,calc((100vh - 460px)/4),92px);margin:0 0 7px;padding:0 12px 0 11px;border:0;border-radius:28px;background:linear-gradient(#FFFBF1,#FFF5E4);box-shadow:inset 0 0 0 1.5px #EED9AE,inset 0 0 0 3px #FFFDF7,0 4px 0 -1px #D9BE86,0 5px 10px rgba(20,30,70,.22);text-align:left;color:#0C1748;cursor:pointer} @ .rk-c:active,@ .rk-fd:active{transform:scale(.985)}
+@ .rk-c .rv-av{position:static!important;flex:none;width:68px!important;height:68px!important;margin:0!important;transform:none!important;border-radius:50%} @ .rk-c .rv-av img{width:100%!important;height:100%!important;border-radius:50%;object-fit:cover}
+@ .rk-n{flex:1;min-width:0;padding-left:9px} @ .rk-n b{display:block;font:900 22px/1.1 Fraunces,Georgia,serif;font-variation-settings:'opsz' 9;white-space:nowrap} @ .rk-n small{display:block;margin-top:2px;font:800 15px/1.15 "Nunito Sans",sans-serif;color:#3D5591;white-space:nowrap} @ .rk-n small.up{color:#1238C4;font-weight:900} @ .rk-n small.bad{color:#A3242F;font-weight:900}
+@ .rk-f{position:relative;flex:none;width:158px;height:66px;margin-right:8px} @ .rk-f img{position:absolute;box-sizing:border-box;width:58px;height:62px;object-fit:cover;border:3px solid #fff;border-radius:2px;box-shadow:0 2px 5px rgba(20,20,40,.35);background:#fff} @ .rk-f img:nth-child(1){left:1px;top:4px;transform:rotate(-7deg)} @ .rk-f img:nth-child(2){left:50px;top:0;width:60px;height:66px;z-index:2} @ .rk-f img:nth-child(3){right:0;top:4px;transform:rotate(7deg)} @ .rk-f.n2 img:nth-child(1){left:28px} @ .rk-f.n2 img:nth-child(2){left:80px;transform:rotate(5deg)} @ .rk-f.n1 img{left:52px;transform:none}
+@ .rk-ch{flex:none;width:32px;height:32px;border-radius:50%;background:linear-gradient(#234A92,#0F2A66);box-shadow:0 0 0 2px #EDBE4C,0 2px 4px 1px rgba(20,30,70,.3)} @ .rk-ch svg{width:20px;height:20px;margin:6px;display:block;fill:none;stroke:#fff;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+@ .rk-fd{box-sizing:border-box;display:flex;align-items:center;gap:15px;width:100%;height:54px;padding:0 24px 0 28px;border:0;border-radius:27px;background:linear-gradient(#EAF4FF,#D3E7FE)!important;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3.5px #8DBBEF,0 0 0 1.5px #E8CB8A,0 4px 9px rgba(20,30,70,.24)!important;color:#0C1748;text-align:left;cursor:pointer} @ .rk-fd span{flex:1} @ .rk-fd b{display:block;font:900 19px/1.05 Fraunces,Georgia,serif;font-variation-settings:'opsz' 9} @ .rk-fd small{display:block;font:800 14.5px/1.15 "Nunito Sans",sans-serif;color:#2F4A8C} @ .rk-fd svg{flex:none;fill:none;stroke:#0C1748;stroke-linecap:round;stroke-linejoin:round} @ .rk-mg{width:27px;height:27px;stroke-width:4.4} @ .rk-cv{width:21px;height:21px;stroke-width:3.8} @ .rk-no{margin:10px 0;padding:16px;border-radius:20px;background:#FFF9EC;text-align:center;font:800 16px/1.3 "Nunito Sans",sans-serif;color:#0C1748}
+%k rkUp{from{transform:translateY(42px) scaleY(.7);opacity:0}}
+%m (max-width:400px){ @ .rk-hd h2{font-size:35px;padding-left:12px} @ .rk-p{margin-left:14px} @ .rk-rc{width:106px;right:8px} @ .rk-c{padding:0 9px 0 9px} @ .rk-c .rv-av{width:60px!important;height:60px!important} @ .rk-n{padding-left:8px} @ .rk-n b{font-size:20px} @ .rk-n small{font-size:14px} @ .rk-f{width:134px;margin-right:7px} @ .rk-f img{width:50px;height:56px} @ .rk-f img:nth-child(2){left:41px;width:52px;height:60px;top:2px} @ .rk-ch{width:29px;height:29px} @ .rk-ch svg{margin:4.5px} }
+%m (prefers-reduced-motion:reduce){ @ .rk-rc{animation:none} }
+'''
+P = 'html:is(#rkA,#rkB,#rkC,#rkD,#rkI,#rkJ,html) body:is(#rkE,#rkF,#rkG,#rkH,#rkK,#rkL,body) '
+css = css.replace('%k', '@keyframes').replace('%m', '@media').replace('@ #', P + '#').replace('@ .', P + '.')
+i = s.rfind('</body>'); s = s[:i] + '<style>/* pickrival css */' + css + '</style>\n' + JS + s[i:]
+open(sys.argv[2], 'w', encoding='utf8').write(s); print('pickrival ok')
