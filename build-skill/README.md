@@ -1732,3 +1732,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `weaponicon.py`: weapons move from the Cards page to an icon on the Vote screen. Runs last, after bigcards.py.
 - `mycards.py`: the "My Duel Cards" pop from Larry's picture and his gold-framed card art everywhere. Runs last, after weaponicon.py.
 - `cardanim.py`: the Poison bottle tumbles, shatters and drips; the Reverse card leaps up and its arrows spin the bottle back. Runs last, after mycards.py.
+- `twospot.py` (after cardanim.py): the 2x badge sits between the reels and the Duel Cards icon, so both show.

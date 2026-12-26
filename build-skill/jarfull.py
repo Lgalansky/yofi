@@ -1,118 +1,39 @@
-# Skill preview: retention beats borrowed from village games, without coin sinks.
-# 1. The coin jar fills over time from votes on your photos and holds 3 hours of earnings (fills in 3 hours).
-#    The Vote card counts down ("Full in 3h 20m"); once full it says so and stops filling until collected.
-# 2. Completing a collection (all 3 photos reach a new level) is a big moment that pays a
-#    free $1 cash challenge entry (a ticket), used straight from the pop.
-# usage: python3 build-skill/jarfull.py in.html out.html
+"""The Photo Bank jar looks full when it is full, and moves (Dec 26, 22:51, user: "When jar is full it needs to look full and animate"). Runs last, after twospot.py.
+usage: python3 jarfull.py in.html out.html
+- Before: a full jar was swapped for a Collect button and the words "Jar full", so the jar vanished at the best moment.
+- Now the jar stays, packed to the rim with a heap on top. The lid bounces, coins hop out, the jar shakes and glows. A gold Collect pill sits where "Full in" was."""
 import sys
-src = sys.argv[1]; p = sys.argv[2] if len(sys.argv) > 2 else src
-s = open(src, encoding='utf-8').read()
-
-def rep(a, b):
+s = open(sys.argv[1], encoding='utf8').read()
+if '/* jarfull */' in s: open(sys.argv[2], 'w', encoding='utf8').write(s); print('already applied'); sys.exit()
+def R(a, b, n=1):
     global s
-    assert s.count(a) == 1, a
-    s = s.replace(a, b)
-
-# the old one-off "while you were away" credit is replaced by the jar filling over time
-rep("function vgAwayCheck(now = Date.now()) {\n  if (!S.user) return;", "function vgAwayCheck(now = Date.now()) {\n  return;")
-
-# the app always opens on Vote (it used to open signed-in players on Compete)
-rep("paintGems(false); if (S.user) openBattleTab(); }", "paintGems(false); if (S.user) { GV.tab = 'battle'; go('judge'); } }")
-rep("renderStudio(); paintGems(false); openBattleTab(); }", "renderStudio(); paintGems(false); GV.tab = 'battle'; go('judge'); }")
-
-JS = r'''
-// ---- 1. a jar that fills over time and holds 3 hours ----
-const JAR_HRS = 3;
-const jarHung = () => { const h = GAL.PATH.filter(galOpen).flatMap(c => galRoom(c).ph).filter(p => p.s); return h.concat(S.photos.filter(p => p.card && p.s && !p.heldBy && !h.includes(p))); }; // stolen cards always earn, on top of your collections
-const jarRate = () => jarHung().reduce((a, p) => a + GAL.BASE * galMult(p.s.total) * Math.max(.5, 1 + (p.s.total - 55) / 15), 0); // coins an hour
-const jarCap = () => Math.max(20, Math.round(jarRate() * JAR_HRS));
-const jarFull = () => (S.vgJar || 0) >= jarCap();
-const jarLeft = () => { const r = jarRate(); if (!r) return ''; const h = Math.max(0, (jarCap() - (S.vgJar || 0)) / r), hh = Math.floor(h), mm = Math.round((h - hh) * 60); return hh ? `${hh}h ${mm}m` : `${Math.max(1, mm)}m`; };
-function jarTick(now = Date.now()) {
-  if (!S.user) return; const last = S.jarAt || now; S.jarAt = now; const r = jarRate(); if (!r) { save(); return; }
-  const room = jarCap() - (S.vgJar || 0); if (room <= 0) { S.jarF = 0; save(); return; }
-  const f = (S.jarF || 0) + r * Math.max(0, now - last) / 36e5, add = Math.min(room, Math.floor(f)); S.jarF = add < Math.floor(f) ? 0 : f - add;
-  if (add > 0) { S.vgJar = (S.vgJar || 0) + add; S.jarTime = (S.jarTime || 0) + add; if (now - last > 10 * 60000) { S.vgTurn = 0; S.jarAway = 1; } }
-  save();
-}
-// picks while you vote still drop in, up to the cap
-const _jarAddF = jarAdd;
-jarAdd = function (n, p) { const room = jarCap() - (S.vgJar || 0); if (room <= 0) { S.gems -= n; save(); return; } const k = Math.min(n, room); _jarAddF(k, p); if (n > k) { S.gems -= n - k; save(); } };
-// coins from time get credited to the photos that earned them (gallery "+N today")
-const _jarCollectF = jarCollect;
-jarCollect = function () { const t = Math.min(S.jarTime || 0, S.vgJar || 0); if (t > 0) { const H = jarHung(), w = H.map(p => GAL.BASE * galMult(p.s.total) * Math.max(.5, 1 + (p.s.total - 55) / 15)), W = w.reduce((a, b) => a + b, 0) || 1, d = todayKey(); let left = t;
-    H.forEach((p, i) => { const m = i === H.length - 1 ? left : Math.round(t * w[i] / W); left -= m; if (p.gd !== d) { p.gd = d; p.gt = 0; } p.gt += m; p.gl = (p.gl || 0) + m; p.gv = (p.gv || 0) + Math.round(m / (GAL.BASE * galMult(p.s.total))); }); }
-  S.jarTime = 0; S.jarAway = 0; S.jarAt = Date.now(); S.jarF = 0; return _jarCollectF.apply(this, arguments); };
-jarTick(); setInterval(() => { const j0 = S.vgJar || 0; jarTick(); if ((S.vgJar || 0) !== j0 && $('#panes').dataset.at === 'judge') try { vgPaint(); } catch (e) {} }, 30000);
-// the card: full, or counting down to full
-const _vgGoalF = vgGoal;
-vgGoal = function () { let g = _vgGoalF.apply(this, arguments);
-  // the jar takes its turn in the rotation (and always shows when full)
-  if (g && g.jar && !jarFull() && (S.vgTurn || 0) % 3 !== 0) { const j = S.vgJar; S.vgJar = 0; try { g = _vgGoalF.apply(this, arguments) || g; } finally { S.vgJar = j; } }
-  if (g && g.jar) { const full = jarFull();
-    if (full) { g.t = 'Your coin jar is full!'; g.s = 'Collect to keep earning'; g.full = 1; }
-    else { if (!S.vgJarN || S.jarAway) g.t = S.jarAway ? 'Picked while you were away' : 'Voters picked your photos'; g.s = `Jar full in ${jarLeft()}`; } }
-  return g; };
-const _vgPaintF = vgPaint;
-vgPaint = function () { _vgPaintF.apply(this, arguments); const el = $('#vgGoal'); if (!el) return; const g = vgGoal();
-  el.classList.toggle('jar-full', !!(g && g.full));
-  const tx = el.querySelector('.vg-tx'); if (tx) { let m = tx.querySelector('.jar-m'); if (g && g.jar) { if (!m) { tx.insertAdjacentHTML('beforeend', '<span class="jar-m"><i></i></span>'); m = tx.querySelector('.jar-m'); } m.firstChild.style.width = Math.min(100, Math.round((S.vgJar || 0) / jarCap() * 100)) + '%'; } else if (m) m.remove(); } };
-
-
-// the jar on the Vote tab: coins waiting, or FULL
-function jarTab() { const b = $('#segJudge'); if (!b) return; let t = b.querySelector('.jar-tb'); const n = S.user ? (S.vgJar || 0) : 0;
-  if (!n) { if (t) t.remove(); return; }
-  if (!t) { b.style.position = 'relative'; b.insertAdjacentHTML('beforeend', '<i class="jar-tb" aria-hidden="true"></i>'); t = b.querySelector('.jar-tb'); }
-  const full = jarFull(); t.classList.toggle('full', full); t.textContent = full ? 'FULL' : `+${n}`;
-  b.setAttribute('aria-label', full ? 'Vote. Your coin jar is full' : `Vote. ${n} coins in your jar`); }
-setInterval(() => { try { jarTab(); } catch (e) {} }, 1000);
-// ---- 2. completing a collection: a big moment that pays a free $1 cash challenge ----
-const _galCeleF = galCele;
-galCele = function (ev) { const key = ev.c + '_' + ev.tier; S.galTix = S.galTix || {}; const fresh = !S.galTix[key];
-  if (fresh) { S.galTix[key] = Date.now(); S.cashTix = (S.cashTix || 0) + 1; save(); }
-  _galCeleF.apply(this, arguments);
-  if (!fresh) return;
-  try { const box = document.querySelector('#coach .gl-pop'), gb = $('#glpGo'), no = $('#glpNo'), opened = ev.opened;
-    box.classList.add('gl-big'); box.querySelector('p').insertAdjacentHTML('afterend', `<div class="gl-tix" aria-label="Reward: a free one dollar cash challenge"><span class="gl-tx-ic">🎟️</span><span><small>Collection reward</small><b>Free $1 cash challenge</b><em>Win stars for today’s cash prize</em></span></div>`);
-    gb.textContent = '🎟️ Play my free challenge'; gb.classList.add('pay-cash', 'tix-go');
-    no.textContent = opened ? `Open ${galNm(opened)}` : 'Later';
-    const close = () => { const co = $('#coach'); co.classList.remove('on', 'cr'); co.innerHTML = ''; };
-    gb.onclick = () => { close(); tixPlay(ev.c); };
-    no.onclick = () => { close(); if (opened) { S.galCat = opened; TU_GAL = true; save(); go2studio(); } };
-  } catch (e) {} };
-const go2studio = () => { go('studio'); try { renderStudio(); } catch (e) {} };
-function tixPlay(c) { const k = CATS8.includes(c) && lgMine(c) ? c : CATS8.find(x => lgMine(x)) || null;
-  goCash(); LG_FEE = 1; S.lgStake = 1; save(); openBattleTab();
-  setTimeout(() => { if (k) lgCat(k); else toast('Get a photo to 70+ to play your free entry'); }, 350); }
-// the $1 chip shows when an entry is free
-const _lgCatF = lgCat;
-lgCat = function (k) { const r = _lgCatF.apply(this, arguments);
-  try { if ((S.cashTix || 0) > 0) { const c = document.querySelector('#sheetBody [data-sk="1"]'); if (c && !c.querySelector('.sk-free')) { c.classList.add('sk-fr'); c.insertAdjacentHTML('afterbegin', '<i class="sk-free">FREE</i>'); }
-    if (LG_FEE === 1) { const b = $('#lgQuick'); if (b) { b.innerHTML = b.innerHTML.replace(/· \$1$/, '· Free 🎟️'); b.classList.add('pay-cash', 'sk-gobtn'); } } } } catch (e) {}
-  return r; };
+    assert s.count(a) == n, (s.count(a), a[:110]); s = s.replace(a, b)
+R("bj.innerHTML = ''; bj.dataset.k = 'full'; bj.appendChild(go); bj.insertAdjacentHTML('beforeend', '<small class=\"bj-lb\">Jar full</small>'); } return; }",
+  "bj.innerHTML = `<span class=\"jf\">${window.__jarFull()}</span>`; bj.dataset.k = 'full'; bj.appendChild(go); bj.setAttribute('aria-label', 'Jar full'); } return; }")
+# short title on small phones: never the same number twice
+R("const alts = n ? [`${w.nm} ·", "const alts = full ? ['You earned'] : n ? [`${w.nm} ·")
+JS = r'''<script>/* jarfull */
+window.__jarFull = () => { const C = (x, y, r, a) => `<g transform="translate(${x} ${y}) rotate(${a || 0})"><circle r="${r}" fill="#B9760A"/><circle r="${r * .87}" fill="url(#jfc)"/><circle r="${r * .64}" fill="none" stroke="#E39E12" stroke-width="1.1"/><path transform="scale(${r / 11.5})" d="M0-6L1.6-2.2L5.7-1.9L2.6.8L3.5 4.8L0 2.7L-3.5 4.8L-2.6.8L-5.7-1.9L-1.6-2.2Z" fill="#D08708"/></g>`;
+  let c = ''; [[82, [24, 41, 59, 76]], [70, [18, 34, 51, 67, 82]], [58, [25, 42, 59, 75]], [46, [19, 35, 51, 67, 81]], [36, [27, 43, 59, 73]]].forEach(([y, L], k) => L.forEach((x, i) => { c += C(x, y + (i % 2 ? 1.5 : 0), 10.6, (x * 7 + k * 31) % 40 - 20); }));
+  const top = [[31, 26], [47, 25], [63, 25], [71, 28], [39, 15], [55, 14], [47, 5]].map(([x, y], i) => C(x, y, 9.8, i * 17 % 36 - 18)).join('');
+  const P = 'M24 30Q14 32 13 44L13 80Q13 92 26 92L74 92Q87 92 87 80L87 44Q86 32 76 30Z';
+  return `<i class="jfg"></i><svg viewBox="0 0 100 96" aria-hidden="true"><defs><linearGradient id="jfg1" x1="0" x2="1"><stop offset="0" stop-color="#BFE6FF"/><stop offset=".5" stop-color="#E9F7FF"/><stop offset="1" stop-color="#9FD3F7"/></linearGradient><linearGradient id="jfl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B8FE0"/><stop offset="1" stop-color="#2A56B0"/></linearGradient><radialGradient id="jfc" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFF0A6"/><stop offset=".55" stop-color="#FFC92E"/><stop offset="1" stop-color="#EBA012"/></radialGradient><clipPath id="jfk"><path d="${P}"/></clipPath></defs>
+    <ellipse cx="50" cy="94" rx="38" ry="4" fill="#C98A12" opacity=".4"/><g class="jfj"><path d="${P}" fill="url(#jfg1)"/><g clip-path="url(#jfk)">${c}</g><path d="${P}" fill="none" stroke="#1F3A6E" stroke-width="3.2"/><path d="M20 44Q19 58 20 74" stroke="#fff" stroke-width="4.5" stroke-linecap="round" fill="none" opacity=".85"/><g class="jft">${top}</g><path d="M22 30Q50 37 78 30" fill="none" stroke="#1F3A6E" stroke-width="4.6" stroke-linecap="round"/><g class="jfd"><rect x="22" y="-14" width="56" height="13" rx="6" fill="url(#jfl)" stroke="#1F3A6E" stroke-width="3"/><rect x="29" y="-11" width="28" height="3.4" rx="1.7" fill="#fff" opacity=".5"/></g></g></svg><b class="h1"></b><b class="h2"></b><b class="h3"></b>`; };
+</script>
 '''
-anchor = "  shownGems = S.gems;\n})();\n})();"
-assert s.count(anchor) == 1
-s = s.replace(anchor, JS + anchor)
-CSS = '''
-/* jar fill meter + full state */
-#vgGoal .jar-m{display:block;height:6px;margin-top:6px;border-radius:9px;background:#EBD9AE;overflow:hidden}#vgGoal .jar-m i{display:block;height:100%;background:linear-gradient(90deg,#E0A82E,#F3D27A);border-radius:9px;transition:width .8s ease}
-#vgGoal .vg-tx small{margin-top:2px!important}
-html body #vgGoal.jar-full{animation:jarFullG 1.4s ease-in-out infinite}
-@keyframes jarFullG{0%,100%{box-shadow:inset 0 0 0 2px #E0A82E,0 0 0 0 rgba(224,168,46,.5)}50%{box-shadow:inset 0 0 0 2px #E0A82E,0 0 0 7px rgba(224,168,46,.18)}}
-html body #vgGoal.jar-full .vg-tx b{color:#8A3B00!important}
-/* jar badge on the Vote tab */
-.jar-tb{position:absolute;top:-4px;left:50%;margin-left:12px;display:inline-flex;align-items:center;gap:2px;padding:2px 7px 2px 6px;border-radius:99px;font:900 .72rem/1.2 "Nunito Sans",sans-serif;font-style:normal;background:linear-gradient(180deg,#F3D27A,#E0A82E);color:#3A2600;box-shadow:0 2px 5px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
-html body #segJudge .jar-tb svg{width:11px!important;height:11px!important;margin:0!important}
-.jar-tb.full{background:linear-gradient(180deg,#FFB547,#E07A1E);color:#fff;letter-spacing:.06em;animation:jarTb 1.2s ease-in-out infinite}
-@keyframes jarTb{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
-@media (prefers-reduced-motion:reduce){.jar-tb.full{animation:none}}
-/* collection reward ticket */
-.gl-tix{display:flex;align-items:center;gap:12px;margin:12px auto 4px;max-width:300px;padding:12px 14px;border-radius:16px;text-align:left;background:linear-gradient(180deg,#E9F7EE,#CFEBD9);box-shadow:inset 0 0 0 2px #7FBE91,0 8px 18px -10px rgba(33,120,74,.6);animation:tixIn .7s .5s cubic-bezier(.2,1.4,.4,1) both;position:relative}
-.gl-tix::before,.gl-tix::after{content:"";position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#FFF8EA}.gl-tix::before{left:-7px}.gl-tix::after{right:-7px}
-.gl-tx-ic{font-size:2.2rem;line-height:1}.gl-tix small{display:block;font:800 .7rem "Nunito Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#2E6B42}.gl-tix b{display:block;font:900 1.2rem/1.15 Fraunces,serif;color:#1E5233}.gl-tix em{display:block;font:700 .82rem "Nunito Sans",sans-serif;font-style:normal;color:#2E6B42}
-@keyframes tixIn{0%{transform:scale(.4) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
-.sk-row button.sk-fr{position:relative}html body #coach #glpGo.tix-go{background:linear-gradient(180deg,#2E9A5C,#21784A)!important;color:#fff!important;box-shadow:0 8px 18px -8px rgba(33,120,74,.7)!important}html body #sheetBody .sk-gobtn{background:linear-gradient(180deg,#2E9A5C,#21784A)!important;color:#fff!important}.sk-free{position:absolute;top:-8px;right:-4px;font:900 .62rem "Nunito Sans",sans-serif;font-style:normal;letter-spacing:.05em;padding:2px 6px;border-radius:99px;background:#E0A82E;color:#3A2600}
+css = r'''
+@ #eaCard .bj .jf{position:relative;display:block;width:66px;height:63px;margin:-9px auto -3px!important} @ #eaCard .bj .jf>svg{position:relative;z-index:1;display:block!important;width:66px!important;height:63px!important;overflow:visible!important}
+@ #eaCard .bj .jfg{position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-58px 0 0 -56px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,40,.75),rgba(255,214,80,.28) 45%,transparent 68%);animation:jfG 1.2s ease-in-out infinite alternate}
+@ .jfj{transform-box:fill-box;transform-origin:50% 100%;animation:jfS 1.9s ease-in-out infinite} @ .jfd{transform-box:fill-box;transform-origin:15% 100%;animation:jfL .95s ease-in-out infinite} @ .jft{transform-box:fill-box;transform-origin:50% 100%;animation:jfT .95s ease-in-out infinite}
+@ #eaCard .bj .jf>b{position:absolute;z-index:2;left:50%;top:2px;width:15px;height:15px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF0A6,#FFC92E 55%,#EBA012);box-shadow:inset 0 0 0 1.6px #C98A12;opacity:0} @ #eaCard .bj .jf>.h1{animation:jf1 1.9s .1s ease-in infinite} @ #eaCard .bj .jf>.h2{animation:jf2 1.9s .75s ease-in infinite} @ #eaCard .bj .jf>.h3{animation:jf3 1.9s 1.35s ease-in infinite}
+@ #shell #judge #eaCard.bj-full .bj .ea-go{position:relative;z-index:3;display:grid!important;place-items:center;height:32px!important;min-width:98px!important;padding:0 16px!important;border-radius:16px!important;font-size:1.02rem!important;line-height:1!important;animation:jfP .95s ease-in-out infinite alternate!important}
+%k jfG{from{transform:scale(.82);opacity:.65}to{transform:scale(1.12);opacity:1}} %k jfS{0%,46%,100%{transform:rotate(0) scale(1)}52%{transform:rotate(-7deg) scale(1.03)}60%{transform:rotate(7deg) scale(1.03)}68%{transform:rotate(-5deg)}76%{transform:rotate(4deg)}84%{transform:rotate(-2deg)}}
+%k jfL{0%,100%{transform:translate(-3px,1px) rotate(-5deg)}50%{transform:translate(-5px,-8px) rotate(-17deg)}} %k jfT{50%{transform:scaleY(1.07)}}
+%k jf1{0%{transform:translate(0,4px) scale(.6);opacity:0}10%{opacity:1}42%{transform:translate(-22px,-26px) scale(1) rotate(160deg)}80%{opacity:1}100%{transform:translate(-37px,44px) rotate(320deg);opacity:0}} %k jf2{0%{transform:translate(0,4px) scale(.6);opacity:0}10%{opacity:1}42%{transform:translate(20px,-24px) scale(1) rotate(160deg)}80%{opacity:1}100%{transform:translate(35px,44px) rotate(320deg);opacity:0}} %k jf3{0%{transform:translate(0,4px) scale(.6);opacity:0}10%{opacity:1}45%{transform:translate(-9px,-33px) scale(1.05) rotate(180deg)}80%{opacity:1}100%{transform:translate(-20px,30px) rotate(360deg);opacity:0}}
+%k jfP{to{transform:scale(1.06)}}
+%m (prefers-reduced-motion:reduce){ @ #eaCard .bj .jf *,@ #shell #judge #eaCard.bj-full .bj .ea-go{animation:none!important} }
 '''
-i = s.rfind('</style>'); s = s[:i] + CSS + s[i:]
-open(p, 'w', encoding='utf-8').write(s); print('jarfull ok')
+P = 'html:is(#jfA,#jfB,#jfC,#jfD,#jfI,#jfJ,html) body:is(#jfE,#jfF,#jfG,#jfH,#jfK,#jfL,body) '
+css = css.replace('%k', '@keyframes').replace('%m', '@media').replace('@ #', P + '#').replace('@ .', P + '.')
+i = s.rfind('</body>'); s = s[:i] + '<style>/* jarfull css */' + css + '</style>\n' + JS + s[i:]
+open(sys.argv[2], 'w', encoding='utf8').write(s); print('jarfull ok')
