@@ -11487,7 +11487,7 @@ ${lvl < 1 ? `      <div class="gx-sec"><h2>Quick Duels</h2></div>${banner(1)}<di
         <button data-gx="cqs"><span class="gx-qi jd"><img src="${RV('james')}" alt=""><b>VS</b><img src="${RV('sophie')}" alt=""></span><b>Judge Duel</b><em class="gold">${C}${QS_COIN}</em></button></div>
       <button class="gx-fc" data-gx="cfr"><span class="gx-fcp"><img class="a" src="${p1}" alt=""><img class="b" src="${p2}" alt=""><i>VS</i></span><span class="gx-fct"><b>Friend Challenge</b><small>Your friend plays free</small></span><em>${C}100 ›</em></button>
 `}`;
-    const ORDER = [1, 0, 2];
+    const ORDER = [0, 1, 2]; /* duelsfirst */
     const DTC = COINVIEW.slice(0, COINVIEW.indexOf('</button></div></div>') + 21); /* chfix */
     const SECS = (window.__mrGate || (x => x))(coin ? COINVIEW.slice(COINVIEW.indexOf('<div class="gx-dt">') === 0 ? DTC.length : 0) /* frcoinoff */ : CP + window.__tnCard() + (window.__wmCard ? window.__wmCard() : '') + ORDER.map(k => BLK[k]).map(x => lvl >= x.at ? x.html : lockHtml(x)).join(''));
     return `<div class="gx">
