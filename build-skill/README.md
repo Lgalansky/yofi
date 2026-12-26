@@ -1730,3 +1730,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `duellive.py`: the live coin duel and its result from Larry's pictures: flying Poison bottle, "You're 3 behind!", "Send it back", sounds. Runs after grablv1.py.
 - `bigcards.py`: Cards page with bigger cards, no names, no coins per row. Runs after duellive.py.
 - `weaponicon.py`: weapons move from the Cards page to an icon on the Vote screen. Runs last, after bigcards.py.
+- `mycards.py`: the "My Duel Cards" pop from Larry's picture and his gold-framed card art everywhere. Runs last, after weaponicon.py.
