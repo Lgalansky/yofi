@@ -196,3 +196,6 @@ Cards page: three wide photo cards, no names, no coin column.
 - Pop: "Voting accuracy", red to 30, yellow to 62, green above; needle sweeps up as the number counts.
 - Vote title: "Which will the crowd pick?", full width. No "Win 10" chip; the 2x chip sits at the top of the photos.
 - Voting missions show the count ("3 / 15") beside the title, or beside the bar when the title is long.
+
+## Reverse only when poisoned (Dec 27, 2026)
+- A live duel shows one card, Poison, until it is used; then the prize line. Reverse appears only in "Maya sent Poison!". Cash duels without a Poison show the prize line.
