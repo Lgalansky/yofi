@@ -1748,3 +1748,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `cardscene.py` (after allduels.py): the Cards page from a picture, scenery of the next pack's place, plain silhouettes in assets/cards/sq_.
 - `packopen.py` (after cardscene.py): pack opening from Larry's GIF, art in assets/cards/pack_*.webp; sounds for packs and slot reveals (window.__wReel: rise, shine, rip, fly, land, pop, rustle).
 - `burncards.py` (after packopen.py): Duel Cards cost 250 coins (PRICE), none in packs, one free Poison, matched cards in cash duels (e.hand), every coin-sale path removed.
+- `accmeter.py` (after burncards.py): voting accuracy meter (LOW 45, STOP 30, last 20 votes), new vote title, mission count.

@@ -190,3 +190,9 @@ Cards page: three wide photo cards, no names, no coin column.
 - A Reverse is never bought automatically: no tap, no charge.
 - Cash duels: small cards under both photos, a green tick when held, "+250" to add one. At most one of each, both players the same, nothing for sale once it starts.
 - Coins are never sold. When a player is short, the button leads to voting.
+
+## Voting accuracy meter (from Larry's pictures, Dec 27, 2026)
+- Accuracy = matches in the last 20 votes. The meter pill shows on top of the photos at 45% or lower; the needle moves by itself after every vote. Green tick = coins on, amber pause = coins paused (below 30%).
+- Pop: "Voting accuracy", red to 30, yellow to 62, green above; needle sweeps up as the number counts.
+- Vote title: "Which will the crowd pick?", full width. No "Win 10" chip; the 2x chip sits at the top of the photos.
+- Voting missions show the count ("3 / 15") beside the title, or beside the bar when the title is long.
