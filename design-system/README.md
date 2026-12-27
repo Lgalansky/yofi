@@ -199,3 +199,6 @@ Cards page: three wide photo cards, no names, no coin column.
 
 ## Reverse only when poisoned (Dec 27, 2026)
 - A live duel shows one card, Poison, until it is used; then the prize line. Reverse appears only in "Maya sent Poison!". Cash duels without a Poison show the prize line.
+
+## Two improvements per level (Dec 27, 2026)
+- A photo can be improved at most twice per level: to Gold (70), Diamond (80), Elite (90). The second lands exactly on the level. About 800 coins from 62 to 90. "At its best" only shows at 90.

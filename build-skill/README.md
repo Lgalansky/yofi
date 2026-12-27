@@ -1750,3 +1750,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `burncards.py` (after packopen.py): Duel Cards cost 250 coins (PRICE), none in packs, one free Poison, matched cards in cash duels (e.hand), every coin-sale path removed.
 - `accmeter.py` (after burncards.py): voting accuracy meter (LOW 45, STOP 30, last 20 votes), new vote title, mission count.
 - `revonly.py` (after accmeter.py): Reverse only shows in a duel when you are poisoned.
+- `twoperlevel.py` (after revonly.py): photos can be improved twice per level up to Elite (90); later edits are half strength.
