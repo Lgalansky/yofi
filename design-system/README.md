@@ -202,3 +202,7 @@ Cards page: three wide photo cards, no names, no coin column.
 
 ## Two improvements per level (Dec 27, 2026)
 - A photo can be improved at most twice per level: to Gold (70), Diamond (80), Elite (90). The second lands exactly on the level. About 800 coins from 62 to 90. "At its best" only shows at 90.
+
+## Losing a Photo Duel (Dec 27, 2026)
+- Main button is gold "Improve Milo · 150" with "Milo is just 2 points from Diamond!"; the link is the rematch. The improvement runs at once and the glow-up offers "Rematch · 100".
+- Short of coins: blue "Vote to earn coins". Photo at 90: Rematch is the main button. After a cash loss the glow-up goes back to voting, never to another cash bet.
