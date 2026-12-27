@@ -1758,3 +1758,5 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - cardgames.py (Dec 27, 16:38-16:41, "Yes add them where ever it makes sense"): Poison and Reverse in Pairs Duel (2 of 12 turns; bar under the board; cash settles both sides at the reveal) and Jackpot Duels (3 votes, on the shared duel screen; stars and trophy follow the final winner). Not in Knockout, Showdown, Championships or Free Roll (many players, one prize pool). BEFORE LIVE: same legal check as allduels.py. Runs last, after glowbig.py.
 
 - cardfriend.py (Dec 27, 17:10, "Obviously all coins game version of these should get it too"): Friend Challenge plays on the shared duel screen with Poison and Reverse, coins and cash; coin wins there say "Added to your coins". Photo, Judge and Pairs coin duels already had the cards. Runs last, after cardgames.py.
+
+- stakes100.py (Dec 27, 17:23, "Ok"): coin Pairs Duel is 100 to win 200 (was 25/50); coin Friend Challenge is 100 or 250 (25 and 50 removed), its reel tile says WIN 200 COINS. Runs last, after cardfriend.py.
