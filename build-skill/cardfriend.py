@@ -27,6 +27,7 @@ g = g[:a] + """  openGemBattle(c.stake.riv ? 0 : c.stake.amt, null, { auto: 1, c
 """ + g[b:]
 G("  }, 200);\n}", "  } } });\n}")
 s = s[:i] + g + s[j:]
+R("<span>${E(bb)}</span>${star('de-st', '#FFD24A')}</b><em>${E(won ? (jack ? 'Stars in today’s jackpot' : 'Added to your cash')", "<span>${won && /coins/.test(bs) && /^\\d/.test(bb) ? '+' : ''}${E(bb)}</span>${star('de-st', '#FFD24A')}</b><em>${E(won ? (jack ? 'Stars in today’s jackpot' : /coins/.test(bs) ? 'Added to your coins' : 'Added to your cash')")
 # a coin win says coins (it said "Added to your cash", with no coin)
 R("box: won ? { k: 'You won', b: T(nx && nx.querySelector('b')), s: 'Added to your cash' }", "box: won ? { k: 'You won', b: T(nx && nx.querySelector('b')), s: nx && nx.classList.contains('gemw') ? 'Added to your coins' : 'Added to your cash' }")
 R("const pz = waPrize(b && b.textContent), txt = (b && b.textContent || '').trim();", "let pz = waPrize(b && b.textContent); const txt = (b && b.textContent || '').trim(), cn = !pz.cur && /coins/.test(sm && sm.textContent || '') && txt.match(/^\\+?([\\d,]+)/); if (cn) pz = { amt: +cn[1].replace(/,/g, ''), cur: 'gems' };")

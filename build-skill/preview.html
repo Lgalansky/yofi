@@ -15389,7 +15389,7 @@ html body #sheet .stt-wrap.tc.de .de-lk button.cash{color:#178045!important}
       const fr = (f, cls, name, v, w1, me) => `<div class="de-f ${cls} ${w1 ? 'w' : 'l'}"><span class="stt-fr ${cls}">${judge ? face(own(f.querySelector('figcaption')), me) : `<img src="${im(f)}" alt="">`}${w1 ? '<em class="de-tag">WINNER</em>' : ''}</span><div class="de-cap"><b>${E(name)}</b><strong data-n="${v}">${v}</strong><small>${judge ? 'of 10 right' : v === 1 ? 'vote' : 'votes'}</small></div></div>`;
       pair = `<div class="de-pair">${fr(fT, 'l', nm, tv, !won)}<span class="stt-vs">VS</span>${fr(fM, 'r', 'You', mv, won, 1)}</div>`;
     } else { heading = E(won ? sub.charAt(0).toUpperCase() + sub.slice(1) : sub.charAt(0).toUpperCase() + sub.slice(1)); line = bs; }
-    const band = won || !duel ? `<div class="tc-pz de-pz"><b>${star('de-st', '#FFD24A')}<span>${E(bb)}</span>${star('de-st', '#FFD24A')}</b><em>${E(won ? (jack ? 'Stars in today’s jackpot' : 'Added to your cash') : T(box && box.querySelector('small')))}</em></div>` : '';
+    const band = won || !duel ? `<div class="tc-pz de-pz"><b>${star('de-st', '#FFD24A')}<span>${won && /coins/.test(bs) && /^\d/.test(bb) ? '+' : ''}${E(bb)}</span>${star('de-st', '#FFD24A')}</b><em>${E(won ? (jack ? 'Stars in today’s jackpot' : /coins/.test(bs) ? 'Added to your coins' : 'Added to your cash') : T(box && box.querySelector('small')))}</em></div>` : '';
     [...w.children].forEach(c => c.classList.add('stt-old')); w.classList.add('stt');
     const sh = document.getElementById('sheet'); if (sh) { sh.classList.add('stt-on'); sh.scrollTop = 0; }
     const o = document.createElement('div'); o.className = `stt-wrap tc de ${won ? 'won' : 'lost'}${duel ? ' duel' : ''}`; o.dataset.tc = 1;
