@@ -212,3 +212,6 @@ Ribbon, gold-edged cream sheet, wide before/after photo (4px white edge, 26px co
 
 ## Poison bar (Dec 27)
 In Pairs Duel the bar under the board carries the Duel Card: card art 40px, one bold line, one small line, gold button ("Use", or the price; buying takes a second tap). Purple bar = a rival sent Poison (answer with Reverse), green bar = you were hit. Turns lost to Poison stay green on the turn dots; the player who was hit wears a green "-2" badge, also on the result.
+
+## Daily Free Roll page (Dec 28, user picture)
+Blue prize head, 22px category heading, wide picture (178px, 4px white edge, 24px corners) with a navy camera ring and white label, 27px free (blue) button, one note line, full-width cream "Today's top photos", "How to play" link. A player's own upright photo sits in the middle of a soft blurred copy of itself.

@@ -1760,3 +1760,5 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - cardfriend.py (Dec 27, 17:10, "Obviously all coins game version of these should get it too"): Friend Challenge plays on the shared duel screen with Poison and Reverse, coins and cash; coin wins there say "Added to your coins". Photo, Judge and Pairs coin duels already had the cards. Runs last, after cardgames.py.
 
 - stakes100.py (Dec 27, 17:23, "Ok"): coin Pairs Duel is 100 to win 200 (was 25/50); coin Friend Challenge is 100 or 250 (25 and 50 removed), its reel tile says WIN 200 COINS. Runs last, after cardfriend.py.
+
+- rollwide.py (Dec 28, 00:07-00:17, two user pictures; "The tile replaces nature in the relevant day"): new Daily Free Roll page with one wide picture for the day (home-assets/roll/), camera and "Add your <theme> photo" on it, no vote bar. RULE CHANGE from his picture: "No minimum votes", an entered photo is in straight away (window.__frN = 0; was 20 on day one, then 50). Button kept blue (free). Runs last, after stakes100.py.
