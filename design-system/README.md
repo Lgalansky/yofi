@@ -206,3 +206,6 @@ Cards page: three wide photo cards, no names, no coin column.
 ## Losing a Photo Duel (Dec 27, 2026)
 - Main button is gold "Improve Milo · 150" with "Milo is just 2 points from Diamond!"; the link is the rematch. The improvement runs at once and the glow-up offers "Rematch · 100".
 - Short of coins: blue "Vote to earn coins". Photo at 90: Rematch is the main button. After a cash loss the glow-up goes back to voting, never to another cash bet.
+
+## Glow-up screen (Dec 27, user picture)
+Ribbon, gold-edged cream sheet, wide before/after photo (4px white edge, 26px corners), then on its bottom edge: old score oval, gold arrow, 92px rosette (cut-stone face: silver, gold, diamond, elite), teal +points tag (this screen only). One 37px heading, one icon line in blue (coins stack), a second icon line with the paw shield only when a photo reaches 80. Button by cost, one link.
