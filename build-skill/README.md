@@ -1754,3 +1754,5 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `lostimprove.py` (after twoperlevel.py): losing a Photo Duel offers Improve, then a rematch.
 
 - glowbig.py (Dec 27, 15:13-15:14, user's glow-up picture + "How did noosa get a shield. I missed that" + "Just say improve"): big before/after glow-up with rosette in the level's colour for every improvement; crossing 80 stamps the paw shield on the photo and adds "No one can grab <photo>"; the repeat "is Diamond!" pop after it is gone; free "Use improved photo" is blue; Photo Bank button always says Improve; tapping a shield in Photo Bank explains it. Runs last, after lostimprove.py.
+
+- cardgames.py (Dec 27, 16:38-16:41, "Yes add them where ever it makes sense"): Poison and Reverse in Pairs Duel (2 of 12 turns; bar under the board; cash settles both sides at the reveal) and Jackpot Duels (3 votes, on the shared duel screen; stars and trophy follow the final winner). Not in Knockout, Showdown, Championships or Free Roll (many players, one prize pool). BEFORE LIVE: same legal check as allduels.py. Runs last, after glowbig.py.

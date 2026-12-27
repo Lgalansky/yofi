@@ -209,3 +209,6 @@ Cards page: three wide photo cards, no names, no coin column.
 
 ## Glow-up screen (Dec 27, user picture)
 Ribbon, gold-edged cream sheet, wide before/after photo (4px white edge, 26px corners), then on its bottom edge: old score oval, gold arrow, 92px rosette (cut-stone face: silver, gold, diamond, elite), teal +points tag (this screen only). One 37px heading, one icon line in blue (coins stack), a second icon line with the paw shield only when a photo reaches 80. Button by cost, one link.
+
+## Poison bar (Dec 27)
+In Pairs Duel the bar under the board carries the Duel Card: card art 40px, one bold line, one small line, gold button ("Use", or the price; buying takes a second tap). Purple bar = a rival sent Poison (answer with Reverse), green bar = you were hit. Turns lost to Poison stay green on the turn dots; the player who was hit wears a green "-2" badge, also on the result.
