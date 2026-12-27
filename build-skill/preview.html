@@ -3636,18 +3636,22 @@ function fcCountdown(c) {
 function fcBattle(c) {
   if (!c || c.st === 'done') return;
   const me = S.photos.find(x => x.id === c.myPid) || { src: '', s: { total: 70 } }, N = 15;
-  const pWin = Math.max(.15, Math.min(.85, .5 + (me.s.total - c.theirScore) / 30)), won = Math.random() < pWin;
-  const mv = won ? 8 + Math.floor(Math.random() * 3) : 4 + Math.floor(Math.random() * 4), tv = N - mv;
+  const pWin = Math.max(.15, Math.min(.85, .5 + (me.s.total - c.theirScore) / 30)), won0 = window.__lgWin != null ? !!window.__lgWin : Math.random() < pWin; let won = won0;
+  let mv = won ? 8 + Math.floor(Math.random() * 3) : 4 + Math.floor(Math.random() * 4), tv = N - mv;
   // settle now so closing the screen never loses the result
-  const F = frS(), prize = fcPrize(c.stake), T = todayFrame(), bonus = won && c.theme === (FC_THEMES.some(t => t[0] === T[0]) ? T[0] : 'pets') ? 25 : 0;
+  const F = frS(), prize = fcPrize(c.stake), T = todayFrame(); let bonus = 0, crownMsg = ''; F.rec[c.f] = Object.assign({ w: 0, l: 0, used: [] }, F.rec[c.f]); const cp = x => x == null ? x : JSON.parse(JSON.stringify(x)), snap = cp([F.rec[c.f], F.wk, F.hold || {}, F.rev || {}]);
+  // settled now, and again if a card changes the winner
+  const settle = again => { if (again) { if (won) { } else { if (c.stake.cur === 'cash') S.cash = Math.max(0, +((S.cash || 0) - prize).toFixed(2)); else S.gems -= prize; S.gems -= bonus; } const o = cp(snap); F.rec[c.f] = Object.assign(o[0], { used: F.rec[c.f].used }); F.wk = o[1]; F.hold = o[2]; F.rev = o[3]; crownMsg = ''; }
+  bonus = won && c.theme === (FC_THEMES.some(t => t[0] === T[0]) ? T[0] : 'pets') ? 25 : 0;
   c.st = 'done'; c.won = won; c.mv = mv; c.tv = tv; c.at = Date.now();
   if (won) { if (c.stake.cur === 'cash' && !c.stake.riv) S.cash = +((S.cash || 0) + prize).toFixed(2); else S.gems += prize; S.gems += bonus; F.rec[c.f].w++; F.wk.you = (F.wk.you || 0) + 1; }
   else { F.rec[c.f].l++; F.wk[c.f] = (F.wk[c.f] || 0) + 1; }
   setTimeout(paintTop, 0);
-  let crownMsg = ''; { const F = frS(); F.hold = F.hold || {}; const h0 = F.hold[c.theme] || null, nm = esc(crownName(c.theme));
+  { const F = frS(); F.hold = F.hold || {}; const h0 = F.hold[c.theme] || null, nm = esc(crownName(c.theme));
     { const F2 = frS(); F2.rev = F2.rev || {}; if (won) delete F2.rev[c.theme]; else F2.rev[c.theme] = c.f; }
     if (won && h0 !== 'you') { F.hold[c.theme] = 'you'; crownMsg = h0 ? `🏅 You took ${h0 === c.f ? `@${esc(c.f)}’s` : 'the'} ${nm} trophy!` : `🏅 You won the ${nm} trophy!`; }
     else if (!won && (h0 === 'you' || !h0)) { F.hold[c.theme] = c.f; crownMsg = h0 === 'you' ? `🏅 @${esc(c.f)} took your ${nm} trophy` : `🏅 @${esc(c.f)} won the ${nm} trophy`; } }
+  save(); }; settle();
   let rivMsg = '', rivWon = 0;
   if (c.stake.riv) { const R0 = frPot(c.theme), w = won ? 'you' : c.f; R0.pot = +(R0.pot + prize).toFixed(2); R0.streak = R0.last === w ? R0.streak + 1 : 1; R0.last = w;
     if (R0.streak >= 2) { const pot = R0.pot; if (won) { rivWon = pot; S.cash = +((S.cash || 0) + pot).toFixed(2); } rivMsg = won ? `💰 2 in a row! You take the <b>${money(pot)}</b> ${esc(crownName(c.theme))} pot` : `💰 @${esc(c.f)} won 2 in a row and takes the <b>${money(pot)}</b> pot`; R0.pot = 0; R0.streak = 0; R0.last = null; }
@@ -3659,16 +3663,7 @@ function fcBattle(c) {
     <span class="kg2-cat">${gi(c.theme)}${esc(themeName(c.theme).toUpperCase())}</span>`;
   const vs = (a, b, done) => `<div class="kg2-vs du"><div class="kg2-ph king ${done && !won ? 'won' : ''}"><img src="${c.theirSrc}" alt="">${done && !won ? '<span class="kg2-w">🏆 WINNER</span>' : ''}</div><b class="kg2-x">VS</b><div class="kg2-ph me ${done && won ? 'won' : ''}"><img src="${me.src}" alt="">${done && won ? '<span class="kg2-w">🏆 WINNER</span>' : ''}</div></div>
     <div class="kg2-who du"><div class="king"><small>@${esc(c.f)}</small><b>Score ${c.theirScore}</b><strong id="fbT">${a}</strong><span>votes</span></div><div class="me"><small>You</small><b>Score ${me.s.total}</b><strong id="fbM">${b}</strong><span>votes</span></div></div>`;
-  openSheet(`<div class="kg2" id="fb">${head}<div class="kg2-crown vsc">${VS_IC}</div><h2 class="kg2-h">You vs @${esc(c.f)}</h2><p class="kg2-sub">${c.stake.riv ? 'Cash rematch · the pot grows until someone wins 2 in a row.' : `Members vote. Winner takes ${prizeTxt(c.stake)}.`}</p>
-    <span class="kg2-live"><i></i>Live voting</span>${vs(0, 0, false)}
-    <div class="kg2-bar"><i id="fbTb" style="width:50%"></i><i id="fbMb" style="width:50%"></i></div><p class="kg2-n" id="fbV">0 of ${N} votes</p></div>`, { full: true, cover: true });
-  document.querySelectorAll('#sheetBody [data-shclose]').forEach(b => b.onclick = () => { closeSheet(); if (GV.tab === 'friends' && $('#panes').dataset.at === 'gallery') renderGallery(); });
-  let v = 0, m = 0; const seq = [...Array(N)].map((_, i) => i < mv); for (let i = N - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [seq[i], seq[k]] = [seq[k], seq[i]]; }
-  const iv = suspInt(() => {
-    if (!$('#fbV')) { clearInterval(iv); paintGems(false); paintWallet(); return; }
-    if (seq[v]) m++; v++;
-    const sh = m / v * 100; $('#fbMb').style.width = sh + '%'; $('#fbTb').style.width = (100 - sh) + '%'; $('#fbM').textContent = m; $('#fbT').textContent = v - m; $('#fbV').textContent = `${v} of ${N} votes`;
-    if (v < N) return; clearInterval(iv);
+  openGemBattle(c.stake.riv ? 0 : c.stake.amt, null, { auto: 1, cash: c.stake.cur === 'cash' ? 1 : 0, paid: 1, free: false, pay: 0, photo: me, rival: { h: '@' + c.f, n: '@' + c.f, src: c.theirSrc }, onEnd: w => { if (w !== won) { won = w; settle(1); } paintGems(false); paintWallet(); }, jp: { nm: 'Friend Duel', won: won0, mv, held: prize + bonus, win: c.stake.cur === 'cash' ? money(prize).replace('.00', '') : `${prize} coins`, fin: (w, M, V, nt) => { mv = M; tv = V; c.won = w; c.mv = M; c.tv = V; save(); window.__jpNote = nt; const N = Math.max(1, M + V), lb = $('#gb'); lb.id = 'fb'; lb.className = 'kg2'; lb.removeAttribute('data-jp');
     const r = F.rec[c.f], pct = Math.round(mv / N * 100);
     $('#fb').innerHTML = `${head}<p class="kg2-fin">Final result</p><div class="kg2-crown vsc">${won ? '🏆' : VS_IC}</div><h2 class="kg2-h">${won ? `You beat @${esc(c.f)}!` : `@${esc(c.f)} wins this one`}</h2><p class="kg2-score">Final vote · ${Math.max(mv, tv)}–${Math.min(mv, tv)}</p>
       ${vs(tv, mv, true)}
@@ -3684,7 +3679,7 @@ function fcBattle(c) {
     document.querySelectorAll('#sheetBody [data-shclose]').forEach(b => b.onclick = () => { closeSheet(); if (GV.tab === 'friends' && $('#panes').dataset.at === 'gallery') renderGallery(); });
     // demo: friends sometimes hit back
     if (!won || Math.random() < .5) setTimeout(() => { const th = FC_THEMES[Math.floor(Math.random() * 5)][0]; frS().ch.unshift({ id: uid(), f: c.f, dir: 'in', theme: th, stake: c.stake, st: 'yours', theirSrc: battleRival(th).src, theirScore: 70 + Math.floor(Math.random() * 16), at: Date.now() }); save(); fcNotify(); }, 40000);
-  }, 200);
+  } } });
 }
 
 /* ---------- Battle: League (about 30 players matched by level) + Friends. Trophies are a score:
@@ -5330,7 +5325,7 @@ function openGemBattle(stake, after, opt = {}) {
   const F = fighters(); if (!F.length && !opt.photo) { toast(`Get a photo to ${CFG.QUALIFY}+ to challenge.`); return; }
   const free = opt.free != null ? opt.free : !S.gbDone; stake = free ? 0 : (stake || 25);
   const mine = opt.photo || F[0], cat = mine.cat || 'any', o = opt.rival || OPP[Math.floor(Math.random() * OPP.length)], rv = opt.rival ? { src: opt.rival.src } : battleRival(cat), JD = opt.jd || null, CASH = !!opt.cash, N = JD ? 10 : 15; /* allduels */
-  const T3 = JD ? 2 : 3, W = JD ? 'point' : 'vote', $$ = v => '$' + (v % 1 ? v.toFixed(2) : v), AMT = v => opt.jp ? opt.jp.win : CASH ? $$(v) : `${v} coins`, ICO = () => opt.jp ? '<span class="pcsh pst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.3l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z" fill="#fff"/></svg></span>' : CASH ? '<span class="pcsh">$</span>' : `<img src="${window.__DC.IM.co}" alt="">`;
+  const T3 = JD ? 2 : 3, W = JD ? 'point' : 'vote', $$ = v => '$' + (v % 1 ? v.toFixed(2) : v), AMT = v => opt.jp ? opt.jp.win : CASH ? $$(v) : `${v} coins`, ICO = () => opt.jp && !opt.jp.nm ? '<span class="pcsh pst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.3l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z" fill="#fff"/></svg></span>' : CASH ? '<span class="pcsh">$</span>' : `<img src="${window.__DC.IM.co}" alt="">`;
   const win = () => opt.pay != null ? opt.pay : free ? GB_FREE_WIN : stake * 2;
   const head = `<div class="kg2-top"><button class="kg2-ic" data-shclose aria-label="Back"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>Coin challenge</b><button class="kg2-ic" data-shclose aria-label="Close"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <span class="kg2-cat">${gi(cat)}${esc((catLabel(cat) || 'Any category').toUpperCase())}</span>`;
@@ -5367,7 +5362,7 @@ function openGemBattle(stake, after, opt = {}) {
     document.querySelectorAll('#sheetBody [data-shclose]').forEach(b => b.onclick = () => closeSheet());
     let v = 0, m = 0, jr = 0, over = 0; const rc = () => JD ? jr : v - m, ended = () => { if (over) return; over = 1; try { opt.onEnd && opt.onEnd(won); } catch (e) {} }; const seq = JD ? JD.me.slice() : [...Array(N)].map((_, i) => i < myVotes); if (!JD) for (let i = N - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [seq[i], seq[k]] = [seq[k], seq[i]]; }
     // Poison and Reverse. pm / pr: poison on my photo / on theirs
-    const DC = window.__DC, ON = !opt.revenge && !free && stake > 0, BG = DC.bag(), FREE = ON && !CASH && !S.dcF && (S.dcF = 1, BG.psn = (BG.psn || 0) + 1), HD = CASH ? (window.__dcHand || { psn: Math.min(1, BG.psn || 0), rev: Math.min(1, BG.rev || 0) }) : null, B = CASH ? { psn: HD.psn, rev: HD.rev } : BG, SELL = ON && !CASH, HP = () => won && !CASH ? prize : 0, use1 = k => { B[k]--; if (CASH) BG[k] = Math.max(0, (BG[k] || 0) - 1); save(); }, rn = o.n && o.n[0] !== '@' ? o.n : (o.h || 'Rival').charAt(0).toUpperCase() + (o.h || 'ival').slice(1), pn = JD ? 'you' : `<i class="mr-nm">${esc(DC.name(mine))}</i>`;
+    const DC = window.__DC, ON = !opt.revenge && !free && stake > 0, BG = DC.bag(), FREE = ON && !CASH && !S.dcF && (S.dcF = 1, BG.psn = (BG.psn || 0) + 1), HD = CASH ? (window.__dcHand || { psn: Math.min(1, BG.psn || 0), rev: Math.min(1, BG.rev || 0) }) : null, B = CASH ? { psn: HD.psn, rev: HD.rev } : BG, SELL = ON && !CASH, HP = () => won && !CASH ? (opt.jp ? opt.jp.held || 0 : prize) : 0, use1 = k => { B[k]--; if (CASH) BG[k] = Math.max(0, (BG[k] || 0) - 1); save(); }, rn = o.n && o.n[0] !== '@' ? o.n : (o.h || 'Rival').charAt(0).toUpperCase() + (o.h || 'ival').slice(1), pn = JD ? 'you' : `<i class="mr-nm">${esc(DC.name(mine))}</i>`;
     window.__dcHand = null; let pm = 0, pr = 0, used = 0, hold = 0, note = ''; const nth = S.dcN || 0; if (ON) S.dcN = nth + 1;
     let plan = ON && (window.__dcRv != null ? window.__dcRv : CASH ? HD.psn > 0 && Math.random() < .5 : nth > 0 && Math.random() < .35) ? (JD ? 3 + Math.floor(Math.random() * 4) : 4 + Math.floor(Math.random() * 5)) : 0;
     const cl = x => Math.max(0, x), fin = () => { const M = cl(myVotes - T3 * pm), V = cl((JD ? JD.ths : N - myVotes) - T3 * pr); return [M, V, M !== V ? M > V : pm !== pr ? pr > 0 : won0]; };
@@ -5472,7 +5467,7 @@ function openGemBattle(stake, after, opt = {}) {
     }, JD ? 330 : 200);
     if (JD) nums();
   };
-  if (opt.auto) { openSheet('<div class="kg2" id="gb"></div>', { full: true, cover: true }); $('#gb').dataset.jd = JD ? 1 : ''; $('#gb').dataset.cash = CASH ? 1 : ''; if (opt.jp) $('#gb').dataset.jp = 1; live(); } else pick();
+  if (opt.auto) { openSheet('<div class="kg2" id="gb"></div>', { full: true, cover: true }); $('#gb').dataset.jd = JD ? 1 : ''; $('#gb').dataset.cash = CASH ? 1 : ''; if (opt.jp) $('#gb').dataset.jp = opt.jp.nm || 'Jackpot Duel'; /* cardfriend */ live(); } else pick();
 }
 function openCashBattle(stake, th, photo) {
   if (th && !photo) { const F0 = fitFor(th); if (!F0.length) { themeGate(th, 'This cash challenge', p => openCashBattle(stake, th, p)); return; } photo = F0[0]; }
@@ -7777,7 +7772,7 @@ function gsResult() { const sb = $('#sheetBody'); if (!sb) return;
     o = { ic: id === 'fb' ? '🤝' : '⚔️', nm: id === 'fb' ? 'Friend challenge' : 'Photo Duel', cat: T(kg.querySelector('.kg2-cat')), won,
       them: (T(who.querySelector('small')).startsWith('@') ? T(who.querySelector('small')) : T(who.querySelector('b'))), mv: parseInt(T(kg.querySelector('#duMn, #fbM'))) || 0, tv: parseInt(T(kg.querySelector('#duRn, #fbT'))) || 0,
       mi: (kg.querySelector('.kg2-ph.me img') || {}).src, ti: (kg.querySelector('.kg2-ph.king img') || {}).src,
-      box: won ? { k: 'You won', b: T(nx && nx.querySelector('b')), s: 'Added to your cash' } : { k: 'You lost', b: T(nx && nx.querySelector('b')), s: 'Touch up your photo to win more votes' },
+      box: won ? { k: 'You won', b: T(nx && nx.querySelector('b')), s: nx && nx.classList.contains('gemw') ? 'Added to your coins' : 'Added to your cash' } : { k: 'You lost', b: T(nx && nx.querySelector('b')), s: 'Touch up your photo to win more votes' },
       btn: kg.querySelector('#duAgain, #fbMore') };
     if (o.btn && id === 'fb' && !/\$/.test(o.btn.textContent)) o.btn.textContent = 'Rematch';
     if (o.btn && id === 'du') { const st = (o.btn.textContent.match(/\$(\d+)/) || [])[1]; o.btn.onclick = () => { closeSheet(); if (st) H2H_ST = +st; setTimeout(() => h2hSheet(), 280); }; }
@@ -8163,8 +8158,8 @@ const _gsResultWA = gsResult;
 gsResult = function () { const before = document.querySelector('#sheetBody .pj.gs.gr'); const r = _gsResultWA.apply(this, arguments);
   const w = document.querySelector('#sheetBody .pj.gs.gr.won'); if (w && w !== before && !w.dataset.wa) { w.dataset.wa = 1;
     const b = w.querySelector('.gr-box b'), sm = w.querySelector('.gr-box span'), nm = (w.querySelector('.pj-t') || {}).textContent || '';
-    const pz = waPrize(b && b.textContent), txt = (b && b.textContent || '').trim();
-    setTimeout(() => waShow({ title: 'You won!', big: /⭐/.test(txt) ? txt : pz.cur === 'cash' ? money(pz.amt) : txt, cur: /⭐/.test(txt) ? null : pz.cur, amt: pz.amt, label: `${nm.replace(/^\S+\s/, '')}${sm && sm.textContent ? ' · ' + sm.textContent : ''}`, src: (w.querySelector('.pj-me img') || {}).src }), 350); }
+    let pz = waPrize(b && b.textContent); const txt = (b && b.textContent || '').trim(), cn = !pz.cur && /coins/.test(sm && sm.textContent || '') && txt.match(/^\+?([\d,]+)/); if (cn) pz = { amt: +cn[1].replace(/,/g, ''), cur: 'gems' };
+    setTimeout(() => waShow({ title: 'You won!', big: /⭐/.test(txt) ? txt : pz.cur === 'cash' ? money(pz.amt) : pz.cur === 'gems' ? '+' + pz.amt.toLocaleString() : txt, cur: /⭐/.test(txt) ? null : pz.cur, amt: pz.amt, label: `${nm.replace(/^\S+\s/, '')}${sm && sm.textContent ? ' · ' + sm.textContent : ''}`, src: (w.querySelector('.pj-me img') || {}).src }), 350); }
   return r; };
 
 // ---- lost result: two actions; a weak photo gets "Touch up" first ----
@@ -15390,7 +15385,7 @@ html body #sheet .stt-wrap.tc.de .de-lk button.cash{color:#178045!important}
       const im = f => (f.querySelector('.pj-ph img') || {}).src || '';
       heading = won ? `You won${by}` : `${E(nm)} won${by}`;
       const gold = main && main.classList.contains('lt-gold');
-      const jn = (window.__jpNote || '').replace(/<[^>]+>/g, ''); line = jack ? (won ? (jn ? `${jn}. ${bs}` : bs) : jn || 'Stars you won today stay yours') : won ? (judge ? 'You read the crowd better' : 'Voters picked your photo') : gold ? 'A better photo wins more votes' : judge ? 'Vote more to sharpen your eye' : 'Same photo or a new one?';
+      const jn = (window.__jpNote || '').replace(/<[^>]+>/g, ''); line = !jack && jn && /friend/i.test(T(w.querySelector('.pj-t'))) ? jn : jack ? (won ? (jn ? `${jn}. ${bs}` : bs) : jn || 'Stars you won today stay yours') : won ? (judge ? 'You read the crowd better' : 'Voters picked your photo') : gold ? 'A better photo wins more votes' : judge ? 'Vote more to sharpen your eye' : 'Same photo or a new one?';
       const fr = (f, cls, name, v, w1, me) => `<div class="de-f ${cls} ${w1 ? 'w' : 'l'}"><span class="stt-fr ${cls}">${judge ? face(own(f.querySelector('figcaption')), me) : `<img src="${im(f)}" alt="">`}${w1 ? '<em class="de-tag">WINNER</em>' : ''}</span><div class="de-cap"><b>${E(name)}</b><strong data-n="${v}">${v}</strong><small>${judge ? 'of 10 right' : v === 1 ? 'vote' : 'votes'}</small></div></div>`;
       pair = `<div class="de-pair">${fr(fT, 'l', nm, tv, !won)}<span class="stt-vs">VS</span>${fr(fM, 'r', 'You', mv, won, 1)}</div>`;
     } else { heading = E(won ? sub.charAt(0).toUpperCase() + sub.slice(1) : sub.charAt(0).toUpperCase() + sub.slice(1)); line = bs; }
@@ -16223,7 +16218,7 @@ html:is(#pdA,#pdB,#pdC,#pdD,#pdI,#pdJ,#pdM,html) body:is(#pdE,#pdF,#pdG,#pdH,#pd
 @keyframes pdB{50%{opacity:.35}} @keyframes pdI{from{transform:scale(.88);opacity:0}} @keyframes pdJ{from{transform:translateY(60%) rotate(8deg) scale(.6)}} @keyframes pdW{0%,60%,100%{rotate:0deg}70%{rotate:-4deg}82%{rotate:4deg}92%{rotate:-2deg}} @keyframes pdG{to{filter:brightness(1.07)}} @keyframes pdT{to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){ html:is(#pdA,#pdB,#pdC,#pdD,#pdI,#pdJ,#pdM,html) body:is(#pdE,#pdF,#pdG,#pdH,#pdK,#pdL,#pdN,body) #gb .pdu *{animation:none!important} }
 </style>
-<script>/* duellive ribbon */ setInterval(() => { try { const r = document.querySelector('#gb.pdu-on > .dst-rib svg'); if (!r || r.querySelector('.pcoin')) return; r.querySelectorAll('textPath').forEach(t => { t.textContent = r.closest('#gb').dataset.jp ? 'Jackpot Duel' : r.closest('#gb').dataset.jd ? 'Judge Duel' : 'Photo Duel'; t.setAttribute('startOffset', r.closest('#gb').dataset.jp ? '50%' : '43%'); }); r.querySelectorAll('text').forEach(t => t.setAttribute('font-size', '32')); const i = document.createElementNS('http://www.w3.org/2000/svg', 'image'); i.setAttribute('class', 'pcoin'); if (r.closest('#gb').dataset.jp) i.style.display = 'none'; i.setAttribute('href', r.closest('#gb').dataset.cash ? 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#2F9A55" stroke="#fff" stroke-width="3"/><text x="20" y="28" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="24" fill="#fff">$</text></svg>') : window.__DC.IM.co); i.setAttribute('x', '266'); i.setAttribute('y', '21'); i.setAttribute('width', '36'); i.setAttribute('height', '36'); r.appendChild(i); } catch (e) {} }, 60);</script>
+<script>/* duellive ribbon */ setInterval(() => { try { const r = document.querySelector('#gb.pdu-on > .dst-rib svg'); if (!r || r.querySelector('.pcoin')) return; r.querySelectorAll('textPath').forEach(t => { t.textContent = r.closest('#gb').dataset.jp ? r.closest('#gb').dataset.jp : r.closest('#gb').dataset.jd ? 'Judge Duel' : 'Photo Duel'; t.setAttribute('startOffset', r.closest('#gb').dataset.jp ? '50%' : '43%'); }); r.querySelectorAll('text').forEach(t => t.setAttribute('font-size', '32')); const i = document.createElementNS('http://www.w3.org/2000/svg', 'image'); i.setAttribute('class', 'pcoin'); if (r.closest('#gb').dataset.jp) i.style.display = 'none'; i.setAttribute('href', r.closest('#gb').dataset.cash ? 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#2F9A55" stroke="#fff" stroke-width="3"/><text x="20" y="28" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="24" fill="#fff">$</text></svg>') : window.__DC.IM.co); i.setAttribute('x', '266'); i.setAttribute('y', '21'); i.setAttribute('width', '36'); i.setAttribute('height', '36'); r.appendChild(i); } catch (e) {} }, 60);</script>
 <style>/* bigcards css */
 html:is(#bcA,#bcB,#bcC,#bcD,#bcI,#bcJ,html) body:is(#bcE,#bcF,#bcG,#bcH,#bcK,#bcL,body) .al-grid.bgc{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:9px!important}
 html:is(#bcA,#bcB,#bcC,#bcD,#bcI,#bcJ,html) body:is(#bcE,#bcF,#bcG,#bcH,#bcK,#bcL,body) .al-grid.bgc .al-c{aspect-ratio:1/.87!important;padding:5px!important;justify-content:center!important;border-radius:16px!important} html:is(#bcA,#bcB,#bcC,#bcD,#bcI,#bcJ,html) body:is(#bcE,#bcF,#bcG,#bcH,#bcK,#bcL,body) .al-grid.bgc .al-c>b{display:none!important} html:is(#bcA,#bcB,#bcC,#bcD,#bcI,#bcJ,html) body:is(#bcE,#bcF,#bcG,#bcH,#bcK,#bcL,body) .al-grid.bgc .al-c svg{width:46%!important;margin:auto!important}
