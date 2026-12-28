@@ -1,10 +1,9 @@
 """Start page from the user's picture (Dec 28, 13:55). Runs last, after improveone.py.
 usage: python3 startpick.py in.html out.html
-- Top: Yofi with a star, How to play (slides down to "How Yofi pays you"). "Pick a category", six tiles with one ticked, "Vote for free", then the Best of Category card with a green "Add my photo".
-- Tapping a tile now selects it; Vote for free starts voting in it. Add my photo opens the photo picker, as before.
-- Not in the picture, so gone from this page: "Your photo could win real cash" and the Free Roll card. Log in moved to the links at the bottom (it has to stay reachable).
+- 17:22 correction: everything above the category tiles stays as it was (Yofi, Log in, "Your photo could win real cash", today's Free Roll). The picture replaces only the tiles, the vote button and the Best of Category card.
+- Tapping a tile selects it; Vote for free starts voting in it. Add my photo opens the photo picker, as before. Scenery takes the tile of the day's Free Roll theme.
 - Food, Festive and Love now open on a vote of their own.
-- Tile pictures are cut from the picture (home-assets/start/). The old blocks stay in the page, hidden, because their code still supplies the prize and the log-in action."""
+- Tile pictures are cut from the picture (home-assets/start/). The old tiles and card stay in the page, hidden, because their code still supplies the prize."""
 import sys, os, json, base64
 s = open(sys.argv[1], encoding='utf8').read()
 if '/* startpick */' in s: open(sys.argv[2], 'w', encoding='utf8').write(s); print('already applied'); sys.exit()
@@ -14,8 +13,8 @@ def R(a, b, n=1):
     global s
     assert s.count(a) == n, (a[:60], s.count(a)); s = s.replace(a, b)
 # Food, Festive and Love had no opening vote of their own (Food and Festive opened Pets, Love said Family)
-R("sm = id => (SEED.find(x => x.id === id) || {}).src;\n  const PAIRS = [", "sm = id => (window.__spPic && window.__spPic(id)) || (SEED.find(x => x.id === id) || {}).src;\n  const SPX = { sfood: { k: 'sfood', n: '🥞 FOOD', t: 'Which looks tastier?', a: 'sp-food-day', b: 'sp-food-roll' }, sfestive: { k: 'sfestive', n: '🎄 FESTIVE', t: 'Which is more festive?', a: 'sp-festive-day', b: 'sp-festive-roll' }, slove: { k: 'slove', n: '❤️ LOVE', t: 'Which says love?', a: 'sp-love-day', b: 'sp-love-tile' } };\n  const PAIRS = [")
-R("Scenery: 'night', Food: 'food', Love: 'selfie' };\n  const TN", "Scenery: 'night', Food: 'sfood', Festive: 'sfestive', Love: 'slove' };\n  const TN")
+R("sm = id => (SEED.find(x => x.id === id) || {}).src;\n  const PAIRS = [", "sm = id => (window.__spPic && window.__spPic(id)) || (SEED.find(x => x.id === id) || {}).src;\n  const SPX = { sfood: { k: 'sfood', n: '🥞 FOOD', t: 'Which looks tastier?', a: 'sp-food-day', b: 'sp-food-roll' }, sfestive: { k: 'sfestive', n: '🎄 FESTIVE', t: 'Which is more festive?', a: 'sp-festive-day', b: 'sp-festive-roll' }, slove: { k: 'slove', n: '❤️ LOVE', t: 'Which says love?', a: 'sp-love-day', b: 'sp-love-tile' }, sscenery: { k: 'sscenery', n: '🏞️ SCENERY', t: 'Best view?', a: 'sp-scenery-day', b: 'sp-scenery-roll' } };\n  const PAIRS = [")
+R("Scenery: 'night', Food: 'food', Love: 'selfie' };\n  const TN", "Scenery: 'sscenery', Food: 'sfood', Festive: 'sfestive', Love: 'slove' };\n  const TN")
 R("if (i > 0 && !S.fvV) PAIRS.unshift", "if (k && !S.fvV) { for (let j = PAIRS.length; j--;) if (SPX[PAIRS[j].k]) PAIRS.splice(j, 1); if (SPX[k]) PAIRS.unshift(SPX[k]); } if (i > 0 && !SPX[k] && !S.fvV) PAIRS.unshift")
 R("$('#fvChip').textContent = `${IC(P.k)} ${CN(P.k).toUpperCase()}`;", "$('#fvChip').textContent = P.n || `${IC(P.k)} ${CN(P.k).toUpperCase()}`;")
 js = r'''<script>/* startpick */
@@ -23,31 +22,28 @@ js = r'''<script>/* startpick */
   window.__spPic = id => { const m = /^sp-(\w+)-(\w+)$/.exec(id || ''); if (!m) return null; const T = m[1][0].toUpperCase() + m[1].slice(1); return m[2] === 'tile' ? PIC[T] : ((m[2] === 'day' ? window.__hhDay : window.__rollPic) || {})[T]; };
   let sel = 'Pets';
   const build = () => { const H = document.querySelector('#landing .ca-hero'), oj = H && H.querySelector('.oj'), log = H && H.querySelector('.ca-log'), dog = window.__hhDay && window.__hhDay.Pets; if (!oj || !log || !dog) return false; if (H.querySelector('.lnp')) return true;
-    const d = document.createElement('div'); d.className = 'lnp'; d.innerHTML = `<div class="lnp-top"><span class="lnp-lg">Yofi${ST}</span><button type="button" class="lnp-how"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.400" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 9.300a3 3 0 1 1 4.400 2.700c-.9.5-1.400 1-1.400 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.200" r="1.300" fill="currentColor"/></svg>How to play</button></div>
-      <h1>Pick a category</h1><p class="lnp-sub">${COIN}Earn coins every time you vote.</p>
-      <div class="lnp-g" role="radiogroup" aria-label="Category">${Object.keys(PIC).map(k => `<button type="button" role="radio" data-k="${k}" aria-checked="${k === sel}"><img src="${PIC[k]}" alt=""><b>${k}</b><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.500l4.200 4.200L18.200 8" fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>`).join('')}</div>
+    const d = document.createElement('div'); d.className = 'lnp'; d.innerHTML = `<h2 class="lnp-h">Pick a category</h2><p class="lnp-sub">${COIN}Earn coins every time you vote.</p>
+      <div class="lnp-g" role="radiogroup" aria-label="Category"></div>
       <button type="button" class="lnp-v">Vote for free<svg viewBox="0 0 12 20" aria-hidden="true"><path d="M2.500 2.500 9.500 10l-7 7.500" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="lnp-b"><h2>${ST}Best of Category${ST}</h2><div class="lnp-r"><span class="lnp-p"><img src="${dog}" alt=""><svg class="lnp-cup" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lnpGold" x1="0" x2="1"><stop offset="0" stop-color="#F09A12"/><stop offset=".35" stop-color="#FFE266"/><stop offset=".65" stop-color="#FFC21F"/><stop offset="1" stop-color="#D97F08"/></linearGradient></defs><path d="M24 18H8c0 24 8 34 24 36M76 18h16c0 24-8 34-24 36" fill="none" stroke="#B96A05" stroke-width="11"/><path d="M24 18H8c0 24 8 34 24 36M76 18h16c0 24-8 34-24 36" fill="none" stroke="#FFC21F" stroke-width="6"/><path d="M21 8h58c0 32-8 52-22 57v11h12v8H31v-8h12V65C29 60 21 40 21 8Z" fill="url(#lnpGold)" stroke="#B96A05" stroke-width="2.500" stroke-linejoin="round"/><path d="M25 83h50l4 13H21Z" fill="url(#lnpGold)" stroke="#B96A05" stroke-width="2.500" stroke-linejoin="round"/><path d="M50 20l4.900 10 11 1.600-8 7.700 1.900 11L50 45.100l-9.800 5.200 1.900-11-8-7.700 11-1.600z" fill="#FFF3B0" stroke="#C97A08" stroke-width="1.500"/></svg></span>
         <span class="lnp-t"><strong></strong><b>Cash prize pool</b><small>The top 10 photos share the prize.</small><em><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6.500V12l3.500 2.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Pays at midnight</em></span></div>
         <button type="button" class="lnp-a"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M27 26H6a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4h4l2.500-4h9L24 6h4a4 4 0 0 1 4 4v5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="15.500" r="5" fill="#fff"/><path d="M33 19v10M28 24h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>Add my photo</button><p>${COIN}Earn coins for every vote your photo gets.</p></div>`;
-    H.insertBefore(d, H.firstChild); H.classList.add('lnp-on');
+    H.querySelector('.ca-grid').after(d); H.classList.add('lnp-on');
     const paint = () => { const p = H.querySelector('.oj strong'), q = d.querySelector('.lnp-t strong'); if (p && q.textContent !== p.textContent) q.textContent = p.textContent; }; paint(); setInterval(paint, 1500);
-    const G = [...d.querySelectorAll('.lnp-g button')]; G.forEach(b => b.onclick = () => { sel = b.dataset.k; G.forEach(x => x.setAttribute('aria-checked', x === b)); });
+    // today's Free Roll theme is already the big picture above, so Scenery takes its tile that day (user decision, Dec 28 00:09)
+    let was = null; const tiles = () => { const h = H.querySelector('.ca-grid .hh'), t = h ? h.dataset.t : ''; if (t === was) return; was = t; const K = Object.keys(PIC).map(k => k === t ? 'Scenery' : k); if (!K.includes(sel)) sel = K.includes('Pets') ? 'Pets' : K[0];
+      const g = d.querySelector('.lnp-g'); g.innerHTML = K.map(k => `<button type="button" role="radio" data-k="${k}" aria-checked="${k === sel}"><img src="${PIC[k] || window.__hhDay[k]}" alt=""><b>${k}</b><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.500l4.200 4.200L18.200 8" fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>`).join('');
+      const G = [...g.children]; G.forEach(b => b.onclick = () => { sel = b.dataset.k; G.forEach(x => x.setAttribute('aria-checked', x === b)); }); }; tiles(); setInterval(tiles, 1500);
     d.querySelector('.lnp-v').onclick = () => window.__voteGo(sel); d.querySelector('.lnp-a').onclick = () => { const o = H.querySelector('.oj'); if (o) o.click(); };
-    d.querySelector('.lnp-how').onclick = () => { const t = H.querySelector('.oc-pay'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-    const nav = document.querySelector('#landing .cs-ft nav'); if (nav && !nav.querySelector('.lnp-in')) { nav.insertAdjacentHTML('afterbegin', '<button type="button" class="lnp-in">Log in</button><span>·</span>'); nav.querySelector('.lnp-in').onclick = () => { const l = H.querySelector('.ca-log'); if (l) l.click(); }; }
     return true; };
   if (!build()) { const t = setInterval(() => { if (build()) clearInterval(t); }, 60); }
 })();
 </script>'''.replace('__PICS__', json.dumps(pics))
 css = r'''
 @ .ca-hero:not(.lnp-on)>*{visibility:hidden}
-@ .lnp-on>.ca-top,@ .lnp-on>h1,@ .lnp-on>.ca-sub,@ .lnp-on>.ca-grid,@ .lnp-on>.ca-win{display:none!important}
-@ .lnp{display:block;text-align:center;color:#0B1A3E;margin-top:-6px}
-@ .lnp-top{display:flex;align-items:center;justify-content:space-between;padding:0 3px;height:42px}
-@ .lnp-lg{position:relative;font:900 41px/1 Fraunces,Georgia,serif;font-variation-settings:'opsz' 9;color:#0F48EC;letter-spacing:-.02em} @ .lnp-lg .lnp-s{position:absolute;right:-1px;top:-3px;width:15px;height:15px}
-@ .lnp-how{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 0 0 10px;border:0;background:none;font:900 16.5px/1 "Nunito Sans",sans-serif;color:#0B1A3E;cursor:pointer} @ .lnp-how svg{width:23px;height:23px}
-@ .lnp h1{margin:9px 0 0!important;font:900 38px/1.1 Fraunces,Georgia,serif!important;font-variation-settings:'opsz' 9;letter-spacing:-.015em;color:#0B1A3E!important;white-space:nowrap;text-align:center}
+@ .lnp-on>.ca-win,@ .lnp-on>.ca-grid>:not(.hh){display:none!important}
+@ .lnp{display:block;text-align:center;color:#0B1A3E;margin-top:16px}
+@ .lnp .lnp-h{margin:0!important;font:900 34px/1.1 Fraunces,Georgia,serif!important;font-variation-settings:'opsz' 9;letter-spacing:-.015em;color:#0B1A3E!important;white-space:nowrap;text-align:center}
 @ .lnp-sub{display:flex;align-items:center;justify-content:center;gap:8px;margin:7px 0 11px!important;font:900 17px/1.2 "Nunito Sans",sans-serif!important;color:#0B1A3E!important}
 @ .lnp-c{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#FFE98C,#FFC928 50%,#EFA21A);box-shadow:inset 0 0 0 2px #F6B31E,inset 0 0 0 3.5px #D08E12,0 1.500px 2px rgba(90,60,0,.35)} @ .lnp-c svg{width:19px;height:19px}
 @ .lnp-g{display:grid;grid-template-columns:repeat(3,1fr);gap:7px} @ .lnp-g button{position:relative;height:109px;padding:0;border:0;border-radius:18px;overflow:visible;background:#0B1A3E;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -62,8 +58,8 @@ css = r'''
 @ .lnp-t{display:grid;justify-items:center;min-width:0} @ .lnp-t strong{font:900 55px/.95 Fraunces,Georgia,serif;font-variation-settings:'opsz' 9;letter-spacing:-.02em;color:#FFD91F;text-shadow:0 2.500px 0 #D08A00,0 5px 8px rgba(0,8,50,.5)} @ .lnp-t b{margin-top:5px;font:900 20px/1.1 "Nunito Sans",sans-serif;color:#fff} @ .lnp-t small{margin-top:5px;font:800 13.500px/1.2 "Nunito Sans",sans-serif;color:#fff;white-space:nowrap} @ .lnp-t em{display:flex;align-items:center;gap:8px;margin-top:9px;font:900 16px/1 "Nunito Sans",sans-serif;font-style:normal;color:#FFE27A} @ .lnp-t em svg{width:21px;height:21px}
 @ .lnp-a{display:flex;align-items:center;justify-content:center;gap:15px;width:100%;height:50px;margin:5px 0 0;padding:0 0 3px;border:0;border-radius:99px;background:linear-gradient(#25A85A,#128543);box-shadow:inset 0 -4px 0 #0A6431,inset 0 1.500px 0 rgba(255,255,255,.35);font:900 22.500px/1 "Nunito Sans",sans-serif;color:#fff;cursor:pointer} @ .lnp-a svg{width:36px;height:27px}
 @ .lnp-b p{display:flex;align-items:center;justify-content:center;gap:7px;margin:9px 0 0!important;font:800 14.500px/1.15 "Nunito Sans",sans-serif!important;color:#fff!important;white-space:nowrap} @ .lnp-b p .lnp-c{width:18px;height:18px;box-shadow:inset 0 0 0 1.500px #D08E12} @ .lnp-b p .lnp-c svg{width:13px;height:13px}
-@ .oc-pay{margin-top:24px!important;scroll-margin-top:12px} @ .cs-ft nav{white-space:nowrap}
-%m (max-height:740px){@ .lnp h1{font-size:34px!important;margin-top:3px!important} @ .lnp-sub{margin:4px 0 9px!important} @ .lnp-g button{height:97px} @ .lnp-v{margin:11px 0 13px;height:50px} @ .lnp-b{padding:7px 12px 9px} @ .lnp-r,@ .lnp-p{height:134px} @ .lnp-p img{width:112px;height:119px} @ .lnp-t strong{font-size:49px} @ .lnp-a{height:47px} @ .lnp-b p{margin-top:7px!important}}
+@ .oc-pay{margin-top:24px!important;scroll-margin-top:12px}
+%m (max-height:740px){@ .lnp .lnp-h{font-size:31px!important} @ .lnp-sub{margin:4px 0 9px!important} @ .lnp-g button{height:97px} @ .lnp-v{margin:11px 0 13px;height:50px} @ .lnp-b{padding:7px 12px 9px} @ .lnp-r,@ .lnp-p{height:134px} @ .lnp-p img{width:112px;height:119px} @ .lnp-t strong{font-size:49px} @ .lnp-a{height:47px} @ .lnp-b p{margin-top:7px!important}}
 %m (max-width:400px){@ .lnp-r{grid-template-columns:128px minmax(0,1fr);gap:5px} @ .lnp-p img{width:108px} @ .lnp-cup{width:58px;height:58px;right:-5px} @ .lnp-b h2{font-size:27px!important;gap:11px} @ .lnp-t small{font-size:13px} @ .lnp-b p{font-size:14px!important}}
 %m (max-width:370px){@ .lnp-t small{white-space:normal;text-align:center} @ .lnp-r{grid-template-columns:112px minmax(0,1fr)} @ .lnp-p img{width:96px;height:108px} @ .lnp-b h2{font-size:24px!important} @ .lnp-t b{font-size:18px} @ .lnp-b p{font-size:13px!important}}
 '''
