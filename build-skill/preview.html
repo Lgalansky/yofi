@@ -1613,7 +1613,7 @@ const goalHTML = tot => { const L = lvlOf(tot), N = nextLvl(tot), g = tot < CFG.
   return (L ? `<em class="medal" title="${L.n} reached" aria-label="${L.n} reached">${L.ic}</em>` : '') + (g ? `<em class="goal70">Goal <span>${g}</span></em>` : ''); };
 const fixLab = p => fixCost(p) ? fixCost(p) + ' 🟡' : 'Free';
 const fixCost = p => fixCost0(p);
-const fixCost0 = p => { if (!p) return CFG.COST; let x = p.s.total >= 90 ? 6 : p.s.total >= 85 ? 5 : p.s.total >= 80 ? 4 : p.s.total >= 75 ? 3 : p.s.total >= 70 ? 2 : 1; return Math.round(25 * 2 * x / 5) * 5; };
+const fixCost0 = p => { if (!p) return CFG.COST; /* pricier */ const v = p.s.total; return v >= 85 ? 10000 : v >= 80 ? 6000 : v >= 75 ? 2500 : v >= 70 ? 1500 : 50; };
 function needCardHTML(p) {
   const cost = fixCost(p), have = S.gems, short = Math.max(0, cost - have);
   return `<div class="needc" id="needC"><div class="nc-top">${gemIcon('')}<b>${have} / ${cost} coins</b><span>${short} to go</span></div><i class="nc-bar"><i style="width:${Math.min(100, have / cost * 100)}%"></i></i>
@@ -5458,7 +5458,7 @@ function openGemBattle(stake, after, opt = {}) {
         const again = () => { closeSheet(); window.__dxCur = CASH ? 'cash' : 'gems'; window.__h2hMe = p && fit(p) ? p.id : ((S.photos || []).find(fit) || {}).id; if (!CASH) { window.__dxO = o; window.__rvNext = rv.src; } setTimeout(() => window.__toDuel('h2h'), 280); };
         const paint = (b, tone, h, f) => { b.className = b.className.replace(/\bpay-\w+/g, '') + ' li-' + tone; b.innerHTML = `<span class="li-t">${h}</span>`; LI0.tone(b, tone); b.onclick = f; }, setLink = () => { if (other && rich) { link.textContent = CASH ? `Rematch · ${$$(stake)}` : `Rematch · ${stake} coins`; link.onclick = again; } else { link.textContent = 'Back to voting'; link.onclick = vote; } };
         if (best) { const lv = [70, 80, 90].find(x => p.s.total < x), left = lv - p.s.total; U('.pen p').insertAdjacentHTML('afterend', `<p class="li-n"><em>${nm}</em> is ${left <= 5 ? 'just ' : ''}${left} point${left === 1 ? '' : 's'} from ${LI0.lv[lv]}!</p>`); setLink();
-          if ((S.gems || 0) >= best.price) paint(main, 'gold', `Improve ${nm} · ${CN}${best.price}`, () => { closeSheet(); window.__imr = { pid: p.id, coin: !CASH, o, src: rv.src, stake }; LI0.go(p, best); });
+          if ((S.gems || 0) >= best.price) paint(main, 'gold', `Improve ${nm} · ${CN}${best.price.toLocaleString('en-US')}`, () => { closeSheet(); window.__imr = { pid: p.id, coin: !CASH, o, src: rv.src, stake }; LI0.go(p, best); });
           else { paint(main, 'blue', 'Vote to earn coins', vote); if (link.textContent === 'Back to voting') link.style.display = 'none'; } }
         else if (other && rich) { paint(main, CASH ? 'green' : 'gold', CASH ? `Rematch · ${$$(stake)}` : `Rematch · ${CN}${stake}`, again); }
         else { paint(main, 'blue', CASH ? 'Back to voting' : 'Vote to earn coins', vote); link.style.display = 'none'; }
@@ -8963,7 +8963,7 @@ setInterval(() => { try { const t = document.getElementById('vfTile'); if (t) t.
       const os = im2Opts(pp).filter(o => !o.max), o = os.find(x => x.k === IM2SEL) || os.slice().sort((a, b) => a.price - b.price)[0]; if (!o) return out;
       const have = Math.floor(S.gems), need = Math.max(0, o.price - have), pct = Math.min(100, Math.round(have / o.price * 100));
       const nb = b.cloneNode(false); nb.id = 'i2Short'; nb.className = 'im2-apply ia-short';
-      nb.innerHTML = `<i class="ia-fill" style="width:${pct}%"></i><span class="ia-t">${esc(o.v)}</span><span class="ia-p">${have} / ${o.price} ${gemIcon('ia-ci')}</span>`;
+      nb.innerHTML = `<i class="ia-fill" style="width:${pct}%"></i><span class="ia-t">${esc(o.v)}</span><span class="ia-p">${have.toLocaleString('en-US')} / ${o.price.toLocaleString('en-US')} ${gemIcon('ia-ci')}</span>`;
       b.replaceWith(nb);
       nb.onclick = () => { const rate = GAL.BASE * galMult(pp.s.total);
         openSheet(`<div class="shs shp"><div class="shp-ic">🪙</div><h2 class="shs-h">${need} more coins to ${esc(o.v.toLowerCase())}</h2>
@@ -9800,7 +9800,7 @@ const rdTake = rv => Math.min(rdCap(rv), Math.max(10, Math.round(rdBal(rv) * (.1
   const RX = /^(✨\s*)?(touch up|improve)\b/i, SKIP = '.pn, .pn-imp, .im2, .cn, .fixbtn, #doFix, #i2Go, [data-fix], [role=tablist], [role=tab], .jb-pop, .rv-res';
   function scan() { if (!S || !S.user) return; const c = cheapest(), g = Math.floor(S.gems || 0), short = c !== Infinity && g < c, need = c - g;
     document.querySelectorAll('button, .ea-go, .vg-cta, [data-gimp]').forEach(b => { if (b.closest(SKIP)) return;
-      if (b.dataset.nc) { if (!short) { b.innerHTML = b.dataset.nc; delete b.dataset.nc; b.classList.remove('nc-btn'); } else { const t = b.classList.contains('gx-i') ? `Earn ${need} more` : `🗳 Vote to earn ${need} more 🪙`; if (b.textContent !== t) b.textContent = t; } return; }
+      if (b.dataset.nc) { if (!short) { b.innerHTML = b.dataset.nc; delete b.dataset.nc; b.classList.remove('nc-btn'); } else { const t = b.classList.contains('gx-i') ? `${need.toLocaleString('en-US')} to go` : `🗳 Vote to earn ${need.toLocaleString('en-US')} more 🪙`; if (b.textContent !== t) b.textContent = t; } return; }
       if (!short) return; const t = (b.textContent || '').trim(); if (!RX.test(t) || /first, enter later/i.test(t)) return;
       b.dataset.nc = b.innerHTML; b.textContent = `🗳 Vote to earn ${need} more 🪙`; b.classList.add('nc-btn'); }); }
   setInterval(() => { try { scan(); } catch (e) {} }, 400);
@@ -11994,7 +11994,7 @@ const IM3 = { ICON: { light: '☀️', colour: '🎨', sharp: '🔍', bg: '🖼�
   LV: { 70: 'Gold', 80: 'Diamond', 90: 'Elite' } };
 let IM3RES = null, IM3CTX = null;
 // first upload: welcome touch-ups cost 25 each, so the gift covers a few in a row
-const im3Opts = p => im2Opts(p).map(o => IM3CTX && IM3CTX.push ? { ...o, price: Math.min(o.price, 25) } : o);
+const im3Opts = p => im2Opts(p).map(o => IM3CTX && IM3CTX.push && p.s.total < 70 ? { ...o, price: Math.min(o.price, 25) } : o);
 const im3El = () => IM3CTX ? IM3CTX.el : $('#studio'), im3P = () => IM3CTX ? IM3CTX.p : cur();
 function im3Dest(p) { try { const r = window.__GM.state().rows.find(x => x.list.some(q => q.id === p.id)); return r ? r.g : null; } catch (e) { return null; } }
 const im3Tc = v => v >= 90 ? 'plat' : v >= 80 ? 'dia' : v >= 70 ? 'gold' : 'silver';
@@ -12016,7 +12016,7 @@ function im3Render() {
   const price = sel ? sel.price : fixCost(p);
   const btn = lk ? `<button class="im3-go" disabled>In a competition · improve after it ends</button>`
     : maxed ? `<button class="im3-go" disabled>${nm} is at its best</button>`
-    : `<button class="im3-go" id="i3Go" ${sel ? '' : 'disabled'}><span>Improve to <i class="im3-tgt ${im3Tc(to)}">${to}</i></span><em><i class="im3-coin"></i>${price}</em></button>`;
+    : `<button class="im3-go" id="i3Go" ${sel ? '' : 'disabled'}><span>Improve to <i class="im3-tgt ${im3Tc(to)}">${to}</i></span><em><i class="im3-coin"></i>${price.toLocaleString("en-US")}</em></button>`;
   const bg = g && g.img ? `style="--i3bg:url('${g.img}')"` : '';
   st.innerHTML = `<div class="gl im2 im3${IM3CTX ? ' im3ctx' : ''}" ${bg}><div class="im3-top">${IM3CTX ? '' : `<button class="im3-bk" id="i3Back">‹ ${g ? esc(g.nm) : 'Gallery'}</button>`}<h2 class="im3-nm">${nm}<i class="im3-fl">🌸</i></h2></div>
     <div class="im3-ph"><i class="im3-spk">✦</i><img class="i3bg" src="${p.src}" alt="" aria-hidden="true"><img id="i3Img" src="${p.src}" alt="" style="filter:${look.f}"><i class="im2-vig" style="opacity:${look.vig}"></i><i class="im2-warm" style="opacity:${look.warm}"></i>${sel ? '<button class="im3-hold" id="i3Hold"><i class="im3-hic">‹|›</i><span class="pf-l">Hold to </span><span class="pf-c">compare</span></button>' : ''}${IM3CTX && IM3CTX.crop && p.src === p.orig ? '<button type="button" class="i3crop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="pf-x">Crop</span></button>' : ''}</div>
@@ -12069,7 +12069,7 @@ function im3Result(p) {
     <div class="im3-cmp i3w" id="i3Cmp" style="--cbg:url('${p.src}')"><img class="a" src="${p.src}" alt=""><img class="b" src="${R.before.src}" alt="" style="clip-path:inset(0 50% 0 0)"><span class="im3-lb l">Before</span><span class="im3-lb r">After</span><i class="im3-dv" style="left:50%"><b>‹ ›</b></i><span class="im3-hold"><i class="im3-hic">‹|›</i>Drag to compare</span></div>
     <div class="im3-card"><div class="im3-jump">${im3Medal(v0, 1, 'cur')}<span class="im3-ar"><b>+${d} point${d === 1 ? '' : 's'}</b><i></i></span>${im3Medal(v1, 1, 'new')}</div>
       <h3 class="im3-h">${msg}</h3><p class="im3-pay">${rdy ? `${nm} can play cash duels now` : ''}<i class="im3-coin" ${rdy ? 'hidden style="display:none"' : ''}></i>${rdy ? '' : !up && next ? `${IM3.LV[next]}: ${GAL.BASE * galMult(next)} coins per vote` : `Now earns ${pay} coin${pay === 1 ? '' : 's'} per vote`}</p></div>
-    <div class="im3-foot">${again ? `<button class="im3-go" id="i3Again"><span>Improve again</span><em><i class="im3-coin"></i>${again.price}</em></button><button class="im3-lk" id="i3Use">${IM3CTX.useLabel || 'Use improved photo'}</button>` : `<button class="im3-go" id="i3Use"><span><b class="im3-ck">✓</b> ${rdy ? 'Back to my cash duel' : C70 ? 'Keep improving' : IM3CTX && IM3CTX.useLabel ? IM3CTX.useLabel : 'Use improved photo'}</span></button><button class="im3-lk" id="i3Keep">↺ Keep original</button>`}</div></div>`;
+    <div class="im3-foot">${again ? `<button class="im3-go" id="i3Again"><span>Improve again</span><em><i class="im3-coin"></i>${again.price.toLocaleString("en-US")}</em></button><button class="im3-lk" id="i3Use">${IM3CTX.useLabel || 'Use improved photo'}</button>` : `<button class="im3-go" id="i3Use"><span><b class="im3-ck">✓</b> ${rdy ? 'Back to my cash duel' : C70 ? 'Keep improving' : IM3CTX && IM3CTX.useLabel ? IM3CTX.useLabel : 'Use improved photo'}</span></button><button class="im3-lk" id="i3Keep">↺ Keep original</button>`}</div></div>`;
   if (LI) { const u = st.querySelector('#i3Use'), k = st.querySelector('#i3Keep'); u.innerHTML = LIr ? `<span>Rematch</span><em><i class="im3-coin"></i>${LI.stake}</em>` : '<span>Back to voting</span>'; if (!LIr) window.__li.tone(u, 'blue'); if (LIr && k) k.textContent = 'Back to voting'; }
   if (up) { window.__lvDone = window.__lvDone || {}; window.__lvDone[p.id] = t1 === 'Platinum' ? 'Elite' : t1; } /* glowbig: no second pop */
   const box = st.querySelector('#i3Cmp'), b = box.querySelector('img.b'), dv = box.querySelector('.im3-dv');
@@ -12192,8 +12192,8 @@ window.__gmChips = lv => { const L = { 1: [['📷', 'Photo Duel'], ['🃏', 'Pai
     const imgs = [...new Set([...document.querySelectorAll('.tot-c img')].map(i => i.src).concat((S.photos || []).map(x => x.src)))].filter(Boolean).slice(0, 3);
     const bonus = typeof STREAK_GEMS === 'number' ? STREAK_GEMS : 15;
     c.innerHTML = `<div class="cpx" role="dialog" aria-modal="true" aria-labelledby="cpxT"><img class="cpx-pup" src="${PUP}" alt=""><button class="cpx-x" id="cpxX" aria-label="Close">✕</button>
-      <div class="cpx-card"><h2 id="cpxT"><i class="cpx-bu l"></i>${n ? 'Almost there!' : 'Need more coins?'}<i class="cpx-bu r"></i></h2>
-      ${n ? `<p class="cpx-need">You need <b>${n}</b> more coins</p>` : ''}
+      <div class="cpx-card"><h2 id="cpxT"><i class="cpx-bu l"></i>${n ? n > 500 ? 'Keep voting!' : 'Almost there!' : 'Need more coins?'}<i class="cpx-bu r"></i></h2>
+      ${n ? `<p class="cpx-need">You need <b>${n.toLocaleString("en-US")}</b> more coins</p>` : ''}
       <div class="cpx-pan"><div class="cpx-row"><span class="cpx-ph">${imgs.map((u, i) => `<img src="${u}" alt="" style="--r:${(i - 1) * 8}deg">`).join('')}</span><span class="cpx-ar">→</span><span class="cpx-cn"><i></i><i></i><i></i></span><b class="cpx-pl">+${bonus}</b></div>
         <p class="cpx-t1">${bonus} bonus coins every 3 votes</p><p class="cpx-t2">Plus coins for every vote!</p></div>
       <button class="cpx-go" id="cpxGo">Vote to earn <span>›</span></button>

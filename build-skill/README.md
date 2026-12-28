@@ -1768,3 +1768,5 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - notick.py (Dec 28, 10:49, "You don’t need a green tick"): the accuracy button on Vote has no tick while coins are on; the pause sign stays when they are paused. Runs last, after fairvote.py.
 
 - winright.py (Dec 28, 10:58, "the specific win sound and the coins should be reserved for a right vote"): no coin on the reels, no win sound and no coins of any kind on a wrong pick. The last vote of a mission (and of the card pack) has to be a right one; a wrong pick waits. Runs last, after notick.py.
+
+- pricier.py (Dec 28, 10:59): improving costs 50 under 70 (25 on a new photo), 1,500 and 2,500 to Diamond, 6,000 and 10,000 to Elite, about 20,000 from 70 to 90. Runs last, after winright.py.
