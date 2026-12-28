@@ -1766,3 +1766,5 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - fairvote.py (Dec 28, 10:12, "If you get it wrong, we shouldn't be rewarding you"; "Yeah, that's fine" to the 50/60 numbers): wrong picks pay nothing anywhere (the Photo Bank used to drop coins in on any vote, now only on a right pick while coins are on; it still fills with time). Accuracy meter pauses coins below 50% (was 30) and shows at 60% or lower (was 45). Crowd splits of 54/46 or closer don't move the meter. Runs last, after rollwide.py.
 
 - notick.py (Dec 28, 10:49, "You don’t need a green tick"): the accuracy button on Vote has no tick while coins are on; the pause sign stays when they are paused. Runs last, after fairvote.py.
+
+- winright.py (Dec 28, 10:58, "the specific win sound and the coins should be reserved for a right vote"): no coin on the reels, no win sound and no coins of any kind on a wrong pick. The last vote of a mission (and of the card pack) has to be a right one; a wrong pick waits. Runs last, after notick.py.
