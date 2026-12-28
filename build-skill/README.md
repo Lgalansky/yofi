@@ -1776,3 +1776,5 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - bestof.py (Dec 28, 11:16-11:42, "Let’s just call it best of category", "you choose your category"): Jackpot Duels are now Best of Category. One jackpot shared by all seven categories, a tile picker, $1 entries, one star per win, most stars takes 30% and stars share 70%. The photo to beat scores 80 or more. Never pay in settle() before S.jpNews is set: painting the wallet calls lgS() again. Runs last, after potion.py.
 
 - cardbar.py (Dec 28, 12:02, "The duel cards should only show cards you have earned"): My Duel Cards has no prices and no empty cards, and shows the potion bar. Buying is only on the duel screens. Runs last, after bestof.py.
+
+- topten.py (Dec 28, 12:03, "1. Yes"): Best of Category pays the 10 players with the most stars. 1st takes 30%, 2nd to 10th split 70% by stars. Runs last, after cardbar.py.
