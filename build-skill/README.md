@@ -1770,3 +1770,5 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - winright.py (Dec 28, 10:58, "the specific win sound and the coins should be reserved for a right vote"): no coin on the reels, no win sound and no coins of any kind on a wrong pick. The last vote of a mission (and of the card pack) has to be a right one; a wrong pick waits. Runs last, after notick.py.
 
 - pricier.py (Dec 28, 10:59): improving costs 50 under 70 (25 on a new photo), 1,500 and 2,500 to Diamond, 6,000 and 10,000 to Elite, about 20,000 from 70 to 90. Runs last, after winright.py.
+
+- potion.py (Dec 28, 11:09, "Happy with potion"): win a Duel Card at 85% accuracy (17 of the last 20), Poison and Reverse turn about, 20 new votes between wins, none while holding 2 of that card; shown in the panel under the dial only. Cash duels give both players one Poison and one Reverse; own cards are for coin duels. Checks still needed before live: legal view on Poison in cash duels. Runs last, after pricier.py.

@@ -185,7 +185,7 @@ Cards page: three wide photo cards, no names, no coin column.
 - Every reveal has a sound: tear, whoosh, shimmer, fly, land. The slot tile has the whoosh and shimmer as it grows, a pop when tapped. All follow the speaker button.
 
 ## Buying Duel Cards with coins (Dec 27, 2026)
-- Poison and Reverse cost 250 coins each. Card packs hold only puppies; the first coin duel gives one free Poison.
+- Poison and Reverse cost 250 coins each, or are won at 85% voting accuracy (17 of 20; hold 2 of each). They are for coin duels. In cash duels both players always get one of each. Card packs hold only puppies; the first coin duel gives one free Poison.
 - The price sits on a gold button with the coin (My Duel Cards) or inside the action ("Poison · 250", "Send it back · 250"). When coins are spent, a gold "−250" rises and coins scatter.
 - A Reverse is never bought automatically: no tap, no charge.
 - Cash duels: small cards under both photos, a green tick when held, "+250" to add one. At most one of each, both players the same, nothing for sale once it starts.
