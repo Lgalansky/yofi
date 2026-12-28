@@ -1786,3 +1786,5 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - grabsound.py (Dec 28, 12:20, "No sound in raids", "I like the balance on navy background like the pre reg"): sounds for every step of a grab and for the While you were away pop (window.__snd), never the voting win sound. The cash and coins bar is white on navy #1E3A6E everywhere. Runs last, after onejack.py.
 
 - duelsound.py (Dec 28, 12:29, "All the duels need sound"): start, every vote or point, drum roll, win, loss and draw sounds in Photo, Judge, Pairs, Friend and Best of Category duels and the two championships; coin pings on the winnings pop. Never the voting win sound. Runs last, after grabsound.py.
+
+- crownfun.py (Dec 28, 13:18, "Removal 1 big jackpot wording form start screen and make more fun"): the start page Best of Category card has no "One big jackpot". Category photos deal themselves with a crown dropping on each ("Got a better pet photo?"), coins hop by the prize, $1 entry is stated. Runs last, after duelsound.py.
