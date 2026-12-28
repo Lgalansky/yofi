@@ -1842,7 +1842,7 @@ function winPop(amt, cur, label, o = {}) {
     <p class="wp-lbl">${isCash ? 'Added to your cash' : 'Added to your coins'}</p>
     <button class="bt-cta" id="wpGo">${isCash ? 'Collect my cash' : 'Collect my coins'}</button></div>`;
   c.classList.add('on', 'cr');
-  const el = $('#wpN'), t0 = performance.now(), D = 1100;
+  window.__snd('coins'); const el = $('#wpN'), t0 = performance.now(), D = 1100;
   const tick = now => { if (!el.isConnected) return; const k = Math.min(1, (now - t0) / D); el.textContent = show(amt * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) el.textContent = show(amt); else requestAnimationFrame(tick);
   let done = false; const close = () => { if (done) return; done = true; c.classList.remove('on', 'cr'); c.innerHTML = ''; setTimeout(boom, 80); };
@@ -4429,7 +4429,7 @@ function qsRun() { const id = window.__qsSet, pr = window.__qsPractice, pairs = 
     const P = $('#qsP'); P.innerHTML = [['a', p.a, p.pa], ['b', p.b, 100 - p.pa]].map(([k, x, sh]) => `<button data-cp="${k}"><img src="${x.src}" alt=""><span class="cpr-pc" data-sh="${sh}"></span><em class="qs2-ck"></em></button>`).join('<span class="qs2-vs">VS</span>');
     P.classList.remove('done'); P.classList.add('in'); setTimeout(() => P.classList.remove('in'), 320);
     P.querySelectorAll('[data-cp]').forEach(btn => btn.onclick = () => { if (lock) return; lock = true;
-      const win = (btn.dataset.cp === 'a') === (p.pa >= 50), sh = Math.max(p.pa, 100 - p.pa); res.push(win); if (win) right++; i++;
+      const win = (btn.dataset.cp === 'a') === (p.pa >= 50), sh = Math.max(p.pa, 100 - p.pa); res.push(win); window.__snd(win ? 'good' : 'miss'); if (win) right++; i++;
       P.classList.add('done'); P.querySelectorAll('.cpr-pc').forEach(e => e.textContent = e.dataset.sh + '%');
       P.querySelectorAll('[data-cp]').forEach(b2 => b2.classList.add(((b2.dataset.cp === 'a') === (p.pa >= 50)) ? 'crowd' : 'not'));
       btn.classList.add(win ? 'ok' : 'bad'); if (win) btn.insertAdjacentHTML('beforeend', '<b class="qs2-plus">+1</b>');
@@ -4441,7 +4441,7 @@ function qsRun() { const id = window.__qsSet, pr = window.__qsPractice, pairs = 
       setTimeout(() => { if (!$('#qsP')) return;
         if (i < SPR_N) { F.className = 'qs2-fb'; F.innerHTML = `<span class="qs2-fbi">👆</span><span><b>Tap your pick</b><small>${SPR_N - i} pair${SPR_N - i > 1 ? 's' : ''} to go</small></span>`; draw(); }
         else { clearInterval(clk); window.__qsRes = res.slice(); if (!pr) { $('#coach').classList.remove('on', 'cr'); window.__wait.judge({ st: window.__qsStake || 2, set: id, right, ms: Date.now() - t0, res: res.slice() }); return; } sprDone(id, right, Date.now() - t0); } }, 1050); }); };
-  draw(); }
+  draw(); window.__duelGo(); }
 function sprDone(id, right, ms) { const pr = window.__qsPractice, O = Object.assign({}, qsOpp(id), (pr ? window.__dxJp : window.__dxJ) ? { h: pr ? window.__dxJp : window.__dxJ } : {}), st = window.__qsStake || 2, mine = window.__qsRes || [];
   const won = right > O.sc || (right === O.sc && ms <= O.ms), pay = pr ? QS_COIN_PAY[0] : qsPay(st)[0], diff = Math.abs(O.sc - right), oh = '@' + esc(O.h);
   if (pr) { S.qsTried = 1; if (won) { S.gems = (S.gems || 0) + pay; setTimeout(paintGems, 200); } save(); }
@@ -4964,7 +4964,14 @@ function maybeEnhanceNudge() {
   const sShine = go5((t, big) => { tone(t, 98, .35, .5, 'sine', 55); (big ? G5 : G5.slice(0, 4)).forEach((f, i) => bell(t + i * .065, f, .2)); [392, 494, 587].forEach(f => tone(t + .02, f, 1, .1, 'triangle')); for (let i = 0; i < 7; i++) tone(t + .4 + i * .07, 2600 + (i * 977) % 1900, .12, .035, 'sine'); });
   const sRip = go5(t => { for (let i = 0; i < 9; i++) noise(t + i * .03, .05, .35 + (i % 3) * .16, 2300 + i * 240); sweep(t, .34, .6, 1400, 5200, .6); tone(t + .02, 150, .12, .35, 'sine', 70); });
   const sFly = go5(t => sweep(t, .42, .55, 700, 2600)), sLand = go5((t, i = 0) => { noise(t, .05, .5, 700); tone(t, 170, .12, .5, 'sine', 80); bell(t + .02, G5[2 + i], .24); bell(t + .09, G5[3 + i], .24, .9); }), sPop = go5(t => { tone(t, 420, .1, .4, 'sine', 980); noise(t, .04, .3, 2600); }), sRustle = go5(t => { noise(t, .06, .3, 3400); noise(t + .07, .05, .22, 4200); });
-  /* welreel */ window.__wReel = { rise: sRise, shine: sShine, rip: sRip, fly: sFly, land: sLand, pop: sPop, rustle: sRustle, sy: SY, spin: sSpin, stop: sStop, drum: sDrum, win: sWin, /* grabsound */ miss: sMiss, tick: n => { if (!audio()) return; const t = ac.currentTime + .005; tone(t, 430 + n * 16, .06, .2, 'triangle'); noise(t, .02, .16, 2400); } };
+  /* welreel */ window.__wReel = { rise: sRise, shine: sShine, rip: sRip, fly: sFly, land: sLand, pop: sPop, rustle: sRustle, sy: SY, spin: sSpin, stop: sStop, drum: sDrum, win: sWin, /* grabsound */ /* duelsound */ vote: (mine, k = 0) => { if (!audio()) return; const t = ac.currentTime + .005; if (mine) { const f = 587 * Math.pow(1.0595, Math.min(12, k)); tone(t, f, .13, .3, 'triangle', f * 1.12); tone(t, f * 2, .07, .08); } else tone(t, 247, .13, .28, 'triangle', 208); },
+    good: () => { if (!audio()) return; const t = ac.currentTime + .005; [784, 1175].forEach((f, i) => { tone(t + i * .08, f, .24, .26, 'triangle'); tone(t + i * .08, f * 2, .12, .07); }); },
+    fan: () => { if (!audio()) return; const t = ac.currentTime + .03; [[0, 392, .14], [.13, 523, .14], [.26, 659, .14], [.39, 784, .2], [.6, 659, .12], [.73, 1047, .7]].forEach(([d, f, l]) => { tone(t + d, f, l + .08, .28, 'triangle'); tone(t + d, f / 2, l + .08, .2); tone(t + d, f * 1.5, l, .07); }); noise(t, .08, .4, 500); noise(t + .73, .2, .3, 5200); [2093, 2637, 3136].forEach((f, i) => tone(t + .85 + i * .08, f, .2, .07)); },
+    lose: () => { if (!audio()) return; const t = ac.currentTime + .03; [[0, 392], [.17, 349], [.34, 262]].forEach(([d, f]) => tone(t + d, f, d > .3 ? .5 : .2, .22, 'triangle', f * .95)); },
+    draw: () => { if (!audio()) return; const t = ac.currentTime + .03; [0, .18].forEach(d => tone(t + d, 523, .2, .24, 'triangle')); },
+    coins: () => { if (!audio()) return; const t = ac.currentTime + .02; for (let i = 0; i < 14; i++) { const f = 1568 + i * 74; tone(t + i * .075, f, .09, .11); tone(t + i * .075 + .012, f * 1.5, .06, .05); } },
+    miss: sMiss, tick: n => { if (!audio()) return; const t = ac.currentTime + .005; tone(t, 430 + n * 16, .06, .2, 'triangle'); noise(t, .02, .16, 2400); } };
+  let dsAt = 0; window.__duelEnd = r => { if (Date.now() - dsAt < 2500) return; dsAt = Date.now(); window.__snd(['lose', 'fan', 'draw', 'land'][r]); }; window.__duelGo = () => { window.__snd('fly'); setTimeout(() => window.__snd('land', 0), 330); };
   window.__snd = (f, ...a) => { try { window.__wReel[f](...a); } catch (e) {} };
   setInterval(() => { try { place(); if (!busy && !S.rlSp && S.rlQ && S.rlQ.length) { const k = S.rlQ.shift(); S.rlSp = { k, n: k === 'coins' ? 100 : 0 }; save(); } } catch (e) {} }, 200);
 })();
@@ -5431,16 +5438,16 @@ function openGemBattle(stake, after, opt = {}) {
     const help = () => { const p = U(''.trim()) || $('#gb .pdu'); if (!p || p.querySelector('.phl')) return; const h0 = hold; hold = 1; p.insertAdjacentHTML('beforeend', `<div class="phl" role="dialog" aria-label="How it works"><h4>How it works</h4><p>${JD ? `You both judged the same 10 pairs. Most points wins ${AMT(prize)}. If you tie, the faster judge wins.` : `15 people vote. Most votes wins ${AMT(prize)}.`}</p>${ON ? `<div>${DC.card('psn')}<p><b>Poison</b> ${JD ? 'takes 2 points off a judge. The poisoned judge loses ties.' : `takes 3 votes off a photo. A poisoned photo loses ties${opt.jp ? '' : ' and sits out duels for 4 hours'}.`}</p></div><div>${DC.card('rev')}<p><b>Reverse</b> sends Poison back. If you have one and don’t tap in time, it plays by itself.</p></div><p>${CASH ? 'In cash duels you both get one Poison and one Reverse. Your own cards are for coin duels.' : `Each card costs ${DC.PRICE} coins.`}</p>` : ''}<button type="button" class="pgo">Got it</button></div>`); p.querySelector('.phl .pgo').onclick = () => { p.querySelector('.phl').remove(); hold = h0; }; };
     // left the duel early: a planned attack still lands, and a Reverse plays by itself
     const gone = () => { if (!plan) return; plan = 0; if (B.rev > 0) { useRev(); toast(`${rn} poisoned you. Your Reverse sent it back!`); } else { hitMe(); toast(JD ? `${rn} poisoned you: 2 points lost` : `${rn} poisoned ${DC.name(mine)}: 3 votes lost`); } };
-    tray();
+    tray(); window.__duelGo();
     const iv = suspInt(() => {
       if (!$('#gbV')) { clearInterval(iv); gone(); ended(); return; }
       if (hold && $('#sheet').classList.contains('on')) return; if (plan && v >= plan) { if (pr) plan = 0; else if (!$('#sheet').classList.contains('on')) gone(); else { attack(); return; } }
-      if (seq[v]) m++; if (JD && JD.th[v]) jr++; v++;
+      const my1 = seq[v]; if (seq[v]) m++; if (JD && JD.th[v]) jr++; v++; window.__snd('vote', my1, m); if (v === N - 1) setTimeout(() => { if ($('#gbV') && !hold) window.__snd('drum', 1150); }, 420);
       const share = m / v * 100;
       $('#gbM').style.width = share + '%'; $('#gbR').style.width = (100 - share) + '%';
       nums(); $('#gbV').textContent = `${v} of ${N} votes`;
       if (v < N) return;
-      clearInterval(iv); ended(); if (opt.jp) { const f = fin(); opt.jp.fin(f[2], f[0], f[1], note ? note + (f[0] === f[1] ? ', and it breaks the tie' : '') : ''); return; } m = fin()[0]; $('#gb').classList.remove('dc-on', 'dc-ev', 'dc-pm', 'dc-pr');
+      clearInterval(iv); ended(); window.__duelEnd(fin()[2] ? 1 : 0); if (opt.jp) { const f = fin(); opt.jp.fin(f[2], f[0], f[1], note ? note + (f[0] === f[1] ? ', and it breaks the tie' : '') : ''); return; } m = fin()[0]; $('#gb').classList.remove('dc-on', 'dc-ev', 'dc-pm', 'dc-pr');
       const rvv = fin()[1], pct = Math.round(m / Math.max(1, m + rvv) * 100), nx = after && after();
       $('#gb').innerHTML = `${head}<p class="kg2-fin">Final result</p><div class="kg2-crown">${won ? '🏆' : '🟡'}</div>
         <h2 class="kg2-h">${won ? 'You win!' : `@${esc(o.h)} wins`}</h2><p class="kg2-score">Final vote · ${Math.max(m, rvv)}–${Math.min(m, rvv)}</p>${note ? `<p class="dcn">${note}${m === rvv ? ', and it breaks the tie' : ''}</p>` : ''}
@@ -7822,7 +7829,7 @@ function gsList(rows, total, paidN) { // rows sorted by rank, each { rank, nm, i
   if (last <= paidN && paidN < total) out += cut();
   if (last < total) out += `<div class="gpl-gap">+ ${total - last} more</div>`;
   return `<div class="gpl">${out}</div>`; }
-function gsResultSheet(o) { // { ic, nm, sub, head, headSub, won, box:{k,b,s}, mid, go:{t,fn}, link:{t,fn} }
+function gsResultSheet(o) { window.__duelEnd(o.won ? 1 : /final/i.test(o.sub || '') ? 0 : 3); // { ic, nm, sub, head, headSub, won, box:{k,b,s}, mid, go:{t,fn}, link:{t,fn} }
   try { const c = $('#coach'); c.classList.remove('on', 'cr'); c.innerHTML = ''; } catch (e) {}
   openSheet(`<div class="pj gs gr ${o.won ? 'won' : 'lost'}">${o.won ? '<div class="wr-cf" aria-hidden="true">' + [...Array(14)].map((_, i) => `<i style="left:${(i * 37) % 95}%;animation-delay:${(i * .11).toFixed(2)}s"></i>`).join('') + '</div>' : ''}
     <div class="pj-top"><span class="pj-t">${o.ic} ${o.nm}</span><button class="pj-x" data-shclose aria-label="Close">✕</button></div><p class="gs-what">${o.sub}</p>
@@ -9486,7 +9493,7 @@ seedAt = function () { const pr = seedPair(); return pr[0]; };
         const lab = win ? (p.t ? (m === 'crowd' ? 'Tough pick! +2' : 'Tough one! ✓') : '✓ Right!') : (m === 'streak' && was ? `✗ 🔥 ${was} lost` : '✗ Missed');
         btn.insertAdjacentHTML('beforeend', `<b class="cpr-res ${win ? 'ok' : 'bad'} ${win && p.t ? 'jc-tough' : ''}">${lab}</b>`);
         if (win) try { const r0 = vfRel(btn); vfPop($('#shell'), r0.x + r0.w / 2, r0.y + r0.h / 2, ['#3CCB8A', '#F3D27A', '#fff'], p.t ? 30 : 18); } catch (e) {}
-        res.push(win); if (win) { run++; pts += p.t && m === 'crowd' ? 2 : 1; } else run = 0;
+        res.push(win); window.__snd(win ? 'good' : 'miss'); if (win) { run++; pts += p.t && m === 'crowd' ? 2 : 1; } else run = 0;
         const lv = c.querySelector('.jc-live'); if (lv) { lv.outerHTML = live(); const nb = c.querySelector('.jc-live'); if (nb) nb.classList.add(win ? 'up' : 'down'); }
         if (m === 'streak') $('#jcAct').innerHTML = '';
         { const d = c.querySelectorAll('.cpr-steps i')[i]; if (d) d.className = 'd ' + (win ? 'w' : 'l'); }
@@ -11193,16 +11200,16 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       <div class="pp-foot"${o.mode === 'duel' ? ' data-pxb' : ''}><span>${o.mode === 'duel' ? `Prize · ${o.coin ? '200 coins' : money(PRIZE)}` : `Win ${COIN_REWARD} coins`}</span><button class="rv-lk" data-quit>Leave round</button></div>`);
     if (o.mode === 'duel') { d.classList.add('ppx'); PX.init(d); } else d.querySelector('[data-quit]').onclick = () => { if (G && G.mode === 'duel' && !G.over) { if (!confirmLeave()) return; } close(); };
     let n = 2; const msg = d.querySelector('[data-msg]');
-    const peek = () => { if (!G) return; if (n > 0) { msg.textContent = `Memorise · ${n}s`; n--; G.tm = setTimeout(peek, 1000); return; }
-      d.querySelectorAll('.pp-c').forEach(c => c.classList.remove('up')); msg.textContent = 'Flip two cards'; G.lock = false; G.t0 = Date.now(); if (G.mode === 'duel') PX.bar(); };
+    const peek = () => { if (!G) return; if (n > 0) { msg.textContent = `Memorise · ${n}s`; window.__snd('tick', 6 - n * 2); n--; G.tm = setTimeout(peek, 1000); return; }
+      d.querySelectorAll('.pp-c').forEach(c => c.classList.remove('up')); msg.textContent = 'Flip two cards'; window.__snd('fly'); G.lock = false; G.t0 = Date.now(); if (G.mode === 'duel') PX.bar(); };
     peek();
     d.querySelectorAll('.pp-c').forEach(c => c.onclick = () => flip(+c.dataset.i)); }
   function confirmLeave() { toast('Finish the round · your entry is in'); return false; }
   function flip(i) { if (!G || G.lock || G.hold || G.over) return; const d = document.getElementById('pp'), c = d.querySelector(`.pp-c[data-i="${i}"]`);
-    if (!c || c.classList.contains('up')) return; c.classList.add('up'); G.pick.push(i);
+    if (!c || c.classList.contains('up')) return; c.classList.add('up'); window.__snd('tick', G.pick.length * 4); G.pick.push(i);
     if (G.pick.length < 2) return;
     const [a, b] = G.pick; G.pick = []; G.used++; G.turns--; const match = G.deck[a] === G.deck[b];
-    if (match) { G.got.add(G.deck[a]); [a, b].forEach(k => d.querySelector(`.pp-c[data-i="${k}"]`).classList.add('got')); }
+    setTimeout(() => window.__snd(...(match ? ['good'] : ['vote', 0])), 160); if (match) { G.got.add(G.deck[a]); [a, b].forEach(k => d.querySelector(`.pp-c[data-i="${k}"]`).classList.add('got')); }
     else { G.lock = true; setTimeout(() => { if (!G) return; [a, b].forEach(k => d.querySelector(`.pp-c[data-i="${k}"]`).classList.remove('up')); G.lock = false; }, 750); }
     meter(d);
     G.hist.push(G.got.size); if (G.mode === 'duel' && PX.turn()) return;
@@ -11267,7 +11274,7 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     const me = d.querySelector('[data-me]'); if (me) me.textContent = n; const msg = d.querySelector('[data-msg]'); if (msg && !G.over) msg.textContent = G.turns === 1 ? 'Last turn!' : 'Flip two cards'; }
   // ---- results ---- /* pairsstage */
   const PDVS = '<svg viewBox="0 0 90 76" aria-hidden="true"><polygon points="45.0,7.0 54.3,14.4 71.4,12.9 69.3,24.3 87.8,30.9 73.5,38.0 87.8,49.1 69.3,55.7 71.4,67.1 54.3,61.6 45.0,79.0 35.7,61.6 18.6,67.1 20.7,55.7 2.2,49.1 16.5,38.0 2.2,30.9 20.7,24.3 18.6,12.9 35.7,14.4" fill="#EE5A45" stroke="#fff" stroke-width="3"/><text x="45" y="49" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="26" fill="#fff">VS</text></svg>';
-  function stage(title, body, main, back) { close(); openSheet(`<div class="pds"><div class="dst-rib">${window.__dstRib(title)}</div><button class="pds-x" data-pdx aria-label="Close">✕</button>${body}</div>`, { full: true, cover: true });
+  function stage(title, body, main, back) { window.__duelEnd(title === 'You won!' || /Board cleared/.test(body) ? 1 : /draw/.test(title) ? 2 : 0); close(); openSheet(`<div class="pds"><div class="dst-rib">${window.__dstRib(title)}</div><button class="pds-x" data-pdx aria-label="Close">✕</button>${body}</div>`, { full: true, cover: true });
     const d = document.getElementById('sheetBody'), shut = () => { closeSheet(); back(); }; d.querySelector('[data-pdx]').onclick = shut; const l = d.querySelector('[data-back]'); if (l) l.onclick = shut; const a = d.querySelector('[data-a]'); if (a) a.onclick = () => { closeSheet(); setTimeout(main, 240); }; return d; }
   const mePic = () => { const u = S.user && S.user.pic; return u && /^(data:|blob:|http|\.|\/)/.test(u) ? u : ''; };
   const meFace = () => mePic() ? `<img src="${mePic()}" alt="">` : `<span class="pds-i">${esc((S.user && S.user.h || 'Y').charAt(0).toUpperCase())}</span>`;
@@ -11679,7 +11686,7 @@ ${lvl < 1 ? `      <div class="gx-sec"><h2>Quick Duels</h2></div>${banner(1)}<di
       const e = Q().find(x => state(x) === 'ready' && !x.ask), pn = document.getElementById('panes'), at = pn && pn.dataset.at; if (!e || Date.now() - T0 < 2500 || !/^(judge|studio|gallery)$/.test(at || '') || (window.__mrBusy && window.__mrBusy()) || (window.__mrDone && window.__mrDone())) { asked = 0; return; }
       if (!asked) { asked = Date.now(); return; } if (Date.now() - asked < 1200) return; asked = 0; e.ask = 1; save();
       const p = e.pid && mineOf(e), ph = e.kind === 'photo' || e.kind === 'jp';
-      pop('Your result is in!', `${pair(e)}<h2>${p ? `Did ${esc(alName(p))} win?` : 'Did you win?'}</h2><p class="pds-l">Your ${NMS[e.kind]} with ${esc(rvName(e.h))} has finished.</p>`, 'Watch the reveal', () => reveal(e.id), 'Later', () => {}); }
+      window.__snd('pop'); pop('Your result is in!', `${pair(e)}<h2>${p ? `Did ${esc(alName(p))} win?` : 'Did you win?'}</h2><p class="pds-l">Your ${NMS[e.kind]} with ${esc(rvName(e.h))} has finished.</p>`, 'Watch the reveal', () => reveal(e.id), 'Later', () => {}); }
     const bindW = r => r.querySelectorAll('[data-wrev]').forEach(b => b.onclick = () => { closeSheet(); setTimeout(() => reveal(b.dataset.wrev), 280); });
     setInterval(() => { try { tick(); } catch (e) {} }, 600);
     return { Q, rows, bindW, reveal, state, photo: o => { const rv = battleRival(o.cat), h = window.__wH || ''; window.__wH = window.__wKnown = ''; add({ kind: 'photo', st: o.st, pid: o.pid, rs: (SEED.find(x => x.src === rv.src) || {}).id, h }, 'pd'); },

@@ -1784,3 +1784,5 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - onejack.py (Dec 28, 12:17, "The start page has all the jackpot duels. Needs fixing"): one Best of Category card on the start page in place of seven, opening the current photo step. The $2 and prize-per-category wording is gone. Runs last, after cardmeter.py.
 
 - grabsound.py (Dec 28, 12:20, "No sound in raids", "I like the balance on navy background like the pre reg"): sounds for every step of a grab and for the While you were away pop (window.__snd), never the voting win sound. The cash and coins bar is white on navy #1E3A6E everywhere. Runs last, after onejack.py.
+
+- duelsound.py (Dec 28, 12:29, "All the duels need sound"): start, every vote or point, drum roll, win, loss and draw sounds in Photo, Judge, Pairs, Friend and Best of Category duels and the two championships; coin pings on the winnings pop. Never the voting win sound. Runs last, after grabsound.py.
