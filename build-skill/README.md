@@ -1778,3 +1778,5 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - cardbar.py (Dec 28, 12:02, "The duel cards should only show cards you have earned"): My Duel Cards has no prices and no empty cards, and shows the potion bar. Buying is only on the duel screens. Runs last, after bestof.py.
 
 - topten.py (Dec 28, 12:03, "1. Yes"): Best of Category pays the 10 players with the most stars. 1st takes 30%, 2nd to 10th split 70% by stars. Runs last, after cardbar.py.
+
+- cardmeter.py (Dec 28, 12:14, "I like 85 perc and the voting stats"): My Duel Cards shows the accuracy dial, "Reach 85% to win a ..." and "Get 17 of your last 20 right" in place of the purple bar. The accuracy pop uses the same words. Runs last, after topten.py.
