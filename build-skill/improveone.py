@@ -1,4 +1,4 @@
-"""One Improve screen everywhere (Dec 28, 13:38, Larry: "He pop up improve click takes you to old improve screen with smaller photo"). Runs last, after crownfun.py.
+"""One Improve screen everywhere (Dec 28, 13:38, Larry: "He pop up improve click takes you to old improve screen with smaller photo"). Runs last, after nobigwords.py.
 usage: python3 improveone.py in.html out.html
 - Improve from any pop, mission, lost duel, Photo Bank or the Gallery now uses the same full-height card and big photo as the new-photo step: top bar and bottom menu step aside while it is open, and come back when it closes.
 - The photo sizes itself (photofit) to the room this gives, so there is no second size to keep in step."""

@@ -1787,6 +1787,6 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 
 - duelsound.py (Dec 28, 12:29, "All the duels need sound"): start, every vote or point, drum roll, win, loss and draw sounds in Photo, Judge, Pairs, Friend and Best of Category duels and the two championships; coin pings on the winnings pop. Never the voting win sound. Runs last, after grabsound.py.
 
-- crownfun.py (Dec 28, 13:18, "Removal 1 big jackpot wording form start screen and make more fun"): the start page Best of Category card has no "One big jackpot". Category photos deal themselves with a crown dropping on each ("Got a better pet photo?"), coins hop by the prize, $1 entry is stated. Runs last, after duelsound.py.
+- nobigwords.py (Dec 28, 13:51, "All I wanted you to do was remove the wording, just add it back now as it was"): the start page Best of Category card is the onejack.py one again, without "One big jackpot". crownfun.py (moving photos, crown) was undone and removed: do not redesign this card.
 
-- improveone.py (Dec 28, 13:38, "pop up improve click takes you to old improve screen with smaller photo"): one Improve screen everywhere. The in-app one (#studio) now hides the top bar and menu and uses the same card and big photo as the new-photo step. Runs last, after crownfun.py.
+- improveone.py (Dec 28, 13:38, "pop up improve click takes you to old improve screen with smaller photo"): one Improve screen everywhere. The in-app one (#studio) now hides the top bar and menu and uses the same card and big photo as the new-photo step. Runs last, after nobigwords.py.
