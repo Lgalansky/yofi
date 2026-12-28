@@ -1772,3 +1772,5 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - pricier.py (Dec 28, 10:59): improving costs 50 under 70 (25 on a new photo), 1,500 and 2,500 to Diamond, 6,000 and 10,000 to Elite, about 20,000 from 70 to 90. Runs last, after winright.py.
 
 - potion.py (Dec 28, 11:09, "Happy with potion"): win a Duel Card at 85% accuracy (17 of the last 20), Poison and Reverse turn about, 20 new votes between wins, none while holding 2 of that card; shown in the panel under the dial only. Cash duels give both players one Poison and one Reverse; own cards are for coin duels. Checks still needed before live: legal view on Poison in cash duels. Runs last, after pricier.py.
+
+- bestof.py (Dec 28, 11:16-11:42, "Let’s just call it best of category", "you choose your category"): Jackpot Duels are now Best of Category. One jackpot shared by all seven categories, a tile picker, $1 entries, one star per win, most stars takes 30% and stars share 70%. The photo to beat scores 80 or more. Never pay in settle() before S.jpNews is set: painting the wallet calls lgS() again. Runs last, after potion.py.
