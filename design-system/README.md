@@ -219,3 +219,5 @@ Blue prize head, 22px category heading, wide picture (178px, 4px white edge, 24p
 - The cash and coins bar at the top is white on navy #1E3A6E with a 3px white ring, the same as the coins on the welcome votes (Dec 28).
 
 Start page (Dec 28, 2026, `startpick.py`): category tiles are photos with a white bold name at the bottom; the selected one has a blue ring and a blue tick. One blue button below, then the navy, gold-edged Best of Category card with one green button.
+
+Vote reels while coins are paused (Dec 29, 2026, `rightlook.py`): a right pick lands on three green ticks with a green "Right pick!" label; a wrong pick keeps mixed reels and the grey "Not this time".
