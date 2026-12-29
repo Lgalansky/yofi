@@ -7488,7 +7488,7 @@ function jgVote(ok) {
   save(); try { paintGems(); } catch (e) {} jgPaint(ok);
   if (msg) setTimeout(() => toast(`${msg.t} ${msg.s}`), 900);
 }
-setInterval(() => { const n = S.eyeN || 0; if (n > JG_SEEN) { const ok = (S.eyeOk || 0) > JG_OK; JG_SEEN = n; JG_OK = S.eyeOk || 0; jgVote(ok); } }, 250);
+setInterval(() => { const n = S.eyeN || 0; /* freshcount */ if (n < JG_SEEN) { JG_SEEN = n; JG_OK = S.eyeOk || 0; } if (n > JG_SEEN) { const ok = (S.eyeOk || 0) > JG_OK; JG_SEEN = n; JG_OK = S.eyeOk || 0; jgVote(ok); } }, 250);
 // the pill: days stay the number; the ring is your progress to the next judge level
 function jgPaint(pop) { const b = $('#sFlame'); if (!b) return; let r = b.querySelector('.jg-ring'); const fl = b.querySelector('.fl');
   if (!r && fl) { fl.insertAdjacentHTML('beforebegin', '<i class="jg-ring" aria-hidden="true"></i>'); r = b.querySelector('.jg-ring'); }
@@ -8477,7 +8477,7 @@ stealSheet = function (o = {}) { try { closeSheet(); } catch (e) {} try { const 
   if (!S.photos.some(x => x.s && !x.heldBy)) { toast('Add a photo to your gallery to play for cards'); return; }
   stlDay().n++; save(); setTimeout(() => back ? raidBack(back) : raidStart(), 120); };
 // watch each vote
-setInterval(() => { try { const n = S.eyeN || 0; if (n <= VF_N) { VF_G = S.gems; vfShPaint(); return; } const ok = (S.eyeOk || 0) > VF_OK && !(window.__mt && window.__mt.dry); VF_N = n; VF_OK = S.eyeOk || 0; VF_G = S.gems || 0;
+setInterval(() => { try { const n = S.eyeN || 0; if (n < VF_N) { VF_N = n; VF_OK = S.eyeOk || 0; } if (S.vfRaidAt == null) S.vfRaidAt = n + 10 + Math.floor(Math.random() * 6); if (n <= VF_N) { VF_G = S.gems; vfShPaint(); return; } const ok = (S.eyeOk || 0) > VF_OK && !(window.__mt && window.__mt.dry); VF_N = n; VF_OK = S.eyeOk || 0; VF_G = S.gems || 0;
   if (ok) vfBurst();
   let kind = null;
   if (n >= S.vfRaidAt) { S.vfRaidAt = n + 30 + Math.floor(Math.random() * 16); if (RD_POOL().length >= 3) kind = 'steal'; }
@@ -8633,7 +8633,7 @@ new MutationObserver(() => { try { qsiRes(); } catch (e) {} }).observe($('#sheet
   let W = null, was = null, dryWas = null, bye = 0, say = 0;
   const box = () => { if (W && W.isConnected) return W; W = document.createElement('div'); W.id = 'mtW'; W.innerHTML = `<button type="button" id="mtB" hidden>${dial('mm', 50)}<b></b><span class="mto"></span><em></em><svg class="mtc" viewBox="0 0 12 20" aria-hidden="true"><path d="M2.500 3l7 7-7 7" fill="none" stroke="#0B1A4B" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="mtX" hidden></button>`; document.getElementById('shell').appendChild(W); W.querySelector('#mtB').onclick = pop; W.querySelector('#mtX').onclick = () => toast(`Right votes pay double for your next ${S.boostN} vote${S.boostN === 1 ? '' : 's'}.`); return W; };
   function paint(voted) { const w = box(), b = w.querySelector('#mtB'), h = hist(), v = pct(h), low = h.length >= SHOW && v <= LOW, dry = off(h); const T = b.querySelector('b'), I = b.querySelector('.mto'), E = b.querySelector('em');
-    if (low) { bye = 0; if (b.hidden) { b.hidden = false; set(b, was == null ? 50 : Math.max(was, LOW + 5)); b.classList.remove('in'); void b.offsetWidth; b.classList.add('in'); } }
+    if (low) { bye = 0; b.classList.remove('up'); if (b.hidden) { b.hidden = false; set(b, was == null ? 50 : Math.max(was, LOW + 5)); b.classList.remove('in'); void b.offsetWidth; b.classList.add('in'); } }
     else if (!b.hidden && !bye) { bye = Date.now() + 1500; b.classList.add('up'); }
     if (!b.hidden) { T.textContent = v + '%'; const st = dry ? 'p' : 'k'; if (I.dataset.s !== st) { I.dataset.s = st; I.innerHTML = dry ? PZ : ''; } b.classList.toggle('dry', dry); b.setAttribute('aria-label', `Voting accuracy ${v}%. Coins ${dry ? 'paused' : 'on'}. What is this?`); requestAnimationFrame(() => requestAnimationFrame(() => set(b, v)));
       if (dryWas != null && dryWas !== dry && voted) { E.textContent = dry ? 'Coins paused' : 'Coins on'; say = Date.now() + 2600; b.classList.add('say'); try { dry ? window.__wReel.rustle() : window.__wReel.shine(0); } catch (e) {} }
@@ -12615,7 +12615,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     N.shown = 1; save(); const coins = Math.floor(S.vgJar || 0); if (coins) { try { jarCollect(); } catch (e) {} } blockPop(st, coins); };
 
   // 4. pops take turns: one pop per 3 votes, shield before box before pack
-  const votes = () => S.eyeN || 0; let lastV = -99; const pend = {}, PRI = { shield: 1, box: 2, pack: 3 };
+  const votes = () => { const v = S.eyeN || 0; if (v < lastV) lastV = -99; return v; }; let lastV = -99; const pend = {}, PRI = { shield: 1, box: 2, pack: 3 };
   new MutationObserver(() => { if ($('#coach').classList.contains('on') && onVote()) lastV = votes(); }).observe($('#coach'), { attributes: true, attributeFilter: ['class'] });
   window.__popWait = kind => { if (document.querySelector('.dlv-o.tt-w')) return true; const now = Date.now(); pend[kind] = now;
     if (!onVote() || anyOpen() || votes() - lastV < 3 || (kind !== 'shield' && WON.length)) return true;
@@ -12793,7 +12793,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
       else if (m.lv === 3 && m.i < 2) { if (m.i === 0) m.v0 = S.votes || 0; else { m.i = 0; m.ev = {}; } }
       save(); }
     let since = 0, popV = -9; const T0 = Date.now();
-    function tick() { if (!S || !S.user) return; welcome(); if (busyEl()) popV = S.votes || 0; const pn = document.getElementById('panes'), at = pn && pn.dataset.at; if (at === 'judge') paint();
+    function tick() { if (!S || !S.user) return; welcome(); if ((S.votes || 0) < popV) popV = -9; if (busyEl()) popV = S.votes || 0; const pn = document.getElementById('panes'), at = pn && pn.dataset.at; if (at === 'judge') paint();
       const r = document.querySelector('#studio .mr'); if (at === 'studio' && r && r.dataset.h !== sig() && !busy()) { try { renderGalleries(); } catch (e) {} }
       const m0 = M(), c = cur(), py = at === 'studio' && document.querySelector('.im3 .im3-pay'); // the Improve screen says what 70 opens
       if (py && c && !py.querySelector('.mr-ul')) { const p = S.photos.find(x => x.id === S.cur); if (p && p.s && p.s.total < 70 && c.k.gold && p === newP() && /Gold/.test(py.textContent)) py.innerHTML = `<span class="mr-ul"><img src="${c.L.m[3].ic()}" alt="">70 opens ${c.L.m[3].st}</span>`; }
