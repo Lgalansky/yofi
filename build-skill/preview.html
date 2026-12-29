@@ -1290,8 +1290,8 @@ function homeCompete(c) {
 }
 $('#lScore').onclick = () => { openApp(); go('studio'); renderStudio(); $('#studio').scrollTop = 0; };
 $('#lUpload').onclick = () => homeCompete();
-$('#lOpen').onclick = () => { openApp(); if (!S.user) window.openLogin(); };
-function openApp() { $('#landing').style.display = 'none'; $('#app').classList.add('on'); renderJudge(); renderStudio(); paintGems(false); if (S.user) { GV.tab = 'battle'; go('judge'); } }
+$('#lOpen').onclick = () => { /* loginhome */ if (S.user) openApp(); else { document.body.classList.add('lgpeek'); window.openLogin(); } };
+function openApp() { document.body.classList.remove('lgpeek'); $('#landing').style.display = 'none'; $('#app').classList.add('on'); renderJudge(); renderStudio(); paintGems(false); if (S.user) { GV.tab = 'battle'; go('judge'); } }
 
 /* ---------- Photo intake ---------- */
 let intakeFromStudio = false;
@@ -1787,6 +1787,7 @@ function openSheet(html, { locked = false, after = null, full = false, cover = f
 function closeSheet() {
   $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on');
   const f = sheetAfter; sheetAfter = null; sheetLocked = false; if (f) f();
+  if (document.body.classList.contains('lgpeek')) setTimeout(() => { if (!$('#sheet').classList.contains('on')) document.body.classList.remove('lgpeek'); }, 450);
 }
 $('#scrim').onclick = () => { if (!sheetLocked) closeSheet(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sheet').classList.contains('on') && !sheetLocked) closeSheet(); });
@@ -9634,13 +9635,14 @@ window.openLogin = function () {
     <button class="btn block" id="lgGo">Log in</button>
     <div style="text-align:center"><button class="link" id="lgNew">New here? Create account</button></div></div>`, { locked: false });
   setTimeout(() => $('#lgId') && $('#lgId').focus({ preventScroll: true }), 350);
-  $('#lgNew').onclick = () => { closeSheet(); setTimeout(() => openSignup(() => {}, { locked: false }), 300); };
+  const atHome = () => getComputedStyle($('#landing')).display !== 'none' && !$('#app').classList.contains('on');
+  $('#lgNew').onclick = () => { closeSheet(); const home = atHome(); setTimeout(() => { openSignup(() => { if (S.user && atHome()) { S.giftEn = true; S.giftAck = true; S.onboarded = true; S.tutDone = 1; save(); try { paintAvatar(); } catch (e) {} openApp(); go('judge'); } }, { locked: false }); const t = $('#sheetBody h2'); if (home && t && !S.photos.length) t.textContent = 'Create your account'; }, 300); };
   $('#lgGo').onclick = () => { const v = $('#lgId').value.trim().replace(/^@/, ''), mail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
     const h = mail ? v.split('@')[0].replace(/[^a-zA-Z0-9._]/g, '').slice(0, 24) : v;
     if (!mail && !/^[a-zA-Z0-9._]{3,24}$/.test(v)) { $('#lgErr').textContent = 'Enter your username or the email you signed up with.'; return; }
     if (h.length < 3) { $('#lgErr').textContent = 'Enter your username or the email you signed up with.'; return; }
     S.user = { h, em: mail ? v : '' }; S.giftEn = true; S.giftAck = true; S.onboarded = true; S.tutDone = 1; save();
-    try { paintAvatar(); } catch (e) {} sheetLocked = false; closeSheet(); go('judge'); try { renderJudge(); } catch (e) {}
+    try { paintAvatar(); } catch (e) {} sheetLocked = false; closeSheet(); if (atHome()) openApp(); go('judge'); try { renderJudge(); } catch (e) {}
     setTimeout(() => toast(`👋 Welcome back, @${h}`), 350); };
   $('#lgId').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lgGo').click(); });
 };
@@ -16899,5 +16901,14 @@ html:is(#pwA,#pwB,#pwC,#pwD,#pwE,#pwF,#pwG,html) body:is(#pwH,#pwI,#pwJ,#pwK,#pw
 html:is(#pwA,#pwB,#pwC,#pwD,#pwE,#pwF,#pwG,html) body:is(#pwH,#pwI,#pwJ,#pwK,#pwL,body) #sheet .pj.stj .stj-how .hw li::after{display:none!important}
 html:is(#pwA,#pwB,#pwC,#pwD,#pwE,#pwF,#pwG,html) body:is(#pwH,#pwI,#pwJ,#pwK,#pwL,body) #sheet .pj.stj .stj-how .hw li strong{white-space:normal!important;display:inline!important;font:900 16px/1.3 "Nunito Sans",sans-serif!important;color:#14213D!important;background:none!important;position:static!important;padding:0!important;box-shadow:none!important}
 html:is(#pwA,#pwB,#pwC,#pwD,#pwE,#pwF,#pwG,html) body:is(#pwH,#pwI,#pwJ,#pwK,#pwL,body) #sheet .pj.stj .stj-how .hw li::before{content:counter(hs)!important;transform:none!important;box-sizing:border-box;text-align:center;position:absolute!important;left:0!important;top:9px!important;width:32px!important;height:32px!important;margin:0!important;display:grid!important;place-items:center;border-radius:50%;background:linear-gradient(#FFE57A,#FFB800)!important;color:#14213D!important;font:900 17px/1 Fraunces,Georgia,serif!important}
+</style>
+<style>/* loginhome: only the box shows over the start page */
+html body.lgpeek{overflow:hidden!important}
+html body.lgpeek #app#app{display:block!important;position:fixed!important;inset:0!important;z-index:2000!important;background:none!important;pointer-events:none!important}
+html body.lgpeek #app#app #shell{background:none!important;box-shadow:none!important;height:100%!important}
+html body.lgpeek #app#app #shell::before,html body.lgpeek #app#app #shell::after{display:none!important}
+html body.lgpeek #app#app #shell>*:not(#sheet):not(#scrim){visibility:hidden!important}
+html body.lgpeek #app#app #shell>*:not(#sheet):not(#scrim) *{visibility:hidden!important}
+html body.lgpeek #app#app :is(#sheet,#scrim).on{pointer-events:auto!important}
 </style>
 </body></html>
