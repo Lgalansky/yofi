@@ -11200,7 +11200,7 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   function board(o) { const ids = shuffle(IDS.slice()).slice(0, o.pairs), deck = shuffle(ids.concat(ids));
     G = { ...o, hist: [], deck, up: [], got: new Set(), turns: o.turns, used: 0, pick: [], lock: true };
     const cols = o.pairs >= 6 ? 4 : 3, r = o.mode === 'duel' ? (o.wait ? { n: 'Your match' } : RIVALS.find(x => x.h === o.h) || {}) : null;
-    const top = o.mode === 'duel' ? `<div class="pp-score">${YOU()}<b>You</b><span><em data-me>0</em> – <em>?</em></span><b class="pp-rn">${esc(r.n)}<small data-rt>12 turns</small></b>${o.wait ? '<span class="rv-av pp-you">?</span>' : av(o.h)}</div>`
+    const top = o.mode === 'duel' ? `<div class="pp-score">${YOU()}<b>You</b><span><em data-me>0</em> – <em data-rv>${o.wait || !o.bot ? '?' : 0}</em></span><b class="pp-rn">${esc(r.n)}<small data-rt>12 turns</small></b>${o.wait ? '<span class="rv-av pp-you">?</span>' : av(o.h)}</div>`
       : `<div class="pp-score ppcc"><b>Coin Challenge</b><span>${COIN} ${COIN_REWARD}</span></div>`;
     const d = shell(`${top}<div class="pp-msg" data-msg>Memorise · 2s</div><div class="pp-grid c${cols}${o.pairs === 3 ? ' small' : ''}">${deck.map((id, i) => `<div class="pp-c up" role="button" tabindex="0" data-i="${i}"><span class="pp-f ppbk">${PAW}</span><span class="pp-f ppfr"><img src="${IMG[id]}" alt=""></span></div>`).join('')}</div>
       <div class="pp-meter"><div><b data-pr>0 / ${o.pairs} pairs</b><span class="pp-dots" data-pd>${'<i></i>'.repeat(o.pairs)}</span></div><i></i><div><b data-tl>${o.turns} turns left</b><span class="pp-dots on" data-td>${'<i></i>'.repeat(o.turns)}</span></div></div>
@@ -11221,7 +11221,7 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     meter(d);
     G.hist.push(G.got.size); if (G.mode === 'duel' && PX.turn()) return;
     ends(); }
-  function ends() { if (G.got.size === G.pairs || G.turns <= 0) { G.over = true; if (G.mode === 'duel') PX.bar(); G.secs = Math.max(1, Math.round((Date.now() - (G.t0 || Date.now())) / 1000)); G.lock = true; setTimeout(finish, 900); } }
+  function ends() { if (G.got.size === G.pairs || G.turns <= 0) { G.over = true; if (G.mode === 'duel') PX.bar(); G.secs = Math.max(1, Math.round((Date.now() - (G.t0 || Date.now())) / 1000)); G.lock = true; setTimeout(finish, G.mode === 'duel' && !G.wait ? 1700 : 900); } }
   /* cardgames */
   // two turns off a finished run: they are used up, and pairs made after turn 10 are gone
   const cutRun = (x, hist) => { const over = x.t + 2 > 12, y = { ...x, t: Math.min(12, x.t + 2) }; if (over) y.p = hist ? (hist[9] || 0) : Math.max(0, x.p - (x.t === 12 && (x.p + (x.s || 0)) % 2 ? 2 : 1)); return y; };
@@ -11233,10 +11233,12 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       G.plan = !G.wait && chance('__dcRv', G.cash ? (G.HD.psn ? .5 : 0) : nth > 0 ? .35 : 0) && (!G.cash || G.had.psn) ? 3 + Math.floor(Math.random() * 4) : 0; save(); bar(); }
     const own = k => G.cash ? G.HD[k] : DC().bag()[k] || 0, spend = k => { if (G.cash) { G.HD[k]--; save(); return; } const b = DC().bag(); b[k] = Math.max(0, (b[k] || 0) - 1); save(); };
     const prize = () => `<span class="px-pz">Prize · <b>${G.coin ? '200 coins' : money(PRIZE)}</b></span>`;
+    const ahead = () => { const n = rvN(G); return n == null || !G.used ? 0 : n - G.got.size; }, ldT = () => ahead() > 0 ? `${N()} is ${ahead()} ahead!` : G.free ? 'A free Poison for you!' : `Poison ${N()}`;
+    const lead = () => { const b = el('[data-ld]'), f = el('[data-pxb]'); if (!b || (f && f.querySelector('.sure'))) return; if (b.innerHTML !== ldT()) bar(); };
     // the bar under the board
     function bar(st) { const f = el('[data-pxb]'); if (!f || !G) return; f.className = 'pp-foot'; const canUse = !G.used1 && !G.over && G.turns > 2 && (own('psn') > 0 || G.coin);
       if (!canUse) { f.innerHTML = G.note ? `<span class="px-pz">${G.note}</span>` : prize(); return; }
-      const has = own('psn') > 0, D = DC(); f.classList.add('px-on'); f.innerHTML = `<img class="px-c" src="${D.IM.psn}" alt=""><span class="px-t"><b>${G.free ? 'A free Poison for you!' : `Poison ${N()}`}</b><small>Takes away 2 turns</small></span><button type="button" class="px-b" ${G.lock && !G.t0 ? 'disabled' : ''}>${has ? 'Use' : `${D.CO()}${D.PRICE}`}</button>`;
+      const has = own('psn') > 0, D = DC(); f.classList.add('px-on'); f.innerHTML = `<img class="px-c" src="${D.IM.psn}" alt=""><span class="px-t"><b data-ld>${ldT()}</b><small>${ahead() > 0 ? 'Poison takes 2 turns off' : 'Takes away 2 turns'}</small></span><button type="button" class="px-b" ${G.lock && !G.t0 ? 'disabled' : ''}>${has ? 'Use' : `${D.CO()}${D.PRICE}`}</button>`;
       const b = f.querySelector('.px-b'); let sure = has; b.onclick = () => { if (!G || G.hold || G.used1 || G.over || !G.t0 || b.disabled) return;
         if (!has) { if (!D.can()) { toast(D.short()); return; } if (!sure) { sure = 1; b.innerHTML = `Buy · ${D.CO()}${D.PRICE}`; b.classList.add('sure'); setTimeout(() => { if (b.isConnected && !G.hold) bar(); }, 4000); return; } if (!D.buy('psn', b)) return; }
         send(); }; }
@@ -11286,10 +11288,18 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       if (e.pu) { if (had.rev && chance('__dcRr', .5)) { pm = 1; note = `${nm} sent your Poison back. You lost 2 turns`; } else { pr = 1; note = `Your Poison took 2 turns off ${nm}`; } }
       else if (had.psn && chance('__dcRv', .5)) { if (hd.rev > 0) { hd.rev--; pr = 1; note = `Your Reverse sent ${nm}’s Poison back`; } else { pm = 1; note = `${nm}’s Poison took your last 2 turns`; } }
       bag.psn = (bag.psn || 0) + (hd.psn || 0); bag.rev = (bag.rev || 0) + (hd.rev || 0); if (pm) Object.assign(me, cutRun(me, e.hist)); return { pm, pr, note }; }
-    return { init, bar, turn, settle, cut: cutRun }; })();
-  function meter(d) { const n = G.got.size; d.querySelector('[data-pr]').textContent = `${n} / ${G.pairs} pairs`; d.querySelector('[data-tl]').textContent = `${G.turns} turn${G.turns === 1 ? '' : 's'} left`;
+    return { init, bar, turn, settle, lead, cut: cutRun }; })();
+  /* pairslive */
+  // the rival's pairs after each of 12 turns; pairs get easier to find late in a run
+  const runHist = b => { const L = 12, T = Math.min(L, b.t), at = new Set(b.p >= 8 || b.t < L ? [T] : []); while (at.size < Math.min(b.p, T)) { const k = 1 + Math.floor(T * Math.pow(Math.random(), .75)); if (k > 1 || Math.random() < .3 || b.p >= T) at.add(Math.min(T, k)); } let n = 0; return [...Array(L)].map((_, i) => at.has(i + 1) ? ++n : n); };
+  const rvN = g => { if (!g.bot || g.wait) return null; if (!g.bh) g.bh = runHist(g.bot); const k = Math.min(g.used, g.pr ? 10 : 12); return k ? g.bh[k - 1] : 0; };
+  function race() { const g = G; if (!g || g.mode !== 'duel' || g.wait || !g.bot) return; clearTimeout(g.rt); g.rt = setTimeout(() => { if (G !== g) return; const e = document.querySelector('#pp [data-rv]'), n = rvN(g); if (!e) return; const was = +e.textContent; if (n === was) { if (!g.hold && !g.over) PX.lead(); return; }
+      e.textContent = n; if (e.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) { e.style.display = 'inline-block'; e.animate([{ transform: 'scale(1.7)' }, { transform: 'none' }], 420); const a = document.querySelector('#pp .pp-score>.rv-av:last-child'); if (a) a.animate([{ transform: 'none' }, { transform: 'translateY(-7px) scale(1.12)' }, { transform: 'none' }], 420); }
+      try { window.__snd('tick', 2); } catch (x) {} const m = document.querySelector('#pp [data-msg]'), nm = (RIVALS.find(x => x.h === g.h) || { n: 'Your rival' }).n; if (m && !g.hold) { m.textContent = n >= g.pairs ? `${nm} found them all!` : n - was > 1 ? `${nm} found ${n - was} pairs!` : `${nm} found a pair!`; clearTimeout(g.mt); g.mt = setTimeout(() => { if (G === g && !g.hold && !g.over && m.isConnected) m.textContent = g.turns === 1 ? 'Last turn!' : 'Flip two cards'; }, 1300); }
+      if (!g.hold && !g.over) PX.lead(); }, 520); }
+  function meter(d) { race(); const n = G.got.size; d.querySelector('[data-pr]').textContent = `${n} / ${G.pairs} pairs`; d.querySelector('[data-tl]').textContent = `${G.turns} turn${G.turns === 1 ? '' : 's'} left`;
     d.querySelectorAll('[data-pd] i').forEach((x, k) => x.classList.toggle('on', k < n)); d.querySelectorAll('[data-td] i').forEach((x, k) => x.classList.toggle('off', k >= G.turns));
-    const me = d.querySelector('[data-me]'); if (me) me.textContent = n; const msg = d.querySelector('[data-msg]'); if (msg && !G.over) msg.textContent = G.turns === 1 ? 'Last turn!' : 'Flip two cards'; }
+    const me = d.querySelector('[data-me]'); if (me) me.textContent = n; const msg = d.querySelector('[data-msg]'); if (msg && !G.over) msg.textContent = G.got.size === G.pairs ? 'You found them all!' : G.turns < 1 ? 'No turns left' : G.turns === 1 ? 'Last turn!' : 'Flip two cards'; }
   // ---- results ---- /* pairsstage */
   const PDVS = '<svg viewBox="0 0 90 76" aria-hidden="true"><polygon points="45.0,7.0 54.3,14.4 71.4,12.9 69.3,24.3 87.8,30.9 73.5,38.0 87.8,49.1 69.3,55.7 71.4,67.1 54.3,61.6 45.0,79.0 35.7,61.6 18.6,67.1 20.7,55.7 2.2,49.1 16.5,38.0 2.2,30.9 20.7,24.3 18.6,12.9 35.7,14.4" fill="#EE5A45" stroke="#fff" stroke-width="3"/><text x="45" y="49" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="26" fill="#fff">VS</text></svg>';
   function stage(title, body, main, back) { window.__duelEnd(title === 'You won!' || /Board cleared/.test(body) ? 1 : /draw/.test(title) ? 2 : 0); close(); openSheet(`<div class="pds"><div class="dst-rib">${window.__dstRib(title)}</div><button class="pds-x" data-pdx aria-label="Close">✕</button>${body}</div>`, { full: true, cover: true });
@@ -11310,7 +11320,7 @@ window.__SETIMG = {lion:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         ${cash ? `<button class="pds-b cash" data-a>Play for cash · win ${money(PRIZE)}</button><button class="pds-k" data-back>${bk}</button>` : `<button class="pds-b" data-back>${bk}</button>`}`, () => { window.__dxCur = 'cash'; duelSetup(); }, goGames);
       if (win) setTimeout(() => winPop(REW, 'gems', 'Pairs win', { src: IMG[o.deck[0]] }), 500);
       return; }
-    me.s = o.secs || 1; const b = Object.assign({ s: Math.round(o.bot.t * (3 + Math.random() * 2.5)) }, o.bot), r = RIVALS.find(x => x.h === o.h) || { n: 'Rival' }, px = o.ev ? PX.settle(o.ev, me, b) : { pm: o.pm, pr: o.pr, note: o.pr ? o.note : o.pm ? o.note : '' }; if (px.pr) Object.assign(b, cutRun(b)); const res = Math.sign(me.p - b.p || b.t - me.t || b.s - me.s), CO = !!o.coin;
+    me.s = o.secs || 1; const b = Object.assign({ s: Math.round(o.bot.t * (3 + Math.random() * 2.5)) }, o.bot), r = RIVALS.find(x => x.h === o.h) || { n: 'Rival' }, px = o.ev ? PX.settle(o.ev, me, b) : { pm: o.pm, pr: o.pr, note: o.pr ? o.note : o.pm ? o.note : '' }; if (px.pr) Object.assign(b, cutRun(b, o.bh)); const res = Math.sign(me.p - b.p || b.t - me.t || b.s - me.s), CO = !!o.coin;
 if (CO) { S.gems = (S.gems || 0) + (res === 1 ? 200 : res === 0 ? 100 : 0); if (res === 0) setTimeout(() => { try { paintGems(); } catch (e) {} }, 100); } else if (res === 1) S.cash = +((S.cash || 0) + PRIZE).toFixed(2); if (!CO && res === 0) S.cash = +((S.cash || 0) + FEE).toFixed(2); save(); try { paintWallet(); } catch (e) {} if (window.__dxRvRes) window.__dxRvRes('pairs', o.h, res);
     const why = res === 0 ? 'Same pairs, turns and time' : me.p !== b.p ? `${res === 1 ? 'You' : esc(r.n)} matched more pairs` : me.t !== b.t ? `Same pairs, ${res === 1 ? 'you' : esc(r.n)} used fewer turns` : `Same pairs and turns, ${res === 1 ? 'you were' : `${esc(r.n)} was`} faster`;
     const side = (f, n, x, w, c) => `<div class="pds-s ${c}${w ? ' pdw' : ''}"><div class="pds-f">${f}${(c === 'me' ? px.pm : px.pr) ? '<i class="px-m">−2</i>' : ''}${w ? '<em>🏆 WINNER</em>' : ''}<b>${n}</b></div><strong>${x.p}</strong><span>pairs</span><small>${x.t} turns · ${x.s} sec</small></div>`;
