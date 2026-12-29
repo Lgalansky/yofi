@@ -1795,3 +1795,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - noclose.py (Dec 29, 10:23, "Remove very close matches rule"): every vote moves the accuracy meter and judge rank, however close the crowd split; the "Very close calls don't count" line is gone. Run last, after earlymeter.py.
 - stop40.py (Dec 29, 10:26, "Drop that to 40 perc"): coins pause below 40% accuracy (was 50), 8 of the last 20. The meter still shows at 60% or lower. Run last, after noclose.py.
 - x2right.py (Dec 29, 10:32 and 10:33): a full jar gives 2x coins on the next 20 votes, no carry over; every vote uses one up and only right ones pay double. Run last, after stop40.py.
+- nostreak.py (Dec 29, 10:33, "don't like 15 streak. Remove that"): the +15 "1-day streak" burst after the 3rd vote is gone, and the "Need more coins?" pop no longer promises it. Run last, after x2right.py.

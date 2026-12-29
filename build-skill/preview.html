@@ -4768,7 +4768,7 @@ function runOut(kind, title, onBuy, need) {
   const cfg = kind === 'energy' ? { ic: '⚡', title: title || (e < 1 ? 'Out of energy!' : 'Get more energy'), big: `⚡${EN_PACKS[1].en}`, sub: 'energy · enough for 15 picks at ×10', usd: EN_PACKS[1].usd,
       buy: () => enCash(EN_PACKS[1], () => { addEnergy(EN_PACKS[1].en); if (onBuy) setTimeout(onBuy, 1500); }),
       free: e < 1 ? `Keep judging for free · +5 ⚡ in <b data-enx>${enNext()}</b>` : 'Not now', freeFn: () => {} }
-    : kind === 'gems' ? { ic: gemIcon(''), title: title || 'Need more coins?', big: `${gemIcon('')}+${STREAK_GEMS}`, sub: 'every session of 3 votes, plus coins for every vote', usd: 0,
+    : kind === 'gems' ? { ic: gemIcon(''), title: title || 'Need more coins?', big: `${gemIcon('')}+${CFG.VOTE + 5}`, sub: 'or more every time you pick the winner', usd: 0,
       buy: () => { c.classList.remove('on', 'cr'); if ($('#sheet').classList.contains('on')) closeSheet(); if ($('#flow').classList.contains('on')) closeFlow(); go('judge'); renderJudge(); },
       free: (() => { const per = CFG.VOTE * (jMult() || 0), n = need && per ? Math.ceil(need / per) : 0;
         return `<span class="rj-ic">⚖️</span><span class="rj-t"><b>Earn free coins by judging</b><small>Get coins for every vote</small></span>`; })(), freeCls: 'rj', freeFn: () => { if ($('#flow').classList.contains('on')) closeFlow(); go('judge'); renderJudge(); } }
@@ -4994,7 +4994,7 @@ async function vote(pick) {
   const drop = false; // no random surprise boxes: the streak boxes are enough
   const ds = dailyState(); ds.D.n++; ds.D.sn = (ds.D.sn || 0) + 1;
   let streakHit = 0;
-  if (agree && !noPay && S.votes >= 10 && ds.D.sn >= 3 && !ds.D.got.includes(ds.si)) { if (ds.D.last !== ds.t) { ds.D.streak = ds.D.last === ds.y ? (ds.D.streak || 0) + 1 : 1; ds.D.last = ds.t; } ds.D.got.push(ds.si); streakHit = ds.D.streak; S.gems += STREAK_GEMS; paintFlame(); }
+  /* nostreak */ if (false) { if (ds.D.last !== ds.t) { ds.D.streak = ds.D.last === ds.y ? (ds.D.streak || 0) + 1 : 1; ds.D.last = ds.t; } ds.D.got.push(ds.si); streakHit = ds.D.streak; S.gems += STREAK_GEMS; paintFlame(); }
   save();
   { const sx = document.querySelector('#judge .stk-x'); if (sx) sx.textContent = '×' + streakX(shown); const sf = document.querySelector('#judge .stk-fill'); if (sf) sf.style.width = stkPct(shown) + '%'; document.querySelectorAll('#judge .stk-m').forEach(m => { const on = shown >= +m.dataset.n; m.classList.toggle('pop', on && !m.classList.contains('on')); m.classList.toggle('on', on); }); } document.querySelectorAll('#judge .lkp-steps i').forEach((d, i) => { d.classList.toggle('on', i < Math.min(shown, 10)); d.classList.toggle('pop', comboHit && i === shown - 1); }); document.querySelectorAll('#judge .cmb-n').forEach(n => n.textContent = shown); document.querySelectorAll('#judge .cmb-nx').forEach(n => n.textContent = comboNext(shown)); 
   try { window.__spinEnd(agree && !noPay, earn, agree && noPay); } catch (e) {} try { window.__mt.paint(1); } catch (e) {}
@@ -7519,7 +7519,7 @@ $('#sFlame').onclick = () => judgeCard();
 // the old daily-rewards pop (4 sessions) is gone: the 🔥 pill opens the judge card, and nothing pops by itself
 streakPop = () => {}; streakHello = () => {};
 // a streak day = 3 votes that day
-setInterval(() => { try { const ds = dailyState(), D = ds.D; if ((D.n || 0) >= 3 && D.last !== ds.t) { D.streak = (D.last === ds.y ? (D.streak || 0) : 0) + 1; D.last = ds.t; save(); paintFlame(); toast(D.streak === 1 ? '🔥 Streak started! Vote 3 tomorrow to keep it' : `🔥 ${D.streak}-day streak!`); } } catch (e) {} }, 1000);
+setInterval(() => { try { const ds = dailyState(), D = ds.D; if ((D.n || 0) >= 3 && D.last !== ds.t) { D.streak = (D.last === ds.y ? (D.streak || 0) : 0) + 1; D.last = ds.t; save(); paintFlame(); } } catch (e) {} }, 1000);
 setTimeout(() => { try { jgPaint(); } catch (e) {} }, 400);
 
 // ---- jackpot challenges in the green card on Vote ----
@@ -12215,12 +12215,12 @@ window.__gmChips = lv => { const L = { 1: [['📷', 'Photo Duel'], ['🃏', 'Pai
     const c = $('#coach'); if (!c) return _ro.apply(this, arguments);
     let n = need || +((String(title || '').match(/(\d+)\s+more/) || [])[1] || 0);
     const imgs = [...new Set([...document.querySelectorAll('.tot-c img')].map(i => i.src).concat((S.photos || []).map(x => x.src)))].filter(Boolean).slice(0, 3);
-    const bonus = typeof STREAK_GEMS === 'number' ? STREAK_GEMS : 15;
+    const bonus = CFG.VOTE + 5;
     c.innerHTML = `<div class="cpx" role="dialog" aria-modal="true" aria-labelledby="cpxT"><img class="cpx-pup" src="${PUP}" alt=""><button class="cpx-x" id="cpxX" aria-label="Close">✕</button>
       <div class="cpx-card"><h2 id="cpxT"><i class="cpx-bu l"></i>${n ? n > 500 ? 'Keep voting!' : 'Almost there!' : 'Need more coins?'}<i class="cpx-bu r"></i></h2>
       ${n ? `<p class="cpx-need">You need <b>${n.toLocaleString("en-US")}</b> more coins</p>` : ''}
       <div class="cpx-pan"><div class="cpx-row"><span class="cpx-ph">${imgs.map((u, i) => `<img src="${u}" alt="" style="--r:${(i - 1) * 8}deg">`).join('')}</span><span class="cpx-ar">→</span><span class="cpx-cn"><i></i><i></i><i></i></span><b class="cpx-pl">+${bonus}</b></div>
-        <p class="cpx-t1">${bonus} bonus coins every 3 votes</p><p class="cpx-t2">Plus coins for every vote!</p></div>
+        <p class="cpx-t1">${bonus} coins or more</p><p class="cpx-t2">every time you pick the winner</p></div>
       <button class="cpx-go" id="cpxGo">Vote to earn <span>›</span></button>
       <p class="cpx-note">Coins can only be earned by voting.</p></div></div>`;
     c.classList.add('on', 'cr');
