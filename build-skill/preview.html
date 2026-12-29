@@ -7620,7 +7620,7 @@ lgCat = function (k) {
   const rematch = !iHold && (H.hist || [])[0] === 'you', cash = isCash(), free = cash && (S.cashTix || 0) > 0 && LG_FEE === 1;
   const pot = L.jp[k] || 0, share = y ? lgShare(k) : 0, stars = `<i class="${y ? 'on' : ''}">★</i><b>${y}</b>`;
   const me = mine || low, theirs = lgPhoto(near.h, k), hs = Math.max((R0.find(r => r.h === near.h) || {}).n || 0, iHold ? 0 : (H.def || 0) + 1);
-  const starLine = BC.line(L), sr = BC.rank(L), sl = sr.on ? starLine : `You have ${sr.y} ⭐ · ${sr.need} ${sr.y ? 'more for' : 'to reach'} the top 10`;
+  const bd = BC.board(L), ob = bd.find(b => b.h === near.h), ts = ob ? ob.n : Math.max(1, Math.min(hs, bd[bd.length - 1].n)); /* all categories, like yours; not on the board = at or below its last place */ const starLine = BC.line(L), sr = BC.rank(L), sl = sr.on ? starLine : `You have ${sr.y} ⭐ · ${sr.need}${sr.y ? ' more' : ''} win${sr.need === 1 ? '' : 's'} for the top 10`;
   const btn = S.minor ? `<p class="pj-min">Cash jackpots are 18+</p>`
     : mine ? `<button class="btn block pj-go" id="lgQuick">${VS_IC}${iHold ? 'Defend' : rematch ? 'Rematch' : 'Play'} · ${cash ? (free ? 'Free 🎟️' : '$' + LG_FEE) : LG_COIN + ' 🟡'}</button>
        <p class="pj-win">Win: <b>+${cash ? LG_FEE : 1} ⭐</b>${iHold ? ' and keep the trophy' : ' and take the trophy'}</p>`
@@ -7631,7 +7631,7 @@ lgCat = function (k) {
     <div class="pj-top"><span class="pj-t">${LG_IC[k] || '⭐'} Best of ${BC.nm(k)}</span><button class="pj-x" data-shclose aria-label="Close">✕</button></div><p class="gs-what">The top 10 for stars share it</p>
     <div class="pj-pot"><small class="gs-pl">Jackpot</small><b id="pjPot">$${Math.round(pot).toLocaleString()}</b><span>⏱ Pays in ${dayLeft()}</span></div>
     <div class="pj-st" data-n="${sr.y}" data-l="${sl}"><span class="pj-stars">${stars}</span><span>${starLine}</span></div>
-    <div class="pj-vs"><figure class="pj-them"><span class="pj-ph"><img src="${theirs}" alt="">${iHold ? '' : `<i class="pj-rib">${CRW}</i>`}<i class="pj-hs" aria-label="${hs} stars today">★ ${hs}</i></span><figcaption>@${esc(near.h)}<small>${iHold ? 'Nearest rival' : 'Trophy holder'}</small></figcaption></figure>
+    <div class="pj-vs"><figure class="pj-them"><span class="pj-ph"><img src="${theirs}" alt="">${iHold ? '' : `<i class="pj-rib">${CRW}</i>`}<i class="pj-hs" aria-label="${ts} stars today">★ ${ts}</i></span><figcaption>@${esc(near.h)}<small>${iHold ? 'Nearest rival' : 'Trophy holder'}</small></figcaption></figure>
       <span class="pj-x2">VS</span>
       <figure class="pj-me ${mine ? '' : 'low'}">${me ? `<span class="pj-ph"><img src="${me.src}" alt="">${iHold ? `<i class="pj-rib">${CRW}</i>` : ''}<i class="pj-sc">${me.s.total}</i></span>` : `<span class="pj-ph pj-add">+</span>`}<figcaption>You<small>${mine ? (iHold ? '🎀 You hold it' : 'Ready to play') : low ? `Needs ${CFG.QUALIFY}` : 'No photo yet'}</small></figcaption></figure></div>
     ${chips}${btn}
@@ -8918,7 +8918,7 @@ setInterval(() => { try { const t = document.getElementById('vfTile'); if (t) t.
 // ---- "How to win" on every game's first screen ----
 (() => { const RULES = [
     [/Win .+ back/, ['A Photo Duel vs a player close to your score', 'Voters pick the better photo', 'Win: <b>$1.70</b> and your photo comes home']],
-    [/Best of/, ['Your photo vs the trophy holder’s. Voters pick the winner', 'Win and you get 1 ⭐. Lose and you keep your stars', 'At midnight the top 10 for stars share the jackpot. 1st takes 30%']],
+    [/Best of/, ['<strong>Play for $1.</strong> Your photo goes up against the photo that holds the trophy.', '<strong>15 people vote</strong> for the better photo.', '<strong>Win and you get 1 star</strong> and the trophy. Lose and you keep the stars you have.', '<strong>At midnight the 10 players with the most stars share the jackpot.</strong> 1st gets 30%. The other 9 split the rest.']],
     [/Judge Duel/, ['You and a rival judge the same 10 pairs', 'Pick the photo the crowd prefers', 'Most right wins · a tie goes to the faster']],
     [/Photo Knockout/, ['16 photos, 4 rounds of 1 v 1', 'Voters pick each round’s winner', 'Win all 4 rounds to take <b>$25</b>']],
     [/Showdown/, ['5 photos in one vote', 'Voters pick their favourite', 'Most votes takes the prize']],
@@ -16890,5 +16890,14 @@ html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#pt
 html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#ptL,body) #sheet .pj.stj .stj-h.gd svg{display:block!important;width:20px!important;height:20px!important;flex:none}
 html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#ptL,body) #sheet .pj.stj .pj-vs{margin-top:-6px!important}
 @media (max-width:400px){ html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#ptL,body) #sheet .pj.stj .stj-h.gd{font-size:15px!important;height:33px} html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#ptL,body) #sheet .pj.stj .stj-h.gd b{font-size:19px!important} html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#ptL,body) #sheet .pj.stj .pj-ph .pj-hs{height:34px!important} html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#ptL,body) #sheet .pj.stj .pj-ph .pj-hs b{font-size:20px!important} }
+</style>
+<style>/* howstars css */
+html:is(#pwA,#pwB,#pwC,#pwD,#pwE,#pwF,#pwG,html) body:is(#pwH,#pwI,#pwJ,#pwK,#pwL,body) #sheet .pj.stj .stj-how .hw{padding:12px 14px!important}
+html:is(#pwA,#pwB,#pwC,#pwD,#pwE,#pwF,#pwG,html) body:is(#pwH,#pwI,#pwJ,#pwK,#pwL,body) #sheet .pj.stj .stj-how .hw>b{display:none!important}
+html:is(#pwA,#pwB,#pwC,#pwD,#pwE,#pwF,#pwG,html) body:is(#pwH,#pwI,#pwJ,#pwK,#pwL,body) #sheet .pj.stj .stj-how .hw ol{margin:0!important;padding:0!important;counter-reset:hs;list-style:none!important}
+html:is(#pwA,#pwB,#pwC,#pwD,#pwE,#pwF,#pwG,html) body:is(#pwH,#pwI,#pwJ,#pwK,#pwL,body) #sheet .pj.stj .stj-how .hw li{counter-increment:hs;display:block!important;position:relative;min-height:50px;margin:0!important;padding:9px 0 9px 44px!important;text-align:left!important;color:#14213D!important;font:700 16px/1.3 "Nunito Sans",sans-serif!important;background:none!important;white-space:normal!important;overflow:visible!important;width:auto!important;box-sizing:border-box}
+html:is(#pwA,#pwB,#pwC,#pwD,#pwE,#pwF,#pwG,html) body:is(#pwH,#pwI,#pwJ,#pwK,#pwL,body) #sheet .pj.stj .stj-how .hw li::after{display:none!important}
+html:is(#pwA,#pwB,#pwC,#pwD,#pwE,#pwF,#pwG,html) body:is(#pwH,#pwI,#pwJ,#pwK,#pwL,body) #sheet .pj.stj .stj-how .hw li strong{white-space:normal!important;display:inline!important;font:900 16px/1.3 "Nunito Sans",sans-serif!important;color:#14213D!important;background:none!important;position:static!important;padding:0!important;box-shadow:none!important}
+html:is(#pwA,#pwB,#pwC,#pwD,#pwE,#pwF,#pwG,html) body:is(#pwH,#pwI,#pwJ,#pwK,#pwL,body) #sheet .pj.stj .stj-how .hw li::before{content:counter(hs)!important;transform:none!important;box-sizing:border-box;text-align:center;position:absolute!important;left:0!important;top:9px!important;width:32px!important;height:32px!important;margin:0!important;display:grid!important;place-items:center;border-radius:50%;background:linear-gradient(#FFE57A,#FFB800)!important;color:#14213D!important;font:900 17px/1 Fraunces,Georgia,serif!important}
 </style>
 </body></html>
