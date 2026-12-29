@@ -7620,7 +7620,7 @@ lgCat = function (k) {
   const rematch = !iHold && (H.hist || [])[0] === 'you', cash = isCash(), free = cash && (S.cashTix || 0) > 0 && LG_FEE === 1;
   const pot = L.jp[k] || 0, share = y ? lgShare(k) : 0, stars = `<i class="${y ? 'on' : ''}">★</i><b>${y}</b>`;
   const me = mine || low, theirs = lgPhoto(near.h, k), hs = Math.max((R0.find(r => r.h === near.h) || {}).n || 0, iHold ? 0 : (H.def || 0) + 1);
-  const starLine = BC.line(L);
+  const starLine = BC.line(L), sr = BC.rank(L), sl = sr.on ? starLine : `You have ${sr.y} ⭐ · ${sr.need} ${sr.y ? 'more for' : 'to reach'} the top 10`;
   const btn = S.minor ? `<p class="pj-min">Cash jackpots are 18+</p>`
     : mine ? `<button class="btn block pj-go" id="lgQuick">${VS_IC}${iHold ? 'Defend' : rematch ? 'Rematch' : 'Play'} · ${cash ? (free ? 'Free 🎟️' : '$' + LG_FEE) : LG_COIN + ' 🟡'}</button>
        <p class="pj-win">Win: <b>+${cash ? LG_FEE : 1} ⭐</b>${iHold ? ' and keep the trophy' : ' and take the trophy'}</p>`
@@ -7630,7 +7630,7 @@ lgCat = function (k) {
   openSheet(`<div class="pj">
     <div class="pj-top"><span class="pj-t">${LG_IC[k] || '⭐'} Best of ${BC.nm(k)}</span><button class="pj-x" data-shclose aria-label="Close">✕</button></div><p class="gs-what">The top 10 for stars share it</p>
     <div class="pj-pot"><small class="gs-pl">Jackpot</small><b id="pjPot">$${Math.round(pot).toLocaleString()}</b><span>⏱ Pays in ${dayLeft()}</span></div>
-    <div class="pj-st"><span class="pj-stars">${stars}</span><span>${starLine}</span></div>
+    <div class="pj-st" data-n="${sr.y}" data-l="${sl}"><span class="pj-stars">${stars}</span><span>${starLine}</span></div>
     <div class="pj-vs"><figure class="pj-them"><span class="pj-ph"><img src="${theirs}" alt="">${iHold ? '' : `<i class="pj-rib">${CRW}</i>`}<i class="pj-hs" aria-label="${hs} stars today">★ ${hs}</i></span><figcaption>@${esc(near.h)}<small>${iHold ? 'Nearest rival' : 'Trophy holder'}</small></figcaption></figure>
       <span class="pj-x2">VS</span>
       <figure class="pj-me ${mine ? '' : 'low'}">${me ? `<span class="pj-ph"><img src="${me.src}" alt="">${iHold ? `<i class="pj-rib">${CRW}</i>` : ''}<i class="pj-sc">${me.s.total}</i></span>` : `<span class="pj-ph pj-add">+</span>`}<figcaption>You<small>${mine ? (iHold ? '🎀 You hold it' : 'Ready to play') : low ? `Needs ${CFG.QUALIFY}` : 'No photo yet'}</small></figcaption></figure></div>
@@ -8918,7 +8918,7 @@ setInterval(() => { try { const t = document.getElementById('vfTile'); if (t) t.
 // ---- "How to win" on every game's first screen ----
 (() => { const RULES = [
     [/Win .+ back/, ['A Photo Duel vs a player close to your score', 'Voters pick the better photo', 'Win: <b>$1.70</b> and your photo comes home']],
-    [/Best of/, ['Your photo vs the best one in the category', 'Voters pick the better one', 'Every win is 1 ⭐. The top 10 for stars share the jackpot']],
+    [/Best of/, ['Your photo vs the trophy holder’s. Voters pick the winner', 'Win and you get 1 ⭐. Lose and you keep your stars', 'At midnight the top 10 for stars share the jackpot. 1st takes 30%']],
     [/Judge Duel/, ['You and a rival judge the same 10 pairs', 'Pick the photo the crowd prefers', 'Most right wins · a tie goes to the faster']],
     [/Photo Knockout/, ['16 photos, 4 rounds of 1 v 1', 'Voters pick each round’s winner', 'Win all 4 rounds to take <b>$25</b>']],
     [/Showdown/, ['5 photos in one vote', 'Voters pick their favourite', 'Most votes takes the prize']],
@@ -14083,9 +14083,10 @@ html body #sheet .pj.stj .stj-head .pj-x{top:-14px!important}
     const chg = vs.querySelector('.dp-chg'); if (chg) chg.textContent = '⇄ Change photo';
     const n = st ? (st.querySelector('.pj-stars b') || {}).textContent || '0' : '0';
     const ms = vs.querySelector('.pj-me figcaption small'); if (ms) ms.textContent = `${n} star${n === '1' ? '' : 's'} today`;
+    const sc = vs.querySelector('.pj-me .pj-sc'), sn = st && st.dataset.n, sl = st && st.dataset.l; if (sc && sn != null) { sc.className = 'pj-hs pj-mh'; sc.textContent = `★ ${sn}`; sc.setAttribute('aria-label', `You have ${sn} stars today`); }
     if (st) st.remove();
     const panel = document.createElement('div'); panel.className = 'stj-panel';
-    panel.innerHTML = `<h3 class="stj-h">Win the trophy and earn stars</h3>${window.__dhK && window.__dhK() || '<p class="stj-ln">More stars mean a bigger jackpot share.</p>'}`; sk.classList.toggle('one', sk.children.length === 1);
+    panel.innerHTML = `<h3 class="stj-h">${sl || 'Win the trophy and earn stars'}</h3>${window.__dhK && window.__dhK() || '<p class="stj-ln">More stars mean a bigger jackpot share.</p>'}`; sk.classList.toggle('one', sk.children.length === 1);
     sk.parentNode.insertBefore(panel, sk); panel.appendChild(sk);
     if (hw) { const how = document.createElement('div'); how.className = 'stj-how'; how.innerHTML = '<button class="stj-hb" type="button">How to play <em>⌄</em></button>'; head.insertBefore(how, head.querySelector('.stj-pz')); how.appendChild(hw);
       how.querySelector('.stj-hb').onclick = () => how.classList.toggle('open'); }
@@ -16874,5 +16875,9 @@ html:is(#pnA,#pnB,#pnC,#pnD,#pnE,#pnF,html) body:is(#pnG,#pnH,#pnI,#pnJ,#pnK,bod
 </style>
 <style>/* landmid css */
 html:is(#pqA,#pqB,#pqC,#pqD,#pqE,#pqF,html) body:is(#pqG,#pqH,#pqI,#pqJ,#pqK,body) #gb .phit>svg{top:45.7%} html:is(#pqA,#pqB,#pqC,#pqD,#pqE,#pqF,html) body:is(#pqG,#pqH,#pqI,#pqJ,#pqK,body) #gb .phit>b{top:-4.3%}
+</style>
+<style>/* mystars css */
+html:is(#prA,#prB,#prC,#prD,#prE,#prF,html) body:is(#prG,#prH,#prI,#prJ,#prK,body) #sheet .pj.stj .stj-h{font-size:18px!important;white-space:nowrap}
+@media (max-width:400px){ html:is(#prA,#prB,#prC,#prD,#prE,#prF,html) body:is(#prG,#prH,#prI,#prJ,#prK,body) #sheet .pj.stj .stj-h{font-size:16.5px!important} }
 </style>
 </body></html>
