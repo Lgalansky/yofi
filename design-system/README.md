@@ -223,3 +223,5 @@ Start page (Dec 28, 2026, `startpick.py`): category tiles are photos with a whit
 Vote reels while coins are paused (Dec 29, 2026, `rightlook.py`): a right pick lands on three green ticks with a green "Right pick!" label; a wrong pick keeps mixed reels and the grey "Not this time".
 
 My games icon (Dec 29, 2026, `mygames.py`): right of the reels on Vote, 54px picture of two photos and VS (no game name) with a white edge and gold ring. A red number means something needs the player; no number when nothing does.
+
+**Poison moment (Pairs Duel, Dec 29):** stage background, curved ribbon "Poison!", cream card with two tilted portraits and VS, a big italic turn count each (blue you, purple rival, green when hit), 12 pips, then one tinted panel (green Poison, purple Reverse) with the card, one heading, one line and one button. Never moves on by itself after a hit: "Keep playing" (blue).
