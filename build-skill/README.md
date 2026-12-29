@@ -1794,3 +1794,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - earlymeter.py (Dec 29, 10:12, "My accuracy was very bad from start but the meter did not appear"): the accuracy meter shows after 5 counted votes at 60% or lower (was 20). Coins still pause only after 20 votes; the pop says how many are left. Run last, after startpick.py.
 - noclose.py (Dec 29, 10:23, "Remove very close matches rule"): every vote moves the accuracy meter and judge rank, however close the crowd split; the "Very close calls don't count" line is gone. Run last, after earlymeter.py.
 - stop40.py (Dec 29, 10:26, "Drop that to 40 perc"): coins pause below 40% accuracy (was 50), 8 of the last 20. The meter still shows at 60% or lower. Run last, after noclose.py.
+- x2right.py (Dec 29, 10:32 and 10:33): a full jar gives 2x coins on the next 20 votes, no carry over; every vote uses one up and only right ones pay double. Run last, after stop40.py.
