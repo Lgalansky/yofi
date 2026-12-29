@@ -224,4 +224,4 @@ Vote reels while coins are paused (Dec 29, 2026, `rightlook.py`): a right pick l
 
 My games icon (Dec 29, 2026, `mygames.py`): right of the reels on Vote, 54px picture of two photos and VS (no game name) with a white edge and gold ring. A red number means something needs the player; no number when nothing does.
 
-**Poison moment (Pairs Duel, Dec 29):** stage background, curved ribbon "Poison!", cream card with two tilted portraits and VS, a big italic turn count each (blue you, purple rival, green when hit), 12 pips, then one tinted panel (green Poison, purple Reverse) with the card, one heading, one line and one button. Never moves on by itself after a hit: "Keep playing" (blue).
+**Poison moment (all duels, Dec 29):** no new screen. The duel dims 25% (black overlay, never a CSS filter); the bottle, the Reverse arrows and the card panel stay bright. The panel (green Poison, purple Reverse) sits at the bottom with the card, one heading, one line and at most one button. A green splash with the number lands on the player who is hit and the score drops one at a time. In Pairs Duel the board waits for "Keep playing" (blue).
