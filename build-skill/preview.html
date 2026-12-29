@@ -14084,9 +14084,10 @@ html body #sheet .pj.stj .stj-head .pj-x{top:-14px!important}
     const n = st ? (st.querySelector('.pj-stars b') || {}).textContent || '0' : '0';
     const ms = vs.querySelector('.pj-me figcaption small'); if (ms) ms.textContent = `${n} star${n === '1' ? '' : 's'} today`;
     const sc = vs.querySelector('.pj-me .pj-sc'), sn = st && st.dataset.n, sl = st && st.dataset.l; if (sc && sn != null) { sc.className = 'pj-hs pj-mh'; sc.textContent = `★ ${sn}`; sc.setAttribute('aria-label', `You have ${sn} stars today`); }
+    vs.querySelectorAll('.pj-hs').forEach(e => { e.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7-6.3-3.4-6.3 3.4 1.3-7L1.8 9.200l7.100-.9z" fill="#fff" stroke="#A85B00" stroke-width="1.800" stroke-linejoin="round"/></svg><b>${e.textContent.replace(/[^\d]/g, '')}</b>`; });
     if (st) st.remove();
     const panel = document.createElement('div'); panel.className = 'stj-panel';
-    panel.innerHTML = `<h3 class="stj-h">${sl || 'Win the trophy and earn stars'}</h3>${window.__dhK && window.__dhK() || '<p class="stj-ln">More stars mean a bigger jackpot share.</p>'}`; sk.classList.toggle('one', sk.children.length === 1);
+    panel.innerHTML = `<h3 class="stj-h${sl ? ' gd' : ''}">${sl ? sl.replace(/(\d+) ⭐/, '<b>$1 <svg viewBox="0 0 24 24" aria-label="stars"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7-6.3-3.4-6.3 3.4 1.3-7L1.8 9.200l7.100-.9z" fill="#fff" stroke="#A85B00" stroke-width="1.800" stroke-linejoin="round"/></svg></b>') : 'Win the trophy and earn stars'}</h3>${window.__dhK && window.__dhK() || '<p class="stj-ln">More stars mean a bigger jackpot share.</p>'}`; sk.classList.toggle('one', sk.children.length === 1);
     sk.parentNode.insertBefore(panel, sk); panel.appendChild(sk);
     if (hw) { const how = document.createElement('div'); how.className = 'stj-how'; how.innerHTML = '<button class="stj-hb" type="button">How to play <em>⌄</em></button>'; head.insertBefore(how, head.querySelector('.stj-pz')); how.appendChild(hw);
       how.querySelector('.stj-hb').onclick = () => how.classList.toggle('open'); }
@@ -16879,5 +16880,15 @@ html:is(#pqA,#pqB,#pqC,#pqD,#pqE,#pqF,html) body:is(#pqG,#pqH,#pqI,#pqJ,#pqK,bod
 <style>/* mystars css */
 html:is(#prA,#prB,#prC,#prD,#prE,#prF,html) body:is(#prG,#prH,#prI,#prJ,#prK,body) #sheet .pj.stj .stj-h{font-size:18px!important;white-space:nowrap}
 @media (max-width:400px){ html:is(#prA,#prB,#prC,#prD,#prE,#prF,html) body:is(#prG,#prH,#prI,#prJ,#prK,body) #sheet .pj.stj .stj-h{font-size:16.5px!important} }
+</style>
+<style>/* goldstars css */
+html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#ptL,body) #sheet .pj.stj .pj-ph .pj-hs{top:-10px!important;right:-10px!important;left:auto!important;display:flex!important;align-items:center;gap:4px;width:auto!important;height:38px!important;min-width:0!important;padding:0 11px 0 8px!important;border-radius:99px!important;border:2.5px solid #fff!important;background:linear-gradient(#FFE57A,#FFCB24 52%,#FFB000)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 3px 0 #C5860F,0 6px 10px rgba(20,33,61,.35)!important;z-index:4}
+html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#ptL,body) #sheet .pj.stj .pj-ph .pj-hs svg{display:block!important;width:22px!important;height:22px!important;flex:none} html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#ptL,body) #sheet .pj.stj .pj-ph .pj-hs b{display:block!important;color:#14213D!important;font:900 22px/1 Fraunces,Georgia,serif!important}
+html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#ptL,body) #sheet .pj.stj .pj-ph{overflow:visible!important}
+html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#ptL,body) #sheet .pj.stj .stj-h.gd{display:flex!important;align-items:center;justify-content:center;gap:.26em;box-sizing:border-box;height:36px;margin:-2px 0 6px!important;padding:0 8px!important;border-radius:99px;background:linear-gradient(#FFF0B0,#FFDB62)!important;border:2px solid #F0B92A;font-size:17px!important;line-height:1!important;color:#14213D!important}
+html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#ptL,body) #sheet .pj.stj .stj-h.gd b{display:inline-flex;align-items:center;gap:3px;font:900 22px/1 Fraunces,Georgia,serif!important;color:#14213D!important}
+html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#ptL,body) #sheet .pj.stj .stj-h.gd svg{display:block!important;width:20px!important;height:20px!important;flex:none}
+html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#ptL,body) #sheet .pj.stj .pj-vs{margin-top:-6px!important}
+@media (max-width:400px){ html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#ptL,body) #sheet .pj.stj .stj-h.gd{font-size:15px!important;height:33px} html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#ptL,body) #sheet .pj.stj .stj-h.gd b{font-size:19px!important} html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#ptL,body) #sheet .pj.stj .pj-ph .pj-hs{height:34px!important} html:is(#ptA,#ptB,#ptC,#ptD,#ptE,#ptF,#ptG,html) body:is(#ptH,#ptI,#ptJ,#ptK,#ptL,body) #sheet .pj.stj .pj-ph .pj-hs b{font-size:20px!important} }
 </style>
 </body></html>
