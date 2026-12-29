@@ -222,4 +222,4 @@ Start page (Dec 28, 2026, `startpick.py`): category tiles are photos with a whit
 
 Vote reels while coins are paused (Dec 29, 2026, `rightlook.py`): a right pick lands on three green ticks with a green "Right pick!" label; a wrong pick keeps mixed reels and the grey "Not this time".
 
-My games icon (Dec 29, 2026, `mygames.py`): right of the reels on Vote, 54px Photo Duel picture with a white edge and gold ring. A red number means something needs the player; no number when nothing does.
+My games icon (Dec 29, 2026, `mygames.py`): right of the reels on Vote, 54px picture of two photos and VS (no game name) with a white edge and gold ring. A red number means something needs the player; no number when nothing does.
