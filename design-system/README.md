@@ -221,3 +221,5 @@ Blue prize head, 22px category heading, wide picture (178px, 4px white edge, 24p
 Start page (Dec 28, 2026, `startpick.py`): category tiles are photos with a white bold name at the bottom; the selected one has a blue ring and a blue tick. One blue button below, then the navy, gold-edged Best of Category card with one green button.
 
 Vote reels while coins are paused (Dec 29, 2026, `rightlook.py`): a right pick lands on three green ticks with a green "Right pick!" label; a wrong pick keeps mixed reels and the grey "Not this time".
+
+My games icon (Dec 29, 2026, `mygames.py`): right of the reels on Vote, 54px Photo Duel picture with a white edge and gold ring. A red number means something needs the player; no number when nothing does.
