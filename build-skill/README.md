@@ -1888,3 +1888,6 @@ Run after `nokids.py`, in this order. **rollany.py:** the Daily Free Roll has no
 
 ## starroll.py (Dec 31, 2026, 09:28, Larry: "Yea same as jackpot duel")
 Runs after `gamesfit.py`. The Daily Free Roll ranks like Best of Category: a photo only faces photos from its own category, every win is 1 star, all categories share one board, most stars at 8 PM win. Today's top photos shows the photos with category and stars; How to play and the winners pop match. Simulated: rivals' stars and the player's count (grows with votes, capped below 3rd). Real build: give every photo the same number of match-ups, or stars measure exposure instead of quality.
+
+## rollnew.py (Dec 31, 2026, 09:38, Larry: "make the free roll use a new photo")
+Runs after `starroll.py`. Replaces the "best photo" pick of `rollany.py`: only a photo added in the last 24 hours can enter the Daily Free Roll, so every day needs a new photo. Mission and page say "Add a new photo" and "Choose a photo"; the photo goes straight in. Any category, stars rule unchanged. The mission is done only by entering. A separate "New photo" mission was tried and dropped the same minute: one step does both.

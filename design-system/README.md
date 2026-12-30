@@ -215,7 +215,7 @@ In Pairs Duel the bar under the board carries the Duel Card: card art 40px, one 
 
 ## Daily Free Roll page (Dec 28, user picture)
 
-**Dec 31:** no category of the day. Headline "Enter your best photo", the best photo already in place, a soft blue "Add a new photo" pill under it, then the blue "Enter free" button.
+**Dec 31:** no category of the day. It takes a new photo each day. Headline "Add a new photo" with a blue "Choose a photo" button; once added, "Enter your new photo", a soft blue "Use a different photo" pill, then "Enter free".
 Blue prize head, 22px category heading, wide picture (178px, 4px white edge, 24px corners) with a navy camera ring and white label, 27px free (blue) button, one note line, full-width cream "Today's top photos", "How to play" link. A player's own upright photo sits in the middle of a soft blurred copy of itself.
 
 - The cash and coins bar at the top is white on navy #1E3A6E with a 3px white ring, the same as the coins on the welcome votes (Dec 28).
