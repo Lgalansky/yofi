@@ -214,6 +214,8 @@ Ribbon, gold-edged cream sheet, wide before/after photo (4px white edge, 26px co
 In Pairs Duel the bar under the board carries the Duel Card: card art 40px, one bold line, one small line, gold button ("Use", or the price; buying takes a second tap). Purple bar = a rival sent Poison (answer with Reverse), green bar = you were hit. Turns lost to Poison stay green on the turn dots; the player who was hit wears a green "-2" badge, also on the result.
 
 ## Daily Free Roll page (Dec 28, user picture)
+
+**Dec 31:** no category of the day. Headline "Enter your best photo", the best photo already in place, a soft blue "Add a new photo" pill under it, then the blue "Enter free" button.
 Blue prize head, 22px category heading, wide picture (178px, 4px white edge, 24px corners) with a navy camera ring and white label, 27px free (blue) button, one note line, full-width cream "Today's top photos", "How to play" link. A player's own upright photo sits in the middle of a soft blurred copy of itself.
 
 - The cash and coins bar at the top is white on navy #1E3A6E with a 3px white ring, the same as the coins on the welcome votes (Dec 28).

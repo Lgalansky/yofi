@@ -1882,3 +1882,6 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 
 ## nokids.py (Dec 31, 2026): no photos of children
 Runs after `consistent.py`. The four feed photos that showed a child, and their wide versions, are replaced: Best friends (dog and cat), Disco star → Sunset smiles (adult couple), Big eyes (puppy), Pine road (same photo, walkers painted out). Pictures and the script that makes them are in `art/feed/`. Never add photos of children to the feed. Decided the same day: no free first improvement for new players.
+
+## rollany.py and gamesfit.py (Dec 31, 2026, 00:30, Larry: "Daily free now can take any photo ... just have button below the photo"; "it just enter your best photo")
+Run after `nokids.py`, in this order. **rollany.py:** the Daily Free Roll has no category of the day. Headline "Enter your best photo" with the best photo that has not played yet already in place (dots or a swipe show up to 8 others), one "Add a new photo" button under it, then "Enter free". A new photo goes straight in. Each photo still gets one go. After entering: "Your photo is in!"; every photo already used: "Enter a new photo". Games row, mission pop, How to play and the level 1 mission match. Your week keeps its daily themes. **gamesfit.py:** nothing covered or cut on Games at 360px.
