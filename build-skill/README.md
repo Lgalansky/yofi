@@ -1871,3 +1871,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `heartfirst.py` (Dec 30, 22:32, Larry): while votes are needed the Vote bar leads with the heart; the mission's icon sits at the end of the progress bar.
 - `missioncheck.py` (Dec 30, 22:33, Larry: "Check all missions"; last): quiz buttons blue (free), solo Pairs called Pairs, "All 8 done!" on the last votes, Photo Bank text clear of the picture on 360px phones.
 - `rollicon.py` (Dec 30, 22:42, Larry; last): the Daily Free Roll mission shows its trophy tile everywhere, not a pet photo; the pop says "Today: Pets", "Winners at 8 PM".
+- `newguard.py` (Dec 30, 22:43 and 22:52, Larry; last): one German shepherd guard dog everywhere (reels, Guard tab, prize pop, "is safe!" pop, "Shield won!"), a Shield mission tile in the duel style. Art: `art/guard-*`, `art/shield-tile.*`.
