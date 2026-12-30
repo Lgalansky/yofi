@@ -239,3 +239,5 @@ My games icon (Dec 29, 2026, `mygames.py`): right of the reels on Vote, 54px pic
 - Shield messages (Dec 30, `shieldcoin.py`): "shield" is the word for protection; the picture is the blue paw shield with a gold edge (`__shieldSvg`), red with ! when a photo can be grabbed. What a player can lose is in red (#C8322B) and always their own number. On Improve it sits in a white panel, one 21px serif heading and one line. Coins lost: red pill (#D5303A) with a minus.
 
 - Grab screens (Dec 30, `grabclear.py`): the title is the question or the answer of that step, the two scores sit on the photos (navy tag, ? while hidden), the prize is the one big line, and the rule is one plain sentence under it.
+
+- Daily missions (Dec 30, `dayroad.py`): a mission not reached yet is the "?" tile (blue, gold edge and mark). The Vote bar shows "N votes to go" while voting and the mission with its button when it is open. Reveal pops use the unlocked-game pop. The Missions page is a list of cream rows (blue while "?", gold edge when open, gold tick when done) with the gold "Day complete" row last.
