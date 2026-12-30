@@ -1613,7 +1613,7 @@ const goalHTML = tot => { const L = lvlOf(tot), N = nextLvl(tot), g = tot < CFG.
   return (L ? `<em class="medal" title="${L.n} reached" aria-label="${L.n} reached">${L.ic}</em>` : '') + (g ? `<em class="goal70">Goal <span>${g}</span></em>` : ''); };
 const fixLab = p => fixCost(p) ? fixCost(p) + ' 🟡' : 'Free';
 const fixCost = p => fixCost0(p);
-const fixCost0 = p => { if (!p) return CFG.COST; /* pricier */ const v = p.s.total; return v >= 85 ? 10000 : v >= 80 ? 6000 : v >= 75 ? 2500 : v >= 70 ? 1500 : 50; };
+const fixCost0 = p => { if (!p) return CFG.COST; /* pricier */ const v = p.s.total; return v >= 85 ? 10000 : v >= 80 ? 6000 : /* shieldprice */ v >= 70 ? 500 : 50; };
 function needCardHTML(p) {
   const cost = fixCost(p), have = S.gems, short = Math.max(0, cost - have);
   return `<div class="needc" id="needC"><div class="nc-top">${gemIcon('')}<b>${have} / ${cost} coins</b><span>${short} to go</span></div><i class="nc-bar"><i style="width:${Math.min(100, have / cost * 100)}%"></i></i>
