@@ -241,3 +241,5 @@ My games icon (Dec 29, 2026, `mygames.py`): right of the reels on Vote, 54px pic
 - Grab screens (Dec 30, `grabclear.py`): the title is the question or the answer of that step, the two scores sit on the photos (navy tag, ? while hidden), the prize is the one big line, and the rule is one plain sentence under it.
 
 - Daily missions (Dec 30, `dayroad.py`): a mission not reached yet is the "?" tile (blue, gold edge and mark). The Vote bar shows "N votes to go" while voting and the mission with its button when it is open. Reveal pops use the unlocked-game pop. The Missions page is a list of cream rows (blue while "?", gold edge when open, gold tick when done) with the gold "Day complete" row last.
+
+- Journey map (Dec 30, `journey.py`, replaces the list of rows): white-edged road with a dashed centre line, gold as far as the player has come and light blue after; stops are 74px circles with a cream name pill; the next stop pulses with a gold "N votes to go" pill (blue when it is Play). The prize at the end sits on a gold medallion, bigger than the stops. Cities are 4 across, gold edge when open or done, navy tint and a lock when not.
