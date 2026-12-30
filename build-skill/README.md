@@ -1867,3 +1867,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `losscash.py` (Dec 30, 21:41, Larry; after `duelday.py`): "Play for cash" and "Back to voting" on every coin duel result, won or lost. Replaces duelday's no-offer-after-a-loss, and Improve/Rematch after a lost coin Photo Duel.
 - `quizcard.py` (Dec 30, 21:40, Larry; last): Daily Quiz icon in the duel style (`art/quiz-tile.jpg`, drawn by `art/quiz-tile.py`); Day complete pays the card pack and 500 coins only, Poison and Reverse are earned by voting (`potion.py`).
 - `quiznodog.py` (Dec 30, 21:46, Larry; last): the Daily Quiz icon is a photo, a gold stopwatch and two star paddles, no dog.
+- `jarname.py` (Dec 30; last): with coins in the Photo Bank, the name is the photo that earned them, the same one as the picture.

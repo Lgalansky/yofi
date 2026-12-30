@@ -12125,7 +12125,7 @@ ${lvl < 1 ? `      <div class="gx-sec"><h2>Quick Duels</h2></div>${banner(1)}<di
       <path class="bj-tw t2" d="M92 22 L94 17.5 L96 22 L100.5 24 L96 26 L94 30.5 L92 26 L87.5 24 Z" fill="#FFD84A" stroke="#E0A82E" stroke-width="1"/></svg>`; };
   // whose photos are earning, in plain words
   const rateNow = () => { const p = (S.photos || []).filter(x => x.s && !x.heldBy).sort((a, b) => b.s.total - a.s.total)[0]; return p ? GAL.BASE * galMult(p.s.total) : GAL.BASE; };
-  const who = () => { let h = []; try { h = jarHung(); } catch (e) {} const one = h.length === 1 ? h[0] : null;
+  const who = () => { let h = []; try { h = jarHung(); } catch (e) {} /* jarname */ let one = h.length === 1 ? h[0] : null; if (S.vgJar > 0) try { one = S.vgJarMix ? null : jarPhoto() || one; } catch (e) {}
     return { n: h.length, nm: one ? `<u>${esc(alName(one))}</u>` : 'Your photos', per: h.reduce((a, p) => a + GAL.BASE * galMult(p.s.total), 0) }; };
   /* jarclear: gold strip under the vote photos while 2x runs */
   let jcWas = 0, jcEnd = 0; setInterval(() => { try { const n = S.boostN || 0, jc = $('#jcard'); if (!jc) return; let e = $('#jcStrip'); if (jcWas > 0 && n === 0) jcEnd = Date.now() + 2600; jcWas = n;
