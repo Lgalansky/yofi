@@ -237,3 +237,5 @@ My games icon (Dec 29, 2026, `mygames.py`): right of the reels on Vote, 54px pic
 - Photo quiz (Dec 30, `photoquiz.py`, from Larry’s picture): same blue stage and ribbon. Big headings in Nunito Sans 900 (37 to 43px, white) with one gold word. Choices are white bars, 58px, the chosen one gold with a green tick. "AI suggested" pill: blue with a light blue edge and gold stars. Status pill: same blue, outlined. +200 coins: gold pill under the app’s star coins. One yellow button, at most one link.
 
 - Shield messages (Dec 30, `shieldcoin.py`): "shield" is the word for protection; the picture is the blue paw shield with a gold edge (`__shieldSvg`), red with ! when a photo can be grabbed. What a player can lose is in red (#C8322B) and always their own number. On Improve it sits in a white panel, one 21px serif heading and one line. Coins lost: red pill (#D5303A) with a minus.
+
+- Grab screens (Dec 30, `grabclear.py`): the title is the question or the answer of that step, the two scores sit on the photos (navy tag, ? while hidden), the prize is the one big line, and the rule is one plain sentence under it.
