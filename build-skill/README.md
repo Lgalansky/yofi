@@ -1879,3 +1879,6 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `larryshield.py` (Dec 30, 23:55, Larry's own picture `art/guard-larry.png`; last): his German shepherd shield everywhere; the same dog holds the photo on "Milo is safe!".
 - `rolldesign.py` (Dec 31, 00:02, Larry's picture `art/roll-design.png`): the Daily Free Roll page as he drew it; winners "tonight" or "tomorrow" by the clock.
 - `consistent.py` (Dec 31, 00:07, Larry: "Check for consistency of today's changes"; last): one name for the shield, one star coin, rivals' duels open on coins, every photo earns, finishing Santorini opens the tournaments, locks name a mission, times by the clock, the city you are in behind Grab, Guard and History, profile shows city and day.
+
+## nokids.py (Dec 31, 2026): no photos of children
+Runs after `consistent.py`. The four feed photos that showed a child, and their wide versions, are replaced: Best friends (dog and cat), Disco star → Sunset smiles (adult couple), Big eyes (puppy), Pine road (same photo, walkers painted out). Pictures and the script that makes them are in `art/feed/`. Never add photos of children to the feed. Decided the same day: no free first improvement for new players.
