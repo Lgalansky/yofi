@@ -2630,7 +2630,7 @@ function openMenu() {
   const qn = S.photos.filter(p => p.s.total >= CFG.QUALIFY).length;
   openSheet(`<div class="pf-top">${S.user ? `<button class="pf-av" id="pfAv" aria-label="Change profile photo">${avatarInner()}<span class="pf-cam">${CAMSVG}</span></button>` : ''}<div><h2>${S.user ? '@' + esc(S.user.h) : 'Your profile'}</h2><p class="sub">${S.user ? esc(S.user.em) : 'Not signed up yet.'}</p>${S.user ? `<button class="link pf-chg" id="pfChg">${S.user.pic ? 'Change profile photo' : 'Add a profile photo'}</button>` : ''}</div></div>
     <div class="stats"><div><b>${S.votes}</b><span>Votes cast</span></div><div><b>${S.bw}–${S.bl}</b><span>Wins–losses</span></div><div><b>${qn}</b><span>Qualified photos</span></div></div>
-    <div class="menu"><button class="btn quiet block" id="mS">Spend coins</button><button class="btn quiet block" id="mRl">Test: play every reel win</button><button class="btn quiet block" id="mGr">Test: a rival grabs your photo</button><button class="btn quiet block" id="mGa">Test: grab alerts on a lock screen</button><button class="btn quiet block" id="mGb">Test: guard dog blocks a grab</button><button class="btn quiet block" id="mAc">Test: low voting accuracy</button><button class="btn quiet block" id="mPd">Test: a poison duel</button><button class="btn quiet block" id="mMp">Test: mission payoff</button>
+    <div class="menu"><button class="btn quiet block" id="mS">Spend coins</button><button class="btn quiet block" id="mRl">Test: play every reel win</button><button class="btn quiet block" id="mGr">Test: a rival grabs your photo</button><button class="btn quiet block" id="mGa">Test: grab alerts on a lock screen</button><button class="btn quiet block" id="mGd">Test: duel result alert</button><button class="btn quiet block" id="mGb">Test: guard dog blocks a grab</button><button class="btn quiet block" id="mAc">Test: low voting accuracy</button><button class="btn quiet block" id="mPd">Test: a poison duel</button><button class="btn quiet block" id="mMp">Test: mission payoff</button>
     <p class="pf-test">Testing</p>${S.cashMode ? '<button class="btn quiet block" id="toCoin">↺ Back to coin play</button>' : ''}<button class="btn quiet block" id="fcRst">↺ Reset free cash challenge</button>
     <button class="link" id="mR" style="margin-top:6px">Reset prototype</button></div>`);
   ($('#mG') || {}).onclick = openGallery; if ($('#mC')) $('#mC').onclick = () => openComps(null); $('#mS').onclick = () => openStore();
@@ -2638,6 +2638,7 @@ function openMenu() {
   if ($('#mAc')) $('#mAc').onclick = () => { closeSheet(); S.jgH = Array.from({ length: 20 }, (_, i) => [2, 5, 8, 11, 13, 15, 17].includes(i) ? 1 : 0); save(); $('#segJudge').click(); setTimeout(() => window.__mt.paint(), 400); };
   if ($('#mPd')) $('#mPd').onclick = () => { closeSheet(); const L = (S.photos || []).filter(p => p.s && !p.card && !p.heldBy); if (!L.length) { toast('Add a photo first'); return; } L.forEach(p => { p.psn = 0; }); const b = L.sort((a, c) => c.s.total - a.s.total)[0]; if (b.s.total < CFG.QUALIFY) b.s.total = CFG.QUALIFY; window.__DC.bag().psn = Math.max(1, S.dc.psn || 0); S.dc.rev = Math.max(1, S.dc.rev || 0); S.gems = Math.max(S.gems || 0, 200); window.__dcRv = true; window.__dxCur = 'gems'; window.__h2hMe = b.id; save(); try { paintGems(false); } catch (e) {} setTimeout(() => { window.__toDuel('h2h'); setTimeout(() => { window.__dcRv = null; }, 60000); }, 350); };
   if ($('#mGb')) $('#mGb').onclick = () => { closeSheet(); if (!(S.photos || []).some(p => p.s && !p.card && p.s.total < 80)) { toast('Add a photo first'); return; } window.__rlT = 1; (S.photos || []).forEach(p => { p.heldBy = null; p.heldAt = null; }); S.awayNews = null; S.vgJar = Math.max(5, Math.floor(S.vgJar || 0)); save(); $('#segJudge').click(); setTimeout(() => window.__shBlockTest(), 900); };
+  if ($('#mGd')) $('#mGd').onclick = () => { closeSheet(); setTimeout(() => window.__gaLock('duel'), 260); };
   if ($('#mGa')) $('#mGa').onclick = () => { closeSheet(); setTimeout(() => window.__gaLock('grab'), 260); };
   if ($('#mGr')) $('#mGr').onclick = () => { closeSheet(); if (!(S.photos || []).some(p => p.s && !p.card && p.s.total < 80)) { toast('Add a photo first'); return; } window.__rlT = 1; S.shields = 0; (S.photos || []).forEach(p => { p.shield = 0; p.heldBy = null; p.heldAt = null; }); if (S.stl) S.stl.n = 0; S.awayNews = null; save(); $('#segJudge').click(); setTimeout(() => window.__raidAway(), 900); };
   /* reeltest */ if ($('#mRl')) $('#mRl').onclick = () => { window.__rlT = 1; S.rlSp = null; S.boostN = 0; S.x2p = 0; S.rlQ = ['coins', 'x2', 'x2p', 'shield'].concat((S.photos || []).some(p => p.s && !p.card && !p.heldBy) ? ['steal'] : []); save(); closeSheet(); $('#segJudge').click(); };
@@ -10570,41 +10571,44 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
   const set = on => { S.gaOn = on ? 1 : 0; save(); if (on) try { if ('Notification' in window && Notification.permission === 'default') { const r = Notification.requestPermission(); if (r && r.catch) r.catch(() => {}); } } catch (e) {} };
   // ---- the words ----
   const at = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  window.__gaMsg = (k, p, h) => { const n = alName(p), r = rvName(h);
-    return k === 'grab' ? { t: `${r} grabbed ${n}!`, b: `${window.__ghCan && window.__ghCan(p.id) ? 'Win it back free. ' : ''}It comes home at ${at((p.heldAt || Date.now()) + RH_MS)}.` }
+  /* duelalert */ const DN = { photo: 'Photo Duel', pairs: 'Pairs Duel', judge: 'Judge Duel', jp: 'Best of Category duel' };
+  window.__gaMsg = (k, p, h, e) => { const n = alName(p), r = rvName(h);
+    return k === 'duel' ? { t: e.pid ? `Did ${n} win?` : `Did you beat ${r}?`, b: `Your ${DN[e.kind]} with ${r} is in. Tap to see the result.` } : k === 'grab' ? { t: `${r} grabbed ${n}!`, b: `${window.__ghCan && window.__ghCan(p.id) ? 'Win it back free. ' : ''}It comes home at ${at((p.heldAt || Date.now()) + RH_MS)}.` }
       : k === 'dog' ? { t: `Your Guard Dog saved ${n}!`, b: `${r} tried to grab it. Keep voting to win another.` } : { t: `${n} is home!`, b: 'It’s earning coins for you again.' }; };
   // ---- the switch on Guard ----
-  window.__gaRow = () => own().length ? `<div class="ga-row"><span class="ga-bell">${BELL}</span><span class="ga-tx"><b>Grab alerts</b><small>${S.gaOn ? 'On. We’ll tell you when a rival strikes' : 'Know when a rival strikes'}</small></span><button type="button" class="ga-sw${S.gaOn ? ' on' : ''}" role="switch" aria-checked="${!!S.gaOn}" aria-label="Grab alerts" data-gasw><i></i></button></div>` : '';
+  window.__gaRow = () => own().length ? `<div class="ga-row"><span class="ga-bell">${BELL}</span><span class="ga-tx"><b>Alerts</b><small>${S.gaOn ? 'On for grabs and duel results' : 'For grabs and duel results'}</small></span><button type="button" class="ga-sw${S.gaOn ? ' on' : ''}" role="switch" aria-checked="${!!S.gaOn}" aria-label="Alerts" data-gasw><i></i></button></div>` : '';
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-gasw]'); if (!b) return; e.preventDefault(); e.stopPropagation(); set(!S.gaOn); const r = b.closest('.ga-row'); if (r) r.outerHTML = window.__gaRow(); if (S.gaOn) window.__snd('pop'); }, true);
   // ---- the ask, over the mission card while voting ----
   const grabbed = () => (S.rvLog || []).some(l => l.k === 'raidedMe') || own().some(p => p.heldBy), played = () => (S.rvLog || []).some(l => /^raid(Won|Lost)$/.test(l.k)) || !!((S.mr || {}).ev || {}).gr1;
   const drop = () => { const b = document.getElementById('gaBar'); if (b) b.remove(); };
   function tick() { if (!S || !S.user || S.gaOn) { const b = document.getElementById('gaBar'); if (b && !b.dataset.ok) b.remove(); return; }
     const g = G(), v = S.votes || 0; if (!own().length) return drop();
-    if (g.a == null && played()) { g.a = v; save(); } if (g.b == null && grabbed()) { g.b = v; save(); }
-    const k = g.b != null && !g.bx ? 'b' : g.a != null && !g.ax ? 'a' : ''; if (!k) return drop();
+    if (g.a == null && played()) { g.a = v; save(); } if (g.b == null && grabbed()) { g.b = v; save(); } if (g.c == null && window.__wait && window.__wait.Q().length) { g.c = v; save(); }
+    const k = g.c != null && !g.cx ? 'c' : g.b != null && !g.bx ? 'b' : g.a != null && !g.ax ? 'a' : ''; if (!k) return drop();
     const n = v - g[k]; if (n < 0) { g[k] = v; return; } if (n >= 8) { if (g[k + 's']) { g[k + 'x'] = 1; save(); return drop(); } g[k] = v; return; } // never shown: try again
     const pn = document.getElementById('panes'), m = document.getElementById('gmV'), sh = document.getElementById('shell'), d = window.__mrDlv && window.__mrDlv(), over = document.querySelector('#coach.on, #sheet.on, #flow.on, #dp, #fv, #raid, #pp, #alp, .gm-pop, .jb-pop, #gaLock');
-    if (n < 3 || !pn || pn.dataset.at !== 'judge' || !m || !m.getBoundingClientRect().height || over || !d) return drop();
+    if (n < 3 || !pn || pn.dataset.at !== 'judge' || !m || !m.getBoundingClientRect().height || over || !d && k !== 'c') return drop();
     let b = document.getElementById('gaBar'); const a = m.getBoundingClientRect(), o = sh.getBoundingClientRect();
-    if (!b) { b = document.createElement('div'); b.id = 'gaBar'; b.innerHTML = `<span class="ga-bell">${BELL}</span><span class="ga-tx"><b>Get grab alerts?</b><small>${k === 'b' ? 'Know when a rival strikes' : 'Rivals can grab yours too'}</small></span><button type="button" class="ga-on">Turn on</button><button type="button" class="ga-x" aria-label="Not now">✕</button>`; sh.appendChild(b); g[k + 's'] = 1; save(); window.__snd('pop');
+    if (!b) { b = document.createElement('div'); b.id = 'gaBar'; b.innerHTML = `<span class="ga-bell">${BELL}</span><span class="ga-tx"><b>${k === 'c' ? 'Get duel alerts?' : 'Get grab alerts?'}</b><small>${k === 'c' ? 'Know if you won' : k === 'b' ? 'Know when a rival strikes' : 'Rivals can grab yours too'}</small></span><button type="button" class="ga-on">Turn on</button><button type="button" class="ga-x" aria-label="Not now">✕</button>`; sh.appendChild(b); g[k + 's'] = 1; save(); window.__snd('pop');
       b.querySelector('.ga-x').onclick = () => { g[k + 'x'] = 1; save(); drop(); };
-      b.querySelector('.ga-on').onclick = () => { set(1); b.dataset.ok = 1; b.classList.add('ok'); b.innerHTML = `<span class="ga-bell">${BELL}</span><span class="ga-tx"><b>Grab alerts are on</b><small>Change this on the Guard page</small></span>`; window.__snd('shine', 0); setTimeout(drop, 2600); }; }
+      b.querySelector('.ga-on').onclick = () => { set(1); b.dataset.ok = 1; b.classList.add('ok'); b.innerHTML = `<span class="ga-bell">${BELL}</span><span class="ga-tx"><b>Alerts are on</b><small>Change this on the Guard page</small></span>`; window.__snd('shine', 0); setTimeout(drop, 2600); }; }
     Object.assign(b.style, { left: a.left - o.left + 'px', top: a.top - o.top + 'px', width: a.width + 'px', height: a.height + 'px' }); }
   setInterval(() => { try { tick(); } catch (e) {} }, 400);
   // ---- the pretend lock screen (Settings > Test) ----
   window.__gaLock = (k = 'grab') => { const old = document.getElementById('gaLock'); if (old) old.remove(); if (!own().length) { toast('Add a photo first'); return; }
-    window.__rlT = 1; let p = own().find(x => x.heldBy); const h = (p && p.heldBy) || RIVALS[0].h;
+    let ev = null; if (k === 'duel') { const W = window.__wait; ev = W.Q().find(e => W.state(e) === 'ready');
+      if (!ev) { const q = best(own().filter(x => !x.heldBy)) || best(own()), rv = battleRival(q.cat), t = Date.now(); ev = { id: uid(), kind: 'photo', st: 1, pid: q.id, rs: (SEED.find(x => x.src === rv.src) || {}).id, h: RIVALS[1 % RIVALS.length].h, hand: { psn: 1, rev: 1 }, at: t - 6e4, t1: t - 5e4, t2: t - 1e3, ask: 1 }; W.Q().push(ev); save(); } }
+    if (k !== 'duel') window.__rlT = 1; let p = ev ? own().find(x => x.id === ev.pid) || best(own()) : own().find(x => x.heldBy); const h = ev ? ev.h : (p && p.heldBy) || RIVALS[0].h;
     if (k === 'grab' && !p) { p = best(own().filter(x => x.s.total < RH_SAFE)); if (!p) { toast('All your photos are protected'); return; } p.shield = 0; p.heldBy = h; p.heldAt = Date.now(); S.awayNews = { st: null, shown: 1, at: Date.now() }; save(); }
-    if (k !== 'grab') { if (p) { p.heldBy = null; p.heldAt = null; S.rhBack = null; save(); } p = p || best(own()); }
-    const m = window.__gaMsg(k, p, h), now = new Date(), d = document.createElement('div'); d.id = 'gaLock'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Pretend lock screen');
+    if (k !== 'grab' && k !== 'duel') { if (p) { p.heldBy = null; p.heldAt = null; S.rhBack = null; save(); } p = p || best(own()); }
+    const m = window.__gaMsg(k, p, h, ev), now = new Date(), d = document.createElement('div'); d.id = 'gaLock'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Pretend lock screen');
     d.innerHTML = `<p class="gl-sim">Pretend lock screen</p><p class="gl-d">${now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}</p><p class="gl-t">${now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/i, '')}</p>
       <button type="button" class="gl-n"><span class="gl-ic">Y</span><span class="gl-tx"><small>YOFI<i>now</i></small><b>${esc(m.t)}</b><em>${esc(m.b)}</em></span><img src="${p.src}" alt=""></button>
-      <div class="gl-ft"><button type="button" class="gl-nx">${k === 'home' ? 'Close' : 'See the next alert'}</button></div>`;
+      <div class="gl-ft"><button type="button" class="gl-nx">${k === 'duel' ? 'Close' : 'See the next alert'}</button></div>`;
     document.getElementById('shell').appendChild(d); setTimeout(() => window.__snd('pop'), 700);
     const shut = f => { d.classList.add('out'); setTimeout(() => { d.remove(); if (f) f(); }, 240); };
-    d.querySelector('.gl-nx').onclick = () => k === 'home' ? shut() : window.__gaLock(k === 'grab' ? 'dog' : 'home');
-    d.querySelector('.gl-n').onclick = () => shut(() => { try { if (k === 'grab') { if (window.__ghCan(p.id)) window.__bbBuy(p.id, 0); else window.__rvOpen('guard'); } else if (k === 'dog') window.__rvOpen('guard'); else document.querySelector('#segStudio').click(); } catch (e) {} }); };
+    d.querySelector('.gl-nx').onclick = () => k === 'duel' ? shut() : window.__gaLock(k === 'grab' ? 'dog' : k === 'dog' ? 'home' : 'duel');
+    d.querySelector('.gl-n').onclick = () => shut(() => { try { if (ev) window.__wait.reveal(ev.id); else if (k === 'grab') { if (window.__ghCan(p.id)) window.__bbBuy(p.id, 0); else window.__rvOpen('guard'); } else if (k === 'dog') window.__rvOpen('guard'); else document.querySelector('#segStudio').click(); } catch (e) {} }); };
 })();
 
 // ---- first login of the day ----
