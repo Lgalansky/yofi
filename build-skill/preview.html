@@ -13062,9 +13062,9 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
       pairs: { st: 'Pairs', sp: 1, img: () => PPC_IMG, rw: '50', b: 'Play free', open: 2, v: m => m.ev.prs, tap: after(() => { try { window.__ppCoin(); } catch (e) {} }), txt: 'Match the photos<br>and win 50 coins.', cta: 'Play free' },
       judge: { st: 'Judge Duel', img: () => JDL_IMG, rw: 'Win 400', b: 'Play', open: 3, v: m => m.ev.jd, tap: after(judgeDuel), txt: 'Who knows the crowd better,<br>you or your rival?', cta: 'Play Judge Duel' } };
     /* graborder */ const ALL = ['quiz', 'roll', 'grab', 'duel', 'shield', 'pairs', 'judge'];
-    function dy() { const m = M(), k = DK(), d = m.dy; if (d && d.k === k) { if (d.L[2] === 'duel' && !d.fin && !d.cu && (d.i < 2 || (d.i === 2 && d.gap))) { d.L = (d.first ? ALL.slice(0, 5) : ALL).filter(x => x !== 'quiz' || d.L.includes('quiz')); save(); } return d; }
+    function dy() { const m = M(), k = DK(), d = m.dy; if (d && d.k === k) { if (!d.fin && d.L.length && !d.L.includes('judge') && !d.cu) { d.L = d.L.concat(['pairs', 'judge']); save(); } if (d.L[2] === 'duel' && !d.fin && !d.cu && (d.i < 2 || (d.i === 2 && d.gap))) { d.L = ALL.filter(x => x !== 'quiz' || d.L.includes('quiz')); save(); } return d; }
       const first = !d && (m.lv || 1) === 1 && !(m.open >= 1); if (d && d.fin) m.lv = (m.lv || 1) + 1;
-      const L = (first ? ALL.slice(0, 5) : ALL).filter(x => x !== 'quiz' || new Date().getHours() >= 8); // nights, the quiz is closed
+      const L = /* parissame */ ALL.filter(x => x !== 'quiz' || new Date().getHours() >= 8); // nights, the quiz is closed
       m.wl = 4; m.am = 1; m.fin = null; m.mid = null; m.ev = {}; m.i = 0; if (m.lv == null) m.lv = 1;
       const v = S.votes || 0; m.dy = { k, L, i: 0, gap: 1, v0: first && S.fvV && v <= Math.max(S.fvV, 9) ? 0 : v, sk: [], dn: [], first: first ? 1 : 0 }; m.v0 = m.dy.v0; m.dy.ph = S.dyN || {}; S.dyN = null; lastG = null; save(); return m.dy; }
     const dNow = () => { const d = dy(); return d.fin ? null : d.cu ? d.sk[0] : d.L[d.i]; }, dLeft = () => { const d = dy(); return Math.max(0, GN - ((S.votes || 0) - d.v0)); };
@@ -13165,7 +13165,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     // the photo's prize: one Poison and one Reverse, for the duel that comes next
     function cards() { const b = window.__DC.bag(), I = window.__DC.IM; b.psn = Math.min(3, (b.psn || 0) + 1); b.rev = Math.min(3, (b.rev || 0) + 1); save(); window.__rgOk = Date.now() + 1500; celebrate({ src: '', score: '', title: 'Two cards!', text: '<b class="mr-un">For today’s photo</b>Poison takes 3 votes off a rival.<br>Reverse sends it back.', cta: 'Keep voting', onCta: vote, later: '', onLater: null }); dress(I.psn, 'mr-tile'); const ph = document.querySelector('#coach .cr-photo'); if (ph) ph.innerHTML = `<span class="dy-cd"><img src="${I.psn}" alt="Poison"><img src="${I.rev}" alt="Reverse"></span>`; }
     let lastG = null;
-    function finish() { const d = dy(), m = M(); d.fin = 1; ownT = Date.now(); m.open = Math.max(m.open || 0, d.first ? 1 : 3); d.qz = S.d10 && S.d10.d === new Date().toDateString() ? S.d10.got || 0 : 0; save(); results(1); }
+    function finish() { const d = dy(), m = M(); d.fin = 1; ownT = Date.now(); m.open = Math.max(m.open || 0, 3); d.qz = S.d10 && S.d10.d === new Date().toDateString() ? S.d10.got || 0 : 0; save(); results(1); }
     function results(pays) { const d = dy(), m = M(), N = place((m.lv || 1) + 1), F = n => Math.round(n).toLocaleString('en-US');
       const L = mine().map(p => ({ p, ...((d.ph || {})[p.id] || { v: 0, c: 0 }) })).sort((a, b) => b.v - a.v || b.p.s.total - a.p.s.total), top = L[0], pv = L.reduce((n, x) => n + x.v, 0), pc = L.reduce((n, x) => n + x.c, 0);
       const seen = top ? Math.max(top.v, Math.round(top.v / Math.max(.2, judgeRate(top.p) / 100))) : 0, pct1 = seen ? Math.round(top.v / seen * 100) : 0, vn = d.vn || 0, vr = d.vr || 0, ve = d.ve || 0, qz = d.qz || 0, gm = Math.max(0, (d.inn || 0) - ve - (d.jc || 0) - qz), tot = pc + ve + qz + gm + FIN;
