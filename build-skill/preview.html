@@ -9293,6 +9293,7 @@ seedAt = function () { const pr = seedPair(); return pr[0]; };
       Object.values(by).forEach(g => { for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) L.push(Math.random() < .5 ? [g[i], g[j]] : [g[j], g[i]]); }); mix(L); const o = []; let pv = last || [];
       while (L.length) { let k = L.findIndex(p => pv[0] && p[0].cat !== pv[0].cat); if (k < 0) k = L.findIndex(p => !pv.includes(p[0]) && !pv.includes(p[1])); if (k < 0) k = 0; pv = L.splice(k, 1)[0]; o.push(pv); } return o; };
     const _sp2 = seedPair; seedPair = function () { try { const j = S.jIdx || 0; if (!LP) LP = { L: deal(), i: 0, j }; else if (LP.j !== j) { LP.j = j; if (++LP.i >= LP.L.length) { LP.L = deal(LP.L[LP.L.length - 1]); LP.i = 0; } } const p = LP.L[LP.i]; if (p) return p; } catch (e) {} return _sp2.apply(this, arguments); }; }
+  /* firstpair */ setTimeout(() => { try { if (S && S.order && !judging && document.querySelector('#judge .tot-c')) renderJudge(); } catch (e) {} }, 0);
 })();
 
 // ---- a captured photo keeps its slot, with "Win it back" ----
