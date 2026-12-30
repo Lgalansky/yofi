@@ -9839,11 +9839,16 @@ const rdTake = rv => Math.min(rdCap(rv), Math.max(10, Math.round(rdBal(rv) * (.1
 (() => {
   const cheapest = () => { let c = Infinity; (S.photos || []).forEach(p => { if (p.s && p.s.total < 99 && !p.card) { try { const v = fixCost(p); if (v && v < c) c = v; } catch (e) {} } }); return c; };
   const RX = /^(✨\s*)?(touch up|improve)\b/i, SKIP = '.pn, .pn-imp, .im2, .cn, .fixbtn, #doFix, #i2Go, [data-fix], [role=tablist], [role=tab], .jb-pop, .rv-res';
+  /* guardfit */ const NF = v => v.toLocaleString('en-US'), CO = '<i class="gm-coin"></i>';
+  function lab(b, need, g) { const im = b.classList.contains('sh-im'); let t = b.classList.contains('gx-i') ? `${NF(need)} to go` : im ? 'Vote' : `🗳️ Vote to earn ${NF(need)} more ${CO}`;
+    if (im) { const p = (S.photos || []).find(x => x.id === b.dataset.imp), box = b.parentNode.querySelector('.gh-n'); let own = need; try { if (p) own = Math.max(1, fixCost(p) - g); } catch (e) {}
+      if (box) { let x = box.querySelector('.gd-n'); if (!x) { x = document.createElement('small'); x.className = 'gd-n'; box.appendChild(x); } if (x.dataset.v !== String(own)) { x.dataset.v = own; x.innerHTML = `Need ${NF(own)} more ${CO}`; } } }
+    if (b.dataset.nt !== t) { b.dataset.nt = t; b.innerHTML = t; } }
   function scan() { if (!S || !S.user) return; const c = cheapest(), g = Math.floor(S.gems || 0), short = c !== Infinity && g < c, need = c - g;
     document.querySelectorAll('button, .ea-go, .vg-cta, [data-gimp]').forEach(b => { if (b.closest(SKIP)) return;
-      if (b.dataset.nc) { if (!short) { b.innerHTML = b.dataset.nc; delete b.dataset.nc; b.classList.remove('nc-btn'); } else { const t = b.classList.contains('gx-i') ? `${need.toLocaleString('en-US')} to go` : `🗳 Vote to earn ${need.toLocaleString('en-US')} more 🪙`; if (b.textContent !== t) b.textContent = t; } return; }
+      if (b.dataset.nc) { if (!short) { b.innerHTML = b.dataset.nc; delete b.dataset.nc; delete b.dataset.nt; b.classList.remove('nc-btn'); const x = b.classList.contains('sh-im') && b.parentNode.querySelector('.gd-n'); if (x) x.remove(); } else lab(b, need, g); return; }
       if (!short) return; const t = (b.textContent || '').trim(); if (!RX.test(t) || /first, enter later/i.test(t)) return;
-      b.dataset.nc = b.innerHTML; b.textContent = `🗳 Vote to earn ${need} more 🪙`; b.classList.add('nc-btn'); }); }
+      b.dataset.nc = b.innerHTML; lab(b, need, g); b.classList.add('nc-btn'); }); }
   setInterval(() => { try { scan(); } catch (e) {} }, 400);
   document.addEventListener('click', e => { const b = e.target.closest('[data-nc]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
     try { const co = $('#coach'); co.classList.remove('on', 'cr'); co.innerHTML = ''; } catch (x) {} try { if ($('#sheet').classList.contains('on')) closeSheet(); } catch (x) {}
@@ -11004,7 +11009,7 @@ window.__RVBG = ['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH0AAAGPCAYAAABx
   try { window.__raidSave = () => { const D = stlDay(); D.n = (D.n || 0) - 1; save(); }; raidStart = window.__raidFree = function () { try { const D = stlDay(); D.n = (D.n || 0) - 1; save(); } catch (e) {} VF_BUSY = 0; RV.win = 1; /* raidlogo */ window.__rvOpen('rivals'); }; } catch (e) {}
   window.__hsBack = id => window.__rvBack(id); window.__rhRaidBack = window.__hsBack;
   // paint the fun background once
-  try { const st = document.createElement('style'); const [L, Rr] = window.__RVBG; st.textContent = `html body .rv-fun,html body #dp{background:url(${L}) left -6px top -4px/auto 400px no-repeat,url(${Rr}) right -10px top 40px/auto 360px no-repeat,linear-gradient(#5D9FF2 0,#8CC2F0 38%,#CFE5F3 62%,#F8F1E4 82%) !important}`; document.head.appendChild(st); } catch (e) {}
+  try { const st = document.createElement('style'); const [L, Rr] = window.__RVBG; st.textContent = `html body .rv-fun{background:linear-gradient(rgba(182,216,242,0) 55%,#B6D8F2 98%) 0 0/100% 404px no-repeat,url(${L}) left -6px top -4px/auto 400px no-repeat,url(${Rr}) right -10px top 40px/auto 360px no-repeat,linear-gradient(#5D9FF2 0,#8CC2F0 290px,#CFE5F3 470px,#F8F1E4 640px) !important}html body #dp{background:url(${L}) left -6px top -4px/auto 400px no-repeat,url(${Rr}) right -10px top 40px/auto 360px no-repeat,linear-gradient(#5D9FF2 0,#8CC2F0 38%,#CFE5F3 62%,#F8F1E4 82%) !important}`; document.head.appendChild(st); } catch (e) {}
   // Photo Duel and Judge Duel: pick your rival at the top of the game sheet
   const DV = {}; window.__dvSet = (k, h) => { DV[k] = h; meet(h); }; window.__dvGet = k => DV[k];
   try { const _gs = gameSheet; gameSheet = function (o) { const kind = o && /Photo Duel/.test(o.nm || '') ? 'h2h' : o && /Judge Duel/.test(o.nm || '') ? 'qs' : null;
@@ -16926,5 +16931,11 @@ html body.lgpeek #app#app :is(#sheet,#scrim).on{pointer-events:auto!important}
 #sheet#sheet#sheet .lgn .ls18 input{appearance:none!important;-webkit-appearance:none!important;flex:none!important;width:28px!important;height:28px!important;margin:0!important;padding:0!important;border:2px solid #2D4E86!important;border-radius:8px!important;background:#fff!important}
 #sheet#sheet#sheet .lgn .ls18 input:checked{border-color:#1558EA!important;background:#1558EA url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.700 4.700L19 7.500' fill='none' stroke='white' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/22px no-repeat!important}
 #sheet#sheet#sheet .lgn .ls18+.err:empty{display:none!important}
+</style>
+<style>/* guardfit */
+html:is(#gfA,#gfB,#gfC,#gfD,#gfE,#gfF,#gfG,#gfH,#gfQ,#gfR,html) body:is(#gfI,#gfJ,#gfK,#gfL,#gfM,#gfN,#gfO,#gfP,#gfS,body) .gh-r .rv-btn.sh-im.nc-btn{min-width:92px;background:linear-gradient(#3F85FF,#1558EA 55%,#0A3FC4)!important;color:#fff!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 4px 0 #0A2F92!important;text-shadow:0 2px 0 rgba(8,30,110,.5)!important}
+html:is(#gfA,#gfB,#gfC,#gfD,#gfE,#gfF,#gfG,#gfH,#gfQ,#gfR,html) body:is(#gfI,#gfJ,#gfK,#gfL,#gfM,#gfN,#gfO,#gfP,#gfS,body) .nc-btn .gm-coin,html:is(#gfA,#gfB,#gfC,#gfD,#gfE,#gfF,#gfG,#gfH,#gfQ,#gfR,html) body:is(#gfI,#gfJ,#gfK,#gfL,#gfM,#gfN,#gfO,#gfP,#gfS,body) .gd-n .gm-coin{width:20px;height:20px;margin:0 0 0 3px;vertical-align:-4px;flex:none}
+html:is(#gfA,#gfB,#gfC,#gfD,#gfE,#gfF,#gfG,#gfH,#gfQ,#gfR,html) body:is(#gfI,#gfJ,#gfK,#gfL,#gfM,#gfN,#gfO,#gfP,#gfS,body) .gd-n .gm-coin{width:16px;height:16px;vertical-align:-3px}
+html:is(#gfA,#gfB,#gfC,#gfD,#gfE,#gfF,#gfG,#gfH,#gfQ,#gfR,html) body:is(#gfI,#gfJ,#gfK,#gfL,#gfM,#gfN,#gfO,#gfP,#gfS,body) .gh-n .gd-n{white-space:nowrap}
 </style>
 </body></html>
