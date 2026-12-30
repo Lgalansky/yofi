@@ -4999,7 +4999,7 @@ async function vote(pick) {
   let earn = !agree || noPay ? 0 : rowPay(prevCombo + 1); const enBack = 0;
   energy(); const cost = hasEn ? 1 : 0; S.en = Math.max(0, S.en - cost); if (S.en < EN_MAX && S.en + cost >= EN_MAX) S.enAt = Date.now(); S.lastMult = mult || 1; setTimeout(paintEnergy, 0); const justEmpty = cost > 0 && S.en < 1;
   if (nudgeFrom == null) nudgeFrom = S.gems;
-  S.votes++; S.cpN = (S.cpN || 0) + 1; const hk = frHourKey(); if (S.tixDay !== hk) { S.tixDay = hk; S.tixToday = 0; } if (false) { S.tixV = (S.tixV || 0) + 1; if (S.tixV >= TIX_EVERY) { S.tixV = 0; S.tixToday = 1; S.cashTix = (S.cashTix || 0) + 1; setTimeout(frEarnPop, 1600); } } S.since++; S.tSince = (S.tSince || 0) + 1; S.jIdx += 2; if (S.boostN > 0 && !noPay) { S.boostN--; earn *= 2; } S.gems += earn; meterAdd(earn);
+  S.votes++; S.cpN = (S.cpN || 0) + 1; const hk = frHourKey(); if (S.tixDay !== hk) { S.tixDay = hk; S.tixToday = 0; } if (false) { S.tixV = (S.tixV || 0) + 1; if (S.tixV >= TIX_EVERY) { S.tixV = 0; S.tixToday = 1; S.cashTix = (S.cashTix || 0) + 1; setTimeout(frEarnPop, 1600); } } S.since++; S.tSince = (S.tSince || 0) + 1; S.jIdx += 2; if (S.boostN > 0 && !noPay) { S.boostN--; earn *= 2; } S.gems += earn; meterAdd(earn); if (S.mr && S.mr.dy && !S.mr.dy.fin) { const d = S.mr.dy; d.vn = (d.vn || 0) + 1; if (agree) d.vr = (d.vr || 0) + 1; d.ve = (d.ve || 0) + earn; }
   S.combo = agree ? (S.combo || 0) + 1 : 0; const shown = S.combo, comboHit = 0; // the reels pay instead
   const drop = false; // no random surprise boxes: the streak boxes are enough
   const ds = dailyState(); ds.D.n++; ds.D.sn = (ds.D.sn || 0) + 1;
@@ -7330,7 +7330,8 @@ lgCat = function (k) { const r = _lgCatSK.apply(this, arguments);
 let JAR_HOLD = 0, JAR_SKIP = 0, JAR_SHOWN = null;
 const _gemExplosionJ = gemExplosion;
 gemExplosion = function (n) { if (JAR_SKIP && n === JAR_SKIP && Date.now() - JAR_HOLD < 1500) { JAR_SKIP = 0; return; } return _gemExplosionJ.apply(this, arguments); }; // only the pick that went into the jar is silenced
-function jarAdd(n, p) { if (!(n > 0)) return; S.vgJar = (S.vgJar || 0) + n; S.vgJarN = (S.vgJarN || 0) + 1;
+/* dayresult */ const dyAdd = (p, v, c) => { const d = S.mr && S.mr.dy; if (!d || d.fin || !p) return; const o = (d.ph = d.ph || {})[p.id] = d.ph[p.id] || { v: 0, c: 0 }; o.v += v; o.c += c; };
+function jarAdd(n, p) { if (!(n > 0)) return; if (p) dyAdd(p, Math.max(1, Math.round(n / (GAL.BASE * galMult(p.s.total)))), n); S.vgJar = (S.vgJar || 0) + n; S.vgJarN = (S.vgJarN || 0) + 1;
   if (p) { if (S.vgJarP && S.vgJarP !== p.id) S.vgJarMix = 1; S.vgJarP = p.id; } S.gems -= n; save(); }
 const _galPickJ = galPick;
 galPick = function () { const g0 = S.gems, before = new Map(S.photos.map(x => [x.id, x.gl || 0])); JAR_HOLD = Date.now();
@@ -7340,7 +7341,7 @@ galPick = function () { const g0 = S.gems, before = new Map(S.photos.map(x => [x
 if (typeof VG_AWAY !== 'undefined' && VG_AWAY && !VG_AWAY.shown) { const a = VG_AWAY; VG_AWAY = null; S.vgJar = (S.vgJar || 0) + a.tot; S.vgJarAway = 1; S.gems -= a.tot; if (a.top) S.vgJarP = a.top.id; save(); }
 const jarPhoto = () => S.photos.find(x => x.id === S.vgJarP) || S.photos.filter(x => x.s).sort((a, b) => (b.gl || 0) - (a.gl || 0))[0];
 function jarCollect() { const n = S.vgJar || 0; if (!n) return; const from = (document.querySelector('#eaCard .ea-go') || document.querySelector('#eaCard') || document.querySelector('#vgGoal .vg-cta')) /* jarclear */;
-  S.gems += n; S.vgJar = 0; S.vgJarN = 0; S.vgJarMix = 0; S.vgJarAway = 0; S.vgTurn = 0; save(); JAR_HOLD = 0; JAR_SHOWN = null;
+  if (S.mr && S.mr.dy && !S.mr.dy.fin) S.mr.dy.jc = (S.mr.dy.jc || 0) + n; S.gems += n; S.vgJar = 0; S.vgJarN = 0; S.vgJarMix = 0; S.vgJarAway = 0; S.vgTurn = 0; save(); JAR_HOLD = 0; JAR_SHOWN = null;
   try { _gemExplosionJ(n, { mid: 1, from }); } catch (e) { paintGems(); }
   setTimeout(() => { try { vgPaint(); } catch (e) {} }, 650); }
 function jarGoImprove(p) { if (!p) return; S.cur = p.id; save(); TU_GAL = false; WALL = false; go('studio'); renderStudio(); }
@@ -7423,7 +7424,7 @@ function jarTick(now = Date.now()) {
   if (!S.user) return; const last = S.jarAt || now; S.jarAt = now; const r = jarRate(); if (!r) { save(); return; }
   const room = jarCap() - (S.vgJar || 0); if (room <= 0) { S.jarF = 0; save(); return; }
   const dt = Math.max(0, Math.min(now, jarStart() + jarMs()) - last) / 36e5, x2 = (S.x2p || 0) > now ? 2 : 1; S.jarVF = S.jarVF || {}; let got = 0;
-  jarHung().forEach(p => { const u = GAL.BASE * galMult(p.s.total) * x2, vph = Math.max(.5, 1 + (p.s.total - 55) / 15), f = (S.jarVF[p.id] || 0) + vph * dt, k = Math.floor(f); S.jarVF[p.id] = f - k; got += k * u; });
+  jarHung().forEach(p => { const u = GAL.BASE * galMult(p.s.total) * x2, vph = Math.max(.5, 1 + (p.s.total - 55) / 15), f = (S.jarVF[p.id] || 0) + vph * dt, k = Math.floor(f); S.jarVF[p.id] = f - k; if (k) dyAdd(p, k, Math.max(0, Math.min(k * u, room - got))); got += k * u; });
   const add = Math.min(room, got); S.jarF = 0;
   if (add > 0) { S.vgJar = (S.vgJar || 0) + add; S.jarTime = (S.jarTime || 0) + add; if (now - last > 10 * 60000) { S.vgTurn = 0; S.jarAway = 1; } }
   save();
@@ -10602,7 +10603,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
   const per = p => GAL.BASE * galMult(p.s.total), vw = v => `${v} vote${v === 1 ? '' : 's'}`, gal = { t: 'View my gallery', fn: () => { try { document.querySelector('#segStudio').click(); } catch (e) {} } };
   const line = v => `${v} new vote${v === 1 ? '' : 's'}`, blkP = st => { const p = S.photos.find(x => x.id === st.pid) || S.photos.find(x => x.s && !x.card) || {}; return { h: st.h, src: st.src || p.src || '', nm: st.nm || (p.s ? alName(p) : 'your photo') }; };
   // first visit of a new day: overnight votes
-  /* daygift */ window.__cbkDay = (held, O, fly, st, days) => { const gift = 250 * Math.min(3, days || 0), B = bank(), jar = B.n, own = B.rows.length && jar >= O.coins, c = own ? jar : O.coins, rows = own ? B.rows.map(x => ({ ...x, sub: 'Photo Bank' })) : O.list.map(x => ({ p: x.p, sub: `${x.v} new vote${x.v === 1 ? '' : 's'}`, c: x.c }));
+  /* daygift */ window.__cbkDay = (held, O, fly, st, days) => { S.dyNt = { t: Date.now(), L: O.list.filter(x => x.p).map(x => [x.p.id, x.v || 0, x.c || 0]) }; const gift = 250 * Math.min(3, days || 0), B = bank(), jar = B.n, own = B.rows.length && jar >= O.coins, c = own ? jar : O.coins, rows = own ? B.rows.map(x => ({ ...x, sub: 'Photo Bank' })) : O.list.map(x => ({ p: x.p, sub: `${x.v} new vote${x.v === 1 ? '' : 's'}`, c: x.c }));
     return window.__cbk({ rows, n: c + gift, gift, days, line: gift ? 'Welcome back!' : line(O.votes, O.list.length), grab: held || null, blk: st ? blkP(st) : null, link: O.list.length ? gal : null,
       pay: b => { if (jar > 0) { window.__wbQ = Date.now() + 6000; S.vgJar = c; S.gems = (S.gems || 0) + gift; save(); jarCollect(); } else fly(c + gift, b); } }); };
   // the Photo Bank, shared out by what each photo earns
@@ -13065,7 +13066,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
       const first = !d && (m.lv || 1) === 1 && !(m.open >= 1); if (d && d.fin) m.lv = (m.lv || 1) + 1;
       const L = (first ? ALL.slice(0, 4) : ALL).filter(x => x !== 'quiz' || new Date().getHours() >= 8); // nights, the quiz is closed
       m.wl = 4; m.am = 1; m.fin = null; m.mid = null; m.ev = {}; m.i = 0; if (m.lv == null) m.lv = 1;
-      const v = S.votes || 0; m.dy = { k, L, i: 0, gap: 1, v0: first && S.fvV && v <= Math.max(S.fvV, 9) ? 0 : v, sk: [], dn: [], first: first ? 1 : 0 }; m.v0 = m.dy.v0; save(); return m.dy; }
+      const v = S.votes || 0; m.dy = { k, L, i: 0, gap: 1, v0: first && S.fvV && v <= Math.max(S.fvV, 9) ? 0 : v, sk: [], dn: [], first: first ? 1 : 0 }; m.v0 = m.dy.v0; if (S.dyNt && Date.now() - S.dyNt.t < 36e5) { m.dy.ph = {}; S.dyNt.L.forEach(([i, v, c]) => { m.dy.ph[i] = { v, c }; }); } S.dyNt = null; lastG = null; save(); return m.dy; }
     const dNow = () => { const d = dy(); return d.fin ? null : d.cu ? d.sk[0] : d.L[d.i]; }, dLeft = () => { const d = dy(); return Math.max(0, GN - ((S.votes || 0) - d.v0)); };
     const dK = () => { const d = dy(), m = M(); if (d.fin) return { n: 1, v: () => 0, tap: () => window.__rvOpen('photos'), idle: 1, b: '', st: '' }; if (d.gap) return { n: GN, bar: 1, tap: vote, v: () => GN - dLeft(), gapS: 1, b: '', st: '' };
       const k = DS[dNow()]; return { n: 1, st: k.st, ic: k.img, pop: 1, sp: k.sp, fr: k.fr, ph: k.ph, tap: k.tap, b: k.b, v: () => k.v && k.v(m) ? 1 : 0 }; };
@@ -13114,11 +13115,11 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const sig = () => { const d = dy(); return [M().lv, d.k, d.i, d.gap, d.fin || 0, d.cu || 0, d.dn.length, d.sk.length].join('|'); };
     // ---- the card on the Vote screen ----
     function paint() { const el = document.getElementById('gmV'); if (!el || el.style.display === 'none') return; const d = dy(), m = M(), L = place(m.lv || 1); el.classList.add('mr-on');
-      const t = el.querySelector('.gm-mis'), lab = d.fin ? L.nm : d.gap ? (!d.cu && d.i >= d.L.length ? 'Finish your day' : 'Next mission') : d.cu ? 'Finish your day' : `Mission ${d.i + 1} of ${d.L.length}`; if (t && t.textContent !== lab) t.textContent = lab;
-      let h; if (d.fin) h = `<span class="mr-tl c"><img src="${A[place((m.lv || 1) + 1).bg]}" class="dy-ct" alt=""></span><div class="mr-tx"><h3>Day complete!</h3><p>${place((m.lv || 1) + 1).nm} opens at 8 AM</p></div>`;
+      const t = el.querySelector('.gm-mis'), nT = d.L.length, nI = d.cu || d.i >= nT ? (d.sk.length ? d.L.indexOf(d.sk[0]) + 1 : nT) : d.i + 1, lab = /* dayresult */ d.fin ? `Daily missions ${nT}/${nT}` : `Daily mission ${nI}/${nT}`; if (t && t.textContent !== lab) t.textContent = lab;
+      let h; if (d.fin) h = `<span class="mr-tl c"><img src="${A[place((m.lv || 1) + 1).bg]}" class="dy-ct" alt=""></span><div class="mr-tx"><h3>Day complete!</h3><p>Tap to see how you did</p></div>`;
       else if (d.gap) { const l = dLeft(), v = GN - l, last = !d.cu && d.i >= d.L.length; h = `<span class="mr-tl c"><img src="${last && !d.sk.length ? (window.__MCX || {}).coins || QM : QM}" class="dy-q" alt=""></span><div class="mr-tx"><h3>${l < 1 ? 'Here it comes!' : l === 1 ? 'Last vote!' : `${l} votes to go`}</h3><span class="mr-bar"><i style="width:${Math.max(4, v * 10)}%"></i></span><p>${last && !d.sk.length ? `Then ${FIN} coins` : `${v} of ${GN} votes`}</p></div>`; }
       else { const x = dNow(), k = DS[x], rw = /^\d|Win|Up/.test(k.rw) ? `${COIN}<b>${k.rw.replace(/^Win /, '+').replace(/^Up to /, 'Up to ').replace(/^(\d)/, '+$1')}</b>` : `<b class="dy-d">${k.rw}</b>`, we = wd(), W = we && x === 'duel' && k.v(m) && wcard(we); h = W ? `<span class="mr-tl c"><img src="${k.img()}" alt=""></span><div class="mr-tx"><h3>${W.t}</h3><span class="mr-bar"><i style="width:${W.p}%"></i></span><p>${W.s}</p></div>` : `<span class="mr-tl c"><img src="${k.img()}" class="dy-i" alt=""></span><div class="mr-tx"><h3>${k.st}</h3><span class="mr-row"><span class="mr-mb${/coins/.test(k.b) ? '' : ' mbfree'}">${k.b}</span>${d.cu ? '' : '<u class="mr-skip" data-mrskip>Skip</u>'}</span></div><span class="mr-py">${rw}</span>`; }
-      let w = el.querySelector('.mr-v'); if (!w) { w = document.createElement('div'); w.className = 'mr-v'; w.setAttribute('role', 'button'); w.tabIndex = 0; w.onclick = e => { e.stopPropagation(); if (e.target.closest('[data-mrskip]')) { window.__mrSkip(); return; } const q = dy(); if (q.fin || q.gap) window.__rvOpen('photos'); else DS[dNow()].tap(); }; el.appendChild(w); }
+      let w = el.querySelector('.mr-v'); if (!w) { w = document.createElement('div'); w.className = 'mr-v'; w.setAttribute('role', 'button'); w.tabIndex = 0; w.onclick = e => { e.stopPropagation(); if (e.target.closest('[data-mrskip]')) { window.__mrSkip(); return; } const q = dy(); if (q.fin) { results(); return; } if (q.gap) window.__rvOpen('photos'); else DS[dNow()].tap(); }; el.appendChild(w); }
       if (w.dataset.h !== h && !w.classList.contains('ok')) { w.dataset.h = h; w.innerHTML = h; } }
     // ---- finishing a mission ----
     let ownT = 0;
@@ -13163,12 +13164,21 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     const newToday = () => mine().some(p => (p.at || 0) > Date.now() - 864e5 && new Date((p.at || 0) - 8 * 36e5).toDateString() === DK());
     // the photo's prize: one Poison and one Reverse, for the duel that comes next
     function cards() { const b = window.__DC.bag(), I = window.__DC.IM; b.psn = Math.min(3, (b.psn || 0) + 1); b.rev = Math.min(3, (b.rev || 0) + 1); save(); window.__rgOk = Date.now() + 1500; celebrate({ src: '', score: '', title: 'Two cards!', text: '<b class="mr-un">For today’s photo</b>Poison takes 3 votes off a rival.<br>Reverse sends it back.', cta: 'Keep voting', onCta: vote, later: '', onLater: null }); dress(I.psn, 'mr-tile'); const ph = document.querySelector('#coach .cr-photo'); if (ph) ph.innerHTML = `<span class="dy-cd"><img src="${I.psn}" alt="Poison"><img src="${I.rev}" alt="Reverse"></span>`; }
-    function finish() { const d = dy(), m = M(), N = place((m.lv || 1) + 1); d.fin = 1; ownT = Date.now(); m.open = Math.max(m.open || 0, d.first ? 1 : 3); save(); celebrate({ src: '', score: '', title: 'Day complete!', text: `<b class="mr-un">${FIN} coins</b>${N.nm} opens tomorrow.`, cta: `Collect ${FIN} coins`, onCta: () => { pay(FIN); if (window.__albMore && window.__albMore()) setTimeout(() => window.__albMission(), 1700); }, later: '', onLater: null }); dress(A[N.bg], 'mr-view', 1); }
-    let bin = 0; /* dayroad */ function tick() { if (!S || !S.user || document.getElementById('fv')) return; if ((S.votes || 0) < popV) popV = -9; if (busyEl()) { popV = S.votes || 0; window.__popSeen = popV; } const pn = document.getElementById('panes'), at = pn && pn.dataset.at;
+    let lastG = null;
+    function finish() { const d = dy(), m = M(); d.fin = 1; ownT = Date.now(); m.open = Math.max(m.open || 0, d.first ? 1 : 3); d.qz = S.d10 && S.d10.d === new Date().toDateString() ? S.d10.got || 0 : 0; save(); results(1); }
+    function results(pays) { const d = dy(), m = M(), N = place((m.lv || 1) + 1), F = n => Math.round(n).toLocaleString('en-US');
+      const L = mine().map(p => ({ p, ...((d.ph || {})[p.id] || { v: 0, c: 0 }) })).sort((a, b) => b.v - a.v || b.p.s.total - a.p.s.total), top = L[0], pv = L.reduce((n, x) => n + x.v, 0), pc = L.reduce((n, x) => n + x.c, 0);
+      const seen = top ? Math.max(top.v, Math.round(top.v / Math.max(.2, judgeRate(top.p) / 100))) : 0, pct1 = seen ? Math.round(top.v / seen * 100) : 0, vn = d.vn || 0, vr = d.vr || 0, ve = d.ve || 0, qz = d.qz || 0, gm = Math.max(0, (d.inn || 0) - ve - (d.jc || 0) - qz), tot = pc + ve + qz + gm + FIN;
+      const row = (t, n) => n > 0 ? `<li><span>${t}</span><b>${COIN}${F(n)}</b></li>` : '';
+      const ph = top ? `<div class="dz-p"><img src="${top.p.src}" alt=""><div>${top.v ? `<b><i class="mr-nm">${nm(top.p)}</i> got ${top.v} vote${top.v === 1 ? '' : 's'}</b><span class="mr-bar"><i style="width:${Math.max(4, pct1)}%"></i></span><small>${pct1}% of ${seen} voters picked it</small>${L.length > 1 && pv > top.v ? `<small>All your photos: ${pv} votes</small>` : ''}` : `<b><i class="mr-nm">${nm(top.p)}</i> is in the voting</b><small>First results tomorrow morning</small>`}</div></div>` : '';
+      const you = vn ? `<div class="dz-y"><b>You picked ${vr} of ${vn} right</b><em>${Math.round(vr / vn * 100)}%</em></div>` : '';
+      window.__rgOk = Date.now() + 1500; celebrate({ src: '', score: '', title: 'Day complete!', text: `<div class="dz">${ph}${you}<ul>${row('Your photos', pc)}${row('Your voting', ve)}${row('Daily Quiz', qz)}${row('Games and extras', gm)}${row('Day complete', FIN)}<li class="t"><span>Today</span><b>${COIN}${F(tot)}</b></li></ul></div><span class="dz-n">${N.nm} opens ${new Date().getHours() < 8 ? 'at 8 AM' : 'tomorrow'}.</span>`, cta: pays ? `Collect ${FIN} coins` : 'Keep voting', onCta: () => { if (!pays) { vote(); return; } pay(FIN); if (window.__albMore && window.__albMore()) setTimeout(() => window.__albMission(), 1700); }, later: '', onLater: null });
+      dress(A[N.bg], 'mr-view', 1); const b = document.querySelector('#coach .crbox'); if (b) b.classList.add('dzb'); if (!pays) popX(vote); }
+    /* dayroad */ function tick() { if (!S || !S.user || document.getElementById('fv')) return; if ((S.votes || 0) < popV) popV = -9; if (busyEl()) { popV = S.votes || 0; window.__popSeen = popV; } const pn = document.getElementById('panes'), at = pn && pn.dataset.at;
       if (at === 'judge' && !busy()) { const d0 = M().dy; if (!d0 || d0.k !== DK()) { if (d0) { window.__dyNew = 1; } dy(); } } else if (!M().dy) dy();
       S.fr20 = S.frQual = window.__frD(); if (S.frReveal !== undefined) S.frReveal = window.__frD();
       if (at === 'judge') paint(); const r = document.querySelector('#studio .mr'); if (at === 'studio' && r && r.dataset.h !== sig() && !busy()) { try { renderGalleries(); } catch (e) {} }
-      const d = M().dy, m = M(); if (!d || d.fin) { since = 0; return; } if ((window.__dlvHold || 0) > Date.now()) { since = 0; return; }
+      const d = M().dy, m = M(); if (d && !d.fin) { const g = Math.floor(S.gems || 0); if (lastG != null && g > lastG) d.inn = (d.inn || 0) + g - lastG; lastG = g; } if (!d || d.fin) { since = 0; return; } if ((window.__dlvHold || 0) > Date.now()) { since = 0; return; }
       const x = d.gap ? '' : dNow(), ok = d.gap ? dLeft() === 0 : !!(DS[x].v && DS[x].v(m)) || !!m.ev.had; if (!ok) { since = 0; return; }
       if (Date.now() - T0 < 2500 || (d.gap ? at !== 'judge' : at !== 'judge' && at !== 'studio') || busy()) { since = 0; return; }
       if (!since) since = Date.now(); if (Date.now() - since < (window.__dlvGo ? 0 : d.gap ? 600 : 900)) return; since = 0; window.__dlvGo = 0;
@@ -17715,4 +17725,26 @@ html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,html) body:is(#dyI,#dyJ,#dyK,#dy
 html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,body) .mr.dy .dy-r>em{flex:none;font:900 15px/1 "Nunito Sans",sans-serif;color:#2D4E86;display:inline-flex;align-items:center;gap:4px}
 html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,body) .mr.dy .dy-r>em.ok{width:28px;height:28px;border-radius:50%;background:#FFC629;color:#0B1550;justify-content:center;font-size:17px}
 html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,body) .mr.dy .dy-r.fin>em{color:#0B1550}
-html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,body) .mr.dy .dy-r>.mr-b{flex:none;width:auto!important;min-height:0!important;height:40px!important;margin:0!important;padding:0 20px!important;font-size:17px!important}</style></body></html>
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,body) .mr.dy .dy-r>.mr-b{flex:none;width:auto!important;min-height:0!important;height:40px!important;margin:0!important;padding:0 20px!important;font-size:17px!important}</style><style>/* dayresult css */html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dzb .cr-photo,html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dzb .mr-star{display:none!important}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dzb .mr-cf{z-index:0!important}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dzb .dz{position:relative;z-index:3}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dzb p,html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dzb .cr-t{position:relative;z-index:2}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dzb .dz{box-sizing:border-box;width:100%;margin:4px 0 10px;padding:13px 14px 6px;border-radius:20px;background:#FFFDF4;color:#0B1550;text-align:left;text-shadow:none}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dz .dz-p{display:flex;align-items:center;gap:13px;padding-bottom:12px}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dz .dz-p>img{flex:none;width:92px;height:92px;border-radius:14px;object-fit:cover;box-shadow:0 2px 8px rgba(20,40,100,.3)}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dz .dz-p>div{flex:1;min-width:0}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dz .dz-p b{display:block;margin:0;font:900 20px/1.15 Fraunces,Georgia,serif;font-variation-settings:'opsz' 9;color:#0B1550}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dz .mr-nm{color:#8E2530;font-style:italic}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dz .mr-bar{display:block;height:13px;margin:8px 0 6px;border-radius:9px;background:#D5E3FB;overflow:hidden}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dz .mr-bar>i{display:block;height:100%;border-radius:9px;background:linear-gradient(#3F86FF,#0A46DB)}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dz small{display:block;font:800 14px/1.3 "Nunito Sans",sans-serif;color:#2D4E86}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dz .dz-y{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border-radius:13px;background:#E4EEFF}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dz .dz-y b{margin:0;font:900 16px/1.2 "Nunito Sans",sans-serif;color:#0B1550}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dz .dz-y em{font:900 20px/1 Fraunces,Georgia,serif;font-variation-settings:'opsz' 9;color:#0A3FD4}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dz ul{list-style:none;margin:8px 0 0;padding:0}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dz li{display:flex;align-items:center;justify-content:space-between;padding:6px 2px;font:800 16px/1.2 "Nunito Sans",sans-serif;color:#2D4E86}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dz li b{display:inline-flex;align-items:center;gap:6px;margin:0;font:900 16px/1 "Nunito Sans",sans-serif;color:#0B1550}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dz li.t{margin-top:4px;padding:9px 2px 8px;border-top:2px solid #E9DDBF;font:900 20px/1 Fraunces,Georgia,serif;font-variation-settings:'opsz' 9;color:#0B1550}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dz li.t b{font:900 22px/1 Fraunces,Georgia,serif;font-variation-settings:'opsz' 9}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #coach .dz-n{display:block;font:800 16px/1.3 "Nunito Sans",sans-serif;color:#fff}
+html:is(#dyA,#dyB,#dyC,#dyD,#dyE,#dyF,#dyG,#dyH,#dyQ,html) body:is(#dyI,#dyJ,#dyK,#dyL,#dyM,#dyN,#dyO,#dyP,#dyR,body) #gmV .gm-mis{white-space:nowrap}</style></body></html>
