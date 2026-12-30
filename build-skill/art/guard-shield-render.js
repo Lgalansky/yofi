@@ -1,0 +1,1 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:800,height:940}});await p.goto('file:///home/claude/audit/gd/s2.html');await p.waitForTimeout(400);await p.screenshot({path:'/home/claude/audit/gd/shield2.png',omitBackground:true});await b.close()})()
