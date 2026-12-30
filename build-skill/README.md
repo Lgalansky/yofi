@@ -1869,3 +1869,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `quiznodog.py` (Dec 30, 21:46, Larry; last): the Daily Quiz icon is a photo, a gold stopwatch and two star paddles, no dog.
 - `jarname.py` (Dec 30; last): with coins in the Photo Bank, the name is the photo that earned them, the same one as the picture.
 - `heartfirst.py` (Dec 30, 22:32, Larry): while votes are needed the Vote bar leads with the heart; the mission's icon sits at the end of the progress bar.
+- `missioncheck.py` (Dec 30, 22:33, Larry: "Check all missions"; last): quiz buttons blue (free), solo Pairs called Pairs, "All 8 done!" on the last votes, Photo Bank text clear of the picture on 360px phones.
