@@ -247,3 +247,4 @@ My games icon (Dec 29, 2026, `mygames.py`): right of the reels on Vote, 54px pic
 - **Mission icons:** portrait tile 420 x 473, near-black navy, neon blue double frame, one glossy picture on top, two lines of heavy cream capitals below (Photo Duel, Judge Duel, Daily Quiz: `build-skill/art/quiz-tile.jpg`).
 - **Journey globe (Dec 30):** gold pin with the landmark = today, gold pin with a lock = tomorrow, small gold tick = done, grey lock = later. The plane shows today's missions done, never anything else.
 - **Guard Dog shield (Dec 30):** the only shield art is Larry's picture, `build-skill/art/guard-larry.png`. Never redraw it.
+- **Words and marks (Dec 31):** "shield", never "Guard Dog" in text (the dog is the picture). Every coin is the star coin. Duel buttons are gold because duels open on coins. The next city "opens at 8 AM"; Free Roll winners are "tonight" or "tomorrow at 8 PM".
