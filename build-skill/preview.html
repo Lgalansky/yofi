@@ -7330,7 +7330,7 @@ lgCat = function (k) { const r = _lgCatSK.apply(this, arguments);
 let JAR_HOLD = 0, JAR_SKIP = 0, JAR_SHOWN = null;
 const _gemExplosionJ = gemExplosion;
 gemExplosion = function (n) { if (JAR_SKIP && n === JAR_SKIP && Date.now() - JAR_HOLD < 1500) { JAR_SKIP = 0; return; } return _gemExplosionJ.apply(this, arguments); }; // only the pick that went into the jar is silenced
-/* dayresult */ const dyAdd = (p, v, c) => { const d = S.mr && S.mr.dy; if (!d || d.fin || !p) return; const o = (d.ph = d.ph || {})[p.id] = d.ph[p.id] || { v: 0, c: 0 }; o.v += v; o.c += c; };
+/* dayresult */ const dyAdd = (p, v, c) => { const d = S.mr && S.mr.dy; if (!d || !p) return; const old = d.fin || d.k !== new Date(Date.now() - 8 * 36e5).toDateString(), M = old ? (S.dyN = S.dyN || {}) : (d.ph = d.ph || {}), o = M[p.id] = M[p.id] || { v: 0, c: 0 }; o.v += v; o.c += c; }; // after the day is done, and overnight, votes count for the next day
 function jarAdd(n, p) { if (!(n > 0)) return; if (p) dyAdd(p, Math.max(1, Math.round(n / (GAL.BASE * galMult(p.s.total)))), n); S.vgJar = (S.vgJar || 0) + n; S.vgJarN = (S.vgJarN || 0) + 1;
   if (p) { if (S.vgJarP && S.vgJarP !== p.id) S.vgJarMix = 1; S.vgJarP = p.id; } S.gems -= n; save(); }
 const _galPickJ = galPick;
@@ -13066,7 +13066,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
       const first = !d && (m.lv || 1) === 1 && !(m.open >= 1); if (d && d.fin) m.lv = (m.lv || 1) + 1;
       const L = (first ? ALL.slice(0, 4) : ALL).filter(x => x !== 'quiz' || new Date().getHours() >= 8); // nights, the quiz is closed
       m.wl = 4; m.am = 1; m.fin = null; m.mid = null; m.ev = {}; m.i = 0; if (m.lv == null) m.lv = 1;
-      const v = S.votes || 0; m.dy = { k, L, i: 0, gap: 1, v0: first && S.fvV && v <= Math.max(S.fvV, 9) ? 0 : v, sk: [], dn: [], first: first ? 1 : 0 }; m.v0 = m.dy.v0; if (S.dyNt && Date.now() - S.dyNt.t < 36e5) { m.dy.ph = {}; S.dyNt.L.forEach(([i, v, c]) => { m.dy.ph[i] = { v, c }; }); } S.dyNt = null; lastG = null; save(); return m.dy; }
+      const v = S.votes || 0; m.dy = { k, L, i: 0, gap: 1, v0: first && S.fvV && v <= Math.max(S.fvV, 9) ? 0 : v, sk: [], dn: [], first: first ? 1 : 0 }; m.v0 = m.dy.v0; m.dy.ph = S.dyN || {}; S.dyN = null; lastG = null; save(); return m.dy; }
     const dNow = () => { const d = dy(); return d.fin ? null : d.cu ? d.sk[0] : d.L[d.i]; }, dLeft = () => { const d = dy(); return Math.max(0, GN - ((S.votes || 0) - d.v0)); };
     const dK = () => { const d = dy(), m = M(); if (d.fin) return { n: 1, v: () => 0, tap: () => window.__rvOpen('photos'), idle: 1, b: '', st: '' }; if (d.gap) return { n: GN, bar: 1, tap: vote, v: () => GN - dLeft(), gapS: 1, b: '', st: '' };
       const k = DS[dNow()]; return { n: 1, st: k.st, ic: k.img, pop: 1, sp: k.sp, fr: k.fr, ph: k.ph, tap: k.tap, b: k.b, v: () => k.v && k.v(m) ? 1 : 0 }; };
@@ -13178,7 +13178,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
       if (at === 'judge' && !busy()) { const d0 = M().dy; if (!d0 || d0.k !== DK()) { if (d0) { window.__dyNew = 1; } dy(); } } else if (!M().dy) dy();
       S.fr20 = S.frQual = window.__frD(); if (S.frReveal !== undefined) S.frReveal = window.__frD();
       if (at === 'judge') paint(); const r = document.querySelector('#studio .mr'); if (at === 'studio' && r && r.dataset.h !== sig() && !busy()) { try { renderGalleries(); } catch (e) {} }
-      const d = M().dy, m = M(); if (d && !d.fin) { const g = Math.floor(S.gems || 0); if (lastG != null && g > lastG) d.inn = (d.inn || 0) + g - lastG; lastG = g; } if (!d || d.fin) { since = 0; return; } if ((window.__dlvHold || 0) > Date.now()) { since = 0; return; }
+      const d = M().dy, m = M(); if (d && !d.fin && S.dyNt) { if (!Object.keys(d.ph = d.ph || {}).length) S.dyNt.L.forEach(([i, v, c]) => { if (v) d.ph[i] = { v, c }; }); S.dyNt = null; } if (d && !d.fin) { const g = Math.floor(S.gems || 0); if (lastG != null && g > lastG) d.inn = (d.inn || 0) + g - lastG; lastG = g; } if (!d || d.fin) { since = 0; return; } if ((window.__dlvHold || 0) > Date.now()) { since = 0; return; }
       const x = d.gap ? '' : dNow(), ok = d.gap ? dLeft() === 0 : !!(DS[x].v && DS[x].v(m)) || !!m.ev.had; if (!ok) { since = 0; return; }
       if (Date.now() - T0 < 2500 || (d.gap ? at !== 'judge' : at !== 'judge' && at !== 'studio') || busy()) { since = 0; return; }
       if (!since) since = Date.now(); if (Date.now() - since < (window.__dlvGo ? 0 : d.gap ? 600 : 900)) return; since = 0; window.__dlvGo = 0;

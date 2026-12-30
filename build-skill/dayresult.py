@@ -17,13 +17,13 @@ R("lab = d.fin ? L.nm : d.gap ? (!d.cu && d.i >= d.L.length ? 'Finish your day' 
 R("${place((m.lv || 1) + 1).nm} opens at 8 AM</p></div>`;", "Tap to see how you did</p></div>`;")
 R("const q = dy(); if (q.fin || q.gap) window.__rvOpen('photos');", "const q = dy(); if (q.fin) { results(); return; } if (q.gap) window.__rvOpen('photos');")
 # ---- counting the day ----
-R("function jarAdd(n, p) { if (!(n > 0)) return;", "/* dayresult */ const dyAdd = (p, v, c) => { const d = S.mr && S.mr.dy; if (!d || d.fin || !p) return; const o = (d.ph = d.ph || {})[p.id] = d.ph[p.id] || { v: 0, c: 0 }; o.v += v; o.c += c; };\nfunction jarAdd(n, p) { if (!(n > 0)) return; if (p) dyAdd(p, Math.max(1, Math.round(n / (GAL.BASE * galMult(p.s.total)))), n);")
+R("function jarAdd(n, p) { if (!(n > 0)) return;", "/* dayresult */ const dyAdd = (p, v, c) => { const d = S.mr && S.mr.dy; if (!d || !p) return; const old = d.fin || d.k !== new Date(Date.now() - 8 * 36e5).toDateString(), M = old ? (S.dyN = S.dyN || {}) : (d.ph = d.ph || {}), o = M[p.id] = M[p.id] || { v: 0, c: 0 }; o.v += v; o.c += c; }; // after the day is done, and overnight, votes count for the next day\nfunction jarAdd(n, p) { if (!(n > 0)) return; if (p) dyAdd(p, Math.max(1, Math.round(n / (GAL.BASE * galMult(p.s.total)))), n);")
 R("S.jarVF[p.id] = f - k; got += k * u; });", "S.jarVF[p.id] = f - k; if (k) dyAdd(p, k, Math.max(0, Math.min(k * u, room - got))); got += k * u; });")
 R("S.gems += n; S.vgJar = 0; S.vgJarN = 0;", "if (S.mr && S.mr.dy && !S.mr.dy.fin) S.mr.dy.jc = (S.mr.dy.jc || 0) + n; S.gems += n; S.vgJar = 0; S.vgJarN = 0;")
 R("S.gems += earn; meterAdd(earn);", "S.gems += earn; meterAdd(earn); if (S.mr && S.mr.dy && !S.mr.dy.fin) { const d = S.mr.dy; d.vn = (d.vn || 0) + 1; if (agree) d.vr = (d.vr || 0) + 1; d.ve = (d.ve || 0) + earn; }")
 R("const gift = 250 * Math.min(3, days || 0), B = bank(),", "S.dyNt = { t: Date.now(), L: O.list.filter(x => x.p).map(x => [x.p.id, x.v || 0, x.c || 0]) }; const gift = 250 * Math.min(3, days || 0), B = bank(),")
-R("first: first ? 1 : 0 }; m.v0 = m.dy.v0;", "first: first ? 1 : 0 }; m.v0 = m.dy.v0; if (S.dyNt && Date.now() - S.dyNt.t < 36e5) { m.dy.ph = {}; S.dyNt.L.forEach(([i, v, c]) => { m.dy.ph[i] = { v, c }; }); } S.dyNt = null; lastG = null;")
-R("const d = M().dy, m = M(); if (!d || d.fin) { since = 0; return; }", "const d = M().dy, m = M(); if (d && !d.fin) { const g = Math.floor(S.gems || 0); if (lastG != null && g > lastG) d.inn = (d.inn || 0) + g - lastG; lastG = g; } if (!d || d.fin) { since = 0; return; }")
+R("first: first ? 1 : 0 }; m.v0 = m.dy.v0;", "first: first ? 1 : 0 }; m.v0 = m.dy.v0; m.dy.ph = S.dyN || {}; S.dyN = null; lastG = null;")
+R("const d = M().dy, m = M(); if (!d || d.fin) { since = 0; return; }", "const d = M().dy, m = M(); if (d && !d.fin && S.dyNt) { if (!Object.keys(d.ph = d.ph || {}).length) S.dyNt.L.forEach(([i, v, c]) => { if (v) d.ph[i] = { v, c }; }); S.dyNt = null; } if (d && !d.fin) { const g = Math.floor(S.gems || 0); if (lastG != null && g > lastG) d.inn = (d.inn || 0) + g - lastG; lastG = g; } if (!d || d.fin) { since = 0; return; }")
 R("let bin = 0; /* dayroad */", "/* dayroad */")
 # ---- the results ----
 i = s.index("    function finish() { const d = dy(), m = M(),"); j = s.index('\n', i)
