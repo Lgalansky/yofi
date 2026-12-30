@@ -12902,7 +12902,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
       const ph = c.querySelector('.cr-photo'); ph.insertAdjacentHTML('beforeend', `<i class="shx-ring"></i><i class="shx-big shb-b">${SH('b')}<i class="shx-gl"></i></i>`);
       const co = $('#coach'), close = () => co.classList.remove('on', 'cr'); co.onclick = e => { if (e.target === co) close(); };
       const l = c.querySelector('#crLater'); if (l) l.onclick = () => { close(); setTimeout(() => moveSheet(p.id), 250); }; }); }
-  setInterval(() => { try { if (!WON.length || !S.user) return; if (window.__popWait('shield')) return; const id = WON.pop(); WON = []; const p = S.photos.find(x => x.id === id && x.shield); if (p) wonPop(p); } catch (e) {} }, 500);
+  setInterval(() => { try { if (!WON.length || !S.user) return; if (!window.__shNow && window.__popWait('shield')) return; window.__shNow = 0; const id = WON.pop(); WON = []; const p = S.photos.find(x => x.id === id && x.shield); if (p) wonPop(p); } catch (e) {} }, 500);
 
   // move a shield to another photo
   function moveSheet(from) { const list = mine().filter(p => p.s.total < SAFE).sort((a, b) => b.s.total - a.s.total), on = placed();
@@ -13061,10 +13061,10 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
       grab: { st: 'Photo Grab', img: () => ST_IMG, rw: 'Up to 300', b: 'Play', open: 1, v: m => m.ev.gr1, tap: rivals, txt: 'Win a rival’s photo<br>and up to 300 of their coins.', cta: 'Pick a rival' },
       pairs: { st: 'Pairs', sp: 1, img: () => PPC_IMG, rw: '50', b: 'Play free', open: 2, v: m => m.ev.prs, tap: after(() => { try { window.__ppCoin(); } catch (e) {} }), txt: 'Match the photos<br>and win 50 coins.', cta: 'Play free' },
       judge: { st: 'Judge Duel', img: () => JDL_IMG, rw: 'Win 400', b: 'Play', open: 3, v: m => m.ev.jd, tap: after(judgeDuel), txt: 'Who knows the crowd better,<br>you or your rival?', cta: 'Play Judge Duel' } };
-    const ALL = ['quiz', 'roll', 'duel', 'shield', 'grab', 'pairs', 'judge'];
-    function dy() { const m = M(), k = DK(), d = m.dy; if (d && d.k === k) return d;
+    /* graborder */ const ALL = ['quiz', 'roll', 'grab', 'duel', 'shield', 'pairs', 'judge'];
+    function dy() { const m = M(), k = DK(), d = m.dy; if (d && d.k === k) { if (d.L[2] === 'duel' && !d.fin && !d.cu && (d.i < 2 || (d.i === 2 && d.gap))) { d.L = (d.first ? ALL.slice(0, 5) : ALL).filter(x => x !== 'quiz' || d.L.includes('quiz')); save(); } return d; }
       const first = !d && (m.lv || 1) === 1 && !(m.open >= 1); if (d && d.fin) m.lv = (m.lv || 1) + 1;
-      const L = (first ? ALL.slice(0, 4) : ALL).filter(x => x !== 'quiz' || new Date().getHours() >= 8); // nights, the quiz is closed
+      const L = (first ? ALL.slice(0, 5) : ALL).filter(x => x !== 'quiz' || new Date().getHours() >= 8); // nights, the quiz is closed
       m.wl = 4; m.am = 1; m.fin = null; m.mid = null; m.ev = {}; m.i = 0; if (m.lv == null) m.lv = 1;
       const v = S.votes || 0; m.dy = { k, L, i: 0, gap: 1, v0: first && S.fvV && v <= Math.max(S.fvV, 9) ? 0 : v, sk: [], dn: [], first: first ? 1 : 0 }; m.v0 = m.dy.v0; m.dy.ph = S.dyN || {}; S.dyN = null; lastG = null; save(); return m.dy; }
     const dNow = () => { const d = dy(); return d.fin ? null : d.cu ? d.sk[0] : d.L[d.i]; }, dLeft = () => { const d = dy(); return Math.max(0, GN - ((S.votes || 0) - d.v0)); };
@@ -13159,7 +13159,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     function step() { const d = dy(); if (d.cu) { d.sk.shift(); d.cu = 0; } else d.i++; d.gap = 1; d.v0 = M().v0 = S.votes || 0; M().ev = {}; save(); }
     function reveal() { const d = dy(), m = M(), tg = window.__tapGo; window.__tapGo = 0; if (!d.cu && d.i >= d.L.length) { if (d.sk.length) d.cu = 1; else { finish(); return; } }
       const x = dNow(), k = DS[x]; ownT = Date.now(); d.gap = 0; m.ev = {}; m.p0 = mine().length; m.g0 = (S.stlTaken || []).length; if (k.open) m.open = Math.max(m.open || 0, k.open); save();
-      if (x === 'shield') { d.dn.push(x); step(); let r = ''; try { r = window.__shWonTest(); } catch (e) { r = 'no'; } if (/^no/.test(r)) { pay(100); toast('Your photos are safe already · +100 coins'); } return; }
+      if (x === 'shield') { d.dn.push(x); step(); let r = ''; window.__shNow = 1; try { r = window.__shWonTest(); } catch (e) { r = 'no'; } if (/^no/.test(r)) { window.__shNow = 0; pay(100); toast('Your photos are safe already · +100 coins'); } return; }
       if (x === 'quiz' && qzDone()) return; if (x === 'roll' && (frIn() || newToday())) { m.ev.had = 1; save(); return; } if (tg === 'skip') return; show(x); }
     const newToday = () => mine().some(p => (p.at || 0) > Date.now() - 864e5 && new Date((p.at || 0) - 8 * 36e5).toDateString() === DK());
     // the photo's prize: one Poison and one Reverse, for the duel that comes next
