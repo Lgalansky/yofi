@@ -229,3 +229,5 @@ My games icon (Dec 29, 2026, `mygames.py`): right of the reels on Vote, 54px pic
 - Welcome back (Dec 30, `daygift.py`): "While you were away" has a gift row above the photos and a light blue panel (#E6EFFD, 1.5px #A9C6F5 edge) with "Next: ..." in 20px serif, one line and four small progress bars. The panel is left out when a grab scene shows.
 
 - Ask bar and switch row (Dec 30, `grabalert.py`): cream card, 2px #EBC667 edge, 20px corners, gold bell, 18px serif title, one 14px line. The ask bar covers the mission card for a few votes and never stops voting; one blue button and a small ✕. The switch is blue when on.
+
+- Daily 10 (Dec 30, `daily10.py`, from Larry’s picture): bright blue stage (#014AD9 to #013BC6 with a light glow), ribbon, white Fraunces heading, one navy pill with a gold edge, one big yellow button with navy Nunito Sans 27px, one underlined link, a gold round VS. The button is yellow although the game is free: his picture wins over the blue-is-free rule on these screens. The card on Vote keeps the blue button.
