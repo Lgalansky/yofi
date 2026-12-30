@@ -1891,3 +1891,6 @@ Runs after `gamesfit.py`. The Daily Free Roll ranks like Best of Category: a pho
 
 ## rollnew.py (Dec 31, 2026, 09:38, Larry: "make the free roll use a new photo")
 Runs after `starroll.py`. Replaces the "best photo" pick of `rollany.py`: only a photo added in the last 24 hours can enter the Daily Free Roll, so every day needs a new photo. Mission and page say "Add a new photo" and "Choose a photo"; the photo goes straight in. Any category, stars rule unchanged. The mission is done only by entering. A separate "New photo" mission was tried and dropped the same minute: one step does both.
+
+## rollname.py (Dec 31, 2026, 09:49, Larry: "rename it to new photo daily free roll. Only available for new photos")
+Runs after `rollnew.py`. The game is now "New Photo Daily Free Roll" everywhere it is named. In a sentence after that, "the Free Roll" is fine. Page note: "Free entry • Only for new photos". Trophy tile pill: NEW PHOTO (`art/frl-tile.svg` → `.jpg`). Two lines on the Games row; smaller label on the missions road so it fits at 360px.
