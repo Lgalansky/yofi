@@ -1823,3 +1823,5 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `doublecoins.py` (Dec 30, 10:29, his finished picture; art in doublecoins-art/): "Double Coins!" pop-up after Collect replaces "2x coins is on!".
 - `improvepop.py` (Dec 30, 10:34): Improve without enough coins opens "Keep voting!" straight away (Photo Bank, Guard, Gallery).
 - `duelicon.py` (Dec 30, 10:37 "Use bottom one"; last): the My games icon on Vote is the DUEL icon.
+- `improveall.py` (Dec 30, 10:42; after duelicon.py): every Improve button always says Improve, and without enough coins it always opens the coins pop-up (the "Vote to earn 1,425 more" relabelling is off).
+- `coinstogo.py` (Dec 30, 10:43, his finished picture; art in togo-art/; last): "1,140 coins to go!" replaces the "Keep voting!" pop-up wherever coins are short.
