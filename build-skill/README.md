@@ -1876,3 +1876,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `globemoment.py` (Dec 30, 23:19 and 23:21, Larry; last): Missions starts on the globe and zooms into today's city (first open each day; tap skips), a globe button zooms back out, and after the day's card pack the plane flies to the next city. No globe under the road. Test hook `window.__gbWorld('in'|'view'|'end')`.
 - `dogbadge.py` (Dec 30, 23:48, Larry; last): the guard dog replaces every blue paw shield, bigger; Improve in My gallery is gold with its price ("Improve 50") and opens the coins pop when short. Replaces improvelock.py's grey "Need 50".
 - `shieldbig.py` (Dec 30, 23:52, Larry; last): new shield drawing, big gold rim with the dog smaller inside it, everywhere, and larger badges.
+- `larryshield.py` (Dec 30, 23:55, Larry's own picture `art/guard-larry.png`; last): his German shepherd shield everywhere; the same dog holds the photo on "Milo is safe!".

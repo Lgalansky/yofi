@@ -246,3 +246,4 @@ My games icon (Dec 29, 2026, `mygames.py`): right of the reels on Vote, 54px pic
 - **Coins first, then cash (Dec 30):** every coin duel result, won or lost, has two actions: the green "Play for cash · win $X" and the link "Back to voting". A win pays its coins first. Cash is never needed to finish the day.
 - **Mission icons:** portrait tile 420 x 473, near-black navy, neon blue double frame, one glossy picture on top, two lines of heavy cream capitals below (Photo Duel, Judge Duel, Daily Quiz: `build-skill/art/quiz-tile.jpg`).
 - **Journey globe (Dec 30):** gold pin with the landmark = today, gold pin with a lock = tomorrow, small gold tick = done, grey lock = later. The plane shows today's missions done, never anything else.
+- **Guard Dog shield (Dec 30):** the only shield art is Larry's picture, `build-skill/art/guard-larry.png`. Never redraw it.

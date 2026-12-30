@@ -18,6 +18,6 @@ svg=f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1
 <image href="data:image/jpeg;base64,{J}" width="420" height="473" preserveAspectRatio="none"/><rect x="24" y="26" width="372" height="421" rx="34" fill="url(#bg)"/>
 <circle cx="210" cy="165" r="170" fill="url(#hl)"/>
 
-<g filter="url(#ds)"><image href="data:image/png;base64,{D}" x="66" y="26" width="288" height="326"/></g>
+<g filter="url(#ds)"><image href="data:image/png;base64,{D}" x="63" y="22" width="294" height="342"/></g>
 {txt('SHIELD',424,76)}</svg>'''
 open('/home/claude/audit/si.html','w').write(f'<style>@font-face{{font-family:AB;src:url(data:font/woff2;base64,{F})}}body{{margin:0}}svg{{display:block}}</style>'+svg)
