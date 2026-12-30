@@ -9,7 +9,7 @@ here = os.path.dirname(os.path.abspath(__file__)); src = open(os.path.join(here,
 QS = ast.literal_eval(re.search(r'^QS = (\[.*?\]\])$', src, re.S | re.M).group(1)); assert len(QS) == 30
 VOICE = sys.argv[2] if len(sys.argv) > 2 else 'am_puck'; out = os.path.join(here, 'quiz-art', 'voice'); os.makedirs(out, exist_ok=True)
 SAY = {'He’s a corgi.': 'He’s a corgi!', 'About 100,000.': 'About a hundred thousand.', 'Queen Victoria.': 'Queen Victoria!'}
-T = {'wel': 'Welcome to your Daily Quiz!', 'rules': 'Ten photos. Four seconds each.', 'end': 'What a show!', 'y0': 'Yes!', 'y1': 'Got it!', 'y2': 'Correct!', 'y3': 'Well done!', 'n0': 'Not quite.', 'n1': 'Ooh, no.', 'n2': 'Good try.', 't': 'Time’s up!'}
+T = {'wel': 'Welcome to your Daily Quiz!', 'rules': 'Ten photos. Four seconds each.', 'end': 'What a show!', 'y0': 'Yes!', 'y1': 'Got it!', 'y2': 'Correct!', 'y3': 'Well done!', 'n0': 'Not quite.', 'n1': 'Ooh, no.', 'n2': 'Good try.', 't': 'Time’s up!', 'ask': 'Your turn! Can you stump the crowd?', 'own': 'This one’s yours!', 'sent': 'It’s in!', 'inshow': 'You’re in the show!', 'stump': 'You stumped them!', 'knew': 'They knew it!'}  # the last six are for photoquiz.py
 for i, q in enumerate(QS): T[f'q{i}'] = q[2]; T[f'l{i}'] = SAY.get(q[6], q[6])
 k = Kokoro(os.path.join(sys.argv[1], 'kokoro-v1.0.onnx'), os.path.join(sys.argv[1], 'voices-v1.0.bin')); tot = 0
 for n, t in T.items():
