@@ -9877,7 +9877,7 @@ window.addEventListener('click', e => { try {
       /* improveall */ if (1) return; const t = (b.textContent || '').trim(); if (!RX.test(t) || /first, enter later/i.test(t)) return;
       b.dataset.nc = b.innerHTML; lab(b, need, g); b.classList.add('nc-btn'); }); }
   setInterval(() => { try { scan(); } catch (e) {} }, 400);
-  window.addEventListener('click', e => { try { const b = e.target.closest && e.target.closest('button, .ea-go, .vg-cta'); if (!b || !S.user || S.user.guest || b.closest(SKIP) || b.closest('#fv')) return;
+  window.addEventListener('click', e => { try { const b = e.target.closest && e.target.closest('button, .ea-go, .vg-cta'); if (!b || !S.user || S.user.guest || b.closest(SKIP) || b.closest('#fv, #dp')) return;
     if (b.dataset.imp || b.dataset.gimp || b.dataset.pimp || b.dataset.gximp) return; const go = b.id === 'eaCard' ? b.querySelector('.ea-go') : b, t = ((go || b).textContent || '').trim(); if (!RX.test(t) || /first, enter later/i.test(t)) return;
     if (b.id === 'eaCard' && !e.target.closest('.ea-go')) return;
     const c = cheapest(), need = Math.ceil(c - (S.gems || 0)); if (c === Infinity || !(need > 0)) return; e.preventDefault(); e.stopImmediatePropagation(); runOut('gems', '', null, need); } catch (x) {} }, true);
@@ -11906,7 +11906,7 @@ ${lvl < 1 ? `      <div class="gx-sec"><h2>Quick Duels</h2></div>${banner(1)}<di
   { const _jb = jarCollect; jarCollect = function () { /* jarboost: a collected jar starts 2x coins on the next 20 votes */ const had = (S.vgJar || 0) > 0, got = Math.floor(S.vgJar || 0); const r = _jb.apply(this, arguments);
     if (had) { S.jn = { v: S.votes || 0 }; S.jarCol = (S.jarCol || 0) + 1; /* x2right */ S.boostN = 20; window.__jbJust = Date.now(); try { save(); } catch (e) {}
       setTimeout(() => { try { x2Paint(); const c = $('#x2Chip'); if (c) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } } catch (e) {} }, 2600);
-      S.boostMax = S.boostN; setTimeout(() => { try { if ($('#coach').classList.contains('on') || $('#sheet').classList.contains('on')) return;
+      S.boostMax = S.boostN; setTimeout(() => { try { if ($('#coach').classList.contains('on') || $('#sheet').classList.contains('on') || $('#panes').dataset.at !== 'judge') return;
         celebrate({ src: '', score: '', title: '2× coins is on!', text: `Right votes pay double for <b>${S.boostN} votes</b>.`, cta: 'Start voting', onCta: () => {} });
         /* doublecoins */ const co = $('#coach'), go = $('#crGo').onclick;
         co.innerHTML = `<div class="dbc" role="dialog" aria-modal="true" aria-labelledby="crT"><div class="dbc-got"><img src="${window.__dbcA.s}" alt=""><b>+${got.toLocaleString()} coins from your Photo Bank</b><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#3FA9FF"/><path d="M6.500 12.500l3.700 3.700 7.300-7.700" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
