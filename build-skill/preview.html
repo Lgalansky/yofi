@@ -12360,6 +12360,8 @@ window.__gmChips = lv => { const L = { 1: [['📷', 'Photo Duel'], ['🃏', 'Pai
     /* frtile */ if (!S || !S.user) return;
     { const td = window.__frD(); if (!S.dt || S.dt.d !== td) { S.dt = { d: td, b: S.votes || 0 }; save(); }
       const dv = Math.max(0, (S.votes || 0) - S.dt.b), N = (window.__frN ? window.__frN() : 50), inP = !!(S.mr && S.mr.lv === 1), ok = dv >= Math.max(N, 20) && !inP, pn0 = document.getElementById('panes'), onV = pn0 && pn0.dataset.at === 'judge';
+      const room = () => { try { if ((window.__frIn && window.__frIn()) || (S.frEntry && S.frEntry.d === td)) { S.frReveal = S.frQual = td; save(); return false; } const P = window.__mrPack && window.__mrPack(); if (P && P.n != null) return false; const m = S.mr || {}, v = S.votes || 0, d = window.__mrDlv && window.__mrDlv(); if (v - (m.v0 || 0) < 10 && !(v - (m.v0 || 0) < 0)) return false; if (v - Math.max(m.gv || 0, m.pkv || 0, window.__popSeen || 0) < 5) return false; return !d || (!d.gift && d.left >= 4); } catch (e) { return true; } };
+      if (S.frReveal !== td && !room()) return;
       if (onV && !inP && dv >= 10 && S.frReveal !== td && !VF_BUSY && !document.querySelector('#vfTile, #coach.on, #sheet.on, #flow.on, .jb-pop, .gm-pop, #fv, #dp') && document.querySelectorAll('#jcard button.tot-c').length >= 2) { S.frReveal = td; save(); vfTile('frl'); }
       if (ok && S.frQual !== td && onV && !document.querySelector('#coach.on, #sheet.on, #flow.on, .jb-pop, .gm-pop, #fv, #dp')) { S.frQual = td; save(); if (window.__frPage && !(S.frEntry && S.frEntry.d === td)) window.__frPage(); }
       return; }
@@ -12797,7 +12799,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     /* duelgap */ /* missionsync */ const gap = (m, n, v) => Math.max(0, v); // votes always count
     const hold = (k, m) => k.tap !== vote || k.free ? 0 : wd() ? 1e9 : m.gv == null ? 0 : Math.max(0, 10 - ((S.votes || 0) - m.gv)); // votes still needed between two games
     const toGo = (k, m) => Math.max(k.n - (k.v(m) || 0), hold(k, m)), done = (k, m) => (k.v(m) || 0) >= k.n && !hold(k, m);
-    const pkGo = (k, m) => Math.max(half(k) - (k.v(m) || 0), 3 - ((S.votes || 0) - popV)); // votes to the card pack
+    const pkGo = (k, m) => Math.max(half(k) - (k.v(m) || 0), 5 - ((S.votes || 0) - popV)); // votes to the card pack
     const nextNm = (k, L, m) => k.fin ? L.prize : k.nx ? k.nx.st : L.m[m.i + 1] && L.m[m.i + 1].pop ? L.m[m.i + 1].st.replace(/^Play /, '') : 'Next mission';
     const line = (k, L, m) => { const v = val(k, m), h = hold(k, m); return pk(k) && v < k.n ? (x => x > 0 ? `Card pack in ${x} vote${x === 1 ? '' : 's'}` : 'Your pack is coming')(pkGo(k, m)) : v >= k.n && h > 0 ? (h > 1e6 ? 'Waiting for your duel' : `${nextNm(k, L, m)} in ${h} vote${h === 1 ? '' : 's'}`) : (p => p && (h > p.n - p.v || p.n - p.v > 3) ? `${p.v} of ${p.n} votes` : h > k.n - v ? `${v} of ${k.n} votes` : k.s(v))(part(k, m)); };
     /* packbar */ const part = (k, m) => { if (k.tap !== vote || !k.pack) return null; const h = half(k), v = val(k, m); return pk(k) ? { n: h, v: Math.min(h, v), t: `Vote ${h} times` } : gotPk(k) ? { n: k.n - h, v: Math.max(0, v - h), t: `Vote ${k.n - h} more times` } : null; };
@@ -12881,7 +12883,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
       else if (m.lv === 3 && m.i < 2) { if (m.i === 0) m.v0 = S.votes || 0; else { m.i = 0; m.ev = {}; } }
       save(); }
     let since = 0, popV = -9; const T0 = Date.now();
-    function tick() { if (!S || !S.user) return; welcome(); if ((S.votes || 0) < popV) popV = -9; if (busyEl()) popV = S.votes || 0; const pn = document.getElementById('panes'), at = pn && pn.dataset.at; if (at === 'judge') paint();
+    function tick() { if (!S || !S.user) return; welcome(); if ((S.votes || 0) < popV) popV = -9; if (busyEl()) { popV = S.votes || 0; window.__popSeen = popV; } const pn = document.getElementById('panes'), at = pn && pn.dataset.at; if (at === 'judge') paint();
       const r = document.querySelector('#studio .mr'); if (at === 'studio' && r && r.dataset.h !== sig() && !busy()) { try { renderGalleries(); } catch (e) {} }
       const m0 = M(), c = cur(), py = at === 'studio' && document.querySelector('.im3 .im3-pay'); // the Improve screen says what 70 opens
       if (py && c && !py.querySelector('.mr-ul')) { const p = S.photos.find(x => x.id === S.cur); if (p && p.s && p.s.total < 70 && c.k.gold && p === newP() && /Gold/.test(py.textContent)) py.innerHTML = `<span class="mr-ul"><img src="${c.L.m[3].ic()}" alt="">70 opens ${c.L.m[3].st}</span>`; }
@@ -12890,17 +12892,17 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
       if ((window.__dlvHold || 0) > Date.now()) { since = 0; return; }
       if (c && pk(c.k) && val(c.k, c.m) >= half(c.k) && val(c.k, c.m) < c.k.n) { // the card pack, halfway
         if (Date.now() - T0 < 2500 || at !== 'judge' || busy()) { since = 0; return; } if (!since) since = Date.now(); if (Date.now() - since < (window.__dlvGo ? 0 : 600)) return;
-        if ((S.votes || 0) - popV < 3 || (window.__popWait && window.__popWait('pack'))) return; since = 0; window.__dlvGo = 0; c.m.pkd = 1; ownT = Date.now(); save(); window.__albMission(); return; }
+        if ((S.votes || 0) - popV < 5 || (window.__popWait && window.__popWait('pack'))) return; since = 0; window.__dlvGo = 0; c.m.pkd = 1; c.m.pkv = S.votes || 0; ownT = Date.now(); save(); window.__albMission(); return; }
       if (!c || !done(c.k, c.m)) { since = 0; return; }
       if (Date.now() - T0 < 2500 || (at !== 'judge' && at !== 'studio') || busy()) { since = 0; return; }
       if (!since) { since = Date.now(); } if (Date.now() - since < (at === 'studio' && !r ? 1500 : window.__dlvGo ? 0 : 600)) return; since = 0; window.__dlvGo = 0;
-      const { m, L, k } = c; if (pk(k) && ((S.votes || 0) - popV < 3 || (window.__popWait && window.__popWait('pack')))) return;
+      const { m, L, k } = c; if (pk(k) && ((S.votes || 0) - popV < 5 || (window.__popWait && window.__popWait('pack')))) return;
       if (m.i === L.m.length - 1 && !k.fin) { m.fin = S.votes || 0; save(); pay(k.rw); const w = document.querySelector('#gmV .mr-v'); if (w && at === 'judge') { w.classList.add('ok'); w.innerHTML = `<span class="mr-tick">✓</span><div class="mr-tx"><h3>Mission done!</h3><p>+${k.rw} coins</p></div>`; setTimeout(() => { w.classList.remove('ok'); w.dataset.h = ''; }, 1700); } else toast(`Mission done · +${k.rw} coins`); return; }
       if (k.gold) { m.mid = S.votes || 0; ownT = Date.now(); save(); pay(k.rw); if (at !== 'judge') vote(); return; }
       const head = m.fin, had = gotPk(k); m.fin = null; m.mid = null; m.pkd = 0; m.i++; m.v0 = S.votes || 0; m.g0 = (S.stlTaken || []).length; m.p0 = mine().length; m.ev = {};
       if (m.i < L.m.length) { save(); if (!had && pk(k)) { ownT = Date.now(); window.__albMission(); return; } if (!had) pay(k.rw); const nk = L.m[m.i]; if (nk.pop && !(nk.fr && frIn())) { ownT = Date.now(); gamePop(nk); return; } if (at !== 'judge') toast(`Mission done · +${k.rw} coins`);
         const w = document.querySelector('#gmV .mr-v'); if (w && at === 'judge') { w.classList.add('ok'); w.innerHTML = `<span class="mr-tick">✓</span><div class="mr-tx"><h3>${k.fr ? 'You’re in for $100!' : 'Mission done!'}</h3><p>+${k.rw} coins${k.fr ? ' · Winners at 8 PM' : ''}</p></div>`; setTimeout(() => { w.classList.remove('ok'); w.dataset.h = ''; }, k.fr ? 2600 : 1700); } return; }
-      if (head != null) m.v0 = head; ownT = Date.now(); m.open = Math.max(m.open || 0, m.lv); m.lv++; m.i = 0; m.ev = {}; save(); pay(k.rw); unlocked(m.lv - 1); }
+      /* spaceout */ ownT = Date.now(); m.open = Math.max(m.open || 0, m.lv); m.lv++; m.i = 0; m.ev = {}; save(); pay(k.rw); unlocked(m.lv - 1); }
     setInterval(() => { try { tick(); } catch (e) {} }, 350); window.__mrTick = () => { try { tick(); } catch (e) {} };
     // ---- games that aren't open yet ----
     const NEED = { h2h: 1, cph: 1, friend: 1, cfr: 1, pp: 2, cpp: 2, qs: 3, cqs: 3 };

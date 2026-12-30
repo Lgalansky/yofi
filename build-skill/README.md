@@ -1829,3 +1829,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `improveask.py` (Dec 30, 10:55; after improvelock.py, last): nothing suggests Improve unless the player can afford it (welcome-back jar pop, "You've got X coins" pop, Photo Grab result, banner).
 - `nopic.py` (Dec 30, 11:24; after improveask.py): no "Add your profile photo" step before challenging a friend; it can still be added from the profile.
 - `nosharp.py` (Dec 30, 11:25; last): the black "sharp eye" banner while voting is gone (both messages); the 20 coins for 8 of 10 right are still paid.
+- `spaceout.py` (Dec 30, 11:28; after nosharp.py, last): rewards no longer pile up after a place is finished. The next mission starts at 0, and there are at least 5 votes between a pop-up and the Free Roll tile or a card pack.
