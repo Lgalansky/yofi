@@ -3358,7 +3358,7 @@ function crownTap(e, k) { const a = e.target.closest('[data-addk]');
 function crownGo(k) { const c = crownOf(k);
   const ph = S.photos.filter(p => fitsTheme(p, k)).sort((a, b) => b.s.total - a.s.total)[0], f = (c.h && c.h !== 'you' ? c.h : null) || (FRIENDS[0] && FRIENDS[0].h); fcNew(f, { f, th: k, st: 0, sel: ph && ph.id }); }
 function crownPick() { frGo(); }
-function crownPickOld() { if (!(S.user && (S.user.pic || S.picSkip))) { needPic(() => crownPick()); return; }
+function crownPickOld() { if (false) { needPic(() => crownPick()); return; }
   openSheet(`<div class="fcn fcn2"><div class="f2-top"><div><h2>Challenge a friend</h2><p>Pick a category. Beat your friend to take the trophy.</p></div><button class="f2-x" data-shclose aria-label="Close"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="crh"><div><h3>Trophies</h3></div><span class="crh-n">You hold ${myCrowns().length}</span></div>${crownGrid()}</div>`, { full: true, cover: true });
   document.querySelectorAll('#sheetBody [data-crw]').forEach(b => b.onclick = e => crownTap(e, b.dataset.crw));
@@ -3408,7 +3408,7 @@ function fcBindPick(onUpload) {
   return () => sel;
 }
 function fcUpload(f, th) { closeSheet(); S.frameHint = { cats: [th === 'any' ? 'any' : th], lab: catNm(th), frame: catNm(th) }; save(); toast(`Upload your ${themeName(th).replace('Best ', '').toLowerCase()} photo, then come back to Friends to challenge @${f}`); WALL = true; go('studio'); renderStudio(); pickPhoto(true); }
-function needPic(then) {
+/* nopic */ function needPic(then) {
   if (S.user && (S.user.pic || S.picSkip)) { then(); return; }
   const c = $('#coach');
   c.innerHTML = `<div class="crbox pic" role="dialog" aria-modal="true" aria-labelledby="crT">
@@ -3530,7 +3530,7 @@ function frGo(k, opp) { if ($('#flow').classList.contains('on')) closeFlow(); if
   GV.tab = 'friends'; frS(); go('gallery'); const c = crewCur(); if (!c || !c.members.length) { frDare(k); return; }
   if (k && CATS8.includes(k)) crewCat(c, k, opp); }
 function fcNew(f0, keep) { frGo(keep && keep.th, f0 || (keep && keep.f)); }
-function fcNewOld(f0, keep) { if (!(S.user && (S.user.pic || S.picSkip))) { needPic(() => fcNew(f0, keep)); return; }
+function fcNewOld(f0, keep) { if (false) { needPic(() => fcNew(f0, keep)); return; }
   const catOf = p => p && FC_THEMES.some(t => t[0] === p.cat) ? p.cat : 'any';
   let f = (keep && keep.f) || f0 || (FRIENDS[0] && FRIENDS[0].h) || null, thOv = keep && keep.th, st = keep ? keep.st : 0, sel = keep && keep.sel, th = 'any', catOpen = false;
   let po0 = () => ({ sel });
@@ -3591,7 +3591,7 @@ function fcNewOld(f0, keep) { if (!(S.user && (S.user.pic || S.picSkip))) { need
   paint();
 }
 function fcAccept(c, keepSel) {
-  if (!c) return; if (!(S.user && (S.user.pic || S.picSkip))) { needPic(() => fcAccept(c)); return; }
+  if (!c) return; if (false) { needPic(() => fcAccept(c)); return; }
   const ph = fcPhotos(c.f, c.theme);
   openSheet(`<div class="fcn"><div class="fca-top">${fav(c.f, 52)}<div><h2>@${esc(c.f)} challenged you</h2><p class="sub">${esc(themeName(c.theme))} · ${stakeTxt(c.stake)} each · winner takes ${prizeTxt(c.stake)}</p></div></div>
     <div class="fca-vs"><div><img src="${c.theirSrc}" alt=""><b>${c.theirScore}</b><small>@${esc(c.f)}</small></div><span>VS</span><div id="fcaMe">${ph[0] ? `<img src="${ph[0].src}" alt=""><b>${ph[0].s.total}</b><small>You</small>` : '<i>?</i><small>Your photo</small>'}</div></div>
@@ -3933,7 +3933,7 @@ function crewCreate() {
   $('#cwGo').onclick = () => { const n = ($('#cwName').value || '').trim() || 'My friends'; const c = newCrew(n); closeSheet(); openBattleTab(); GV.tab = 'friends'; renderGallery(); crewInvite(c); };
 }
 // "Challenge a friend": the invite step when you have no mates in a club yet
-function frDare(k0, keep) { if (!(S.user && (S.user.pic || S.picSkip))) { needPic(() => frDare(k0, keep)); return; }
+function frDare(k0, keep) { if (false) { needPic(() => frDare(k0, keep)); return; }
   const CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const best = a => a.slice().sort((x, y) => y.s.total - x.s.total)[0];
   let thOv = keep ? keep.th : (CATS8.includes(k0) ? k0 : null), sel = keep && keep.sel, catOpen = false, th = 'any';
@@ -7496,7 +7496,7 @@ function jgVote(ok) {
   if (ok && l && l.bonus) { S.gems += l.bonus; S.jgBonus = (S.jgBonus || 0) + l.bonus; }
   if (l && l.n !== was) { const up = !was || JG_LV.findIndex(x => x.n === l.n) > JG_LV.findIndex(x => x.n === was); S.jgLvN = l.n; if (up && (was || jgN() === JG_MIN)) msg = { t: `You’re ${/^[AEIOU]/.test(l.n) ? 'an' : 'a'} ${l.n}! ${l.ic}`, s: l.bonus ? `+${l.bonus} coin${l.bonus > 1 ? 's' : ''} on every correct vote` : `${jgAcc()}% of your votes match the crowd` }; }
   save(); try { paintGems(); } catch (e) {} jgPaint(ok);
-  if (msg) setTimeout(() => toast(`${msg.t} ${msg.s}`), 900);
+  /* nosharp */ if (0 && msg) setTimeout(() => toast(`${msg.t} ${msg.s}`), 900);
 }
 setInterval(() => { const n = S.eyeN || 0; /* freshcount */ if (n < JG_SEEN) { JG_SEEN = n; JG_OK = S.eyeOk || 0; } if (n > JG_SEEN) { const ok = (S.eyeOk || 0) > JG_OK; JG_SEEN = n; JG_OK = S.eyeOk || 0; jgVote(ok); } }, 250);
 // the pill: days stay the number; the ring is your progress to the next judge level
@@ -11550,7 +11550,7 @@ if (CO) { S.gems = (S.gems || 0) + (res === 1 ? 200 : res === 0 ? 100 : 0); if (
   const FX = { cur: 'cash', st: 1, pid: null };
   const CASH = [1, 2, 5], CAT_IC = { pets: '🐾', travel: '✈️', selfie: '👨‍👩‍👧', fitness: '🌷', style: '🏠', food: '🧁', night: '🍃', any: '📸' };
   function friendSheet() {
-    if (!(S.user && (S.user.pic || S.picSkip))) { needPic(friendSheet); return; }
+    if (false) { needPic(friendSheet); return; }
     const mine = S.photos.filter(p => p.s && !p.heldBy).sort((a, b) => b.s.total - a.s.total);
     const me = mine.find(p => p.id === FX.pid) || mine[0]; const cat = me ? (me.cat || 'any') : 'pets', CW = { pets: 'Pet', travel: 'Travel', selfie: 'Family', fitness: 'Garden', style: 'Home', food: 'Kitchen', night: 'Nature', any: 'Any' }, cn = CW[cat] || catNm(cat);
     const coin = FX.cur === 'gems', L = coin ? FC_STAKES.slice(0, 3).map(x => x.amt) : CASH; if (!L.includes(FX.st)) FX.st = L[0];
