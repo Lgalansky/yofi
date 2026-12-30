@@ -10500,15 +10500,15 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
   // o: rows [{p, sub, c}], n coins, line, grab photo | null, blk {h, pid, src, nm} | null, pay(from), link {t, fn}
   window.__cbk = o => {
     const old = document.getElementById('dp'); if (old) old.remove();
-    const g = o.grab, bk = !g && o.blk, n = o.n || 0, sp = g || bk, max = g ? 2 : 3, rows = o.rows.slice(0, max), more = o.rows.slice(max), free = g && window.__ghCan && window.__ghCan(g.id), sn = t => t.length <= 11 ? t : '';
+    const g = o.grab, bk = !g && o.blk, n = o.n || 0, sp = g || bk, gf = o.gift || 0, max = (g ? 2 : 3) - (gf ? 1 : 0), nx = gf && !sp && window.__mrNext ? window.__mrNext() : null, rows = o.rows.slice(0, max), more = o.rows.slice(max), free = g && window.__ghCan && window.__ghCan(g.id), sn = t => t.length <= 11 ? t : '';
     const src = g ? g.src : bk ? bk.src : '', nm = g ? alName(g) : bk ? bk.nm : '';
     const d = document.createElement('div'); d.id = 'dp'; /* comebackhero */ d.className = 'dpc cbk' + (sp ? ' cbk-h' : ''); d.dataset.dpc = 1; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'While you were away');
     const rib = window.__dstRib('While you were away').replace(/id="(\w+)"/g, 'id="$1Cb"').replace(/#(\w+)\)/g, '#$1Cb)').replace(/href="#(\w+)"/g, 'href="#$1Cb"');
     const moreT = more.length ? `<p class="cbk-more">+${more.length} more photo${more.length === 1 ? '' : 's'} · ${COIN} +${more.reduce((a, x) => a + x.c, 0)}</p>` : '';
     d.innerHTML = `<div class="dp-in"><div class="dpc-rib">${rib}<button class="dpc-x" type="button" aria-label="Close">✕</button></div>
       ${sp ? `<div class="cbk-pan ${g ? 'g' : 'b'} ${n ? '' : 'solo'}" data-sp><div class="cbk-stg"><div class="cbk-all"><img class="cbk-bd rac" src="${RB}" alt="">${bk ? `<img class="cbk-bd dog" src="${DB}" alt="">` : ''}<span class="cbk-fr"><img src="${src}" alt=""></span><img class="cbk-ft" src="${g ? RF : DF}" alt="">${bk ? `<span class="cbk-shd"><img src="${SHD}" alt=""></span><i class="cbk-tw a"></i><i class="cbk-tw b"></i><i class="cbk-tw c"></i>` : ''}</div></div><div class="cbk-say" data-say><b class="cbk-big" data-f="33">${esc(nm)}</b><small class="cbk-uh">Uh oh…</small></div></div>` : ''}
-      ${n ? `<div class="cbk-top"><img src="${STACK}" alt=""><span><i class="cbk-lab" data-line>${o.line}</i><b data-f="37"><span data-n>+${n}</span> coin${n === 1 ? '' : 's'}</b></span></div>` : ''}
-      <div class="cbk-rows n${rows.length}${sp ? ' sp' : ''}">${rows.map((x, i) => `<div class="cbk-row" style="--i:${i}"><img src="${x.p.src}" alt=""><span><b data-f="23">${esc(alName(x.p))}</b></span><em>${COIN}+${x.c}</em></div>`).join('')}</div>${moreT}
+      ${n ? `<div class="cbk-top"><img src="${STACK}" alt=""><span><i class="cbk-lab" data-line>${o.line}</i><b data-f="37"><span data-n>+${n.toLocaleString()}</span> coin${n === 1 ? '' : 's'}</b></span></div>` : ''}
+      <div class="cbk-rows n${rows.length + (gf ? 1 : 0)}${sp ? ' sp' : ''}">${gf ? `<div class="cbk-row gft" style="--i:0"><u aria-hidden="true">🎁</u><span><b data-f="23">Daily gift</b><small>${o.days} day${o.days === 1 ? '' : 's'} away</small></span><em>${COIN}+${gf}</em></div>` : ''}${rows.map((x, i) => `<div class="cbk-row" style="--i:${i}"><img src="${x.p.src}" alt=""><span><b data-f="23">${esc(alName(x.p))}</b>${gf ? `<small>${x.sub}</small>` : ''}</span><em>${COIN}+${x.c}</em></div>`).join('')}</div>${moreT}${nx ? `<div class="cbk-nx"><b>${nx.t}</b><small>${nx.s}</small><u>${[0, 1, 2, 3].map(i => `<i class="${i < nx.d ? 'on' : ''}"></i>`).join('')}</u></div>` : ''}
       <button class="cbk-b" type="button"></button><button class="cbk-l" type="button"></button></div>`;
     d.querySelectorAll('textPath').forEach(x => { x.textContent = 'While you were away'; });
     document.getElementById('shell').appendChild(d);
@@ -10519,7 +10519,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
     const after = () => { // the coins are in: what's next
       if (g) { btn.className = 'cbk-b ' + (free ? 'blue' : ''); btn.textContent = free ? `Win ${sn(nm) || 'it'} back · Free` : `Buy ${sn(nm) || 'it'} back · 1,000`; btn.onclick = () => close(() => { try { window.__bbBuy(g.id, free ? 0 : 1); } catch (e) {} }); link(''); btn.dataset.f = 28; fitT(); }
       else { btn.className = 'cbk-b blue'; btn.textContent = 'Keep voting'; btn.onclick = () => close(); link(''); } };
-    if (n) { btn.textContent = `Collect ${n} coin${n === 1 ? '' : 's'}`; link(sp ? '' : o.link && o.link.t, o.link && o.link.fn);
+    if (n) { btn.textContent = `Collect ${n.toLocaleString()} coin${n === 1 ? '' : 's'}`; link(sp ? '' : o.link && o.link.t, o.link && o.link.fn);
       btn.onclick = () => { if (paid) return; paid = true; try { o.pay(btn); } catch (e) {} snd('win', 8);
         if (!g) { btn.disabled = true; setTimeout(() => close(), 520); return; }
         burst(btn); const L = q('[data-line]'); L.innerHTML = '<b class="cbk-ok">✓ Collected</b>'; q('.cbk-top').classList.add('got'); btn.classList.add('flip'); setTimeout(() => { lk.classList.remove('ghost'); after(); { const go = btn.onclick, T0 = Date.now(); btn.onclick = () => { if (Date.now() - T0 > 500) go(); }; } /* a double tap never starts the win-back */ btn.classList.add('flop'); snd('stop', 2); const t = q('[data-sp]'); if (t) { t.classList.remove('hey'); void t.offsetWidth; t.classList.add('hey'); } }, 260); }; }
@@ -10537,7 +10537,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
     // ---- the little scene ----
     const at = (ms, f) => setTimeout(() => { if (d.isConnected && !shut) f(); }, ms), t = q('[data-sp]'), N = q('[data-n]');
     requestAnimationFrame(() => d.classList.add('go')); rows.forEach((x, i) => at(420 + i * 130, () => snd('stop', i)));
-    if (N) { const t0 = performance.now(), run = now => { if (!d.isConnected) return; const k = Math.min(1, Math.max(0, now - t0 - 250) / 800); N.textContent = '+' + Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(run); }; N.textContent = '+0'; requestAnimationFrame(run); setTimeout(() => { if (d.isConnected) N.textContent = '+' + n; }, 1300); }
+    if (N) { const t0 = performance.now(), run = now => { if (!d.isConnected) return; const k = Math.min(1, Math.max(0, now - t0 - 250) / 800); N.textContent = '+' + Math.round(n * (1 - Math.pow(1 - k, 3))).toLocaleString(); if (k < 1) requestAnimationFrame(run); }; N.textContent = '+0'; requestAnimationFrame(run); setTimeout(() => { if (d.isConnected) { N.textContent = '+' + n.toLocaleString(); fitT(); } }, 1300); }
     if (t) { const T = n ? 1000 : 500, c = t.classList; at(T, () => { c.add('hat'); snd('stop', 0); }); at(T + 520, () => c.remove('hat')); at(T + 860, () => { c.add('peek'); snd('stop', 1); }); at(T + 1420, () => c.remove('peek'));
       if (g) at(T + 1650, () => { c.add('up'); snd('spin'); }); else at(T + 1560, () => { c.add('up'); snd('spin'); });
       at(T + 1860, () => { c.add(g ? 'took' : 'saved'); told(); snd('stop', 2); }); if (!g) at(T + 2050, () => snd('win', 4)); }
@@ -10545,7 +10545,9 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
   const per = p => GAL.BASE * galMult(p.s.total), vw = v => `${v} vote${v === 1 ? '' : 's'}`, gal = { t: 'View my gallery', fn: () => { try { document.querySelector('#segStudio').click(); } catch (e) {} } };
   const line = v => `${v} new vote${v === 1 ? '' : 's'}`, blkP = st => { const p = S.photos.find(x => x.id === st.pid) || S.photos.find(x => x.s && !x.card) || {}; return { h: st.h, src: st.src || p.src || '', nm: st.nm || (p.s ? alName(p) : 'your photo') }; };
   // first visit of a new day: overnight votes
-  window.__cbkDay = (held, O, fly, st) => window.__cbk({ rows: O.list.map(x => ({ p: x.p, sub: vw(x.v), c: x.c })), n: O.coins, line: line(O.votes, O.list.length), grab: held || null, blk: st ? blkP(st) : null, pay: b => fly(O.coins, b), link: gal });
+  /* daygift */ window.__cbkDay = (held, O, fly, st, days) => { const gift = 250 * Math.min(3, days || 0), B = bank(), jar = B.n, own = B.rows.length && jar >= O.coins, c = own ? jar : O.coins, rows = own ? B.rows.map(x => ({ ...x, sub: 'Photo Bank' })) : O.list.map(x => ({ p: x.p, sub: `${x.v} new vote${x.v === 1 ? '' : 's'}`, c: x.c }));
+    return window.__cbk({ rows, n: c + gift, gift, days, line: gift ? 'Welcome back!' : line(O.votes, O.list.length), grab: held || null, blk: st ? blkP(st) : null, link: O.list.length ? gal : null,
+      pay: b => { if (jar > 0) { window.__wbQ = Date.now() + 6000; S.vgJar = c; S.gems = (S.gems || 0) + gift; save(); jarCollect(); } else fly(c + gift, b); } }); };
   // the Photo Bank, shared out by what each photo earns
   const bank = () => { const n = Math.floor(S.vgJar || 0); let H = []; try { H = jarHung().filter(p => p.s && !p.heldBy); } catch (e) {} if (!H.length) H = (S.photos || []).filter(p => p.s && !p.heldBy); if (!n || !H.length) return { n, rows: [], line: 'Photo Bank' };
     const w = H.map(p => per(p) * Math.max(.5, 1 + (p.s.total - 55) / 15)), W = w.reduce((a, b) => a + b, 0); let l = n; const rows = H.map((p, i) => { const c = i === H.length - 1 ? l : Math.min(l, Math.round(n * w[i] / W)); l -= c; return { p, c, sub: `${per(p)} coins per vote` }; }).filter(x => x.c > 0).sort((a, b) => b.c - a.c);
@@ -10561,7 +10563,9 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
 
 // ---- first login of the day ----
 (() => {
-  window.__dbLast = S.lastSeen || 0; const DB_LAST = S.lastSeen || 0, dayOf = t => new Date(t).toDateString(), TODAY = () => dayOf(Date.now());
+  window.__dbLast = S.lastSeen || 0; let DB_LAST = S.user ? S.lastSeen || 0 : 0, HID = 0; const dayOf = t => new Date(t).toDateString(), TODAY = () => dayOf(Date.now());
+  const daysAway = () => DB_LAST ? Math.max(0, Math.min(3, Math.round((new Date(TODAY()) - new Date(dayOf(DB_LAST))) / 864e5))) : 0;
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') HID = Date.now(); else if (HID && S.user && dayOf(HID) !== TODAY()) DB_LAST = HID; });
   const COIN = '<i class="gm-coin" aria-hidden="true"></i>';
   const per = p => GAL.BASE * galMult(p.s.total);
   const LVL = v => v >= 90 ? 'Elite' : v >= 80 ? 'Diamond' : v >= 70 ? 'Gold' : 'Silver';
@@ -10577,7 +10581,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
   function close(d) { clearInterval(TICK); d.classList.add('out'); setTimeout(() => d.remove(), 260); }
   function fly(n, from) { if (!n) return; S.gems = (S.gems || 0) + n; S.vgJar = 0; save(); try { gemExplosion(n, { mid: 1, from }); } catch (e) { try { paintGems(); } catch (e2) {} } }
   function show(raidedP, hrs) {
-    const O = overnight(hrs); if (!O.list.length && !raidedP) return false; if (window.__cbkDay) { const bk = window.__cbkSt; window.__cbkSt = null; return window.__cbkDay(raidedP, O, fly, bk); }
+    const O = overnight(hrs), DA = daysAway(); if (!O.list.length && !raidedP && !DA) return false; if (window.__cbkDay) { const bk = window.__cbkSt; window.__cbkSt = null; return window.__cbkDay(raidedP, O, fly, bk, DA); }
     const d = document.createElement('div'); d.id = 'dp'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
     const b = box(); d.style.top = b.top + 'px'; d.style.bottom = b.bot + 'px';
     let bg = ''; try { bg = window.__GM.scene(); } catch (e) {} if (bg) d.style.setProperty('--dpbg', `url('${bg}')`);
@@ -10607,7 +10611,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
     }
     return true; }
   // called by the app's away loop; returns true while it owns the moment
-  window.__dayPop = () => { if (!S || !S.user || document.getElementById('dp')) return !!document.getElementById('dp');
+  window.__dayPop = () => { if (S && !S.user) DB_LAST = 0; if (!S || !S.user || document.getElementById('dp')) return !!document.getElementById('dp');
     if (S.dayPop === TODAY()) return false; if (!DB_LAST || dayOf(DB_LAST) === TODAY()) { S.dayPop = TODAY(); save(); return false; }
     if (S.fvStage && S.fvStage !== 'done' && !S.fvLive) return false; if (document.getElementById('fv')) return false;
     const at = $('#panes'); if (!at || at.dataset.at !== 'judge' || $('#coach').classList.contains('on') || $('#sheet').classList.contains('on') || $('#flow').classList.contains('on')) return false;
@@ -11907,7 +11911,7 @@ ${lvl < 1 ? `      <div class="gx-sec"><h2>Quick Duels</h2></div>${banner(1)}<di
   { const _jb = jarCollect; jarCollect = function () { /* jarboost: a collected jar starts 2x coins on the next 20 votes */ const had = (S.vgJar || 0) > 0, got = Math.floor(S.vgJar || 0); const r = _jb.apply(this, arguments);
     if (had) { S.jn = { v: S.votes || 0 }; S.jarCol = (S.jarCol || 0) + 1; /* x2right */ S.boostN = 20; window.__jbJust = Date.now(); try { save(); } catch (e) {}
       setTimeout(() => { try { x2Paint(); const c = $('#x2Chip'); if (c) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } } catch (e) {} }, 2600);
-      S.boostMax = S.boostN; setTimeout(() => { try { if ($('#coach').classList.contains('on') || $('#sheet').classList.contains('on') || $('#panes').dataset.at !== 'judge') return;
+      S.boostMax = S.boostN; setTimeout(() => { try { if (window.__wbQ > Date.now()) return; if ($('#coach').classList.contains('on') || $('#sheet').classList.contains('on') || $('#panes').dataset.at !== 'judge') return;
         celebrate({ src: '', score: '', title: '2× coins is on!', text: `Right votes pay double for <b>${S.boostN} votes</b>.`, cta: 'Start voting', onCta: () => {} });
         /* doublecoins */ const co = $('#coach'), go = $('#crGo').onclick;
         co.innerHTML = `<div class="dbc" role="dialog" aria-modal="true" aria-labelledby="crT"><div class="dbc-got"><img src="${window.__dbcA.s}" alt=""><b>+${got.toLocaleString()} coins from your Photo Bank</b><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#3FA9FF"/><path d="M6.500 12.500l3.700 3.700 7.300-7.700" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -12762,6 +12766,7 @@ window.__rvAddPhoto = () => { try { pickPhoto(false); } catch (e) { try { go('st
     // the games. `pop` is what the pop-up says the moment the bar before it fills (user, Dec 23: "mission bar unlocking a pop-up for what you've unlocked immediately")
     const frStep = { ic: () => FRL_IMG, st: 'Free Roll', fr: 1, pop: { nm: 'Daily Free Roll', line: () => `You voted ${cur().L.m[0].n} times. Enter a photo free for a share of $100.`, cta: 'Enter free' }, t: () => '$100 Free Roll', n: 1, v: m => m.ev.fr || frIn() ? 1 : 0, s: () => 'Free to enter.', b: 'Enter free', rw: 50, tap: openFr };
     const pairsStep = { ic: () => PPC_IMG, st: 'Play Pairs', sp: 1, pop: { nm: 'Pairs', img: () => PPC_IMG, line: () => 'Match the photos and win 50 coins.', cta: 'Play free' }, t: () => 'Play Pairs', n: 1, v: m => m.ev.prs ? 1 : 0, s: () => 'Free. Match the photos.', b: 'Play free', rw: 50, tap: () => { vote(); setTimeout(() => { try { window.__ppCoin(); } catch (e) {} }, 350); } };
+    window.__mrNext = () => { try { const { m, L, k } = cur(), d = Math.min(4, m.fin != null ? 4 : m.i), l = 4 - d, v = l ? 0 : toGo(k, m); return { d, t: L.win ? `Next: ${L.prize}` : `Next: open ${L.prize}`, s: l ? `${l} mission${l === 1 ? '' : 's'} left in ${L.nm}` : v > 0 && v < 1e6 ? `${v} vote${v === 1 ? '' : 's'} left in ${L.nm}` : `${L.nm} is done` }; } catch (e) { return null; } };
     window.__mrDone = () => { try { const c = cur(); return !!c.k.pop && done(c.k, c.m); } catch (e) { return false; } }; // the mission's game has been played: its result goes back to voting
     window.__mrOn = k => { try { const c = cur(); return !!(c && c.k[k]); } catch (e) { return false; } };
     // the Free Roll needs 20 votes on a player's first day, 50 after that
@@ -17069,4 +17074,16 @@ html:is(#ilA,#ilB,#ilC,#ilD,#ilE,#ilF,#ilG,#ilH,#ilQ,#ilR,#ilT,html) body:is(#il
 html:is(#amA,#amB,#amC,#amD,#amE,#amF,html) body:is(#amG,#amH,#amI,#amJ,#amK,#amL,body) #gmV .mr-v .mr-row{display:flex;align-items:center;gap:16px}
 html:is(#amA,#amB,#amC,#amD,#amE,#amF,html) body:is(#amG,#amH,#amI,#amJ,#amK,#amL,body) #gmV .mr-v .mr-skip{padding:8px 4px;font:800 15px/1 "Nunito Sans",sans-serif;color:#2D4E86;text-decoration:underline;cursor:pointer}
 </style>
-</body></html>
+<style>/* daygift css */html:is(#ckA,#ckB,#ckC,#ckD,#ckE,#ckF,#ckG,html) body:is(#ckH,#ckI,#ckJ,#ckK,#ckL,#ckM,#ckN,body) #dp#dp.cbk .cbk-row.gft>u,html:is(#ckA,#ckB,#ckC,#ckD,#ckE,#ckF,#ckG,html) body:is(#ckH,#ckI,#ckJ,#ckK,#ckL,#ckM,#ckN,body) #dp#dp.cbk .cbk-row.gft~.cbk-row>img{width:74px!important}
+html:is(#ckA,#ckB,#ckC,#ckD,#ckE,#ckF,#ckG,html) body:is(#ckH,#ckI,#ckJ,#ckK,#ckL,#ckM,#ckN,body) #dp#dp.cbk .cbk-row small{white-space:nowrap}
+html:is(#ckA,#ckB,#ckC,#ckD,#ckE,#ckF,#ckG,html) body:is(#ckH,#ckI,#ckJ,#ckK,#ckL,#ckM,#ckN,body) #dp#dp.cbk .cbk-row em{min-width:0;padding-left:10px}
+html:is(#ckA,#ckB,#ckC,#ckD,#ckE,#ckF,#ckG,html) body:is(#ckH,#ckI,#ckJ,#ckK,#ckL,#ckM,#ckN,body) #dp#dp.cbk .cbk-row.gft span b{white-space:nowrap}
+@media (max-width:380px){html:is(#ckA,#ckB,#ckC,#ckD,#ckE,#ckF,#ckG,html) body:is(#ckH,#ckI,#ckJ,#ckK,#ckL,#ckM,#ckN,body) #dp#dp.cbk .cbk-row em{font-size:20px;gap:4px;padding-left:7px}html:is(#ckA,#ckB,#ckC,#ckD,#ckE,#ckF,#ckG,html) body:is(#ckH,#ckI,#ckJ,#ckK,#ckL,#ckM,#ckN,body) #dp#dp.cbk .cbk-row.gft>u,html:is(#ckA,#ckB,#ckC,#ckD,#ckE,#ckF,#ckG,html) body:is(#ckH,#ckI,#ckJ,#ckK,#ckL,#ckM,#ckN,body) #dp#dp.cbk .cbk-row.gft~.cbk-row>img{width:62px!important}}
+html:is(#ckA,#ckB,#ckC,#ckD,#ckE,#ckF,#ckG,html) body:is(#ckH,#ckI,#ckJ,#ckK,#ckL,#ckM,#ckN,body) #dp#dp.cbk .cbk-row.gft>u{width:96px;height:64px;flex:none;display:grid;place-items:center;font-size:42px;line-height:1;text-decoration:none}
+html:is(#ckA,#ckB,#ckC,#ckD,#ckE,#ckF,#ckG,html) body:is(#ckH,#ckI,#ckJ,#ckK,#ckL,#ckM,#ckN,body) #dp#dp.cbk .sp .cbk-row.gft>u{height:52px;font-size:36px}
+html:is(#ckA,#ckB,#ckC,#ckD,#ckE,#ckF,#ckG,html) body:is(#ckH,#ckI,#ckJ,#ckK,#ckL,#ckM,#ckN,body) #dp#dp.cbk .cbk-nx{margin:4px 0 2px;padding:11px 14px 13px;border-radius:17px;background:#E6EFFD;border:1.5px solid #A9C6F5;text-align:left}
+html:is(#ckA,#ckB,#ckC,#ckD,#ckE,#ckF,#ckG,html) body:is(#ckH,#ckI,#ckJ,#ckK,#ckL,#ckM,#ckN,body) #dp#dp.cbk .cbk-nx b{display:block;font:900 20px/1.15 Fraunces,serif;font-variation-settings:'opsz' 9;color:#1E2F55}
+html:is(#ckA,#ckB,#ckC,#ckD,#ckE,#ckF,#ckG,html) body:is(#ckH,#ckI,#ckJ,#ckK,#ckL,#ckM,#ckN,body) #dp#dp.cbk .cbk-nx small{display:block;margin-top:2px;font:800 15px/1.2 "Nunito Sans",sans-serif;color:#3D5078}
+html:is(#ckA,#ckB,#ckC,#ckD,#ckE,#ckF,#ckG,html) body:is(#ckH,#ckI,#ckJ,#ckK,#ckL,#ckM,#ckN,body) #dp#dp.cbk .cbk-nx u{display:flex;gap:6px;margin-top:9px;text-decoration:none}
+html:is(#ckA,#ckB,#ckC,#ckD,#ckE,#ckF,#ckG,html) body:is(#ckH,#ckI,#ckJ,#ckK,#ckL,#ckM,#ckN,body) #dp#dp.cbk .cbk-nx i{flex:1;height:9px;border-radius:9px;background:#C5D6F2}
+html:is(#ckA,#ckB,#ckC,#ckD,#ckE,#ckF,#ckG,html) body:is(#ckH,#ckI,#ckJ,#ckK,#ckL,#ckM,#ckN,body) #dp#dp.cbk .cbk-nx i.on{background:linear-gradient(#5B95FF,#2A5FDC)}</style></body></html>
