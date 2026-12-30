@@ -6,7 +6,7 @@ s = open(sys.argv[1], encoding='utf8').read()
 def R(a, b, n=1):
     global s
     assert s.count(a) == n, (s.count(a), a[:100]); s = s.replace(a, b)
-sv = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'quiz-art', 'demo-save.json'), encoding='utf8')); sv['mr'] = {**sv['mr'], 'i': 2, 'v0': sv['votes']}; sv.pop('d10', None)
+sv = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'quiz-art', 'demo-save.json'), encoding='utf8')); sv['mr'] = {**sv['mr'], 'lv': 2, 'i': 1, 'v0': sv['votes'], 'ev': {}, 'wl': 4, 'am': 1, 'open': 1}; sv.pop('d10', None)
 seed = "<script>try{var s=localStorage['yofi.proto.v1'];s=s?JSON.parse(s):" + json.dumps(sv, ensure_ascii=False).replace('</', '<\\/') + ";s.lastSeen=Date.now()-6e4;s.dayPop=new Date().toDateString();localStorage['yofi.proto.v1']=JSON.stringify(s)}catch(e){}</script>"
 i = s.index('<head>') + 6; s = s[:i] + seed + s[i:]
 R("played = () => Math.round(crowdN(today()) * Math.min(1, .15 + (hr() - OPEN) / 16 * .85));", "played = () => Math.round(crowdN(today()) * Math.min(1, .15 + Math.max(0, hr() - OPEN) / 16 * .85));")
