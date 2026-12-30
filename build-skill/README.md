@@ -1826,3 +1826,4 @@ Update (user screenshot, "fix formatting"): the cash and coin pills are 118px ea
 - `improveall.py` (Dec 30, 10:42; after duelicon.py): every Improve button always says Improve, and without enough coins it always opens the coins pop-up (the "Vote to earn 1,425 more" relabelling is off).
 - `coinstogo.py` (Dec 30, 10:43, his finished picture; art in togo-art/; last): "1,140 coins to go!" replaces the "Keep voting!" pop-up wherever coins are short.
 - `improvelock.py` (Dec 30, 10:53; after coinstogo.py, last): in the Photo Bank, Guard and Gallery, Improve is grey and can't be tapped until there are enough coins, and shows how many more are needed. The coins pop-up stays on result screens and the Improve screen.
+- `improveask.py` (Dec 30, 10:55; after improvelock.py, last): nothing suggests Improve unless the player can afford it (welcome-back jar pop, "You've got X coins" pop, Photo Grab result, banner).

@@ -7951,7 +7951,7 @@ function coinMoment() { if (COIN_POPPED || !S.user || $('#panes').dataset.at !==
   const g = Math.floor(S.gems || 0), p = coinTU(), steps = [QS_COIN, 500, 1000, 2500]; // high levels only: the top card already nudges touch-ups
   const hit = steps.filter(v => g >= v).pop(); if (!hit || (S.coinPop || 0) >= hit) return;
   COIN_POPPED = true; S.coinPop = hit; save();
-  if (window.__lv1 && window.__lv1()) { const tp = p || S.photos.slice().sort((a, b) => b.s.total - a.s.total)[0]; if (!tp) return; const tn = esc(alName(tp));
+  if (window.__lv1 && window.__lv1()) { const can = x => x && x.s && !x.heldBy && (fixCost(x) || 0) <= g, tp = can(p) ? p : S.photos.filter(can).sort((a, b) => b.s.total - a.s.total)[0]; if (!tp) return; const tn = esc(alName(tp));
     celebrate({ src: tp.src, score: '🟡', title: `You’ve got ${g.toLocaleString()} coins`, text: `Earned from your votes and your photos. Spend them improving <b>${tn}</b>: Gold at 70 earns <b>${GAL.BASE * galMult(70)} coins</b> per vote.`, cta: `Improve ${tn}`, onCta: () => { S.cur = tp.id; WALL = false; save(); go('studio'); renderStudio(); }, later: 'Keep voting' }); return; }
   const what = 'practise Judge Duel for coins';
   celebrate({ src: (p || fighters()[0] || S.photos[0] || {}).src || '', score: '🟡', title: `You’ve got ${g.toLocaleString()} coins`, text: `Earned from your votes and your photos. ${what.charAt(0).toUpperCase() + what.slice(1)}, or see everything they can do.`,
@@ -9349,7 +9349,7 @@ seedAt = function () { const pr = seedPair(); return pr[0]; };
     if (n) return { k: 'earn', cls: '', fan, t: frT || word, s: frLine || `<em>${per} ${C()}</em> per vote`, go: `Collect<small>+0 ${C()}</small>`, gc: '', act: () => toast('Coins land here each time someone picks your photo.') };
     let g = null; try { g = vgGoal(); } catch (e) {}
     const old = () => { const v = document.getElementById('vgGoal'); if (v) v.click(); };
-    if (g && g.p && (g.ready || /can reach|can score|Get .+ to \d|Improve/.test(g.t || ''))) { const m = String(g.s || '').match(/(\d+)\s*coins a vote/);
+    if (g && g.p && (fixCost(g.p) || 0) <= (S.gems || 0) && (g.ready || /can reach|can score|Get .+ to \d|Improve/.test(g.t || ''))) { const m = String(g.s || '').match(/(\d+)\s*coins a vote/);
       const up = fan.find(x => x.p === g.p) || null; const f2 = up ? fan.map(x => x === up ? { ...x, up: 1 } : x) : [{ p: g.p, up: 1 }].concat(fan.filter(x => x.p !== g.p)).slice(0, 4);
       return { k: 'imp', cls: 'blue', fan: f2, t: `${nm(g.p)} can reach ${esc((String(g.t).match(/reach (\w+)/) || [])[1] || 'the next level')}`, s: m ? `Then <em>${m[1]} ${C()}</em> a vote` : esc(g.s || ''), go: 'Improve', gc: '', act: old, cost: (() => { try { return fixCost(g.p); } catch (e) { return 0; } })() }; }
     if (g && /^Add|^Start/.test(g.t || '')) { const r = g.p ? galRoom(g.p.cat) : null, empty = r ? Math.max(0, 4 - r.ph.length) : 2;
@@ -10993,7 +10993,7 @@ window.__RVBG = ['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH0AAAGPCAYAAABx
     if (F && F.stage >= 3) { const r = sc(t.h);
       card = `<div class="rv-card pk rv-res"><p class="rv-big">${F.won ? (back ? `${pn(t.nm)} is back for good` : `${pn(t.nm)} is yours for 4h`) : `${pl(t.h)} kept ${pn(t.nm)}`}</p>
         <p class="rv-pz">${F.won ? (back ? `Earning for you again · ${COIN} ${cardRate(t.sc)} per vote` : `Earns you ${COIN} ${cardRate(t.sc)} every vote it gets`) : `Their ${F.roll} beat your ${me.s.total}`}</p>
-        ${F.won ? '<button class="rv-btn navy" data-vote>Back to voting</button><button class="rv-lk" data-done2>Back to rivals</button>' : /* raidback */ RV.win ? `<button class="rv-btn navy" data-vote>Back to voting</button><button class="rv-lk" data-imp="${me.id}">Improve ${esc(alName(me))}</button>` : `<button class="rv-btn navy" data-imp="${me.id}">Improve ${esc(alName(me))}</button><button class="rv-lk" data-vote>Back to voting</button>`}</div>`; }
+        ${F.won ? '<button class="rv-btn navy" data-vote>Back to voting</button><button class="rv-lk" data-done2>Back to rivals</button>' : /* raidback */ RV.win || (fixCost(me) || 0) > (S.gems || 0) ? `<button class="rv-btn navy" data-vote>Back to voting</button>${(fixCost(me) || 0) > (S.gems || 0) ? '' : `<button class="rv-lk" data-imp="${me.id}">Improve ${esc(alName(me))}</button>`}` : `<button class="rv-btn navy" data-imp="${me.id}">Improve ${esc(alName(me))}</button><button class="rv-lk" data-vote>Back to voting</button>`}</div>`; }
     else if (F) card = `<div class="rv-card pk rv-res"><p class="rv-big dim rv-drum">Revealing ${back ? esc(rvName(t.h)) + '’s' : 'their'} score<i>.</i><i>.</i><i>.</i></p><p class="rv-pz">Your ${esc(alName(me))} scored ${me.s.total}</p></div>`;
     else card = `<div class="rv-card pk"><button class="rv-sel" data-pick><img src="${me.src}" alt=""><span><b>${esc(alName(me))}</b><small>Score ${me.s.total}</small></span><em>${list.length > 1 ? (RV.pickOpen ? 'Close ▴' : 'Change ▾') : ''}</em></button><div class="rv-mine"${RV.pickOpen ? '' : ' hidden'}>${list.map(p => `<button class="rv-m${p.id === me.id ? ' on' : ''}" data-me="${p.id}"><img src="${p.src}" alt=""><b>${esc(alName(p))}</b><small>${p.s.total}</small></button>`).join('')}</div>
         <p class="rv-pz">${back ? `Beat ${esc(rvName(t.h))} to get ${pn(t.nm)} back for good` : `Win ${pn(t.nm)} for 4h · ${COIN} ${cardRate(t.sc)} per vote`}</p>
@@ -12019,7 +12019,7 @@ window.__perVote = v => GAL.BASE * galMult(v);
   const away = !!S.jarAway, AWAY_MIN = 20, minN = () => Math.min(AWAY_MIN, Math.max(3, cap()));
   function pop(force) { const n = Math.floor(S.vgJar || 0); if (!force && (n < minN() || !S.user)) return false;
     if (document.querySelector('.jb-pop, #dp')) return true;
-    if (window.__cbkBank) { const Q0 = CFG.QUALIFY || 70, F = (S.photos || []).filter(x => x.s && !x.heldBy && !x.card); return window.__cbkBank(F.some(x => x.s.total >= Q0) ? null : F.sort((x, y) => y.s.total - x.s.total)[0]); }
+    if (window.__cbkBank) { const Q0 = CFG.QUALIFY || 70, F = (S.photos || []).filter(x => x.s && !x.heldBy && !x.card); /* improveask */ const w0 = (S.gems || 0) + n; return window.__cbkBank(F.some(x => x.s.total >= Q0) ? null : F.filter(x => (fixCost(x) || 0) <= w0).sort((x, y) => y.s.total - x.s.total)[0] || null); }
     const f = full(), ph = (() => { try { return jarPhoto(); } catch (e) { return null; } })(), nm = ph ? esc(alName(ph)) : '';
     // a photo under 70: show what reaching 70 does to the jar, and lead to Improve
     const Q = CFG.QUALIFY || 70, low = (S.photos || []).filter(x => x.s && !x.heldBy && !x.card).sort((x, y) => y.s.total - x.s.total).find(x => x.s.total < Q);
