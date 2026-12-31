@@ -1996,3 +1996,6 @@ Runs after `rollopen.py`, last. On the "While you were away" grab pop, the link 
 
 ### duelfirst.py (Jan 1, 09:15, Larry: "the duel should be the main button", then "Ok" to the pictures)
 Runs after `duelback.py`, last. Right after a grab the main button is "Duel James" with "Win Lake back · Free" under it (no Protect while the rival still has the photo). No duel possible: "Win Lake back" (blue) with "Keep voting"; neither: "Keep voting". When the photo comes home, "Lake is back!" offers "Protect Lake" and "Back to voting" (a photo at 80+ or with a shield keeps the old pop). The Photo Grab demo's test button becomes "Test: 4 hours later" while a photo is grabbed.
+
+### wonback.py (Jan 1, 09:41, Larry sent four pictures of the moment)
+Runs after `duelfirst.py`, last. Winning a photo back: about a second after the scores, the photo leaves the rival on a gold trail, crosses to You and lands on the "Back in your gallery!" card with "Back to voting". Tap skips to the card; X leaves the scores and "Back to rivals" underneath. `#wbk`, drawn in a shadow root. Win back only: a normal grab win keeps its own pop.
