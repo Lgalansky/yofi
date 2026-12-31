@@ -1949,3 +1949,6 @@ Runs after `blueback.py`. "Vote for free" on the start page plays the globe, the
 
 ## loginglobe.py (Dec 31, 2026, 14:16, Larry: "It should appear on login")
 Runs after `globefirst.py`. Every login (or account made from the Log in box) opens on the globe at once, even if it already played that day. Opening the app while still signed in stays once a day.
+
+## grabduel.py (Dec 31, 2026, 14:30, Larry's two pictures: art/grab-design.png)
+Runs after `loginglobe.py`. Photo Grab's fight screen: "Can you beat Maya?" with one gold "Reveal score", then "Maya wins!" (crown, glow, "Play again") or "You win!". Replaces the pill, the cream card and "Checking their score". Play again uses one of the 3 daily grabs; with none left it offers Improve or Back to voting. "Change photo" swaps in the next photo. The round arrow goes back to the rival's photos.
