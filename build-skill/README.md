@@ -1897,3 +1897,6 @@ Runs after `rollnew.py`. The game is now "New Photo Daily Free Roll" everywhere 
 
 ## rolltile.py (Dec 31, 2026, 09:53, Larry: "Remove not today next mission. Remove 4th to 20th. In initial pop only show the tile no ribbon and button text and button")
 Runs after `rollname.py`. The New Photo Daily Free Roll mission shows only its tile ("Tap to open"); a tap opens the Free Roll page directly, no ribbon pop. "Not today, next mission" is off the page (Skip stays on the mission bar). Only the top 3 win ($50, $30, $20): the 4th to 20th coins, wording and payout are gone. Upright mission tiles keep their shape on "Tap to open".
+
+## rollvotes.py (Dec 31, 2026, 10:08, Larry: "It is not based on stars")
+Runs after `rolltile.py`. The New Photo Daily Free Roll counts votes: most votes at 8 PM win, own category only, one shared board, top 3 share $100. Replaces the star wording of `starroll.py`. Stars belong only to Best of Category.
