@@ -1970,3 +1970,6 @@ Runs after `dueldesign.py`, last. Uses Larry's own ribbon, star coin, notes, shi
 
 ### duelsame.py (Dec 31, Larry: "Check all duels are consistent if this is better")
 Runs after `duelpolish.py`, last. Challenge a Friend and the Best of Category entry ("Best of Nature") use the shared `.du2` card. One round coral VS on every duel screen (entry, voting, ten pairs, results). His ribbon on every title in the app through `satin.py`. Same rimmed buttons on entry, result and win screens. Voting photo cards stand clear of the edges. Cash wins use his notes. Fixed: the rival's name on a Poison card broke off into a grey pill. Not done: the WhatsApp invite preview page keeps its older look.
+
+### invitecard.py (Dec 31, 17:15, Larry approved the mock-up)
+Runs after `duelsame.py`, last. The friend invite page uses the shared `.du2` card: what the friend sees, 50 free coins, "Send on WhatsApp" (gold for coins, green for cash), "Copy link instead". No scrolling. WhatsApp message wording tidied. The link still needs a public web address.
