@@ -1931,3 +1931,9 @@ Run in this order after `slidesnd.py`.
 - `stumpfirst.py`: "Can you stump the crowd?" comes right after the quiz coins for everyone (it only showed once 8 AM alerts were on). "Not now" returns to the score with "Tell me at 8 AM". The screen follows his picture: how it works in two short lines above and below the host, wide coin pill.
 - `quizclear.py`: finishing the Daily Quiz now clears its mission, and its coins show on "Day complete!" (the two parts wrote the day differently, so it never matched). "Mission done!" waits until the quiz closes.
 - `goldcta.py`: every blue main button is gold ("Make all CTA golden"). One rule at the end of the page. Green stays for real money; tabs, switches, close buttons, the top bar and My games are untouched. `data-nogold` keeps a button blue.
+
+## quizfriend.py (Dec 31, 2026, 12:57, Larry: "have a challenge you friend link" on the quiz results)
+Runs after `goldcta.py`. "Share my score" is now "Challenge a friend" on the results; it opens the score card with "Send challenge" and "Back to my score". The message has the score, never the answers, and no web address until Yofi has a public link.
+
+## openjourney.py (Dec 31, 2026, 12:48, Larry's idea: globe, zoom, journey, Continue) - in the preview only once Larry says OK
+Not applied to `preview.html` yet; only the Next day demo has it (`openjourney.py`, then `nextday.py`). A returning player's first open each day starts on the globe, zooms into the city, the "You" marker drives to today's mission and a gold Continue names it. News pops wait until Vote.
