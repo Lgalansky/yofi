@@ -1982,3 +1982,6 @@ Runs after `gallerysee.py`, last. Order for a new player: start page, 5 free vot
 
 ### mustsign.py (Dec 31, 22:45, Larry: "Remove that", the guest skip)
 Runs after `globeafter.py`, last. After the 5 free votes everyone signs up: no "Keep voting as a guest" link, no X. Closing a photo page, reloading or a guest saved from before all lead back to sign-up (or to the unused free votes first). The welcome gift is paid once. The Photo Grab and Daily Quiz demos now start with a signed-up player.
+
+### noglimpse.py (Dec 31, 23:54, Larry: "I got a glimpse of voting before the globe after sign up")
+Runs after `mustsign.py`, last. While the globe is still to come, a cover in the globe's own cream (`#jwVeil`, in `#shell`, under the pops) hides the vote screen and road: after sign-up, after the Free Roll page, after "1 day done!", on the first open of the day and on login. It goes once the globe is up, or after 4 seconds if nothing comes.
