@@ -1943,3 +1943,6 @@ Run in this order after `openjourney.py`.
 - `rollstay.py`: "Choose a photo" opens the phone's photo menu over the Free Roll page, which closes only once a photo is picked. Photo Bank with no photo: "Photos earn you coins".
 - `tileplay.py`: the "New mission!" screen after the tile is gone; the tile starts the game. "You're challenged!" before the Photo Duel stays.
 - `blueback.py`: gold main buttons only inside the Daily Quiz; everywhere else blue = free, gold = coins, green = cash again. Start page: the pets no longer cover "New photo"; "Top 10 photos share it" fits.
+
+## globefirst.py (Dec 31, 2026, 13:42, Larry: "Why am I still opening on the voting screen from start page")
+Runs after `blueback.py`. "Vote for free" on the start page plays the globe, the zoom into Paris and the road with Continue, then the voting starts. It does not repeat after signing up. Drawn in its own layer (`#jwDay0`) because the app is not open yet. Starting with a photo still shows it once the player is in.
