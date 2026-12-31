@@ -1952,3 +1952,6 @@ Runs after `globefirst.py`. Every login (or account made from the Log in box) op
 
 ## grabduel.py (Dec 31, 2026, 14:30, Larry's two pictures: art/grab-design.png)
 Runs after `loginglobe.py`. Photo Grab's fight screen: "Can you beat Maya?" with one gold "Reveal score", then "Maya wins!" (crown, glow, "Play again") or "You win!". Replaces the pill, the cream card and "Checking their score". Play again uses one of the 3 daily grabs; with none left it offers Improve or Back to voting. "Change photo" swaps in the next photo. The round arrow goes back to the rival's photos.
+
+## grabwin.py (Dec 31, 2026, 14:55, Larry: "The won celebration is not consistent with everything we have")
+Runs after `grabduel.py`. A won grab uses the shared `winPop` ("You win!", trophy, coins counting up, Collect my coins) like every duel, with the won photo and "for 4 hours". `winPop` takes `o.note` for that line and shows the star coin in every game. The loose confetti on the fight screen is gone. Any new game: end a win with `winPop`, never a new pop.
