@@ -253,3 +253,6 @@ My games icon (Dec 29, 2026, `mygames.py`): right of the reels on Vote, 54px pic
 
 ## Motion between screens (Dec 31, 2026)
 Full-screen pages open as a circle with a gold rim from the tapped spot (600 ms). Voting pairs slide in from both sides, then the VS pops (480 ms). Tab cards rise 44px, 70 ms apart. Pop-up cards drop in (420 ms). Never delay a tap, and show nothing when the phone asks for reduced motion. Sounds go with each, always quieter than the right-vote sound; photos slide in silently. Code: `build-skill/slidefx.py`, `slidesnd.py`.
+
+## Button colours (Dec 31, 2026, replaces "blue = free")
+Every main button is glossy gold (#FFE79A → #F8C93E → #E5A21C, letters #2A1E00), free or coins. A coin price is always written on the button. Green is only for real money. Links, tabs, switches and My games are not main buttons.

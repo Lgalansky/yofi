@@ -1925,3 +1925,9 @@ Runs after `firstphoto.py`. One script at the end of the page; no game logic cha
 
 ## slidesnd.py (Dec 31, 2026, 12:33, Larry: "Yes" to sounds for the slide effects)
 Runs after `slidefx.py` and replaces its single whoosh. `open`: whoosh ending in three sparkles (games, missions, Free Roll, day page). `tab` + `deal`: soft whoosh and five quiet ticks (ticks on Games and Gallery only; Vote gets just the whoosh). `vs`: a light tock as the VS lands. `pop`: a soft boop on pop-up cards. Photos slide in silently and every sound sits below the right-vote sound. Made in code, no audio files. Follows the speaker button; the sound engine wakes on the player's tap for iPhones.
+
+## stumpfirst.py, quizclear.py, goldcta.py (Dec 31, 2026, 12:43 to 12:46, Larry)
+Run in this order after `slidesnd.py`.
+- `stumpfirst.py`: "Can you stump the crowd?" comes right after the quiz coins for everyone (it only showed once 8 AM alerts were on). "Not now" returns to the score with "Tell me at 8 AM". The screen follows his picture: how it works in two short lines above and below the host, wide coin pill.
+- `quizclear.py`: finishing the Daily Quiz now clears its mission, and its coins show on "Day complete!" (the two parts wrote the day differently, so it never matched). "Mission done!" waits until the quiz closes.
+- `goldcta.py`: every blue main button is gold ("Make all CTA golden"). One rule at the end of the page. Green stays for real money; tabs, switches, close buttons, the top bar and My games are untouched. `data-nogold` keeps a button blue.
