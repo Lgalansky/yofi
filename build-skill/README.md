@@ -1967,3 +1967,6 @@ Runs after `noflash.py`, last. One card (`.du2`) for the Photo, Judge and Pairs 
 
 ### duelpolish.py (Dec 31, Larry: "Compare to originality not as good")
 Runs after `dueldesign.py`, last. Uses Larry's own ribbon, star coin, notes, shield and "?" (cut from his two pictures by `art/duel-make.py`), sturdier and tighter lettering, his card tilt and spacing, a button with a dark rim and bright top, softer rays. When a picture arrives, cut its artwork and compare side by side at the same size before showing it.
+
+### duelsame.py (Dec 31, Larry: "Check all duels are consistent if this is better")
+Runs after `duelpolish.py`, last. Challenge a Friend and the Best of Category entry ("Best of Nature") use the shared `.du2` card. One round coral VS on every duel screen (entry, voting, ten pairs, results). His ribbon on every title in the app through `satin.py`. Same rimmed buttons on entry, result and win screens. Voting photo cards stand clear of the edges. Cash wins use his notes. Fixed: the rival's name on a Poison card broke off into a grey pill. Not done: the WhatsApp invite preview page keeps its older look.

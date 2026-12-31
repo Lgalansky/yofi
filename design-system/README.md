@@ -264,3 +264,6 @@ Every game won, photo grabs included, ends on the same pop: ribbon "You win!", t
 ## Duel entry and "You're in!" (Dec 31, 2026)
 Card `.du2` in `build-skill/dueldesign.py`, from `art/duel-design.png` and `art/duelin-design.png`: rays background, ribbon, "Win 200 coins" with the number in blue, two white photo cards, round coral VS, blue Coins/Cash switch, balance and How to play on one row, one button ("Enter for 100 coins" gold, "Enter for $5" green). "Keep voting" on "You're in!" is gold, as Larry drew it: the third exception to blue = free, after the Daily Quiz and the Photo Grab fight.
 Artwork for these screens is cut from his pictures (`build-skill/art/du-*.webp`): use it, not drawn copies.
+
+## All duels are one family (Dec 31, 2026)
+Every duel entry (Photo, Judge, Pairs, Friend, Best of Category) is the `.du2` card. One VS badge: round, coral, white rim, 59px. Photo cards: white, 4 to 5 degree tilt, clear of the card's edges. You are blue, your rival purple. Buttons: dark rim, bright top edge, no floating shine bar. Never add a new VS or entry card for one game.
