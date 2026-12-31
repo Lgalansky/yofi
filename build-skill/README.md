@@ -1913,3 +1913,6 @@ Runs after `aicat.py`. The "Add your photo / Any photo counts" pop is replaced b
 
 ## everyday.py (Dec 31, 2026, 11:30, Larry: "I would do that 3 days are done after every day")
 Runs after `oneask.py`. "1 day done!", "2 days done!" ... shows after every day's photo, not only days 3, 5 and 7. A day with no prize says how many more days to the next prize still reachable this week, else "Come back tomorrow" or "A new week starts on Monday". It also carries "Earns you N coins every vote" and stands in for "is live!" on the photo that fills the day, so a pop never follows a pop. More photos the same day still get "is live!". Prizes unchanged.
+
+## afterreg.py (Dec 31, 2026, 12:05, Larry: "We need the daily free roll pop straight after reg")
+Runs after `everyday.py`. The New Photo Daily Free Roll page opens once, straight after registration, for anyone not already in today's Free Roll. Close it and voting starts; the mission asks at its normal time. Add a photo and the Free Roll mission ticks itself. Not shown to people who skip signing up.

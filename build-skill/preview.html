@@ -10310,13 +10310,13 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
     d.querySelector('#fvLater').onclick = later;
   }
   /* photogate */
-  function photoGate() { root.querySelectorAll('.fv-pop').forEach(x => x.remove()); const m = root.querySelector('.fv-vote'); if (m) m.classList.add('blur');
-    window.__askPhoto(1, 15); /* a reload here asks straight away */ const skip = () => { window.__askPhoto(0, 15); close(); };
+  /* afterreg */ function photoGate(reg) { root.querySelectorAll('.fv-pop').forEach(x => x.remove()); const m = root.querySelector('.fv-vote'); if (m) m.classList.add('blur');
+    window.__askPhoto(1, 15); /* a reload here asks straight away */ const skip = () => { window.__askPhoto(0, 15); close(); if (reg) { let k = 0; const iv = setInterval(() => { try { if (++k > 40 || (window.__frIn && window.__frIn())) { clearInterval(iv); return; } if (document.querySelector('#fv, #dp, #coach.on, #sheet.on, #flow.on, .dlv-o') || !S.user || S.user.guest) return; clearInterval(iv); window.__frPage(); } catch (e) { clearInterval(iv); } }, 150); } };
     try { if (window.__addGate(skip)) return; } catch (e) {} skip(); }
   function later() { S.fvStage = 'done'; S.fvLater = 1; if (!P) { save(); photoGate(); return; } try { if (Array.isArray(S.liveShown) && !S.liveShown.includes(P.id)) S.liveShown.push(P.id); } catch (e) {} save(); close(); }
   function done(u) {
     S.user = u; S.giftEn = true; S.giftAck = true; S.onboarded = true; S.age18 = 1; S.adult = 1; S.fvStage = 'done'; S.tutDone = 1;
-    if (!P) { save(); try { paintAvatar(); } catch (e) {} photoGate(); return; }
+    if (!P) { save(); try { paintAvatar(); } catch (e) {} photoGate(1); return; }
     P.live = 1; S.fvLive = { pid: P.id, at: Date.now() }; S.liveShown = (S.liveShown || []).concat(P.id); save(); try { paintAvatar(); } catch (e) {}
     live(P, false);
   }
