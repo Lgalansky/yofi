@@ -1990,3 +1990,6 @@ Runs after `mustsign.py`, last. While the globe is still to come, a cover in the
 Runs after `noglimpse.py`, last. The Gallery / Missions / Cards / History bar sticks under the top bar while the page scrolls, on all four pages. Cards and History needed `overflow: clip` instead of hidden. The bars start within a few pixels of each other.
 
 - `rollopen.py` (after `freezetabs.py`): the Free Roll mission tile always opens the Free Roll page. With a photo already in, it shows "Your photo is in!"; closing it pays the 50 coins and moves to the next mission. The free entry counter idea (300 right votes) was turned down by Larry on Jan 1, 2027.
+
+### duelback.py (Jan 1, 02:08, Larry: "I like challenge after a raid", "That's good")
+Runs after `rollopen.py`, last. On the "While you were away" grab pop, the link under Protect is "Duel James": a coin Photo Duel with the rival who took the photo. Only when Photo Duel is open, another photo is at 70+ and there are 100 coins; otherwise the link is as before ("Win Lake back · Free" or "Keep voting"). Win back stays in the Photo Bank, Gallery and Guard. Also: the Poison offer in a duel follows the score as votes come in (it was written once and went out of date). A Photo Grab "race" on votes was turned down the same night: it repeats the duels.
