@@ -1973,3 +1973,6 @@ Runs after `duelpolish.py`, last. Challenge a Friend and the Best of Category en
 
 ### invitecard.py (Dec 31, 17:15, Larry approved the mock-up)
 Runs after `duelsame.py`, last. The friend invite page uses the shared `.du2` card: what the friend sees, 50 free coins, "Send on WhatsApp" (gold for coins, green for cash), "Copy link instead". No scrolling. WhatsApp message wording tidied. The link still needs a public web address.
+
+### gallerysee.py (Dec 31, 17:33, Larry: "I added another photo it not showing")
+Runs after `invitecard.py`, last. My gallery shows every photo of the big photo's category as small tiles under it (tap to swap; more than six gives "+N more"). A photo just added becomes the big one. Fixed: `grabduel.py`'s `.gv-ph` style also hit the gallery's big photo and squashed it; it is now limited to `.gv-p` on the Grab screen. Before naming a new class, check that the gallery (`gv-`, `gc-`, `gx-`) does not use it.
