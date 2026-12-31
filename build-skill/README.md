@@ -1979,3 +1979,6 @@ Runs after `invitecard.py`, last. My gallery shows every photo of the big photo'
 
 ### globeafter.py (Dec 31, 18:22 and 18:25, Larry: new players get the globe "only ... after sign up", "after the 5 free votes")
 Runs after `gallerysee.py`, last. Order for a new player: start page, 5 free votes, sign up, New Photo Daily Free Roll page, then the globe and road. "Vote for free" no longer plays the globe first (undoes that part of `globefirst.py`). Guests who skip signing up do not get it. Signed-up players: once a day and on every login, as before.
+
+### mustsign.py (Dec 31, 22:45, Larry: "Remove that", the guest skip)
+Runs after `globeafter.py`, last. After the 5 free votes everyone signs up: no "Keep voting as a guest" link, no X. Closing a photo page, reloading or a guest saved from before all lead back to sign-up (or to the unused free votes first). The welcome gift is paid once. The Photo Grab and Daily Quiz demos now start with a signed-up player.
