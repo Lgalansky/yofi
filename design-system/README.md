@@ -257,5 +257,6 @@ Full-screen pages open as a circle with a gold rim from the tapped spot (600 ms)
 ## Button colours in the Daily Quiz (Dec 31, 2026)
 Main buttons on the Daily Quiz screens and the Photo Grab fight screen are glossy gold (#FFE79A → #F8C93E → #E5A21C, letters #2A1E00). Everywhere else: blue = free, gold = coins, green = cash.
 
-## One win pop (Dec 31, 2026) Since Dec 31 it is animated (`winshow.py`): coin stack and counting number, photo in a gold frame; raccoon for Photo Grab wins only, a trophy for every other game, green notes for cash.
+## One win pop (Dec 31, 2026)
+Since Dec 31 it is animated (`winshow.py`): coin stack and counting number, photo in a gold frame; raccoon for Photo Grab wins only, a trophy for every other game, green notes for cash.
 Every game won, photo grabs included, ends on the same pop: ribbon "You win!", the photo with a trophy, the prize as the big number with the star coin (or $), one line, "Collect my coins". Never make a new win pop for a game.
