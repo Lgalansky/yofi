@@ -1935,5 +1935,5 @@ Run in this order after `slidesnd.py`.
 ## quizfriend.py (Dec 31, 2026, 12:57, Larry: "have a challenge you friend link" on the quiz results)
 Runs after `goldcta.py`. "Share my score" is now "Challenge a friend" on the results; it opens the score card with "Send challenge" and "Back to my score". The message has the score, never the answers, and no web address until Yofi has a public link.
 
-## openjourney.py (Dec 31, 2026, 12:48, Larry's idea: globe, zoom, journey, Continue) - in the preview only once Larry says OK
-Not applied to `preview.html` yet; only the Next day demo has it (`openjourney.py`, then `nextday.py`). A returning player's first open each day starts on the globe, zooms into the city, the "You" marker drives to today's mission and a gold Continue names it. News pops wait until Vote.
+## openjourney.py (Dec 31, 2026, 12:48 and 13:06, Larry)
+Runs after `quizfriend.py`. Once a day the Vote screen gives way to the globe, which zooms into today's city; the "You" marker drives to today's mission and a gold Continue names it. Returning players: the whole "While you were away" pop first. New players: on day 0, after sign-up, the Free Roll page and "1 day done!"; guests right after choosing to stay a guest. Waits while the camera roll or any pop is open. Also: "1 day done!" no longer turns up the next morning, and starting from the start page's photo button no longer shows "My photo is live!" and "1 day done!" back to back.
