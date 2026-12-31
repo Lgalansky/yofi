@@ -1985,3 +1985,6 @@ Runs after `globeafter.py`, last. After the 5 free votes everyone signs up: no "
 
 ### noglimpse.py (Dec 31, 23:54, Larry: "I got a glimpse of voting before the globe after sign up")
 Runs after `mustsign.py`, last. While the globe is still to come, a cover in the globe's own cream (`#jwVeil`, in `#shell`, under the pops) hides the vote screen and road: after sign-up, after the Free Roll page, after "1 day done!", on the first open of the day and on login. It goes once the globe is up, or after 4 seconds if nothing comes.
+
+### freezetabs.py (Jan 1, 00:30, Larry: "Freeze the menu panel with scrolling")
+Runs after `noglimpse.py`, last. The Gallery / Missions / Cards / History bar sticks under the top bar while the page scrolls, on all four pages. Cards and History needed `overflow: clip` instead of hidden. The bars start within a few pixels of each other.
