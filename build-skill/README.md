@@ -1916,3 +1916,9 @@ Runs after `oneask.py`. "1 day done!", "2 days done!" ... shows after every day'
 
 ## afterreg.py (Dec 31, 2026, 12:05, Larry: "We need the daily free roll pop straight after reg")
 Runs after `everyday.py`. The New Photo Daily Free Roll page opens once, straight after registration, for anyone not already in today's Free Roll. Close it and voting starts; the mission asks at its normal time. Add a photo and the Free Roll mission ticks itself. Not shown to people who skip signing up.
+
+## firstphoto.py (Dec 31, 2026, 12:18, Larry: "Ok")
+Runs after `afterreg.py`. The Free Roll heading says "Add your first photo" while a player has no photos, "Add a new photo" after that.
+
+## slidefx.py (Dec 31, 2026, 12:20, Larry: "Add some amazing transition slide effects to the app")
+Runs after `firstphoto.py`. One script at the end of the page; no game logic changes. Games, missions, the Free Roll page and the day page open as a growing gold-rimmed circle from the tap (0.6 s). Each new voting pair slides in from both sides and the VS pops (0.5 s). Cards on Games and Gallery rise one after another. Pop-up cards drop in. A soft whoosh on screens and tabs when the speaker is on, never on votes. Off on phones set to reduce motion. New full-screen pages: add their id to `BIG`.

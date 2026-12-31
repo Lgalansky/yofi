@@ -250,3 +250,6 @@ My games icon (Dec 29, 2026, `mygames.py`): right of the reels on Vote, 54px pic
 - **Journey globe (Dec 30):** gold pin with the landmark = today, gold pin with a lock = tomorrow, small gold tick = done, grey lock = later. The plane shows today's missions done, never anything else.
 - **Guard Dog shield (Dec 30):** the only shield art is Larry's picture, `build-skill/art/guard-larry.png`. Never redraw it.
 - **Words and marks (Dec 31):** "shield", never "Guard Dog" in text (the dog is the picture). Every coin is the star coin. Duel buttons are gold because duels open on coins. The next city "opens at 8 AM"; Free Roll winners are "tonight" or "tomorrow at 8 PM".
+
+## Motion between screens (Dec 31, 2026)
+Full-screen pages open as a circle with a gold rim from the tapped spot (600 ms). Voting pairs slide in from both sides, then the VS pops (480 ms). Tab cards rise 44px, 70 ms apart. Pop-up cards drop in (420 ms). Never delay a tap, and show nothing when the phone asks for reduced motion. Code: `build-skill/slidefx.py`.
