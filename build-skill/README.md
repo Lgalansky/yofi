@@ -1937,3 +1937,9 @@ Runs after `goldcta.py`. "Share my score" is now "Challenge a friend" on the res
 
 ## openjourney.py (Dec 31, 2026, 12:48 and 13:06, Larry)
 Runs after `quizfriend.py`. Once a day the Vote screen gives way to the globe, which zooms into today's city; the "You" marker drives to today's mission and a gold Continue names it. Returning players: the whole "While you were away" pop first. New players: on day 0, after sign-up, the Free Roll page and "1 day done!"; guests right after choosing to stay a guest. Waits while the camera roll or any pop is open. Also: "1 day done!" no longer turns up the next morning, and starting from the start page's photo button no longer shows "My photo is live!" and "1 day done!" back to back.
+
+## rollstay.py, tileplay.py, blueback.py (Dec 31, 2026, 13:22 to 13:26, Larry)
+Run in this order after `openjourney.py`.
+- `rollstay.py`: "Choose a photo" opens the phone's photo menu over the Free Roll page, which closes only once a photo is picked. Photo Bank with no photo: "Photos earn you coins".
+- `tileplay.py`: the "New mission!" screen after the tile is gone; the tile starts the game. "You're challenged!" before the Photo Duel stays.
+- `blueback.py`: gold main buttons only inside the Daily Quiz; everywhere else blue = free, gold = coins, green = cash again. Start page: the pets no longer cover "New photo"; "Top 10 photos share it" fits.

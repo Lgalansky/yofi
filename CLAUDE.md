@@ -35,7 +35,7 @@ The Yofi design system is the source of truth for colours, type, buttons, cards,
 Rules:
 - Every change uses its tokens and components. If something is missing, add it to the design system first (page and `design-system/`), then build.
 - Every win and game screen is a **stage screen**: Yofi blue stage → curved ribbon title → optional small label → photo (200px tilted frame, or the duel pair with the coral VS) → optional result → one heading (30px serif) → one line (19px) → optional chip → one glossy button by cost → one link.
-- Buttons are glossy Fraunces 900: gold for every main button, free or coins (Dec 31, 2026, "Make all CTA golden"; coin prices are written on the button), green = cash. This replaces the older blue/navy lines below. Coral only for +points tags, VS and burst marks.
+- Buttons are glossy Fraunces 900: blue = free, gold = coins, green = cash. One exception: the Daily Quiz screens use gold main buttons (Larry, Dec 31, 2026). Coral only for +points tags, VS and burst marks.
 - Everyday screens (Vote, Gallery) stay calm: blue card tabs, one title size, one line size, no stage or bursts.
 - The Yofi wordmark is blue (white on the stage), not red.
 - This replaces older style-guide lines below where they conflict (serif buttons are now allowed; free buttons are glossy royal blue rather than flat navy).
