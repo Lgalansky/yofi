@@ -260,3 +260,6 @@ Main buttons on the Daily Quiz screens and the Photo Grab fight screen are gloss
 ## One win pop (Dec 31, 2026)
 Since Dec 31 it is animated (`winshow.py`): coin stack and counting number, photo in a gold frame; raccoon for Photo Grab wins only, a trophy for every other game, green notes for cash.
 Every game won, photo grabs included, ends on the same pop: ribbon "You win!", the photo with a trophy, the prize as the big number with the star coin (or $), one line, "Collect my coins". Never make a new win pop for a game.
+
+## Duel entry and "You're in!" (Dec 31, 2026)
+Card `.du2` in `build-skill/dueldesign.py`, from `art/duel-design.png` and `art/duelin-design.png`: rays background, ribbon, "Win 200 coins" with the number in blue, two white photo cards, round coral VS, blue Coins/Cash switch, balance and How to play on one row, one button ("Enter for 100 coins" gold, "Enter for $5" green). "Keep voting" on "You're in!" is gold, as Larry drew it: the third exception to blue = free, after the Daily Quiz and the Photo Grab fight.
