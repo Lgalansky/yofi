@@ -1993,3 +1993,6 @@ Runs after `noglimpse.py`, last. The Gallery / Missions / Cards / History bar st
 
 ### duelback.py (Jan 1, 02:08, Larry: "I like challenge after a raid", "That's good")
 Runs after `rollopen.py`, last. On the "While you were away" grab pop, the link under Protect is "Duel James": a coin Photo Duel with the rival who took the photo. Only when Photo Duel is open, another photo is at 70+ and there are 100 coins; otherwise the link is as before ("Win Lake back · Free" or "Keep voting"). Win back stays in the Photo Bank, Gallery and Guard. Also: the Poison offer in a duel follows the score as votes come in (it was written once and went out of date). A Photo Grab "race" on votes was turned down the same night: it repeats the duels.
+
+### duelfirst.py (Jan 1, 09:15, Larry: "the duel should be the main button", then "Ok" to the pictures)
+Runs after `duelback.py`, last. Right after a grab the main button is "Duel James" with "Win Lake back · Free" under it (no Protect while the rival still has the photo). No duel possible: "Win Lake back" (blue) with "Keep voting"; neither: "Keep voting". When the photo comes home, "Lake is back!" offers "Protect Lake" and "Back to voting" (a photo at 80+ or with a shield keeps the old pop). The Photo Grab demo's test button becomes "Test: 4 hours later" while a photo is grabbed.
