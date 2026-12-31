@@ -12,6 +12,7 @@ def R(a, b, n=1):
     assert s.count(a) == n, (s.count(a), a[:120]); s = s.replace(a, b)
 R("(window.__jwNow ? 0 : jwHad ? 300 : 700)", "(window.__jwNow ? 0 : document.getElementById('jwVeil') && (vD || !(S.photos || []).length) ? 150 : jwHad ? 300 : 700)")
 R("S.jw = DK(); save(); window.__rvOpen('photos'); d.gi = 0; world('in'); return;", "S.jw = DK(); save(); veil(1); window.__rvOpen('photos'); d.gi = 0; world('in'); return;")
+R("const jwNews = () => { if (!jwHad ||", "const jwNews = () => { if (vD || !jwHad ||")  # the morning news has been seen: go straight on
 R("    window.__jwKick = () => {", r"""    /* noglimpse */ let vQ = 0, vG = 0, vOff = 0, vD = 0; const veil = on => { let v = document.getElementById('jwVeil'); if (on && !v) { v = document.createElement('div'); v.id = 'jwVeil'; v.setAttribute('aria-hidden', 'true'); document.getElementById('shell').appendChild(v); vQ = Date.now(); vG = vD = 0; } else if (!on && v) v.remove(); };
     const vShown = q => [...document.querySelectorAll(q)].some(e => e.getClientRects().length);
     const vTick = () => { const v = document.getElementById('jwVeil'), a = document.getElementById('app'), pn = document.getElementById('panes'); if (vOff || !a || !pn) return; const g = document.getElementById('gbm'), t = Date.now();
