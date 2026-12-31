@@ -1,13 +1,16 @@
 """A link that opens straight on Photo Grab (Dec 30, 18:51, Larry). Demo only, never part of preview.html.
 usage: python3 grabdemo.py preview.html demo.html   (then split.py and update "Yofi - Photo Grab demo")
-Every open starts fresh: a photo called Lake at 74, 430 coins, three rivals, three grabs. A dashed test button at the bottom shows the other side: a rival grabbing from you."""
+Every open starts fresh: photos called Lake at 74 and Pine road at 82, 430 coins, three rivals, three grabs. A dashed test button at the bottom shows the other side: a rival grabbing from you."""
 import sys, os, json
 s = open(sys.argv[1], encoding='utf8').read()
 def R(a, b, n=1):
     global s
     assert s.count(a) == n, (s.count(a), a[:100]); s = s.replace(a, b)
 sv = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'quiz-art', 'demo-save.json'), encoding='utf8'))
-sv['mr'] = {**sv['mr'], 'lv': 2, 'i': 1, 'v0': sv['votes'], 'ev': {}, 'wl': 4, 'am': 1, 'open': 1}; sv.pop('d10', None); sv['gems'] = 430; p = sv['photos'][0]; p['nm'] = 'Lake'; p['s'] = {**{k: 74 for k in p['s']}, 'total': 74}; sv['stlTaken'] = []; sv['rvLog'] = []; sv['rvMet'] = ['maya', 'james', 'sophie']; sv.pop('stl', None); sv['user'] = {'h': 'guest'}; sv['photos'] = [p]; sv['shields'] = 0; sv['vgJar'] = 0; sv['vgD'] = 'demo'; sv['grOwe'] = 0
+sv['mr'] = {**sv['mr'], 'lv': 2, 'i': 1, 'v0': sv['votes'], 'ev': {}, 'wl': 4, 'am': 1, 'open': 1}; sv.pop('d10', None); sv['gems'] = 430; p = sv['photos'][0]; p['nm'] = 'Lake'; p['s'] = {**{k: 74 for k in p['s']}, 'total': 74}; sv['stlTaken'] = []; sv['rvLog'] = []; sv['rvMet'] = ['maya', 'james', 'sophie']; sv.pop('stl', None); sv['user'] = {'h': 'guest'}; sv['photos'] = [p]; 
+# a second photo, safe at 82, so the pop after a grab can offer "Duel James" (Jan 1, duelback.py)
+import base64; q = json.loads(json.dumps(p)); q['id'] = 'demopine'; q['nm'] = 'Pine road'; q['s'] = {**{k: 82 for k in q['s']}, 'total': 82}; q['src'] = 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'art', 'feed', 'pineroad.jpg'), 'rb').read()).decode(); [q.pop(k, None) for k in ('orig', 'seedSrc')]; sv['photos'].append(q); sv['liveShown'] = sv.get('liveShown', []) + ['demopine']
+sv['shields'] = 0; sv['vgJar'] = 0; sv['vgD'] = 'demo'; sv['grOwe'] = 0
 seed = "<script>try{var s=" + json.dumps(sv, ensure_ascii=False).replace('</', '<\\/') + ";s.lastSeen=Date.now();s.dayPop=new Date().toDateString();s.d10={l:s.votes};localStorage['yofi.proto.v1']=JSON.stringify(s)}catch(e){}</script>"
 i = s.index('<head>') + 6; s = s[:i] + seed + s[i:]
 R("/* shieldcoin */ const HIT_MAX = 2000;", """/* grabdemo */ { let n = 0, went = 0; const t = setInterval(() => { if (++n > 200) return clearInterval(t); try { if (!S || !S.user || document.readyState !== 'complete' || !window.__rvOpen) return; clearInterval(t); if (went++) return; setTimeout(() => { const c = document.getElementById('coach'); if (c && c.classList.contains('on')) { c.classList.remove('on', 'cr'); c.innerHTML = ''; } window.__rvOpen('rivals');
