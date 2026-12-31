@@ -2,6 +2,7 @@
 usage: python3 wonback.py in.html out.html
 - Win back only. The scores land as before ("You won it back!"), then after about a second the moment plays. Tap to skip to the card.
 - "Back to voting" goes to Vote. X closes it and leaves the scores, with "Back to rivals", underneath.
+- Sound (Larry, 09:47: "Make sure you have sound effects"): pops for the two faces, a whoosh as the photo leaves, another as it crosses, a landing, then the duel win fanfare and confetti with the card, and a pop on the button. The voting win sound is never used. All follow the speaker button.
 - Everything is drawn in code (shadow root, so no app style leaks in). Reduced motion: straight to the card. The photo is already home and saved when the scores land, so leaving early loses nothing."""
 import sys
 s = open(sys.argv[1], encoding='utf8').read()
@@ -54,17 +55,19 @@ js = r'''<script>/* wonback */ (() => {
       <button class="go" type="button">Back to voting</button><button class="x" type="button" aria-label="Close">✕</button></div></div>`;
     sh.appendChild(h); const w = R.querySelector('.w'), ph = R.querySelector('.ph'), fg = R.querySelector('.fg'), cv = R.querySelector('canvas'), T = []; let raf = 0, opened = 0;
     const size = () => { const b = sh.getBoundingClientRect(), k = Math.min(1.12, (b.width - 14) / 370, (b.height - 26) / 690); w.style.setProperty('--k', k); const d = Math.min(2, devicePixelRatio || 1); cv.width = b.width * d; cv.height = b.height * d; cv._d = d; }; size(); addEventListener('resize', size);
-    const end = f => { cancelAnimationFrame(raf); T.forEach(clearTimeout); removeEventListener('resize', size); h.remove(); if (f) f(); };
+    const end = f => { cancelAnimationFrame(raf); T.concat(SN).forEach(clearTimeout); removeEventListener('resize', size); h.remove(); if (f) f(); };
+    const snd = (...a) => { try { window.__snd(...a); } catch (e) {} }, SN = [], cue = (ms, ...a) => SN.push(setTimeout(() => snd(...a), ms));
     const done = () => w.classList.add('done');
-    const open = () => { if (opened) return; opened = 1; w.classList.add('open'); try { window.__snd('shine', 1); } catch (e) {}
+    const open = () => { if (opened) return; opened = 1; SN.forEach(clearTimeout); w.classList.add('open'); snd('fan'); snd('rustle');
       if (!calm) for (let i = 0; i < 34; i++) { const c = document.createElement('i'), a = Math.random() * 6.283, r = 120 + Math.random() * 120; c.className = 'cf'; c.style.background = ['#2F6BE6', '#FFC93C', '#fff', '#8FB4FF', '#FFE58A'][i % 5]; fg.insertBefore(c, ph); c.animate([{ transform: 'rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) rotate(${a * 200}deg)`, opacity: 1, offset: .5, easing: 'ease-in' }, { transform: `translate(${Math.cos(a) * r * 1.1}px,${Math.sin(a) * r + 150}px) rotate(${a * 400}deg)`, opacity: 0 }], { duration: 1700 + Math.random() * 900, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' }).onfinish = () => c.remove(); }
       T.push(setTimeout(done, calm ? 0 : 750)); };
-    R.querySelector('.go').onclick = e => { e.stopPropagation(); end(() => { const b = document.querySelector('#studio .rv-res [data-vote]'); if (b) b.click(); else vote(); }); };
+    R.querySelector('.go').onclick = e => { e.stopPropagation(); snd('pop'); end(() => { const b = document.querySelector('#studio .rv-res [data-vote]'); if (b) b.click(); else vote(); }); };
     R.querySelector('.x').onclick = e => { e.stopPropagation(); end(); };
     if (calm) { open(); return; }
     // the flight: out of the rival, across, over you, then onto the card
     const F = (x, y, z, r, o, e) => ({ transform: `translate(${x}px,${y}px) rotate(${r}deg) scale(${z})`, offset: o, easing: e || 'ease-in-out' }), D = 2700, an = ph.animate([F(100, 206, .06, 14, 0, 'cubic-bezier(.2,.8,.3,1)'), F(92, 40, .64, 3, .28), F(88, 32, .66, 1, .34, 'cubic-bezier(.45,0,.35,1)'), F(-74, 26, .68, -11, .62, 'cubic-bezier(.3,0,.3,1)'), F(-78, 44, .66, -10, .72), F(0, 0, 1, -7, 1)], { duration: D, delay: 420, fill: 'both' });
-    T.push(setTimeout(() => { try { window.__snd('fly'); } catch (e) {} }, 420)); T.push(setTimeout(open, 420 + D * .76));
+    // sound: two pops for the faces, a whoosh out, a whoosh across, a soft landing over you, then the fanfare with the card
+    cue(130, 'pop'); cue(240, 'pop'); cue(420, 'fly'); cue(420 + D * .37, 'fly'); cue(420 + D * .61, 'land', 1); T.push(setTimeout(open, 420 + D * .76));
     w.onclick = () => { if (!opened) { an.finish(); open(); } };
     // the gold trail
     const c = cv.getContext('2d'), P = []; let L = null, t0 = performance.now(); const TR = [];
