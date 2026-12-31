@@ -1900,3 +1900,6 @@ Runs after `rollname.py`. The New Photo Daily Free Roll mission shows only its t
 
 ## rollvotes.py (Dec 31, 2026, 10:08, Larry: "It is not based on stars")
 Runs after `rolltile.py`. The New Photo Daily Free Roll counts votes: most votes at 8 PM win, own category only, one shared board, top 3 share $100. Replaces the star wording of `starroll.py`. Stars belong only to Best of Category.
+
+## rollcoins.py (Dec 31, 2026, 10:28, Larry: "I would still give coins to up to 20th place but not advertise on header")
+Runs after `rollvotes.py`. 4th to 20th in the New Photo Daily Free Roll win 50 coins each again. Said in How to play, under Today's top photos and on the winners pop. Never put it on the blue header.
