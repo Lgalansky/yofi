@@ -1946,3 +1946,6 @@ Run in this order after `openjourney.py`.
 
 ## globefirst.py (Dec 31, 2026, 13:42, Larry: "Why am I still opening on the voting screen from start page")
 Runs after `blueback.py`. "Vote for free" on the start page plays the globe, the zoom into Paris and the road with Continue, then the voting starts. It does not repeat after signing up. Drawn in its own layer (`#jwDay0`) because the app is not open yet. Starting with a photo still shows it once the player is in.
+
+## loginglobe.py (Dec 31, 2026, 14:16, Larry: "It should appear on login")
+Runs after `globefirst.py`. Every login (or account made from the Log in box) opens on the globe at once, even if it already played that day. Opening the app while still signed in stays once a day.
