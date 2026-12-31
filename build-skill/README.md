@@ -1964,3 +1964,6 @@ Runs after `winshow.py`, last. Changing the entry or switching Coins and Cash re
 
 ### dueldesign.py (Dec 31, Larry's two pictures: Photo Duel entry and "You're in!")
 Runs after `noflash.py`, last. One card (`.du2`) for the Photo, Judge and Pairs Duel entry, plus the "You're in!" screen. Built in one go, so no timers and no flash. Coins: the rival you pick is the one you play, at once. Cash: the rival is hidden, "Found when you enter", then "Finding your rival…" with the refund promise; if the rival turns up while it is open the photo flips. "Change photo" works until then. The hidden player is "your rival" everywhere (was "your match"). Also: scenery, love and festive photos now draw rivals from a matching category (they drew from any), and the rival's photo always exists.
+
+### duelpolish.py (Dec 31, Larry: "Compare to originality not as good")
+Runs after `dueldesign.py`, last. Uses Larry's own ribbon, star coin, notes, shield and "?" (cut from his two pictures by `art/duel-make.py`), sturdier and tighter lettering, his card tilt and spacing, a button with a dark rim and bright top, softer rays. When a picture arrives, cut its artwork and compare side by side at the same size before showing it.
