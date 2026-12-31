@@ -1988,3 +1988,5 @@ Runs after `mustsign.py`, last. While the globe is still to come, a cover in the
 
 ### freezetabs.py (Jan 1, 00:30, Larry: "Freeze the menu panel with scrolling")
 Runs after `noglimpse.py`, last. The Gallery / Missions / Cards / History bar sticks under the top bar while the page scrolls, on all four pages. Cards and History needed `overflow: clip` instead of hidden. The bars start within a few pixels of each other.
+
+- `rollopen.py` (after `freezetabs.py`): the Free Roll mission tile always opens the Free Roll page. With a photo already in, it shows "Your photo is in!"; closing it pays the 50 coins and moves to the next mission. The free entry counter idea (300 right votes) was turned down by Larry on Jan 1, 2027.
