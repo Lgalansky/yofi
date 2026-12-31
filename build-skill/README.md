@@ -1976,3 +1976,6 @@ Runs after `duelsame.py`, last. The friend invite page uses the shared `.du2` ca
 
 ### gallerysee.py (Dec 31, 17:33, Larry: "I added another photo it not showing")
 Runs after `invitecard.py`, last. My gallery shows every photo of the big photo's category as small tiles under it (tap to swap; more than six gives "+N more"). A photo just added becomes the big one. Fixed: `grabduel.py`'s `.gv-ph` style also hit the gallery's big photo and squashed it; it is now limited to `.gv-p` on the Grab screen. Before naming a new class, check that the gallery (`gv-`, `gc-`, `gx-`) does not use it.
+
+### globeafter.py (Dec 31, 18:22 and 18:25, Larry: new players get the globe "only ... after sign up", "after the 5 free votes")
+Runs after `gallerysee.py`, last. Order for a new player: start page, 5 free votes, sign up, New Photo Daily Free Roll page, then the globe and road. "Vote for free" no longer plays the globe first (undoes that part of `globefirst.py`). Guests who skip signing up do not get it. Signed-up players: once a day and on every login, as before.
