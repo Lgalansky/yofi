@@ -252,4 +252,4 @@ My games icon (Dec 29, 2026, `mygames.py`): right of the reels on Vote, 54px pic
 - **Words and marks (Dec 31):** "shield", never "Guard Dog" in text (the dog is the picture). Every coin is the star coin. Duel buttons are gold because duels open on coins. The next city "opens at 8 AM"; Free Roll winners are "tonight" or "tomorrow at 8 PM".
 
 ## Motion between screens (Dec 31, 2026)
-Full-screen pages open as a circle with a gold rim from the tapped spot (600 ms). Voting pairs slide in from both sides, then the VS pops (480 ms). Tab cards rise 44px, 70 ms apart. Pop-up cards drop in (420 ms). Never delay a tap, and show nothing when the phone asks for reduced motion. Code: `build-skill/slidefx.py`.
+Full-screen pages open as a circle with a gold rim from the tapped spot (600 ms). Voting pairs slide in from both sides, then the VS pops (480 ms). Tab cards rise 44px, 70 ms apart. Pop-up cards drop in (420 ms). Never delay a tap, and show nothing when the phone asks for reduced motion. Sounds go with each, always quieter than the right-vote sound; photos slide in silently. Code: `build-skill/slidefx.py`, `slidesnd.py`.

@@ -1922,3 +1922,6 @@ Runs after `afterreg.py`. The Free Roll heading says "Add your first photo" whil
 
 ## slidefx.py (Dec 31, 2026, 12:20, Larry: "Add some amazing transition slide effects to the app")
 Runs after `firstphoto.py`. One script at the end of the page; no game logic changes. Games, missions, the Free Roll page and the day page open as a growing gold-rimmed circle from the tap (0.6 s). Each new voting pair slides in from both sides and the VS pops (0.5 s). Cards on Games and Gallery rise one after another. Pop-up cards drop in. A soft whoosh on screens and tabs when the speaker is on, never on votes. Off on phones set to reduce motion. New full-screen pages: add their id to `BIG`.
+
+## slidesnd.py (Dec 31, 2026, 12:33, Larry: "Yes" to sounds for the slide effects)
+Runs after `slidefx.py` and replaces its single whoosh. `open`: whoosh ending in three sparkles (games, missions, Free Roll, day page). `tab` + `deal`: soft whoosh and five quiet ticks (ticks on Games and Gallery only; Vote gets just the whoosh). `vs`: a light tock as the VS lands. `pop`: a soft boop on pop-up cards. Photos slide in silently and every sound sits below the right-vote sound. Made in code, no audio files. Follows the speaker button; the sound engine wakes on the player's tap for iPhones.

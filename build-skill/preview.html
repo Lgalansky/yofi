@@ -17876,12 +17876,19 @@ html:is(#jnA,#jnB,#jnC,#jnD,#jnE,#jnF,#jnG,#jnH,#jnI,#jnS,html) body:is(#jnJ,#jn
   let tx = innerWidth / 2, ty = innerHeight / 2, tt = 0;
   addEventListener('pointerdown', e => { tx = e.clientX; ty = e.clientY; tt = performance.now(); }, true);
   addEventListener('click', e => { if (e.clientX || e.clientY) { tx = e.clientX; ty = e.clientY; tt = performance.now(); } }, true);
-  let ac = null, last = 0;
-  const whoosh = v => { try { if (!window.__sndOn || !window.__sndOn() || performance.now() - last < 250) return; last = performance.now();
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
-    const d = .34, n = ac.createBufferSource(), b = ac.createBuffer(1, ac.sampleRate * d, ac.sampleRate), c = b.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1;
-    const f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; f.type = 'bandpass'; f.Q.value = 1.1; f.frequency.setValueAtTime(420, t); f.frequency.exponentialRampToValueAtTime(2300, t + d * .6); f.frequency.exponentialRampToValueAtTime(900, t + d);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + d * .4); g.gain.exponentialRampToValueAtTime(.0001, t + d); n.buffer = b; n.connect(f); f.connect(g); g.connect(ac.destination); n.start(); } catch (e) {} };
+  /* slidesnd */ let ac = null; const last = {};
+  const kit = (c, k, t, out) => {
+    const air = (v, d, a, b, e) => { const n = c.createBufferSource(), u = c.createBuffer(1, Math.ceil(c.sampleRate * d), c.sampleRate), x = u.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; const f = c.createBiquadFilter(), g = c.createGain(); f.type = 'bandpass'; f.Q.value = 1.1; f.frequency.setValueAtTime(a, t); f.frequency.exponentialRampToValueAtTime(b, t + d * .65); f.frequency.exponentialRampToValueAtTime(e, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + d * .45); g.gain.exponentialRampToValueAtTime(.0001, t + d); n.buffer = u; n.connect(f); f.connect(g); g.connect(out); n.start(t); };
+    const ping = (v, at, d, a, b, type) => { const o = c.createOscillator(), g = c.createGain(), q = t + at; o.type = type || 'sine'; o.frequency.setValueAtTime(a, q); if (b !== a) o.frequency.exponentialRampToValueAtTime(b, q + d * .7); g.gain.setValueAtTime(.0001, q); g.gain.exponentialRampToValueAtTime(v, q + .006); g.gain.exponentialRampToValueAtTime(.0001, q + d); o.connect(g); g.connect(out); o.start(q); o.stop(q + d + .02); };
+    if (k === 'open') { air(.36, .5, 320, 2600, 1300); ping(.035, .36, .3, 1568, 1568); ping(.03, .43, .3, 2093, 2093); ping(.026, .5, .42, 2637, 2637); }
+    if (k === 'tab') air(.24, .3, 420, 1900, 900);
+    if (k === 'vs') { ping(.075, 0, .08, 980, 620, 'triangle'); ping(.03, 0, .05, 2300, 1700); }
+    if (k === 'pop') ping(.1, 0, .2, 420, 760);
+    if (k === 'deal') for (let i = 0; i < 5; i++) ping(.055, i * .07, .045, 1500 + i * 130, 1100 + i * 130, 'triangle'); };
+  const wake = () => { try { if (!window.__sndOn || !window.__sndOn()) return; ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch (e) {} };
+  ['pointerup', 'touchend', 'click'].forEach(e => addEventListener(e, wake, { capture: true, passive: true }));
+  const snd = (k, at) => { try { if (!window.__sndOn || !window.__sndOn() || document.hidden || performance.now() - (last[k] || -9e9) < 250) return; if (!ac || ac.state === 'closed') return; last[k] = performance.now(); (window.__fxHeard = window.__fxHeard || []).push(k); if (window.__fxHeard.length > 40) window.__fxHeard.shift(); kit(ac, k, ac.currentTime + (at || 0), ac.destination); } catch (e) {} };
+  window.__fxKit = kit;
   const EASE = 'cubic-bezier(.55,.12,.4,1)', SPRING = 'cubic-bezier(.3,1.5,.5,1)', busy = new WeakMap();
   // a screen opens as a growing circle from the tap
   const iris = el => { if (performance.now() - (busy.get(el) || -9e9) < 700) return; const o = el.style.transition; el.style.transition = 'none'; const r = el.getBoundingClientRect(); requestAnimationFrame(() => { el.style.transition = o; });
@@ -17890,13 +17897,13 @@ html:is(#jnA,#jnB,#jnC,#jnD,#jnE,#jnF,#jnG,#jnH,#jnI,#jnS,html) body:is(#jnJ,#jn
     el.animate([{ clipPath: `circle(18px at ${at})` }, { clipPath: `circle(${R}px at ${at})` }], T);
     const old = document.getElementById('fxRim'); if (old) old.remove();
     const m = document.createElement('i'); m.id = 'fxRim'; m.setAttribute('aria-hidden', 'true'); m.style.cssText = `left:${x - R}px;top:${y - R}px;width:${2 * R}px;height:${2 * R}px`; document.body.appendChild(m);
-    m.animate([{ transform: `scale(${18 / R})`, opacity: 1 }, { opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 0 }], T); setTimeout(() => m.remove(), 620); whoosh(.09); };
-  const drop = el => el.animate([{ transform: 'translateY(-46px) scale(.86)', opacity: 0 }, { opacity: 1, offset: .45 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: SPRING });
+    m.animate([{ transform: `scale(${18 / R})`, opacity: 1 }, { opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 0 }], T); setTimeout(() => m.remove(), 620); snd('open'); };
+  const drop = el => { snd('pop', .16); return el.animate([{ transform: 'translateY(-46px) scale(.86)', opacity: 0 }, { opacity: 1, offset: .45 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: SPRING }); };
   // a new pair slides in from both sides
   let pair = '';
   const duo = () => { const L = [...document.querySelectorAll('#jcard .tot-c')]; if (L.length !== 2) return; const k = L.map(c => (c.querySelector('img') || {}).src || '').join('|').slice(-4000); if (k === pair) return; const first = !pair; pair = k; if (first) return;
     L.forEach((c, i) => { const d = i ? 1 : -1; c.animate([{ translate: `${d * 115}% 0`, scale: '.94', opacity: .3 }, { translate: `${d * -2.5}% 0`, scale: '1', opacity: 1, offset: .72 }, { translate: '0 0', scale: '1', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.35,.4,.4,1)' }); });
-    const v = [...document.querySelectorAll('#jcard *')].find(e => e.textContent.trim() === 'VS' && !e.children.length); if (v) v.animate([{ scale: '0', rotate: '-140deg' }, { scale: '1.4', rotate: '10deg', offset: .65 }, { scale: '1', rotate: '0deg' }], { duration: 360, delay: 250, easing: 'ease-out', fill: 'backwards' }); };
+    const v = [...document.querySelectorAll('#jcard *')].find(e => e.textContent.trim() === 'VS' && !e.children.length); if (v) snd('vs', .46); if (v) v.animate([{ scale: '0', rotate: '-140deg' }, { scale: '1.4', rotate: '10deg', offset: .65 }, { scale: '1', rotate: '0deg' }], { duration: 360, delay: 250, easing: 'ease-out', fill: 'backwards' }); };
   // the cards on a tab rise one after another
   let r0 = 0, rp = null, done = new WeakSet(); // a tab may redraw itself just after it opens: new cards join in at the same moment
   const rise = pane => { const el = performance.now() - r0, k = [], walk = (b, d) => [...b.children].forEach(c => { const r = c.getBoundingClientRect(), s = getComputedStyle(c); if (r.height < 20 || r.width < 40 || r.top >= innerHeight || r.bottom <= 0 || s.position === 'absolute' || s.position === 'fixed' || s.visibility === 'hidden') return; if (d < 6 && c.children.length > 1 && r.height > innerHeight * .7 || d < 6 && c.children.length === 1 && r.height > innerHeight * .5) walk(c, d + 1); else k.push(c); }); walk(pane, 0);
@@ -17905,7 +17912,7 @@ html:is(#jnA,#jnB,#jnC,#jnD,#jnE,#jnF,#jnG,#jnH,#jnI,#jnS,html) body:is(#jnJ,#jn
   const seen = el => { if (el.matches(BIG)) iris(el); };
   const go = () => {
     const P = document.getElementById('panes'); let at = P && P.dataset.at;
-    if (P) new MutationObserver(() => { if (P.dataset.at === at) return; at = P.dataset.at; whoosh(.045); if (at === 'judge') return; const e = document.getElementById(at); if (e) { rp = e; r0 = performance.now(); done = new WeakSet(); rise(e); } }).observe(P, { attributes: true, attributeFilter: ['data-at'] });
+    if (P) new MutationObserver(() => { if (P.dataset.at === at) return; at = P.dataset.at; snd('tab'); if (at === 'judge') return; const e = document.getElementById(at); if (e) { rp = e; r0 = performance.now(); done = new WeakSet(); rise(e); snd('deal', .13); } }).observe(P, { attributes: true, attributeFilter: ['data-at'] });
     new MutationObserver(M => { let j = 0; M.forEach(m => { if (m.type === 'attributes') { const t = m.target; if (t.classList && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) seen(t); return; }
       m.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.matches(BIG)) { if (n.id !== 'coach' && n.id !== 'sheet') iris(n); } else if (n.matches('.gm-pop, #alp')) { const c = n.querySelector(CARD); if (c) drop(c); } if (!j && (n.matches('.tot, .tot-c, .tot-h') || n.querySelector('.tot-c'))) j = 1; }); }); if (j) duo(); if (rp && performance.now() - r0 < 600 && M.some(m => m.type === 'childList' && m.addedNodes.length && (m.target === rp || rp.contains(m.target)))) rise(rp); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
   };
