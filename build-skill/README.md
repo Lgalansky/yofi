@@ -1955,3 +1955,9 @@ Runs after `loginglobe.py`. Photo Grab's fight screen: "Can you beat Maya?" with
 
 ## grabwin.py (Dec 31, 2026, 14:55, Larry: "The won celebration is not consistent with everything we have")
 Runs after `grabduel.py`. A won grab uses the shared `winPop` ("You win!", trophy, coins counting up, Collect my coins) like every duel, with the won photo and "for 4 hours". `winPop` takes `o.note` for that line and shows the star coin in every game. The loose confetti on the fight screen is gone. Any new game: end a win with `winPop`, never a new pop.
+
+### winshow.py (Dec 31, Larry's "You win!" picture: "Use this and animate", "similar for all wins")
+Runs after `grabwin.py`. `winPop` and `waShow` (nightly and tournament prizes) share one animated screen, `winShow`: ribbon, coin stack and counting number on turning rays, photo in a gold frame, one line, one button. The raccoon is for Photo Grab wins only; other games stamp a trophy. Cash shows green notes. Art: `art/grabwin-make.py`. Off with reduced motion.
+
+### noflash.py (Dec 31, Larry: "Changing bets and coins va cash is flashing")
+Runs after `winshow.py`, last. Changing the entry or switching Coins and Cash rebuilt the duel pop in up to 10 visible steps. The repeating timers that finish the pop now all run before the phone draws. New timers that mention the duel pop join in by themselves. The cash button also fits a 640px-tall phone.
