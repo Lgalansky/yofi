@@ -1903,3 +1903,7 @@ Runs after `rolltile.py`. The New Photo Daily Free Roll counts votes: most votes
 
 ## rollcoins.py (Dec 31, 2026, 10:28, Larry: "I would still give coins to up to 20th place but not advertise on header")
 Runs after `rollvotes.py`. 4th to 20th in the New Photo Daily Free Roll win 50 coins each again. Said in How to play, under Today's top photos and on the winners pop. Never put it on the blue header.
+
+## aicat.py (Dec 31, 2026, 10:31, Larry: "AI should select a category not just default pets")
+Runs after `rollcoins.py`. Claude looks at the photo on the "Your photo" pop and picks the category (artifact `sample` permission with images; granted on the Skill preview and the quiz demo). "Checking your photo" while it looks. No answer in 12 seconds or no permission: "Choose a category", never a guess. A category the player picked or came in with is kept. The old colour count that fell back to Pets is gone. Test hook `window.__catAITest`.
+Open: two category lists are in use. This pop and Best of Category: Pets, Travel, Nature, Family, Garden, Kitchen, Home. Gallery, start page and Your week: Pets, Travel, Nature, Scenery, Food, Festive, Love.
