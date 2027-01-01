@@ -2000,3 +2000,6 @@ Runs after `duelback.py`, last. Right after a grab the main button is "Duel Jame
 ### wonback.py (Jan 1, 09:41, Larry sent four pictures of the moment)
 Runs after `duelfirst.py`, last. Winning a photo back: about a second after the scores, the photo leaves the rival on a gold trail, crosses to You and lands on the "Back in your gallery!" card with "Back to voting". Tap skips to the card; X leaves the scores and "Back to rivals" underneath. `#wbk`, drawn in a shadow root. Win back only: a normal grab win keeps its own pop.
 - wonback.py, 09:59 (Larry: "I did not see the animation where we won. And their cards come to us", "Set up a loss"): a grab win now flies the photo to you before the raccoon win pop; a loss or draw has its own ending ("Sophie keeps it!", purple). The Photo Grab demo loses the first fight and then alternates; "Test: next fight, you lose / win" switches it (demo only, grabdemo.py).
+
+### grabback.py (Jan 1, 10:17, Larry: "What I don't is the 2 CTA ... We want people to try grab it back. So let's remove the duel")
+Runs after `wonback.py`, last. After a grab the "While you were away" pop has one button, "Win Lake back", and the X. With no other photo or no grabs left today it is "Keep voting". Replaces the duel part of `duelback.py` and `duelfirst.py`; the Poison fix and "Lake is back!" with Protect stay.

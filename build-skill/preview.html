@@ -10584,9 +10584,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
     const link = (t, f) => { lk.textContent = t || ''; lk.hidden = !t; lk.onclick = () => close(f); };
     const fitT = () => d.querySelectorAll('[data-f]').forEach(e => { let z = +e.dataset.f; e.style.fontSize = z + 'px'; e.style.whiteSpace = 'nowrap'; while (z > 14 && e.scrollWidth > e.clientWidth + 1) e.style.fontSize = --z + 'px'; if (e.scrollWidth > e.clientWidth + 1) { e.style.whiteSpace = 'normal'; e.style.fontSize = Math.min(18, +e.dataset.f) + 'px'; } });
     const after = () => { // the coins are in: what's next
-      if (g) { /* duelfirst, duelback */ const h = g.heldBy, can = h && (!window.__mrOpen || window.__mrOpen() >= 1) && (S.gems || 0) >= CC_COIN && (S.photos || []).some(p => p.s && p.s.total >= CFG.QUALIFY && !p.retired && !p.card && !p.heldBy && !(p.psn > Date.now())), main = (t, c, f) => { btn.className = 'cbk-b' + c; btn.textContent = t; btn.onclick = () => close(f); }, back = () => window.__bbBuy(g.id, 0), wb = `Win ${sn(nm) || 'it'} back`;
-        if (can) { main(`Duel ${rvName(h)}`, '', () => { window.__dxCur = 'gems'; window.__h2hMe = null; try { window.__dvSet('h2h', h); } catch (e) {} H2H_RV = null; window.__toDuel('h2h'); }); link(free ? wb + ' · Free' : 'Keep voting', free ? back : null); }
-        else if (free) { main(wb, ' blue', back); link('Keep voting', null); } else { main('Keep voting', ' blue', null); link(''); }
+      if (g) { /* grabback */ btn.className = 'cbk-b blue'; btn.textContent = free ? `Win ${sn(nm) || 'it'} back` : 'Keep voting'; btn.onclick = () => close(free ? () => window.__bbBuy(g.id, 0) : null); link('');
         btn.dataset.f = 28; fitT(); }
       else { btn.className = 'cbk-b blue'; btn.textContent = 'Keep voting'; btn.onclick = () => close(); link(''); } };
     if (n) { btn.textContent = `Collect ${n.toLocaleString()} coin${n === 1 ? '' : 's'}`; link(sp ? '' : o.link && o.link.t, o.link && o.link.fn);
