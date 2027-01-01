@@ -2051,5 +2051,5 @@ With no other photo to play (18:51, approved 18:57), the pop's button has a seco
 ### Pushed live: Jan 1 2027, 19:00 (Larry: "Push live")
 `golive.py preview.html ../index.html` makes the live page: no "Test: next day", no "Test: ..." buttons in Settings. Then `split.py ../index.html <folder>` and update "Yofi - Skill" (X7D9i9tSLA7jaEzbR31Zkn) with index.html, app1.js and app2.js, with the `sample` capability (images) like the preview. Checked with a save from the old live app: coins, cash and photos carry over. The live version before this was from Dec 9 (artifact version 1796824186-1467; `index.html` in the commit before this one).
 
-### grabown.py (Jan 1 2027, 22:06, Larry: "I got this but it was for a photo I grabbed")
+### grabown.py (Jan 1 2027, 22:06; pushed live 22:10, Larry: "I got this but it was for a photo I grabbed")
 Runs after winbackfix.py. A grabbed photo only earns for you: "Ready to improve!", the "!" on Gallery, the other improve offers and the contest pickers all skip it. Your own photo is skipped for "Ready to improve!" while a rival has it.

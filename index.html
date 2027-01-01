@@ -856,7 +856,7 @@ async function svShrink() { if (svBusy) return; svBusy = true; let n = 0;
     const x = await small(a), y = b && b !== a ? await small(b) : x; if (p.src === a && p.orig === b) { p.src = x; p.orig = y; p.sm = 1; n++; } } } catch (e) {}
   svBusy = false; if (n) save(); }
 const cur = () => S.photos.find(p => p.id === S.cur) || S.photos[0] || null;
-const best = () => S.photos.reduce((a, p) => (!a || p.s.total > a.s.total ? p : a), null);
+const best = () => S.photos.filter(p => !p.card).reduce((a, p) => (!a || p.s.total > a.s.total ? p : a), null);
 OPP.forEach(o => { if (S.vault[o.h] == null) S.vault[o.h] = Math.round(rnd(300, 1400)); });
 S.gemsSet10 = true;
 S.entries = S.entries || []; Object.keys(S.entered || {}).forEach(k => { if (!S.entries.some(e => e.id === S.entered[k])) delete S.entered[k]; });
@@ -1014,7 +1014,7 @@ function barsHTML(s, prev, tap, p) {
   }).join('')}</div>`;
 }
 const lowest = s => C.reduce((a, c) => (s[c.k] < s[a] ? c.k : a), C[0].k);
-const lowestOpen = p => { const o = C.filter(c => !isMaxed(p, c.k)); return o.length ? o.reduce((a, c) => (p.s[c.k] < p.s[a.k] ? c : a)).k : null; };
+const lowestOpen = p => { /* grabown */ if (p && p.card) return null; const o = C.filter(c => !isMaxed(p, c.k)); return o.length ? o.reduce((a, c) => (p.s[c.k] < p.s[a.k] ? c : a)).k : null; };
 function burst(root) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const b = document.createElement('div'); b.className = 'burst';
@@ -2702,7 +2702,7 @@ const PICKCATS = CATS8;
 const CAT_MAP = { portrait: 'selfie', landscape: 'travel', sunrise: 'travel', golden: 'travel', city: 'travel', street: 'travel', arch: 'travel', surf: 'travel', hiking: 'travel', wildlife: 'any', action: 'fitness', cars: 'any', garden: 'any', bw: 'any' };
 const pcatName = k => (PCATS.find(c => c[0] === k) || [])[1] || ''; /* starroll */ window.__srCat = p => p && p.cat && p.cat !== 'any' ? pcatName(p.cat) : ''; window.__srNm = p => alName(p); window.__srTop = [['maya', 91, 50, 'Pets'], ['james', 88, 30, 'Travel'], ['sophie', 86, 20, 'Food']]; window.__srPic = c => (window.__rollPic || {})[c] || ''; /* rollvotes */ window.__srVotes = v => Math.min(85, Math.round(v * .6)); window.__srV = n => `${n} vote${n === 1 ? '' : 's'}`;
 const fitsSlot = (p, sl) => !sl[2] || (!!p.cat && sl[2].includes(p.cat));
-const cxFits = (c, p) => !!p.cat && (!c.cats || c.cats.includes(p.cat));
+const cxFits = (c, p) => !p.card && !!p.cat && (!c.cats || c.cats.includes(p.cat));
 function askCategory(p, done, closable = false, hint = null) {
   const sug = hint ? hint.cats : [];
   openFlow(`<div class="hero-photo" style="max-height:30vh;aspect-ratio:auto;height:30vh"><img src="${p.src}" alt="Your photo"></div>
@@ -3323,7 +3323,7 @@ function frS() {
   }
   return S.fr;
 }
-const fitsTheme = (p, th) => th === 'any' || p.cat === th || (th === 'landscape' && ['sunrise', 'golden', 'night'].includes(p.cat));
+const fitsTheme = (p, th) => !p.card && (th === 'any' || p.cat === th || (th === 'landscape' && ['sunrise', 'golden', 'night'].includes(p.cat)));
 const fcPhotos = (f, th) => { return S.photos.filter(p => fitsTheme(p, th)).sort((a, b) => b.s.total - a.s.total); };
 function openFriends() { GV.tab = 'friends'; frS(); go('gallery'); }
 function friendsHTML() {
@@ -4875,7 +4875,7 @@ function openReport(p) {
   };
 }
 let nudgeFrom = null, nudgeT = null;
-const waitingPhoto = () => S.photos.filter(p => p.s.total < CFG.QUALIFY && lowestOpen(p) && !photoLock(p)).sort((a, b) => b.s.total - a.s.total)[0];
+const waitingPhoto = () => S.photos.filter(p => p.s && !p.card && !p.heldBy && p.s.total < CFG.QUALIFY && lowestOpen(p) && !photoLock(p)).sort((a, b) => b.s.total - a.s.total)[0];
 function waitCardHTML() {
   const p = waitingPhoto(); if (!p) return '';
   const cost = fixCost(p), ok = S.gems >= cost, pct = Math.min(100, p.s.total / CFG.QUALIFY * 100);
@@ -6619,7 +6619,7 @@ const _voteG = vote;
 vote = async function () { const n0 = S.votes; const r = await _voteG.apply(this, arguments); if (S.votes > n0) setTimeout(galPick, 700); return r; };
 const galSeg = v => `<div class="gl-seg" role="tablist" aria-label="Touch-ups"><button role="tab" data-gv="gal" aria-selected="${v === 'gal'}">🖼️ Gallery</button><button role="tab" data-gv="imp" aria-selected="${v === 'imp'}">✨ Improve</button></div>`;
 function galWire(st) { st.querySelectorAll('[data-gv]').forEach(b => b.onclick = () => { TU_GAL = b.dataset.gv === 'gal'; if (!TU_GAL && S.user) sdSmart(); renderStudio(); st.scrollTop = 0; }); }
-function galImprove(id) { const p = S.photos.find(x => x.id === id); if (!p) return; const r = galRoom(p.cat), nx = r.next && p.s.total < r.next ? r.next : nextLvl(p.s.total) && nextLvl(p.s.total).at;
+function galImprove(id) { const p = S.photos.find(x => x.id === id); if (!p) return; if (p.card) { toast('You can only improve your own photos'); return; } const r = galRoom(p.cat), nx = r.next && p.s.total < r.next ? r.next : nextLvl(p.s.total) && nextLvl(p.s.total).at;
   S.cur = id; TU_GAL = false; WALL = false; window.__sdWhy = nx ? `${esc(galNm(p.cat))} gallery · <b>${nx - p.s.total} point${nx - p.s.total === 1 ? '' : 's'} to ${galBand(nx)}</b>` : ''; save(); renderStudio(); $('#studio').scrollTop = 0; }
 function galAdd(c) {
   const loose = galLoose();
@@ -11915,7 +11915,7 @@ if (CO) { S.gems = (S.gems || 0) + (res === 1 ? 200 : res === 0 ? 100 : 0); if (
   const fire = sel => { const e = orig(sel); if (e) e.click(); };
   const CW = { pets: 'Pet', travel: 'Travel', selfie: 'Family', fitness: 'Garden', style: 'Home', food: 'Kitchen', night: 'Nature' };
   let LAST = { jp: [], inv: [] };
-  const best = k => (S.photos || []).filter(p => p.s && !p.heldBy && (!k || p.cat === k)).sort((a, b) => b.s.total - a.s.total)[0];
+  const best = k => (S.photos || []).filter(p => p.s && !p.card && !p.heldBy && (!k || p.cat === k)).sort((a, b) => b.s.total - a.s.total)[0];
   function read() { const g = G();
     const jp = [...g.querySelectorAll('[data-lgk]')].map(b => ({ k: b.dataset.lgk, on: b.classList.contains('on'), amt: ((b.querySelector('.jq-big b') || {}).textContent || '').trim(), img: (b.querySelector('.c3-ph img') || {}).src || '' }));
     const inv = [...g.querySelectorAll('#ppSec .ppi')].map(x => { const t = x.innerText.replace(/\s+/g, ' '), acc = x.querySelector('[data-acc]'), dec = x.querySelector('[data-dec]');
