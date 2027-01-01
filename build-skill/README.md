@@ -2017,6 +2017,9 @@ Run in that order after grabback.py. Photo Grab is now a heist: one big locked p
 - **Winning back (13:42, Larry: "it needs to be another photo of mayas I have to beat"):** the photo and score to beat is one of the rival's own (`curT`: the one closest in score to yours, under 80, not already taken). Your grabbed photo peeks out from behind theirs (14:12), and it flies home when you win.
 - **Photos you grabbed (12:28, Larry):** the score is the same medal as the rest of My gallery (`window.__gxMed`). My gallery no longer has a fixed `aspect-ratio`, which ended the page early and let the tabs slide up under the header.
 - **Your score on the bar (12:19, Larry):** a gold plate with purple digits like the lock, labelled "Your score", on a post at your mark; the rival's name moves under their face.
+- **Fixed scores (14:34, Larry):** a rival's photo has one score that never changes; the higher score wins. Hidden behind "?" until played, then it stays on the lock (`S.gkn`). A photo that can't win shows "Too low to win"; if none can, the button is "Improve …".
+- **Winners rest 3 days (14:41, Larry, to get more photos added):** `p.grU`. Losers, a player's first ever win and win-backs are ready at 8 AM. A win's second button is "Add a photo"; adding or improving from a grab leads back to that grab (`hsret`).
+- **Rivals never show your own photo (14:47):** checked by picture and name in `photosOf`.
 - **Slower near the line (12:01, Larry):** each point takes 0.075s far away, then 0.23, 0.32, 0.44, 0.62, 0.85 and 1s as it reaches your score (`NR` in heist.py). The fight's length follows the climb (`T`).
 
 ### awayone.py (Jan 1, 11:57, Larry: two pops for one grab, "We need them combined")
