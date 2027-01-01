@@ -2013,6 +2013,7 @@ Run in that order after grabback.py. Photo Grab is now a heist: one big locked p
 - **Sounds:** `unlock`, `clank`, `sob`, `drip`, `giggle` in `__wReel`. Raccoons are cut from his picture (`assets/raccoon_happy.webp`, `raccoon_cry.webp`).
 - grabdemo.py has four of your photos, and its forced scores stay inside the range shown (69 to 85).
 - **The reveal (11:45, Larry: "The photo is squashed", "I can't see my score to beat ... have the raccoon face change as the score moves against us"):** their score climbs towards yours. Their face slides along a track to your mark. Happy raccoon and green while under, worried and amber within 3 points, crying and red once past (`hsMood`, `hsStep`; sounds `beat`, `uhoh`). On short phones the photo narrows as it gets shorter and the whole scene scales, so it is never a thin strip.
+- **Your score on the bar (12:19, Larry):** a gold plate with purple digits like the lock, labelled "Your score", on a post at your mark; the rival's name moves under their face.
 - **Slower near the line (12:01, Larry):** each point takes 0.075s far away, then 0.23, 0.32, 0.44, 0.62, 0.85 and 1s as it reaches your score (`NR` in heist.py). The fight's length follows the climb (`T`).
 
 ### awayone.py (Jan 1, 11:57, Larry: two pops for one grab, "We need them combined")
