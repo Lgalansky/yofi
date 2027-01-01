@@ -2016,7 +2016,7 @@ Run in that order after grabback.py. Photo Grab is now a heist: one big locked p
 - **Slower near the line (12:01, Larry):** each point takes 0.075s far away, then 0.23, 0.32, 0.44, 0.62, 0.85 and 1s as it reaches your score (`NR` in heist.py). The fight's length follows the climb (`T`).
 
 ### awayone.py (Jan 1, 11:57, Larry: two pops for one grab, "We need them combined")
-Runs after heist.py. The old "Maya grabbed your photo!" pop is never used; "While you were away" shows the grab, coins lost, countdown, daily gift and Photo Bank together, then "Collect" turns into "Win Lake back". A grab is told once (`p.told`). See the script for the cause.
+Runs after heist.py. The old "Maya grabbed your photo!" pop is never used; "While you were away" shows the grab, coins lost, countdown, daily gift and Photo Bank together, then "Collect" turns into "Win Lake back". The countdown has its own purple bar with gold digits (12:13). A grab is told once (`p.told`). See the script for the cause.
 
 ### soundkit.py (Jan 1, 12:01, Larry: "sound effects ... could be better", "consistent with whole app")
 Runs last. One set of real-instrument sounds (`sounds/*.mp3`, mixed by `sounds/mix.py` from VCSL, CC0) behind the shared sound names, so Photo Grab, duels, pops and coins match. The voting reels, music and Daily Quiz voice are unchanged.
