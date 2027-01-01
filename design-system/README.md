@@ -106,7 +106,7 @@ When a photo belongs to someone the player knows (Challenge a Friend, its invite
 
 ## Pills on cream cards (signed off Dec 19)
 
-On cream cards, small status pills (rival scores 1–1 / 3–1, history results) are **glossy navy with white serif numbers**: they read as a strong, tappable marker on the calm card. Small score chips sitting on photo thumbnails stay white (they sit on a busy photo, not on cream).
+On cream cards, small status pills (rival scores 1–1 / 3–1, history results) are **glossy navy with white serif numbers**: they read as a strong, tappable marker on the calm card. Photo scores on thumbnails are medals (see Medals), never chips.
 
 ## Vote screen (signed off Dec 18)
 
@@ -118,7 +118,7 @@ Screens where the player spends coins on their photo (Improve) are **action pops
 
 ## Medals
 
-Scores and goals are **medals**: a round medal with an inner ring and blue ribbon tails, the number in Fraunces 900. Silver below 70, gold at 70+. Used on the Improve pop ("62 → 66 | Gold at 70") and the glow-up (old → new score, the goal at the end of the bar). Never coins for scores; coins are only for coin amounts. **Small thumbnails** (mission card, Gallery map, photo lists, photo pickers) show the score as a plain white chip with a navy number instead: medals are too busy at that size.
+A photo's own score is **always the medal**, at every size (Larry, Jan 1 2027): a scalloped rosette with ribbon tails and the number in navy Fraunces 900. Silver with a blue ribbon below 70, gold at 70+, light blue (Diamond) at 80+, purple (Elite) at 90+. It sits on the photo's bottom-right corner (top-left on duel photos), 38 to 42px on thumbnails, 50px on duel photos, about 70px on big photos. This replaces the plain white chip on small thumbnails. The glow-up screen keeps its big cut-stone medal in the same four colours. Two things are not photo scores and look different on purpose: the 80 and 90 diamonds (levels to reach), and the gold lock with its matching plate in Photo Grab (the live contest). Never coins for scores; coins are only for coin amounts.
 
 **The improve flow stays gold:** Improve ("Improve to 66 · 50") and the glow-up that follows ("Use improved photo", no price shown) both use the gold coin button, so the flow reads as one purchase.
 

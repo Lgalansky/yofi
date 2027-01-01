@@ -2022,3 +2022,6 @@ Runs after heist.py. The old "Maya grabbed your photo!" pop is never used; "Whil
 
 ### soundkit.py (Jan 1, 12:01, Larry: "sound effects ... could be better", "consistent with whole app")
 Runs last. One set of real-instrument sounds (`sounds/*.mp3`, mixed by `sounds/mix.py` from VCSL, CC0) behind the shared sound names, so Photo Grab, duels, pops and coins match. The voting reels, music and Daily Quiz voice are unchanged.
+
+### scoremed.py (Jan 1, 12:37, Larry: "Make sure we keep consistency of score formatting")
+Runs after awayone.py and before soundkit.py. A photo's score is always the medal: silver under 70, gold 70+, light blue 80+, purple 90+. It replaces the navy pills, navy circles, white pills and gold-only medals. See the script for where, and what is left alone.
