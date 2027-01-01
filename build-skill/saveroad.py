@@ -28,7 +28,15 @@ R("'Today’s road' : 'Today’s missions'", "'My road' : 'My missions'")
 s = s.replace("${d.dn.length} of ${d.L.length} today`", "${d.dn.length} of ${d.L.length} done`")
 s = s.replace("Day complete!</h3>", "City complete!</h3>")
 # the quiz, every day, in Games
-R("${frRow()}${chRow('crowd', 9)}${chRow('streak', 10)}</div>`;", "${qzRow()}${frRow()}${chRow('crowd', 9)}${chRow('streak', 10)}</div>`;\n  const qzRow = () => { const D = window.__d10, h = new Date().getHours(); if (!D || !(S.photos || []).length || h < 8 || phase() === 'over') return ''; const a = new Date(), on = S.d10 && S.d10.d === `${a.getFullYear()}-${a.getMonth() + 1}-${a.getDate()}`, dn = on && (S.d10.p || []).length >= 10; return row(8, 'Daily Quiz', dn ? 'New quiz at 8 AM' : 'Up to <u>100</u> coins', dn ? inn('quiz', 'Done ✓') : btn('quiz', 'Play free', 'b s'), '').replace(/PM/, 'AM'); };")
+R("${frRow()}${chRow('crowd', 9)}${chRow('streak', 10)}</div>`;", "${qzRow()}${frRow()}${chRow('crowd', 9)}${chRow('streak', 10)}</div>`;\n  const qzRow = () => { const D = window.__d10, _h = 0; if (!D || !(S.photos || []).length || phase() === 'over') return ''; const a = new Date(Date.now() - 288e5), on = S.d10 && S.d10.d === `${a.getFullYear()}-${a.getMonth() + 1}-${a.getDate()}`, dn = on && (S.d10.p || []).length >= 10; return row(8, 'Daily Quiz', dn ? 'New quiz at 8 AM' : 'Up to <u>100</u> coins', dn ? inn('quiz', 'Done ✓') : btn('quiz', 'Play free', 'b s'), '').replace(/PM/, 'AM'); };")
 R("else if (k === 'fr') window.__frPage();", "else if (k === 'quiz') { const q = window.__d10; if (q.ready()) q.final(); else { document.querySelector('#segJudge').click(); setTimeout(() => q.start(), 350); } } else if (k === 'fr') window.__frPage();")
+# Jan 2 2027, 06:34, Larry: "What happened to the daily quizz." A road made before 8 AM had no quiz (it was closed at night), and a saved road never got it back.
+#  The quiz day now runs 8 AM to 8 AM like everything else, so there is always one to play, and every road has it. A saved road without it gets it as the next mission.
+R("today = () => $d(new Date()), hr = () => new Date().getHours(),", "today = () => $d(new Date(Date.now() - 288e5)), hr = () => { const h = new Date().getHours(); return h < 8 ? h + 24 : h; },")
+R("qzDay = () => { const d = new Date(); return", "qzDay = () => { const d = new Date(Date.now() - 288e5); return")
+R("if (mine()) { D().d = $d(new Date(Date.now() - 864e5));", "if (mine()) { D().d = $d(new Date(Date.now() - 864e5 - 288e5));")
+R("ALL.filter(x => x !== 'quiz' || new Date().getHours() >= 8); // nights, the quiz is closed", "ALL.slice();")
+R("if (d && d.k === k) {", "if (d && !d.fin && d.L.length && !d.L.includes('quiz')) { d.L.splice(d.i + (d.gap ? 0 : 1), 0, 'quiz'); save(); } if (d && d.k === k) {")
+R("`Finish today to open ${JD.nx}`", "`Finish ${JD.nm} to open ${JD.nx}`")
 R("? 'Tomorrow' : 'Tonight'}</b><em>${head()}", "? 'Tomorrow' : 'Today'}</b><em>${head()}")
 open(sys.argv[2], 'w', encoding='utf8').write(s); print('saveroad ok')
