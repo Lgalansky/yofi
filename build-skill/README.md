@@ -2003,3 +2003,12 @@ Runs after `duelfirst.py`, last. Winning a photo back: about a second after the 
 
 ### grabback.py (Jan 1, 10:17, Larry: "What I don't is the 2 CTA ... We want people to try grab it back. So let's remove the duel")
 Runs after `wonback.py`, last. After a grab the "While you were away" pop has one button, "Win Lake back", and the X. With no other photo or no grabs left today it is "Keep voting". Replaces the duel part of `duelback.py` and `duelfirst.py`; the Poison fix and "Lake is back!" with Protect stay.
+
+### keepsit.py, heist.py (Jan 1, 10:51-11:29, Larry: "this look too similar to a duel", "increase the size of the photo", his win and lose pictures, "add in animations and sound effects")
+Run in that order after grabback.py. Photo Grab is now a heist: one big locked photo with the raccoon, a row of your photos to play, and his two ending screens in the same scene.
+- **Rule:** each photo can grab once a day (new day 8 AM, `p.grD`). This replaces 3 grabs a day. A bonus grab (`stlDay().n < 0`) lets any photo play. No photo ready: "Add a photo".
+- **Win:** the lock opens, the photo flies over (wonback.py), then "You grabbed it!" with the coins, "View in Gallery" and "Back to voting". It replaces the "You win!" pop and the "Back in your gallery!" card. Winning back uses the same screen.
+- **Lose:** "Sophie keeps it!", crying raccoon, "Try again" (another photo) and "Back to voting". It replaces the purple card, so the arrow is gone.
+- **My gallery** has a "Photos you grabbed" section at the end while you hold any; "View in Gallery" goes there.
+- **Sounds:** `unlock`, `clank`, `sob`, `drip`, `giggle` in `__wReel`. Raccoons are cut from his picture (`assets/raccoon_happy.webp`, `raccoon_cry.webp`).
+- grabdemo.py has four of your photos, and its forced scores stay inside the range shown (69 to 85).
