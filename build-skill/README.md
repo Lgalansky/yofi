@@ -2043,3 +2043,6 @@ My games (DUEL icon on Vote) gets one Best of Category card under the challenges
 
 ### rivalpage.py (Jan 1 2027, 17:26, Larry: his picture of one rival's photos)
 Runs after catpage.py. "‹ Rivals" pill beside the tabs, face beside "Grab from James", bigger photos, an "Easiest" ribbon on the lowest-scoring photo you can still grab, "Guarded" with the guard dog for 80+ (was "Can't be grabbed"), the city as the full background. The dog is cut from the app's own Guard art (`assets/guard_shield.webp`, brown eyes; the one in his picture had blue eyes, 17:54). The line says "to grab it", not "to keep it", because a grabbed photo stays 4 hours.
+
+### winbackfix.py (Jan 1 2027, 18:29, Larry: "Win lake back CTA from pop and nothing loaded")
+Runs after rivalpage.py. The globe's cream cover no longer sits over the win-back page on the first open of a day; it only covers the vote screen. Quick taps count, a photo already home opens the gallery with a note, and the coin total is right on the page that opens.

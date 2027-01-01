@@ -1,0 +1,15 @@
+# winbackfix (Jan 1 2027, 18:29, Larry: "Test day 2. Win lake back CTA from pop and nothing loaded"). Runs after rivalpage.py.
+#  - The globe's cream cover (#jwVeil, noglimpse.py) stayed over the win-back page for 4+ seconds. It now only ever covers the vote screen;
+#    the globe still plays when the player goes back to voting.
+#  - A quick tap on "Win Lake back" counts after 0.3 s (was 0.5 s). A photo that is already home says so and opens the gallery (was: nothing).
+#  - The coin total is right on the page that opens (it kept the old number when the flying coins were cut short).
+#  Usage: python3 winbackfix.py in.html out.html
+import sys
+s = open(sys.argv[1], encoding='utf8').read()
+def R(a, b, n=1):
+    global s
+    assert s.count(a) == n, (s.count(a), a[:120]); s = s.replace(a, b)
+R("      if (v) { if (vShown('#dp')) vD = 1;", "      if (v && !g && S.jw !== DK() && pn.dataset.at !== 'judge') { /* winbackfix */ veil(0); return; }\n      if (v) { if (vShown('#dp')) vD = 1;")
+R("if (Date.now() - T0 > 500) go();", "if (Date.now() - T0 > 300) go();")
+R("window.__bbBuy = (id, direct, ask) => { const p = (S.photos || []).find(x => x.id === id && x.heldBy); if (!p) return;", "window.__bbBuy = (id, direct, ask) => { [0, 400, 1500].forEach(t => setTimeout(() => { try { paintGems(); } catch (e) {} }, t)); const p = (S.photos || []).find(x => x.id === id && x.heldBy); if (!p) { const q = (S.photos || []).find(x => x.id === id); if (q) toast(`${alName(q)} is already home`); document.querySelector('#segStudio').click(); return; }")
+open(sys.argv[2], 'w', encoding='utf8').write(s); print('winbackfix ok')
