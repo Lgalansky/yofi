@@ -2025,3 +2025,6 @@ Runs last. One set of real-instrument sounds (`sounds/*.mp3`, mixed by `sounds/m
 
 ### scoremed.py (Jan 1, 12:37, Larry: "Make sure we keep consistency of score formatting")
 Runs after awayone.py and before soundkit.py. A photo's score is always the medal: silver under 70, gold 70+, light blue 80+, purple 90+. It replaces the navy pills, navy circles, white pills and gold-only medals. See the script for where, and what is left alone.
+
+### bankgem.py (Jan 1, 12:47, Larry: "Why does photo bank have star at end of progress bar")
+Runs after scoremed.py and before soundkit.py. Photo Bank bars end in the next level (80 or 90 diamond, gold 70 medal) and, under 80, fill like the bars in My gallery.
