@@ -2046,3 +2046,4 @@ Runs after catpage.py. "‹ Rivals" pill beside the tabs, face beside "Grab from
 
 ### winbackfix.py (Jan 1 2027, 18:29, Larry: "Win lake back CTA from pop and nothing loaded")
 Runs after rivalpage.py. The globe's cream cover no longer sits over the win-back page on the first open of a day; it only covers the vote screen. Quick taps count, a photo already home opens the gallery with a note, and the coin total is right on the page that opens.
+With no other photo to play (18:51, approved 18:57), the pop's button has a second line: "Win Lake back" / "Add a photo first", in the style of the missions "Continue" button.
