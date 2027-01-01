@@ -2036,3 +2036,7 @@ Runs after scoremed.py and before soundkit.py. Photo Bank bars end in the next l
 
 ### medalsonly.py (Jan 1, 13:42-13:43, Larry: "Let's keep medals", "Welcome gift should only be there on first ever photo")
 Runs after bankgem.py and before soundkit.py. Every 80 and 90 goal is a medal too (gallery bars, Photo Bank, glow-up, coins sheet); no gem shapes or emoji. The welcome gift line only shows on the first photo ever.
+
+### catpage.py (Jan 1 2027, 15:37-15:55, Larry: his picture of Best of Category, "Should we add a jackpot duel to the duels icon page off voting")
+Runs after soundkit.py. Best of Category keeps the top bar and bottom tabs: one jackpot card with the photo to beat, seven category pictures cut from his picture (`assets/cat`), one question, one button. With photos in the category: pick one, then "Challenge · $1"; under 70 "Improve to 70"; grabbed "Get it back". "Free to add. $1 to play." under "Add your photo". The "you VS the best" card and "Other photos" list are gone.
+My games (DUEL icon on Vote) gets one Best of Category card under the challenges, for the category where the player's own photo is strongest; it replaces "No games waiting" and is hidden until the first city is done (`mjCard`).
