@@ -2013,6 +2013,7 @@ Run in that order after grabback.py. Photo Grab is now a heist: one big locked p
 - **Sounds:** `unlock`, `clank`, `sob`, `drip`, `giggle` in `__wReel`. Raccoons are cut from his picture (`assets/raccoon_happy.webp`, `raccoon_cry.webp`).
 - grabdemo.py has four of your photos, and its forced scores stay inside the range shown (69 to 85).
 - **The reveal (11:45, Larry: "The photo is squashed", "I can't see my score to beat ... have the raccoon face change as the score moves against us"):** their score climbs towards yours. Their face slides along a track to your mark. Happy raccoon and green while under, worried and amber within 3 points, crying and red once past (`hsMood`, `hsStep`; sounds `beat`, `uhoh`). On short phones the photo narrows as it gets shorter and the whole scene scales, so it is never a thin strip.
+- **Winning back (13:42, Larry: "it needs to be another photo of mayas I have to beat"):** the photo and score to beat is one of the rival's own (`curT`: the one closest in score to yours, under 80, not already taken). Your grabbed photo is the prize in the corner, and it flies home when you win.
 - **Photos you grabbed (12:28, Larry):** the score is the same medal as the rest of My gallery (`window.__gxMed`). My gallery no longer has a fixed `aspect-ratio`, which ended the page early and let the tabs slide up under the header.
 - **Your score on the bar (12:19, Larry):** a gold plate with purple digits like the lock, labelled "Your score", on a post at your mark; the rival's name moves under their face.
 - **Slower near the line (12:01, Larry):** each point takes 0.075s far away, then 0.23, 0.32, 0.44, 0.62, 0.85 and 1s as it reaches your score (`NR` in heist.py). The fight's length follows the climb (`T`).
@@ -2028,3 +2029,6 @@ Runs after awayone.py and before soundkit.py. A photo's score is always the meda
 
 ### bankgem.py (Jan 1, 12:47, Larry: "Why does photo bank have star at end of progress bar")
 Runs after scoremed.py and before soundkit.py. Photo Bank bars end in the next level (80 or 90 diamond, gold 70 medal) and, under 80, fill like the bars in My gallery.
+
+### medalsonly.py (Jan 1, 13:42-13:43, Larry: "Let's keep medals", "Welcome gift should only be there on first ever photo")
+Runs after bankgem.py and before soundkit.py. Every 80 and 90 goal is a medal too (gallery bars, Photo Bank, glow-up, coins sheet); no gem shapes or emoji. The welcome gift line only shows on the first photo ever.
