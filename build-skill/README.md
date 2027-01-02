@@ -2074,3 +2074,4 @@ The quiz day runs 8 AM to 8 AM (Jan 2 2027, 06:34, Larry: "What happened to the 
 - `stop50.py` (Jan 2 2027, 15:53, Larry: "I want to move threshold up to 50"): voting coins pause at 50% accuracy or lower (was 40). Meter still shows at 60% or lower; missions still pay. Demo players start at 65%. Runs after cityflow.py, last.
 - `landed.py` (Jan 2 2027, 16:11): after landing the Vote bar says "You’re in Santorini!" / "Missions start tomorrow, 8 AM" ("today" after midnight); same words on the welcome screen, map, Missions page and profile. Runs after stop50.py, last.
   - 16:16 (Larry): the jackpot offer in the Vote bar reads "Jackpot Duel $729" / "Play · $1" (was "$728 jackpot").
+  - 16:18 (Larry: "That is not the jackpot duel icon"): the offer shows the Jackpot Duel icon (assets/jackpotduel.jpg), not the trophy.

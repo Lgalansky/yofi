@@ -16,4 +16,9 @@ R("`${place(lv + 1).nm} missions start at 8 AM`", "`${place(lv + 1).nm} starts "
 R("`${JD.nx} missions start at 8 AM`", "`${JD.nx} starts " + W + "`")
 # 16:16, Larry: "Should read Jackpot duel $729, Play 1"
 R("<h3>${of} jackpot</h3>", "<h3>Jackpot Duel ${of}</h3>")
+# 16:18, Larry: "That's not the jackpot duel icon": his Jackpot Duel icon (assets/jackpotduel.jpg) in place of the trophy
+i = s.index("JPD_IMG = 'data:") + 11; IMG = s[i:s.index("'", i)]
+s = s.replace("window.__at8 = () =>", "window.__jpdIc = '" + IMG + "'; window.__at8 = () =>", 1)
+R('<span class="mr-tl c dy-cup">${CUP}</span>', '<span class="mr-tl c jpd-t"><img src="${window.__jpdIc}" alt=""></span>')
+i = s.rfind('</body>'); s = s[:i] + '<style>/* landed css */html body #shell #gmV#gmV .mr-tl.jpd-t{padding:0!important;background:none!important;border:0!important;overflow:hidden!important;border-radius:16px!important;box-shadow:0 3px 8px rgba(10,20,70,.3)!important}html body #shell #gmV#gmV .mr-tl.jpd-t img{display:block;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;border-radius:16px!important;transform:scale(1.02)}</style>' + s[i:]
 open(sys.argv[2], 'w', encoding='utf8').write(s); print('landed ok')
