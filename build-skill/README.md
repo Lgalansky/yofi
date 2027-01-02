@@ -2076,3 +2076,4 @@ The quiz day runs 8 AM to 8 AM (Jan 2 2027, 06:34, Larry: "What happened to the 
   - 16:16 (Larry): the jackpot offer in the Vote bar reads "Jackpot Duel $729" / "Play · $1" (was "$728 jackpot").
   - 16:18 (Larry: "That is not the jackpot duel icon"): the offer shows the Jackpot Duel icon (assets/jackpotduel.jpg), not the trophy.
 - `jackname.py` (Jan 2 2027, 16:22, Larry: "Good"): Best of Category is called Jackpot Duel everywhere again. "Best of Pets" stays on a category photo and its duel ribbon. Runs after landed.py, last.
+- `jackhow.py` (Jan 2 2027, 16:29, Larry: "how it works is not well formatted in jackpot duel"): one "How to play" card (`window.__jackHow()`): three steps, then 1st place and 2nd to 10th amounts from today's jackpot. Opens from the Jackpot Duel page and its entry card. Runs after jackname.py, last.
