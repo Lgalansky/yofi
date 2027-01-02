@@ -36,6 +36,7 @@ Rules:
 - Every change uses its tokens and components. If something is missing, add it to the design system first (page and `design-system/`), then build.
 - Every win and game screen is a **stage screen**: Yofi blue stage → curved ribbon title → optional small label → photo (200px tilted frame, or the duel pair with the coral VS) → optional result → one heading (30px serif) → one line (19px) → optional chip → one glossy button by cost → one link.
 - Buttons are glossy Fraunces 900: blue = free, gold = coins, green = cash. Three exceptions: the Daily Quiz, the Photo Grab fight screen and the duel "You're in!" screen use gold main buttons (Larry, Dec 31, 2026). Coral only for +points tags, VS and burst marks.
+- **Game entry screens** (all seven games) share one format (Larry, Jan 2, 2027; `build-skill/gameformat.py`): blurred navy background → ribbon title → icon + big gold prize → one line → big photo pair across the blue-to-cream join, equal captions → "Choose your photo" row with medals → Coins / Cash switch if there is a choice → How to play → one big button. No balance. New games use this screen.
 - Everyday screens (Vote, Gallery) stay calm: blue card tabs, one title size, one line size, no stage or bursts.
 - The Yofi wordmark is blue (white on the stage), not red.
 - This replaces older style-guide lines below where they conflict (serif buttons are now allowed; free buttons are glossy royal blue rather than flat navy).
