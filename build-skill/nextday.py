@@ -5,10 +5,6 @@ import sys
 s = open(sys.argv[1], encoding='utf8').read()
 assert '/* nextstart */' in s
 i = s.index('<script>/* nextstart */')
-s = s[:i] + "<script>/* nextday */window.__ndAll = 1; try { if (!sessionStorage['yofi.nextday']) { localStorage.removeItem('yofi.proto.v1'); localStorage.removeItem('yofi.nd.bak'); } } catch (e) {}</script>" + s[i:]
-# Jan 1 2027, 23:44: the player went to bed after 4 of 7 missions, so day 2 opens on mission 5 in Paris (saveroad.py)
-o = '"L": [], "i": 0, "gap": 1, "v0": 0, "sk": [], "dn": [], "fin": 1}'; assert s.count(o) == 1
-s = s.replace(o, '"L": ["quiz", "roll", "pduel", "grab", "duel", "shield", "judge"], "i": 4, "gap": 1, "v0": 6, "sk": [], "dn": ["quiz", "roll", "pduel", "grab"]}')
-u = '"user": {"h": "guest2146", "guest": 1}'; assert s.count(u) == 1
-s = s.replace(u, '"user": {"h": "larry"}')  # already signed up
+s = s[:i] + "<script>/* nextday */window.__ndAll = 1; try { const g = JSON.parse(localStorage['yofi.nd.go'] || 'null'); if (!sessionStorage['yofi.nextday'] && !(g && Date.now() - g.t < 6e5)) { localStorage.removeItem('yofi.proto.v1'); localStorage.removeItem('yofi.nd.bak'); } } catch (e) {}</script>" + s[i:]
+# the signed-up player who stopped at mission 4 of 7 now comes with the preview (nextkeep.py)
 open(sys.argv[2], 'w', encoding='utf8').write(s); print('nextday ok')
