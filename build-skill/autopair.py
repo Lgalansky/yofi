@@ -1,0 +1,58 @@
+# autopair (Jan 2 2027, 16:34, Larry: "do you ever need to choose a category or do we automatically pair you up based on your category" -> "Ok" to a mock-up, 16:49 "Build and let me preview"). Runs after jackhow.py.
+#  Jackpot Duel page without the category grid: your photos in one row, best one picked; the photo to beat is the best in that photo's own category. Another photo = another rival.
+#  No photos: the best photo waits beside an empty frame and the button adds one.
+#  "Challenge · $1" pays and goes straight to "You're in!": the second card with the same two photos is skipped. Every other way in (rematch, My games, Photo Duel win, stars sheet) opens this page (`lgCat` in cash).
+#  usage: python3 autopair.py in.html out.html
+import sys, re
+s = open(sys.argv[1], encoding='utf8').read()
+def R(a, b, n=1):
+    global s
+    if s.count(a) != n:  # same text, other line breaks
+        i0 = s.index("function jpSheet(keep)"); rx = re.compile(r'\s+'.join(re.escape(w) for w in a.split(' '))); m = list(rx.finditer(s, i0, i0 + 2000000)); assert len(m) == n, (len(m), a[:120])
+        for x in reversed(m): s = s[:x.start()] + b + s[x.end():]
+        return
+    s = s.replace(a, b)
+R("window.__bcSel = R[0].k;", "window.__bcSel = R[0].k; /* autopair */ { const own = R.flatMap(x => x.mine.map(p => ({ k: x.k, p }))).sort((a, b) => (a.p.heldBy ? 1 : 0) - (b.p.heldBy ? 1 : 0) || b.p.s.total - a.p.s.total); if (!own.length) window.__bcSel = 'pets'; const ask = window.__bcAsk; window.__bcAsk = ''; if (!keep && own.length && !(ask && R.find(x => x.k === ask && x.mine.length))) { window.__bcSel = own[0].k; S.jpPick[own[0].k] = own[0].p.id; } if (!keep && own.length) { const x = R.find(x => x.k === window.__bcSel); x.me = x.hold ? x.me : x.mine.find(p => p.id === S.jpPick[x.k] && !p.heldBy) || x.mine.find(p => !p.heldBy) || x.mine[0]; x.st = x.me.heldBy ? 2 : x.me.s.total >= CFG.QUALIFY ? 0 : 1; } window.__jdOwn = own; }")
+i = s.index("const b = page('Jackpot Duel', `"); j = s.index("if (keep) document.getElementById('sheet').scrollTop = old;", i)
+s = s[:i] + r"""const own = window.__jdOwn || [], hold = sel.hold, riv = hold || sel.k !== 'food' ? sel.img : CP.food, mn = m ? `<b class="jd-nm">${esc(alName(m))}</b>` : '';
+      const jq = !m ? 'Can you beat the best?' : sel.st === 2 ? `${esc(rvName(m.heldBy))} has ${mn}` : sel.st === 1 ? `${mn} needs ${CFG.QUALIFY} to play` : hold ? `${mn} holds the trophy!` : `Can ${mn} win?`;
+      const tix = (S.cashTix || 0) > 0, gob = S.minor ? '<p class="jd-c">Cash jackpots are 18+</p>' : tix && sel.st === 0 ? go.replace(/(Challenge|Defend) · \$1/, '$1 free') : go, DK = (window.__DC || {}).IM || {}, kit = sel.st === 0 && DK.psn ? `<p class="jd-k"><img src="${DK.psn}" alt="Poison"><img src="${DK.rev}" alt="Reverse"><span>You both get these cards</span></p>` : '';
+      const pic = (src, t, cls, cup) => `<figure class="${cls}"><span>${src ? `<img src="${src}" alt="">` : '<i class="jd-pl">+</i>'}</span><b>${t}</b>${cup ? CUP : ''}</figure>`;
+      const jrow = own.length ? `<div class="cp-me jd-r" role="group" aria-label="Your photos">${own.slice(0, 12).map(({ k, p }) => `<button data-jcpick="${k}|${p.id}" class="${p === m ? 'on' : ''}${p.heldBy ? ' held' : ''}" aria-label="${esc(alName(p))}, ${p.s.total}"><img src="${p.src}" alt=""><em>${p.s.total}</em></button>`).join('')}<button class="ad" data-jdadd aria-label="Add another photo">+</button></div>` : '<p class="jd-c">Pets, nature, food, travel, garden, family or home.</p>';
+      const b = page('Jackpot Duel', `<div class="bcp jd${keep ? ' sw' : ''}"><button class="jd-h" data-rules>How to play</button><div class="jd-j"><b>Jackpot</b><strong>$${Math.round(L.jp[sel.k]).toLocaleString()}</strong><small>${you ? BC.line(L) : 'Top 10 share it at midnight'}</small></div>
+      <div class="jd-v">${pic(m ? m.src : '', m ? 'You' : 'Your photo', 'a', hold)}<b class="jd-vs">VS</b>${pic(riv, hold ? 'Your challenger' : `Best of ${nmc}`, 'b', !hold)}</div>
+      <h3 class="jd-q">${jq}</h3>${own.length ? '' : '<p class="jd-s">We match it with the best in its category.</p>'}${jrow}<div class="cp-f jd-f">${kit}${gob}</div></div>`);
+      { const o = b.querySelector('.jd-r .on'); if (o) o.parentElement.scrollLeft = o.offsetLeft - 120; } """ + s[j:]
+R("S.jpPick[k] = id; save(); jpSheet(1); });", "S.jpPick[k] = id; window.__bcSel = k; save(); try { window.__snd('pop'); } catch (e) {} jpSheet(1); });")
+# straight in: the entry card is made and its own button pressed in the same moment, so the price, pot, rival and wallet checks stay the ones it always had
+R("closeSheet(); setTimeout(() => { lgCat(k); window.__jpBack = 1; }, 260); }); on('[data-jcimp]'", "window.__jdGo(k); }); on('[data-jdadd]', () => { closeSheet(); setTimeout(() => addCatPhoto(null), 260); }); on('[data-jcimp]'")
+R("on('[data-jcadd]', e => { closeSheet(); setTimeout(() => addCatPhoto(e.dataset.jcadd), 260); });", "on('[data-jcadd]', () => { closeSheet(); setTimeout(() => addCatPhoto(null), 260); });")
+R("window.__bestOf = k => {", """{ const _lc = lgCat; let raw = 0; lgCat = function (k) { if (raw || !isCash() || S.geoBlock) return _lc.apply(this, arguments); window.__bestOf(k); };
+      window.__jdGo = k => { raw = 1; try { lgCat(k); } finally { raw = 0; } window.__jpBack = 1; const q = document.getElementById('lgQuick'); if (!q) return; const poor = !((S.cashTix || 0) > 0) && (S.cash || 0) < 1; q.click(); if (!poor) return;
+        let n = 0, gone = 0; const t = setInterval(() => { const on = document.querySelector('#coach.on, #sheet.on, #flow.on, #dp, #pp'); gone = on ? 0 : gone + 1; if (++n > 1200 || (on && on.id === 'sheet' && n > 8)) { clearInterval(t); return; } if (gone > 4) { clearInterval(t); if ((document.getElementById('panes') || { dataset: {} }).dataset.at === 'gallery') jpSheet(1); } }, 150); }; }
+    window.__bestOf = k => { window.__bcAsk = k || '';""")
+R("if (!sh.classList.contains('on')) jpSheet(); }, 340)", "if (!sh.classList.contains('on')) jpSheet(1); }, 340)")
+# words that still asked for a category
+R("s: HL ? `Hold it with ${HN} until midnight.` : 'Pick a category and beat its best photo.', e: 'Pick a category ›'", "s: HL ? `Hold it with ${HN} until midnight.` : 'Beat the best photo in its category.', e: 'Pick your photo ›'")
+R('<button class="gx-lk" data-gx="jps">All ${jp.length} categories ›</button>', '')
+R('<button class="cp-go" data-mjp>Pick a category</button>', '<button class="cp-go" data-mjp>Play Jackpot Duel</button>')
+R("['Challenge the best photo', 'Pick a category. Each go is $1.']", "['Pick your photo · $1', 'It meets the best in its category.']")
+R("<p>Pets, food, travel and more. You pick.</p>", "<p>Beat the best photo in its category.</p>")
+R("<p>Pick a category and enter your photo · $1</p>", "<p>Enter your photo · $1</p>")
+B = 'html:is(#jdA,#jdB,#jdC,#jdD,html) body #shell #sheet#sheet#sheet#sheet '
+css = ''.join(B + q + '{' + r + '}' for q, r in [
+ ('.jd', 'position:relative'), ('.gx-pg:has(.jd) .gx-pt', 'margin:14px 0 14px!important'),
+ ('.jd-h', 'position:absolute;right:0;top:-45px;padding:6px 0;border:0;background:none;color:#1F4690;font:800 15px/1.2 "Nunito Sans",sans-serif;text-decoration:underline;text-underline-offset:3px'),
+ ('.jd-j', 'display:grid;grid-template-columns:auto 1fr;grid-template-areas:"b s" "m m";align-items:baseline;justify-content:center;column-gap:10px;padding:11px 16px 12px;border:3px solid #F4B942;border-radius:20px;background:radial-gradient(120% 160% at 50% 0,#2F6BD8,#1647A4 60%,#0C3384);color:#fff;box-shadow:0 6px 12px rgba(20,30,70,.2)'), ('.jd-j b', 'grid-area:b;text-align:right;font:900 25px/1 Fraunces,Georgia,serif;font-variation-settings:"opsz" 9'), ('.jd-j', 'grid-template-columns:1fr 1fr'),
+ ('.jd-j strong', 'grid-area:s;text-align:left;font:900 41px/1 Fraunces,Georgia,serif;font-variation-settings:"opsz" 9;color:#FFD34A;text-shadow:0 1px 0 #DB8E00,0 2px 0 #C77F00,0 3px 5px rgba(0,0,0,.35)'), ('.jd-j small', 'grid-area:m;margin-top:7px;font:800 16px/1.2 "Nunito Sans",sans-serif;color:#fff'),
+ ('.jd-v', 'position:relative;display:flex;justify-content:center;gap:12px;margin:20px 4px 0'), ('.jd-v figure', 'position:relative;flex:1;min-width:0;margin:0;padding:8px 8px 0;border-radius:14px;background:#fff;box-shadow:0 8px 18px rgba(20,30,70,.24)'), ('.jd-v .a', 'transform:rotate(-3deg)'), ('.jd-v .b', 'transform:rotate(3deg)'),
+ ('.jd-v figure>span', 'display:block;height:clamp(104px,calc(100vh - 611px),200px);border-radius:9px;overflow:hidden;background:#EAF0FC'), ('.jd-v figure img', 'display:block;width:100%;height:100%;object-fit:cover'), ('.jd-v figure>b', 'display:block;padding:9px 0 11px;font:900 17px/1.1 Fraunces,Georgia,serif;font-variation-settings:"opsz" 9;color:#0B1550;white-space:nowrap'),
+ ('.jd-v figure>svg', 'position:absolute;right:-9px;top:-17px;width:58px;height:58px;transform:rotate(8deg);filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))'), ('.jd-v .a>svg', 'right:auto;left:-9px;transform:rotate(-8deg)'),
+ ('.jd-pl', 'display:flex;align-items:center;justify-content:center;width:100%;height:100%;box-sizing:border-box;border:3px dashed #2A5FDC;border-radius:9px;color:#2A5FDC;font:900 54px/1 "Nunito Sans",sans-serif;font-style:normal'),
+ ('.jd-vs', 'position:absolute!important;left:50%!important;top:42%!important;z-index:3;width:54px;height:54px;margin:-27px 0 0 -27px!important;transform:none!important;display:flex;align-items:center;justify-content:center;border:4px solid #fff;border-radius:50%;background:#F2604E;color:#fff;font:italic 900 21px/1 Fraunces,Georgia,serif;box-shadow:0 3px 8px rgba(0,0,0,.25)'),
+ ('.jd-q', 'margin:17px 0 0!important;font:900 23px/1.18 Fraunces,Georgia,serif!important;font-variation-settings:"opsz" 9!important;color:#0B1550!important;text-wrap:balance'), ('.jd-q .jd-nm .pnm', 'font:inherit!important;color:inherit!important;font-style:italic!important'), ('.jd-q .jd-nm', 'color:#8E2530!important;font:italic 900 23px/1.18 Fraunces,Georgia,serif!important;font-variation-settings:"opsz" 9!important;white-space:nowrap'), ('.jd-s', 'margin:6px 0 0;font:800 17px/1.3 "Nunito Sans",sans-serif;color:#2D4E86'), ('.jd-c', 'margin:10px 20px 0;font:700 15px/1.35 "Nunito Sans",sans-serif;color:#4A5D86;text-wrap:balance'),
+ ('.jd-r', 'justify-content:safe center;flex-wrap:nowrap!important;overflow-x:auto;margin:12px -14px 0!important;padding:5px 14px 27px!important;scrollbar-width:none'), ('.jd-r>button', 'flex:none'), ('.jd-f', 'margin-top:0;padding-top:0;z-index:9'), ('.jd-k', 'display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 11px;font:800 15px/1 "Nunito Sans",sans-serif;color:#0B1550'), ('.jd-k img', 'width:21px;height:28px;object-fit:cover;border-radius:4px'), ('.jd-k span', 'margin-left:4px'), ('.jd.sw .b', 'animation:jdB .42s cubic-bezier(.3,1.4,.5,1)'), ('.jd.sw .a', 'animation:jdA .42s cubic-bezier(.3,1.4,.5,1)'), ('.jd.sw .jd-vs', 'animation:jdV .4s .12s cubic-bezier(.3,1.7,.5,1) backwards')])
+css += '@media(max-height:700px){' + B + '.jd-f{position:static}' + B + '.jd-v{margin-top:16px}' + B + '.jd-k{display:none}' + B + '.jd-q{margin-top:13px!important}' + B + '.jd-r{margin-top:8px!important}}@media(max-width:375px){' + B + '.gx-pg:has(.jd) .gx-pt h1{font-size:25px!important}}'
+css += '@keyframes jdA{from{transform:translateX(-46px) rotate(-12deg);opacity:0}}@keyframes jdB{from{transform:translateX(46px) rotate(12deg);opacity:0}}@keyframes jdV{from{transform:scale(0)}}@media(prefers-reduced-motion:reduce){' + B + '.jd.sw *{animation:none!important}}'
+i = s.rfind('</body>'); s = s[:i] + '<style>/* autopair css */' + css + '</style>' + s[i:]
+open(sys.argv[2], 'w', encoding='utf8').write(s); print('autopair ok')
