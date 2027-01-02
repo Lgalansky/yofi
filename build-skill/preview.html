@@ -2286,7 +2286,7 @@ function ladder(c, n) {
 }
 function makeEntry(c, p) {
   const now = Date.now(), n = c.n + 1, top = paidTop(n, c.id), R = mulberry(Math.floor(Math.random() * 1e9));
-  const q = Engine.clamp((p.s.total - 70) / 25);
+  const q = .5;
   let fin;
   if (R() < 0.2 + 0.25 * q) {
     const v = R();
@@ -3496,7 +3496,7 @@ function openInvite(o = {}) {
   const LNK = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>';
   const D = window.__D2, nm = String(me).charAt(0).toUpperCase() + String(me).slice(1), W2 = cash ? money(prize).replace(/\.00$/, '') : prize;
   openSheet(D.card('k-inv', 'Challenge a Friend', `<p class="du2-l">Your friend will see this:</p>
-    <div class="iv-c">${p ? `<div class="iv-p"><img src="${p.src}" alt=""><em class="du2-sc">${p.s.total}</em></div>` : ''}<p class="iv-w"><b>${esc(nm)}</b> challenges you</p><h3 class="iv-h">Can you beat my photo?</h3><div class="iv-n"><span><small>Entry each</small><b>${cash ? '$' + stake.amt : stake.amt + D.coin}</b></span><span><small>Winner gets</small><b class="w">${cash ? W2 : W2 + D.coin}</b></span></div></div>
+    <div class="iv-c">${p ? `<div class="iv-p"><img src="${p.src}" alt=""></div>` : ''}<p class="iv-w"><b>${esc(nm)}</b> challenges you</p><h3 class="iv-h">Can you beat my photo?</h3><div class="iv-n"><span><small>Entry each</small><b>${cash ? '$' + stake.amt : stake.amt + D.coin}</b></span><span><small>Winner gets</small><b class="w">${cash ? W2 : W2 + D.coin}</b></span></div></div>
     <div class="du2-sf jp"><b>🎁</b><p>New to Yofi?<br>They get 50 coins free.</p></div>
     <a class="du2-go ${cash ? 'green' : 'gold'}" id="invWa" href="${p ? wa : '#'}" target="_blank" rel="noopener">${D.wa}Send on WhatsApp</a>
     <button type="button" class="du2-k" id="invCopy" ${p ? '' : 'disabled'}>Copy link instead</button>`), { full: true, cover: true });
@@ -3648,7 +3648,7 @@ function fcCountdown(c) {
 function fcBattle(c) {
   if (!c || c.st === 'done') return;
   const me = S.photos.find(x => x.id === c.myPid) || { src: '', s: { total: 70 } }, N = 15;
-  const pWin = Math.max(.15, Math.min(.85, .5 + (me.s.total - c.theirScore) / 30)), won0 = window.__lgWin != null ? !!window.__lgWin : Math.random() < pWin; let won = won0;
+  const pWin = /* votesonly */ .5, won0 = window.__lgWin != null ? !!window.__lgWin : Math.random() < pWin; let won = won0;
   let mv = won ? 8 + Math.floor(Math.random() * 3) : 4 + Math.floor(Math.random() * 4), tv = N - mv;
   // settle now so closing the screen never loses the result
   const F = frS(), prize = fcPrize(c.stake), T = todayFrame(); let bonus = 0, crownMsg = ''; F.rec[c.f] = Object.assign({ w: 0, l: 0, used: [] }, F.rec[c.f]); const cp = x => x == null ? x : JSON.parse(JSON.stringify(x)), snap = cp([F.rec[c.f], F.wk, F.hold || {}, F.rev || {}]);
@@ -3849,7 +3849,7 @@ function vsCountdown(o, then) {
 }
 function lgFight(k, h, isKing, rematch, pid) {
   let L = lgS(), P = L.pl.find(p => p.h === h); const me = S.photos.find(x => x.id === pid) || lgMine(k), cur = lgCurOf(), N = 15; const W0 = window.__wL, D0 = W0 ? (W0.d || (W0.d = {})) : null; window.__wL = null; if (!P || !me) return; if (!(D0 && D0.won != null)) S.lgPlayed = (S.lgPlayed || 0) + 1;
-  const their = Math.max(80, P.sc[k]), pWin = Math.max(.2, Math.min(.8, .5 + (me.s.total - their) / 30)), won0 = D0 && D0.won != null ? D0.won : window.__lgWin != null ? !!window.__lgWin : Math.random() < pWin; let won = won0;
+  const their = Math.max(80, P.sc[k]), pWin = .5, won0 = D0 && D0.won != null ? D0.won : window.__lgWin != null ? !!window.__lgWin : Math.random() < pWin; let won = won0;
   let mv = D0 && D0.mv != null ? D0.mv : won ? 8 + Math.floor(Math.random() * 3) : 4 + Math.floor(Math.random() * 4), tv = N - mv; const src = lgPhoto(h, k), wasK = lgKing(k), snap = JSON.stringify([S.lg, me.losses, me.retired]), had = lgHold(k).h === 'you'; let g = 0, crownMsg = '', wasHolder = had;
   // settle now
   // (settled now, and again if a card changes the winner)
@@ -4086,7 +4086,7 @@ const frPay = then => { if (!frGem()) return payCash(frSt(), 'A friends challeng
   if (S.gems < FR_GEM) { closeSheet(); runOut('gems', `You need ${FR_GEM - S.gems} more`, null, FR_GEM - S.gems); return; }
   S.gems -= FR_GEM; save(); paintGems(); then(); };
 function crewFight(c, k, h, pid, rev) { const coin = frGem(), st = coin ? 0 : frSt();
-  const me = S.photos.find(x => x.id === pid) || lgMine(k), N = 15, their = 72 + (hsh(h + k) % 16), won = Math.random() < Math.max(.2, Math.min(.8, .5 + (me.s.total - their) / 30));
+  const me = S.photos.find(x => x.id === pid) || lgMine(k), N = 15, their = 72 + (hsh(h + k) % 16), won = Math.random() < .5;
   const mv = won ? 8 + Math.floor(Math.random() * 3) : 4 + Math.floor(Math.random() * 4), tv = N - mv, src = lgPhoto(h, k), cn = esc(crownName(k)), H = c.hold[k] || null; let msg = '';
   if (st) c.pot[k] = +((c.pot[k] || 0) + LG_CUT * st).toFixed(2);
   if (won && coin) { S.gems += FR_GEM * 2; setTimeout(() => { paintGems(); winPop(FR_GEM * 2, 'gems', 'Coin challenge won'); }, 9000); }
@@ -4324,7 +4324,7 @@ function frEnter(f) { freeCh(); return; const P = S.photos.slice().sort((a, b) =
   if ($('#frpGo')) $('#frpGo').onclick = () => { const p = S.photos.find(x => x.id === sel); if (!p) return; if (p.s.total < FR_MIN) { closeSheet(); S.cur = p.id; save(); WALL = false; go('studio'); renderStudio(); toast(`Touch up to ${FR_MIN}+, then enter the Freeroll`); return; }
     { if (!swapReady() || S.gems < TIX_COINS) return; S.gems -= TIX_COINS; S.swapHr = frHourKey(); window.__spent = true; S.gnMark = 99999; S.gnVote = (S.votes || 0) + 999; paintGems(); }
     S.frE = S.frE || {}; frUsed().push(p.id);
-    const r = frRank(p.s.total); S.frE[f.id] = { pid: p.id, score: p.s.total, start: f.start, fin: f.fin, end: f.end, bell: true, rank: Math.max(1, Math.round(r * (0.85 + Math.random() * 0.3))) }; save(); paintTix && paintTix(); closeSheet();
+    const r = frRank(62 + Math.random() * 32); S.frE[f.id] = { pid: p.id, score: p.s.total, start: f.start, fin: f.fin, end: f.end, bell: true, rank: Math.max(1, Math.round(r * (0.85 + Math.random() * 0.3))) }; save(); paintTix && paintTix(); closeSheet();
     celebrate({ src: p.src, score: p.s.total, title: 'You’re in!', text: `Your ${p.s.total} photo is entered in the <b>${frTime(f.start)} Freeroll</b>, about <b>#${r.toLocaleString()}</b> by score${r <= FR_FINAL ? ': on track for the final' : ` (top ${FR_FINAL} make the final)`}. The final starts at <b>${frTime(f.fin)}</b>. 🔔 We’ll tell you when it starts.`, cta: y ? 'Keep judging' : 'Keep voting', onCta: () => go('judge'), later: 'See tournaments', onLater: () => openComps() }); }; }
 // result: a place in the final can win real cash, the natural first cash play
 setInterval(() => { if (!S || !S.frE) return; const now = Date.now();
@@ -4600,7 +4600,7 @@ function freeCh() { if ($('#sheet').classList.contains('on')) closeSheet(); cons
   $('#fcNo').onclick = () => popClose(); bindX();
   $('#fcGo').onclick = () => { if (S.user && S.user.guest) { popClose(); openSignup(() => freeCh(), { locked: false }); return; } if ((S.gems || 0) < FC_COINS || !fcReady()) return;
     S.gems -= FC_COINS; S.fcDay = frHourKey(); save(); paintGems();
-    const pWin = Math.max(.25, Math.min(.75, .5 + (me.s.total - their) / 30)), won = Math.random() < pWin, mv = won ? 8 + Math.floor(Math.random() * 3) : 4 + Math.floor(Math.random() * 4);
+    const pWin = .5, won = Math.random() < pWin, mv = won ? 8 + Math.floor(Math.random() * 3) : 4 + Math.floor(Math.random() * 4);
     const seq = [...Array(FC_N)].map((_, i) => i < mv); for (let i = FC_N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [seq[i], seq[j]] = [seq[j], seq[i]]; }
     if (won) { S.cash = +((S.cash || 0) + FC_PRIZE).toFixed(2); } S.fcLog = (S.fcLog || []).concat({ at: Date.now(), k, won: won ? 1 : 0 }).slice(-20); save();
     popOpen(`<div class="pc pc2 fc2"><p class="pc-k">${gi(k)}<span>Free cash ${CH} · ${cn}</span></p><h2 class="pc-h" id="fcH">Live voting…</h2>${vs(0, 0)}
@@ -5389,7 +5389,7 @@ function openGemBattle(stake, after, opt = {}) { /* duelopen */ const W0 = windo
     if ($('#gbGo')) $('#gbGo').onclick = () => live();
   };
   const live = () => {
-    const D = W0 ? (W0.d || (W0.d = {})) : null, G0 = $('#gb'), shOn = () => $('#sheet').classList.contains('on'), off = () => !!D && $('#gb') !== G0; const prize = win(), my = judgeRate(mine), pWin = opt.revenge ? .6 : free ? .8 : Math.max(.35, Math.min(.65, .45 + (my - 60) / 80)), won0 = opt.jp ? opt.jp.won : JD ? JD.won : D && D.won != null ? D.won : Math.random() < (CASH ? Math.max(.3, Math.min(.65, .45 + (my - 60) / 80)) : pWin); let won = won0;
+    const D = W0 ? (W0.d || (W0.d = {})) : null, G0 = $('#gb'), shOn = () => $('#sheet').classList.contains('on'), off = () => !!D && $('#gb') !== G0; const prize = win(), my = judgeRate(mine), pWin = opt.revenge ? .6 : free ? .8 : .5, won0 = opt.jp ? opt.jp.won : JD ? JD.won : D && D.won != null ? D.won : Math.random() < (CASH ? .5 : pWin); let won = won0;
     const myVotes = opt.jp ? opt.jp.mv : JD ? JD.mes : D && D.mv != null ? D.mv : won ? 8 + Math.floor(Math.random() * 3) : 4 + Math.floor(Math.random() * 4);
     const firstMedal = false; if (!opt.revenge && !S.medalIntro) S.medalIntro = Date.now();
     if (opt.revenge) { if (won) medalBack(); S.crack && (S.crack.rv = true); save(); } else if (CASH) { if (D) { D.won = won0; D.mv = myVotes; } S.cash = +((S.cash || 0) + (won && !D ? prize : 0)).toFixed(2); S.gxPaid = 1; save(); paintWallet(); } else { S.gems = S.gems - (opt.paid ? 0 : stake) + (won ? prize : 0); if (!JD && !opt.jp) S.gbDone = (S.gbDone || 0) + 1; save(); paintGems(false); }
@@ -5490,7 +5490,7 @@ function openGemBattle(stake, after, opt = {}) { /* duelopen */ const W0 = windo
         <div class="kg2-bar res"><i style="width:${100 - pct}%">${100 - pct}%</i><i style="width:${pct}%">${pct}%</i></div>
         ${opt.revenge ? (won ? `<div class="kg2-next win"><small>Rematch!</small><b>🏅 Medal back</b><span>It's back on your photo</span></div>` : `<div class="kg2-next lose"><small>@${esc(o.h)} holds on</small><b>🏅 Medal stays with them</b><span>Get it back for ${REPAIR_GEMS} coins</span></div>`)
           : won ? `<div class="kg2-next gemw"><small>You won</small><b>🟡 ${prize}</b><span>Added to your coins</span></div>${firstMedal ? `<p class="gb-medal">🏅 Your best photo now wears the <b>Champion Medal</b>. Rivals will try to take it, so win it back if they do.</p>` : ''}`
-          : `<div class="kg2-next lose"><small>${free ? 'Free challenge' : 'You lost'}</small><b>${free ? 'No cost' : `🟡 ${stake}`}</b><span>Touch up your photo to win more votes</span></div>`}
+          : `<div class="kg2-next lose"><small>${free ? 'Free challenge' : 'You lost'}</small><b>${free ? 'No cost' : `🟡 ${stake}`}</b><span>Voters preferred the other photo</span></div>`}
         ${nx ? `<button class="btn block kg2-go" id="gbNext">${nx.label}</button><div style="text-align:center"><button class="link kg2-back" id="gbAgain">Play again free · coins</button></div>`
           : `<button class="btn block kg2-go vc-up" id="gbCash">${CASH ? `Rematch · ${$$(stake)}` : JD ? `Play for cash · win ${qsM(qsPay(2)[0])}` : `Play for cash · win $${(2 * (1 - KING_FEE)).toFixed(2)}`}</button><div style="text-align:center"><button class="link kg2-back" id="gbVote">Back to voting</button></div>`}`;
       if (!opt.revenge) { const g = $('#gb'), last = v; g.insertAdjacentHTML('beforeend', DC.stage({ me: mine.src, th: rv.src, nm: X })); g.classList.add('pdu-on'); U('.px').onclick = () => closeSheet(); U('.pq').remove(); U('.pdu') ; const q = $('#gb .pdu'); q.classList.add('end'); U('.plv span').textContent = 'FINAL RESULT'; U('.psc .me strong').textContent = m; U('.psc .th strong').textContent = rvv;
@@ -5508,7 +5508,7 @@ function openGemBattle(stake, after, opt = {}) { /* duelopen */ const W0 = windo
           U('.ppr').innerHTML = `<b class="jpa-w">You win! ${ICO()}+${AMT(prize)}</b>`; U('.pen h4').remove(); U('.pen p').remove();
           b.textContent = `Challenge · $${LG_FEE}`; b.onclick = () => { closeSheet(); S.jpPick = S.jpPick || {}; S.jpPick[k] = p.id; save(); setTimeout(() => { goCash(); lgCat(k); }, 280); }; } } catch (e) { console.error('jpafter', e); }
       /* losscash */ /* lostimprove */ if (!won && CASH && !JD && !free && !opt.revenge && !nx && U('.pen')) try { const p = (S.photos || []).find(x => x.id === mine.id), now = Date.now(), CN = DC.CO(), main = $('#gbCash'), link = $('#gbVote'), fit = x => x.s && !x.card && !x.heldBy && x.s.total >= CFG.QUALIFY && !(x.psn > now), other = (S.photos || []).some(fit), LI0 = window.__li, nm = p ? LI0.name(p) : '';
-        const best = p && LI0.best(p), rich = CASH || (S.gems || 0) >= stake, vote = () => { closeSheet(); go('judge'); };
+        const best = null, rich = CASH || (S.gems || 0) >= stake, vote = () => { closeSheet(); go('judge'); };
         const again = () => { closeSheet(); window.__dxCur = CASH ? 'cash' : 'gems'; window.__h2hMe = p && fit(p) ? p.id : ((S.photos || []).find(fit) || {}).id; if (!CASH) { window.__dxO = o; window.__rvNext = rv.src; } setTimeout(() => window.__toDuel('h2h'), 280); };
         const paint = (b, tone, h, f) => { b.className = b.className.replace(/\bpay-\w+/g, '') + ' li-' + tone; b.innerHTML = `<span class="li-t">${h}</span>`; LI0.tone(b, tone); b.onclick = f; }, setLink = () => { if (other && rich) { link.textContent = CASH ? `Rematch · ${$$(stake)}` : `Rematch · ${stake} coins`; link.onclick = again; } else { link.textContent = 'Back to voting'; link.onclick = vote; } };
         if (best) { const lv = [70, 80, 90].find(x => p.s.total < x), left = lv - p.s.total; U('.pen p').insertAdjacentHTML('afterend', `<p class="li-n"><em>${nm}</em> is ${left <= 5 ? 'just ' : ''}${left} point${left === 1 ? '' : 's'} from ${LI0.lv[lv]}!</p>`); setLink();
@@ -5551,7 +5551,7 @@ function openCashBattle(stake, th, photo) {
     if ($('#duGo')) $('#duGo').onclick = () => { if (tkt) { S.cashTix = Math.max(0, (S.cashTix || 0) - 1); } else S.cash = +((S.cash || 0) - stake).toFixed(2); S.gxPaid = 1; save(); paintWallet(); window.__wait.photo({ st: stake, pid: mine.id, cat }); };
   };
   const live = (useT) => { if (useT) { S.cashTix = Math.max(0, (S.cashTix || 0) - 1); toast('🎟️ Free entry used'); }
-    const prize = pot(stake), my = judgeRate(mine), pWin = Math.max(.3, Math.min(.65, .45 + (my - 60) / 80)), won = Math.random() < pWin;
+    const prize = pot(stake), my = judgeRate(mine), pWin = .5, won = Math.random() < pWin;
     const myVotes = won ? 8 + Math.floor(Math.random() * 3) : 4 + Math.floor(Math.random() * 4);
     // settle up front so closing the screen never loses the result
     S.cash = +((S.cash || 0) - (useT || PRE ? 0 : stake) + (won ? prize : 0)).toFixed(2); save(); paintWallet(); if (window.__dxRvRes) window.__dxRvRes('duel', o.h, won); S.gxPaid = 1;
@@ -5579,7 +5579,7 @@ function openCashBattle(stake, th, photo) {
         <div class="kg2-bar res"><i style="width:${100 - pct}%">${100 - pct}%</i><i style="width:${pct}%">${pct}%</i></div>
         <p class="kg2-n">${N} of ${N} votes · Final</p>
         ${won ? `<div class="kg2-next win"><small>You won</small><b>${money(prize)}</b><span>Added to your cash</span></div>`
-          : `<div class="kg2-next lose"><small>You lost</small><b>${money(stake)}</b><span>Touch up your photo to win more votes</span></div>`}
+          : `<div class="kg2-next lose"><small>You lost</small><b>${money(stake)}</b><span>Voters preferred the other photo</span></div>`}
         <button class="btn block kg2-go" id="duAgain">Play again · $${stake}</button>
         <div style="text-align:center"><button class="link kg2-back" data-shclose>Back to voting</button></div>`;
       if (won) setTimeout(() => winPop(prize, 'cash', 'Photo Duel win'), 500);
@@ -5714,7 +5714,7 @@ function openKing(cat) {
 function kingLive(cat, mine) {
   const K = kingOf(cat), my = judgeRate(mine), pot = K.bounty, N = 50, kh = K.h, ksrc = K.src;
   K.bounty = +(K.bounty + (1 - KING_FEE)).toFixed(2);
-  const pWin = Math.max(.08, Math.min(.6, .3 + (my - K.rate) / 40)), win = Math.random() < pWin;
+  const pWin = .5, win = Math.random() < pWin;
   const myVotes = win ? 26 + Math.floor(Math.random() * 5) : 18 + Math.floor(Math.random() * 7);
   // settle up front so closing the screen never loses the result
   if (win) { S.cash = +((S.cash || 0) + pot).toFixed(2); S.kings[cat] = { h: S.user ? S.user.h : 'you', src: mine.src, rate: Math.max(my, Math.round(myVotes / N * 100)), def: 0, bounty: KING_SEED, mine: true }; }
@@ -5904,7 +5904,7 @@ function tNew(pick) {
   for (let r = 0; r < T_NAMES.length; r++) {
     const rc = r === T_LAST ? other() : cat; let rv = battleRival(rc); for (let k = 0; k < 8 && used.has(rv.src); k++) rv = battleRival(rc); used.add(rv.src);
     const opp = { h: hs[r % hs.length].h, src: rv.src, rate: Math.max(35, Math.min(85, my + Math.round(rnd(-6, 6)) + r)) };
-    const pWin = Math.max(.35, Math.min(.7, .55 + (my - opp.rate) / 40)), win = Math.random() < pWin, V = T_VOTES, mv = win ? 11 + Math.floor(Math.random() * 4) : 6 + Math.floor(Math.random() * 4);
+    const pWin = .5, win = Math.random() < pWin, V = T_VOTES, mv = win ? 11 + Math.floor(Math.random() * 4) : 6 + Math.floor(Math.random() * 4);
     rounds.push({ opp, win, mv, ov: V - mv, seq: tSeq(mv) }); if (!win) { out = r; break; }
   }
   if (out > -1) { let cur = rounds[out].opp;
@@ -7660,7 +7660,7 @@ lgCat = function (k) {
   const chips = mine && cash && !S.minor ? `<div class="sk-row" role="radiogroup" aria-label="Entry">${LG_STAKES.map(v => `<button role="radio" aria-checked="${v === LG_FEE}" data-sk="${v}" class="${v === 1 && (S.cashTix || 0) > 0 ? 'sk-fr' : ''}">${v === 1 && (S.cashTix || 0) > 0 ? '<i class="sk-free">FREE</i>' : ''}<b>$${v}</b><small>Win +${v} ⭐</small></button>`).join('')}</div>` : '';
   const D = window.__D2, DCI = window.__DC, /* catentry */ TR = `<i class="jp-tr" title="Holds the trophy">${CRW}</i>`, th = esc((x => x.charAt(0).toUpperCase() + x.slice(1))(String(near.h).split(/[._\d]/)[0])), FT = fighters().filter(p => fitsTheme(p, k)), myU = !me ? '' : mine && FT.length > 1 ? `<button type="button" data-cme>${esc(alName(me))}${D.pen}</button>` : `<span>${esc(alName(me))}</span>`;
   openSheet(D.card('k-jp ca', `Best of ${BC.nm(k)}`, `<h3 class="du2-w $">${D.st('l')}<span>Jackpot</span><b id="pjPot">$${Math.round(pot).toLocaleString()}</b>${D.note}${D.st('r')}</h3><p class="du2-l">Prizes go to the most stars.</p>
-    ${D.pair(me ? `<img src="${me.src}" alt=""><em class="du2-sc">${me.s.total}</em>` : '<span class="du2-pl">+</span>', `<img src="${theirs}" alt="">`, `You${iHold ? TR : ''}`, (th.length > 9 ? `<small>${th}</small>` : th) + (iHold ? '' : TR), myU, `<span class="fnd">${iHold ? 'Your challenger' : 'Category holder'}</span>`)}
+    ${D.pair(me ? `<img src="${me.src}" alt="">${mine ? "" : `<em class="du2-sc">${me.s.total}</em>`}` : '<span class="du2-pl">+</span>', `<img src="${theirs}" alt="">`, `You${iHold ? TR : ''}`, (th.length > 9 ? `<small>${th}</small>` : th) + (iHold ? '' : TR), myU, `<span class="fnd">${iHold ? 'Your challenger' : 'Category holder'}</span>`)}
     <div class="du2-tg inf"><span>${sr.on ? `You’re ${BC.ord(sr.pos)} · ${sr.y} ⭐` : sr.y ? `You have ${sr.y} ⭐` : 'Each win = 1 ⭐'}</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M12 6.500V12l3.500 2.500"/></svg>${dayLeft()} left</span></div>
     ${mine && cash && !S.minor && LG_STAKES.length > 1 ? `<div class="du2-st">${LG_STAKES.map(v => `<button type="button" class="${v === LG_FEE ? 'on' : ''}" data-sk="${v}"><b>$${v}</b><small>Win ${v} ⭐</small></button>`).join('')}</div>` : ''}
     ${mine && cash ? `<p class="du2-dc"><img src="${DCI.IM.psn}" alt="Poison"><img src="${DCI.IM.rev}" alt="Reverse"><span>You both get these cards</span></p>` : ''}
@@ -7829,7 +7829,7 @@ function gsResult() { const sb = $('#sheetBody'); if (!sb) return;
     o = { ic: id === 'fb' ? '🤝' : '⚔️', nm: id === 'fb' ? 'Friend challenge' : 'Photo Duel', cat: T(kg.querySelector('.kg2-cat')), won,
       them: (T(who.querySelector('small')).startsWith('@') ? T(who.querySelector('small')) : T(who.querySelector('b'))), mv: parseInt(T(kg.querySelector('#duMn, #fbM'))) || 0, tv: parseInt(T(kg.querySelector('#duRn, #fbT'))) || 0,
       mi: (kg.querySelector('.kg2-ph.me img') || {}).src, ti: (kg.querySelector('.kg2-ph.king img') || {}).src,
-      box: won ? { k: 'You won', b: T(nx && nx.querySelector('b')), s: nx && nx.classList.contains('gemw') ? 'Added to your coins' : 'Added to your cash' } : { k: 'You lost', b: T(nx && nx.querySelector('b')), s: 'Touch up your photo to win more votes' },
+      box: won ? { k: 'You won', b: T(nx && nx.querySelector('b')), s: nx && nx.classList.contains('gemw') ? 'Added to your coins' : 'Added to your cash' } : { k: 'You lost', b: T(nx && nx.querySelector('b')), s: 'Voters preferred the other photo' },
       btn: kg.querySelector('#duAgain, #fbMore') };
     if (o.btn && id === 'fb' && !/\$/.test(o.btn.textContent)) o.btn.textContent = 'Rematch';
     if (o.btn && id === 'du') { const st = (o.btn.textContent.match(/\$(\d+)/) || [])[1]; o.btn.onclick = () => { closeSheet(); if (st) H2H_ST = +st; setTimeout(() => h2hSheet(), 280); }; }
@@ -8216,7 +8216,7 @@ gsResult = function () { const before = document.querySelector('#sheetBody .pj.g
 const LT_MIN = 75;
 function ltTidy() { const w = document.querySelector('#sheetBody .pj.gs.gr.lost'); if (!w || w.dataset.lt) return;
   const main = w.querySelector('.gr-acts .btn, #grGo'), link = w.querySelector('.pj-how'); if (!main || !link) return; w.dataset.lt = 1;
-  w.querySelectorAll('.gr-tip').forEach(x => x.remove());
+  w.querySelectorAll('.gr-tip').forEach(x => x.remove()); return;
   if (/🃏/.test((w.querySelector('.pj-t') || {}).textContent || '')) return;
   const im = w.querySelector('.pj-me img'), ph = im && S.photos.find(x => x.src === im.getAttribute('src') || x.src === im.src);
   if (!ph || !ph.s) return; try { if (im2Opts(ph).every(o => o.max)) return; } catch (e) {}
@@ -11748,7 +11748,7 @@ if (CO) { S.gems = (S.gems || 0) + (res === 1 ? 200 : res === 0 ? 100 : 0); if (
     pair: (a, b, na, nb, ua, ub) => `<div class="du2-v"><figure class="a"><div class="du2-ph"><span class="du2-im">${a}</span><b>${na}</b></div><div class="du2-u">${ua || ''}</div></figure><i class="du2-vs">VS</i><figure class="b"><div class="du2-ph"><span class="du2-im">${b}</span><b>${nb}</b></div><div class="du2-u">${ub || ''}</div></figure></div>`,
     card: (cls, title, body) => `<div class="du2 ${cls}" role="dialog" aria-label="${title}"><div class="du2-rib">${D2.ribbon(title)}</div><button class="du2-x" data-dxclose aria-label="Close">${D2.x}</button>${body}</div>` };
   function DX2(o) { const fr = o.cls === 'dxk-fr', gems = fr ? o.goCls === 'gold' : o.toggle ? DXC() === 'gems' : false, K = o.cls.slice(4), cat = fr ? ((o.right.match(/dx-chg cat">([^<]*)</) || [])[1] || '').replace(/[^\p{L} ]/gu, '').trim() : '', t = document.createElement('template'), part = h => { t.innerHTML = h || ''; const g = q => t.content.querySelector(q), fr = g('.dx-fr'), sc = g('.dx-sc'), acc = (g('.dx-acc') || {}).textContent || '', nm = g('.dx-name'), rib = g('.dx-rib b'); if (sc) sc.remove();
-      t.content.querySelectorAll('.ff-b').forEach(x => x.remove()); const pl = sc ? sc.textContent.trim() : (acc.match(/[\d.]+%/) || [''])[0]; return { im: (/class="(wq|ff-q)"/.test(fr.innerHTML) ? `<span class="du2-q">${D2.ask}</span>` : fr.innerHTML) + (pl ? `<em class="du2-sc">${pl}</em>` : ''), nm: rib ? rib.innerHTML : '', who: nm ? nm.textContent.replace('✎', '').trim() : '', ed: !!nm && nm.hasAttribute('data-dxme') && /✎/.test(nm.textContent) }; };
+      t.content.querySelectorAll('.ff-b').forEach(x => x.remove()); const pl = sc && /%/.test(sc.textContent) ? sc.textContent.trim() : (acc.match(/[\d.]+%/) || [''])[0]; return { im: (/class="(wq|ff-q)"/.test(fr.innerHTML) ? `<span class="du2-q">${D2.ask}</span>` : fr.innerHTML) + (pl ? `<em class="du2-sc">${pl}</em>` : ''), nm: rib ? rib.innerHTML : '', who: nm ? nm.textContent.replace('✎', '').trim() : '', ed: !!nm && nm.hasAttribute('data-dxme') && /✎/.test(nm.textContent) }; };
     const sel = (o.stakes || []).find(x => x.v === o.sel), lk = !sel, rt = lk && !gems ? WQ(1) : o.right, L = part(o.left), Rt = part(rt), rv = /data-dxrv/.test(rt + (o.center || '')), hid = /class="wq"/.test(rt);
     const pz = sel ? String(sel.sub).replace(/<[^>]+>|win|🟡/gi, '').trim().replace(/\.00$/, '') : '', big = lk ? `<h3 class="du2-w lk">Cash needs a <b>${typeof CFG === 'object' ? CFG.QUALIFY : 70}+</b> photo</h3>` : `<h3 class="du2-w${gems ? '' : ' $'}">${D2.st('l')}<span>Win</span><b>${pz}</b>${gems ? '<span>coins</span>' + D2.coin : D2.note}${D2.st('r')}</h3>`;
     const ln = lk ? 'Improve yours, or play for coins.' : !o.toggle && K === 'pr' ? o.q : { pd: 'Voters pick their favourite photo.', jd: 'Get more picks right than your rival.', pr: 'Match more pairs than your rival.', fr: 'Voters pick. Your friend joins free.' }[K];
@@ -16025,7 +16025,7 @@ html body #sheet .stt-wrap.tc.de .de-lk button.cash{color:#178045!important}
       const im = f => (f.querySelector('.pj-ph img') || {}).src || '';
       heading = won ? `You won${by}` : `${E(nm)} won${by}`;
       const gold = main && main.classList.contains('lt-gold');
-      const jn = (window.__jpNote || '').replace(/<[^>]+>/g, ''); line = !jack && jn && /friend/i.test(T(w.querySelector('.pj-t'))) ? jn : jack ? (won ? (jn ? `${jn}. ${bs}` : bs) : jn || 'Stars you won today stay yours') : won ? (judge ? 'You read the crowd better' : 'Voters picked your photo') : gold ? 'A better photo wins more votes' : judge ? 'Vote more to sharpen your eye' : 'Same photo or a new one?';
+      const jn = (window.__jpNote || '').replace(/<[^>]+>/g, ''); line = !jack && jn && /friend/i.test(T(w.querySelector('.pj-t'))) ? jn : jack ? (won ? (jn ? `${jn}. ${bs}` : bs) : jn || 'Stars you won today stay yours') : won ? (judge ? 'You read the crowd better' : 'Voters picked your photo') : gold ? 'Voters preferred the other photo' : judge ? 'Vote more to sharpen your eye' : 'Same photo or a new one?';
       const fr = (f, cls, name, v, w1, me) => `<div class="de-f ${cls} ${w1 ? 'w' : 'l'}"><span class="stt-fr ${cls}">${judge ? face(own(f.querySelector('figcaption')), me) : `<img src="${im(f)}" alt="">`}${w1 ? '<em class="de-tag">WINNER</em>' : ''}</span><div class="de-cap"><b>${E(name)}</b><strong data-n="${v}">${v}</strong><small>${judge ? 'of 10 right' : v === 1 ? 'vote' : 'votes'}</small></div></div>`;
       pair = `<div class="de-pair">${fr(fT, 'l', nm, tv, !won)}<span class="stt-vs">VS</span>${fr(fM, 'r', 'You', mv, won, 1)}</div>`;
     } else { heading = E(won ? sub.charAt(0).toUpperCase() + sub.slice(1) : sub.charAt(0).toUpperCase() + sub.slice(1)); line = bs; }
@@ -18353,4 +18353,5 @@ html body #studio#studio#studio .hs-yn{position:absolute;left:var(--yx,70%);top:
 html body #studio#studio#studio .pre1 .hs-tk{background:#E7ECF7}html body #studio#studio#studio .pre1 .hs-tk i,html body #studio#studio#studio .pre2 .hs-tk i{opacity:0}html body #studio#studio#studio .pre1 .hs-kn{visibility:hidden}html body #studio#studio#studio .pre2 .hs-kn>span{animation:hsIn .5s cubic-bezier(.2,1.5,.4,1) both}html body #studio#studio#studio .pre2 .hs-yp{animation:hsOut .3s both}@keyframes hsIn{from{transform:translateY(-70px) scale(.5);opacity:0}}@keyframes hsOut{from{opacity:1;transform:none}to{opacity:0;transform:scale(.4)}}</style>
 <style>/* jpafter */html body #sheet#sheet #gb .pdu .ppr .jpa-w{display:inline-flex;align-items:center;gap:6px;font:900 25px/1.1 Fraunces,Georgia,serif!important;font-variation-settings:'opsz' 20;color:#0B1650;white-space:nowrap}html body #sheet#sheet #gb .pdu .ppr .jpa-w :is(img,svg,i){width:28px!important;height:28px!important;flex:none}html:is(#d2A,#d2B,#d2C,html) body:is(#d2D,#d2E,#d2F,body) #sheet#sheet #gb .pdu .pen.jpa .jpa-l{margin:0 0 12px;text-align:center;color:#0B1650}html:is(#d2A,#d2B,#d2C,html) body:is(#d2D,#d2E,#d2F,body) #sheet#sheet #gb .pdu .pen.jpa .jpa-l b{display:block;font:900 22px/1.15 Fraunces,Georgia,serif;font-variation-settings:'opsz' 20;letter-spacing:-.3px;white-space:nowrap}html:is(#d2A,#d2B,#d2C,html) body:is(#d2D,#d2E,#d2F,body) #sheet#sheet #gb .pdu .pen.jpa .jpa-l span{display:block;margin-top:3px;font:800 18px/1.2 'Nunito Sans',sans-serif}html:is(#d2A,#d2B,#d2C,html) body:is(#d2D,#d2E,#d2F,body) #sheet#sheet #gb .pdu .pen.jpa .jpa-l em{font-style:normal;font-weight:900;color:#1B7A42}</style>
 <style>/* catentry */html:is(#d2A,#d2B,#d2C,html) body:is(#d2D,#d2E,#d2F,body) #sheet#sheet .du2.du2.k-jp .du2-tg.inf{position:relative}html:is(#d2A,#d2B,#d2C,html) body:is(#d2D,#d2E,#d2F,body) #sheet#sheet .du2.du2.k-jp .du2-tg.inf span{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;font:900 18px/1 'Nunito Sans',sans-serif;color:#061750;white-space:nowrap}html:is(#d2A,#d2B,#d2C,html) body:is(#d2D,#d2E,#d2F,body) #sheet#sheet .du2.du2.k-jp .du2-tg.inf span+span{box-shadow:-1.5px 0 0 #E6D7B8}html:is(#d2A,#d2B,#d2C,html) body:is(#d2D,#d2E,#d2F,body) #sheet#sheet .du2.du2.k-jp .du2-tg.inf svg{width:22px;height:22px;fill:none;stroke:#1650EA;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}html:is(#d2A,#d2B,#d2C,html) body:is(#d2D,#d2E,#d2F,body) #sheet#sheet .du2.du2.k-jp .du2-ph{position:relative}html:is(#d2A,#d2B,#d2C,html) body:is(#d2D,#d2E,#d2F,body) #sheet#sheet .du2.du2.k-jp .du2-ph b{position:static}html:is(#d2A,#d2B,#d2C,html) body:is(#d2D,#d2E,#d2F,body) #sheet#sheet .du2.du2.k-jp .jp-tr{position:absolute;z-index:3;right:-9px;top:-13px;width:62px;height:62px;transform:rotate(5deg);filter:drop-shadow(0 3px 3px rgba(60,35,0,.45))}html:is(#d2A,#d2B,#d2C,html) body:is(#d2D,#d2E,#d2F,body) #sheet#sheet .du2.du2.k-jp .jp-tr svg{display:block;width:100%;height:100%}html:is(#d2A,#d2B,#d2C,html) body:is(#d2D,#d2E,#d2F,body) #sheet#sheet .du2.du2.k-jp :is(.dp-chg,.dp-strip){display:none!important}</style>
+<style>/* votesonly: the guard dog badge is about grabs, not duels */html body #sheet#sheet :is(#gb,.pj,.de-pair,.pjm,.du2) .shb{display:none!important}</style>
 </body></html>
