@@ -14435,7 +14435,7 @@ const MED = (k, n) => { const L = k === 'g' ? '#B8860B' : '#8A93A3', T = '#2A5FD
   const tg = document.querySelector('.im3.sti #i3Go .im3-tgt'), cur = c.querySelector('.im3-goal .im3-md b'), g = c.querySelector('.im3-h .im3-md b'), h = c.querySelector('.im3-h'), pay = c.querySelector('.im3-pay');
   if (!cur || !g || !h) return;
   const to = tg ? +tg.textContent : +cur.textContent, goal = +g.textContent, lv = (h.textContent.match(/Unlock\s+(\w+)/) || [])[1] || 'Gold';
-  const sig = cur.textContent + '|' + to + '|' + goal; if (c.dataset.imk === sig) return; if (c.dataset.cnt && c.dataset.imk && c.querySelector('.imk-row .imk-m b')) { c.dataset.imk = sig; c.querySelector('.imk-row .imk-m b').textContent = cur.textContent; return; } c.dataset.imk = sig; const sp = window.__scP && window.__scP(), g80 = sp && sp.v < 80 && (+cur.textContent === sp.v || +c.dataset.cnt === sp.v) ? 80 : goal;
+  const sig = cur.textContent + '|' + to + '|' + goal; if (c.dataset.imk === sig) return; if (c.dataset.cnt && c.dataset.imk && c.querySelector('.imk-row .imk-m b')) { c.dataset.imk = sig; c.querySelector('.imk-row .imk-m b').textContent = cur.textContent; return; } c.dataset.imk = sig; const g80 = +cur.textContent < 80 && +goal < 80 ? 80 : goal;
   c.querySelectorAll('.imk-row,.imk-ln').forEach(x => x.remove());
   const left = goal - to, line = left > 0 ? `${left} more point${left === 1 ? '' : 's'} to ${lv} after upgrade` : `Reaches ${lv}!`;
   c.insertAdjacentHTML('afterbegin', `<div class="imk-row">${MED(+cur.textContent >= 70 ? 'g' : 's', cur.textContent)}<b class="imk-ar">→</b>${MED('s', to)}<i class="imk-dv"></i><span class="imk-gl">${lv} at</span>${MED('g', g80)}</div>`);
