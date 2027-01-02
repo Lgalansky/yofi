@@ -10193,7 +10193,7 @@ window.__bbTest = coins => { const p = S.photos.filter(x => x.s && !x.card && !x
   let picker = null;
   function pickFile() { if (!picker) { picker = el('<input type="file" accept="image/*" class="sr" tabindex="-1" aria-hidden="true">'); document.body.appendChild(picker); picker.onchange = () => { const f = picker.files && picker.files[0]; picker.value = ''; if (f) intake(f); }; } picker.click(); }
   async function intake(f) {
-    if (!/^image\//.test(f.type || 'image/')) { toast('That file isn’t an image. Pick a JPG, PNG or HEIC.'); return; }
+    if (!/^image\//.test(f.type || 'image/')) { toast('That file isn’t an image. Pick a JPG, PNG or HEIC.'); return; } /* logingift */ if (S.user && !S.user.guest && !S.fvGift && !S.gift1 && !(S.photos || []).some(x => x.s && !x.card)) { S.fvGift = 1; S.gems = (S.gems || 0) + GIFT; S.firstGift = 0; save(); }
     let img; try { const url = URL.createObjectURL(f); img = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = url; }); } catch (e) { toast('This photo couldn’t be opened. Try a JPG or PNG.'); return; }
     fromImg(img);
   }

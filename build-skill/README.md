@@ -2081,3 +2081,4 @@ The quiz day runs 8 AM to 8 AM (Jan 2 2027, 06:34, Larry: "What happened to the 
   - 17:04: page redrawn to Larry's picture (trophy banner, YOU + photo name, blue VS, score pills, blue tick, "Challenge for $1"). The Games tab now lights up when open, like Vote and Gallery.
   - 17:12 (Larry: "Good"): VS is coral like the other duels; pushed live.
 - `nocoins.py` (Jan 2 2027, 17:21, Larry: "This needs text. Not enough coins", "it is taking me back to first photo I upload"): pop titled "Not enough coins"; "Keep voting" closes the first-photo steps and keeps the photo; the first photo keeps its 25-coin price until 70; "1 day done!" waits until after "Ready to improve!"; that pop opens the Improve screen directly. Runs after autopair.py, last.
+- `logingift.py` (Jan 2 2027, 17:51, Larry: "Ok"): the 50-coin welcome gift also goes to a player who logs in before adding their very first photo. Runs after nocoins.py, last.
