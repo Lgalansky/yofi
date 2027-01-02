@@ -2075,3 +2075,4 @@ The quiz day runs 8 AM to 8 AM (Jan 2 2027, 06:34, Larry: "What happened to the 
 - `landed.py` (Jan 2 2027, 16:11): after landing the Vote bar says "You’re in Santorini!" / "Missions start tomorrow, 8 AM" ("today" after midnight); same words on the welcome screen, map, Missions page and profile. Runs after stop50.py, last.
   - 16:16 (Larry): the jackpot offer in the Vote bar reads "Jackpot Duel $729" / "Play · $1" (was "$728 jackpot").
   - 16:18 (Larry: "That is not the jackpot duel icon"): the offer shows the Jackpot Duel icon (assets/jackpotduel.jpg), not the trophy.
+- `jackname.py` (Jan 2 2027, 16:22, Larry: "Good"): Best of Category is called Jackpot Duel everywhere again. "Best of Pets" stays on a category photo and its duel ribbon. Runs after landed.py, last.
