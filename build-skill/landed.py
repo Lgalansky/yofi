@@ -14,4 +14,6 @@ R("'New missions start at 8 AM'", "`Missions start " + W + "`")
 R("`${PL[nx].nm} missions start at 8 AM.`", "`${PL[nx].nm} starts " + W + "`")
 R("`${place(lv + 1).nm} missions start at 8 AM`", "`${place(lv + 1).nm} starts " + W + "`")
 R("`${JD.nx} missions start at 8 AM`", "`${JD.nx} starts " + W + "`")
+# 16:16, Larry: "Should read Jackpot duel $729, Play 1"
+R("<h3>${of} jackpot</h3>", "<h3>Jackpot Duel ${of}</h3>")
 open(sys.argv[2], 'w', encoding='utf8').write(s); print('landed ok')
